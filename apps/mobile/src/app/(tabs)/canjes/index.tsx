@@ -542,7 +542,7 @@ export default function CanjesScreen() {
       minCost: minCost.get(b.id)?.min ?? null,
       distance: hasGps && mapRegion ? distanceMeters(mapRegion, b.lat!, b.lng!) : null,
     }));
-    return rankLocales(rows, (x) => x.distance, (x) => isFeatured(x.business), (x) => x.business.name).slice(0, 12);
+    return rankLocales(rows, (x) => x.distance, (x) => isFeatured(x.business), (x) => x.business.name).slice(0, 60);
   }, [mapBusinesses, benefits, hasGps, mapRegion]);
 
   // Buscador del mapa completo: busca en TODOS los comercios con ubicación (sin filtros de categoría).
