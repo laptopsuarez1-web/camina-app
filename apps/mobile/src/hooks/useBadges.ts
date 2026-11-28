@@ -12,7 +12,25 @@ export type UserBadges = {
   banner_url: string | null;
   routes: { month: string; completed_at: string }[];
   locals: LocalBadgeT[];
+  // Podio del ranking global semanal (0139): una por puesto ganado, con cuántas veces y el lunes de la última semana.
+  // Falta (undefined) mientras el servidor no tenga la 0139.
+  podium?: PodiumBadgeT[];
 };
+export type PodiumPos = 1 | 2 | 3;
+export type PodiumBadgeT = { position: PodiumPos; times: number; last_week: string };
+export function podiumLabel(p: PodiumPos) {
+  return p === 1 ? 'Oro' : p === 2 ? 'Plata' : 'Bronce';
+}
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// "16 al 22 nov" a partir del lunes de la semana (fecha sin hora, para que no corra un día por la zona horaria).
+export function podiumWeekLabel(monday: string) {
+  const [y, m, d] = monday.split('-').map(Number);
+  const a = new Date(y, m - 1, d);
+  const b = new Date(y, m - 1, d + 6);
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()} al ${b.getDate()} ${MESES_CORTOS[b.getMonth()]}`
+    : `${a.getDate()} ${MESES_CORTOS[a.getMonth()]} al ${b.getDate()} ${MESES_CORTOS[b.getMonth()]}`;
+}
 
 export const LEVELS: { key: LocalLevel; label: string; from: number }[] = [
   { key: 'visitante', label: 'Visitante', from: 1 },
@@ -33,20 +51,25 @@ export const MAX_PROFILE_BADGES = 5;
 export function chosenKeys(featured: string | null | undefined): string[] {
   return (featured ?? '').split(',').map((k) => k.trim()).filter(Boolean);
 }
-export type ProfileBadge = { kind: 'ruta'; key: string; month: string } | { kind: 'local'; key: string; local: LocalBadgeT };
-// Lo que se ve en el perfil: las elegidas (las que todavía existen) o, si no eligió ninguna, las 2 rutas más
-// recientes y los locales con más puntos, hasta 5.
+export type ProfileBadge =
+  | { kind: 'podio'; key: string; podium: PodiumBadgeT }
+  | { kind: 'ruta'; key: string; month: string }
+  | { kind: 'local'; key: string; local: LocalBadgeT };
+// Lo que se ve en el perfil: las elegidas (las que todavía existen) o, si no eligió ninguna, primero las del podio semanal,
+// después las 2 rutas más recientes y los locales con más puntos, hasta 5.
 export function profileBadges(b: UserBadges | undefined): ProfileBadge[] {
   if (!b) return [];
   const all: ProfileBadge[] = [
+    ...(b.podium ?? []).map((p) => ({ kind: 'podio' as const, key: `podio:${p.position}`, podium: p })),
     ...(b.routes ?? []).map((r) => ({ kind: 'ruta' as const, key: `ruta:${r.month}`, month: r.month })),
     ...(b.locals ?? []).map((l) => ({ kind: 'local' as const, key: `local:${l.business_id}`, local: l })),
   ];
   const chosen = chosenKeys(b.featured).map((k) => all.find((x) => x.key === k)).filter((x): x is ProfileBadge => !!x);
   if (chosen.length) return chosen.slice(0, MAX_PROFILE_BADGES);
-  const routes = all.filter((x) => x.kind === 'ruta').slice(0, 2);
-  const locals = all.filter((x) => x.kind === 'local').slice(0, MAX_PROFILE_BADGES - routes.length);
-  return [...routes, ...locals];
+  const podium = all.filter((x) => x.kind === 'podio');
+  const routes = all.filter((x) => x.kind === 'ruta').slice(0, Math.min(2, MAX_PROFILE_BADGES - podium.length));
+  const locals = all.filter((x) => x.kind === 'local').slice(0, MAX_PROFILE_BADGES - podium.length - routes.length);
+  return [...podium, ...routes, ...locals];
 }
 
 export function useUserBadges(userId?: string | null) {
