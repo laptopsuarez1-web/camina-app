@@ -13,7 +13,7 @@ import { colors } from '@/theme/tokens';
 // Barra lateral del grupo: datos, meta, foto, fondo, invitación y salida. Entra desde la derecha.
 export function GroupDrawer({
   visible, onClose, name, photoUrl, background, memberCount, inviteCode, goal, isCreator,
-  busy, onRename, onInvite, onEditGoal, onPickPhoto, onPickBackground, onLeave, onDelete, bannerUrl, onPickBanner, onRemoveBanner,
+  busy, onRename, onInvite, onEditGoal, onPickPhoto, onPickBackground, onLeave, onDelete, onReport, bannerUrl, onPickBanner, onRemoveBanner,
 }: {
   bannerUrl?: string | null;
   onPickBanner?: () => void;
@@ -34,6 +34,7 @@ export function GroupDrawer({
   onPickBackground: (key: string) => void;
   onRename: (name: string) => Promise<boolean>;
   onLeave: () => void;
+  onReport?: () => void;
   onDelete: () => void;
 }) {
   const insets = useSafeAreaInsets();
@@ -191,6 +192,11 @@ export function GroupDrawer({
               </View>
             )}
 
+            {!isCreator && onReport && (
+              <Press accessibilityRole="button" onPress={onReport} className={row}>
+                <Text className="text-[14.5px] font-semibold" style={{ color: colors.dangerInk }}>Reportar foto del grupo</Text>
+              </Press>
+            )}
             <Press accessibilityRole="button" onPress={onLeave} className={row}>
               <Text className="text-[14.5px] font-semibold" style={{ color: colors.dangerInk }}>Salir del grupo</Text>
             </Press>

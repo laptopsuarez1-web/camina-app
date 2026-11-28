@@ -381,7 +381,7 @@ export default function GroupDetailScreen() {
     queryClient.invalidateQueries({ queryKey: ['groups'] });
   }
 
-  function askReason(kind: 'message' | 'photo' | 'user', targetUser: string, messageId: string | null) {
+  function askReason(kind: 'message' | 'photo' | 'user' | 'group_photo', targetUser: string, messageId: string | null) {
     setSheet({
       title: '¿Por qué lo reportas?',
       actions: REPORT_REASONS.map((r) => ({
@@ -1044,6 +1044,7 @@ export default function GroupDetailScreen() {
         onPickPhoto={pickGroupPhoto}
         onPickBackground={pickGroupBackground}
         onRename={renameGroup}
+        onReport={() => { setDrawerOpen(false); askReason('group_photo', data.group.created_by, data.group.id); }}
         onLeave={() => { setDrawerOpen(false); confirmExit(false); }}
         onDelete={() => { setDrawerOpen(false); confirmExit(true); }}
       />
