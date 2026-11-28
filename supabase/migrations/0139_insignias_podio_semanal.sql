@@ -3,7 +3,7 @@
 -- "Subiste al podio" (my_last_week_rank, 0072): solo quien tiene «aparecer en el ranking» encendido y sumó pasos; si hay empate,
 -- las dos personas comparten el puesto. Se ven en el perfil como las demás insignias (user_badges) y se pueden elegir para la
 -- fila del perfil (set_featured_badge acepta podio:1, podio:2 y podio:3). No da Puntos ni cambia nada más.
--- Cuándo: el lunes a las 8:00 de Bolivia se entregan las de la semana que cerró, y el martes a las 0:05 se confirman (el
+-- Cuándo: el lunes a las 0:05 de Bolivia se entregan (así ya están cuando sale el festejo del podio) las de la semana que cerró, y el martes a las 0:05 se confirman (el
 -- domingo todavía se puede sincronizar hasta el lunes a la noche; si eso cambió el podio, se corrige ahí).
 -- Idempotente: sí. Cómo se revierte: cron.unschedule de 'award-weekly-podium' y 'award-weekly-podium-final'; drop function
 --   award_weekly_podium(); drop table weekly_podium_badges; volver a correr user_badges de 0126 (con el parche de 0135) y
@@ -112,12 +112,12 @@ revoke execute on function set_featured_badge(text) from public, anon;
 grant execute on function set_featured_badge(text) to authenticated;
 
 -- ---------- 5) Cuándo corre (pg_cron va en hora UTC; Bolivia = UTC-4) ----------
--- Lunes 8:00 de Bolivia: se entregan. Martes 0:05 de Bolivia: se confirman con los pasos del domingo ya cerrados.
+-- Lunes 0:05 de Bolivia: se entregan. Martes 0:05 de Bolivia: se confirman con los pasos del domingo ya cerrados.
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.unschedule(jobid) from cron.job where jobname in ('award-weekly-podium', 'award-weekly-podium-final');
-    perform cron.schedule('award-weekly-podium', '0 12 * * 1', 'select public.award_weekly_podium()');
+    perform cron.schedule('award-weekly-podium', '5 4 * * 1', 'select public.award_weekly_podium()');
     perform cron.schedule('award-weekly-podium-final', '5 4 * * 2', 'select public.award_weekly_podium()');
   end if;
 end $$;
