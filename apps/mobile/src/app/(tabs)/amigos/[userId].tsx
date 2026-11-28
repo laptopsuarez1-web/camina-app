@@ -83,15 +83,17 @@ export default function FriendProfileScreen() {
   const menuActions: SheetAction[] = [
     ...(isFriend ? [{ label: 'Crear grupo juntos', onPress: () => router.push({ pathname: '/(tabs)/grupos/nuevo', params: { friend: userId } }) }] : []),
     ...(isFriend ? [{ label: 'Quitar amigo', danger: true, onPress: confirmRemove }] : []),
-    { label: 'Reportar', danger: true, onPress: () => setReasons(true) },
+    { label: 'Reportar', danger: true, onPress: () => { setReportKind('user'); setReasons(true); } },
+    ...(!isSelf && badges?.banner_url ? [{ label: 'Reportar portada', danger: true, onPress: () => { setReportKind('banner'); setReasons(true); } }] : []),
     { label: 'Bloquear', danger: true, onPress: confirmBlock },
   ];
+  const [reportKind, setReportKind] = useState<'user' | 'banner'>('user');
   const reasonActions: SheetAction[] = REPORT_REASONS.map((r) => ({
     label: r.label,
     danger: true,
     onPress: async () => {
       try {
-        await reportContent('user', userId!, null, r.key);
+        await reportContent(reportKind, userId!, null, r.key);
         Alert.alert('Gracias', 'Recibimos tu reporte. Lo revisamos y, si corresponde, actuamos.');
       } catch (e) {
         Alert.alert('No se pudo enviar', friendlyServerError(e, 'Intenta de nuevo.'));

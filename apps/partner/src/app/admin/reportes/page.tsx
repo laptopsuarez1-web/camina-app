@@ -6,7 +6,7 @@ import { AdminShell } from '@/components/AdminShell';
 
 interface Report {
   id: string;
-  kind: 'message' | 'photo' | 'user';
+  kind: 'message' | 'photo' | 'user' | 'group_photo' | 'banner';
   reason: string;
   snapshot: string | null;
   created_at: string;
@@ -17,7 +17,7 @@ interface Report {
   message_id: string | null;
 }
 
-const KIND: Record<Report['kind'], string> = { message: 'Mensaje', photo: 'Foto de perfil', user: 'Usuario' };
+const KIND: Record<Report['kind'], string> = { message: 'Mensaje', photo: 'Foto de perfil', user: 'Usuario', group_photo: 'Foto de grupo', banner: 'Portada de perfil' };
 
 export default function AdminReportesPage() {
   const [rows, setRows] = useState<Report[]>([]);
@@ -58,9 +58,9 @@ export default function AdminReportesPage() {
               De <strong>{r.target_name ?? 'usuario'}</strong> · reportó {r.reporter_name ?? 'alguien'}
             </p>
             {r.snapshot && r.kind === 'message' && <p className="bg-bg rounded-lg px-3 py-2 text-[13px] mb-2">&ldquo;{r.snapshot}&rdquo;</p>}
-            {r.snapshot && r.kind === 'photo' && (
+            {r.snapshot && r.kind !== 'message' && r.snapshot.startsWith('http') && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.snapshot} alt="foto reportada" className="w-24 h-24 rounded-xl object-cover mb-2" />
+              <img src={r.snapshot} alt="foto reportada" className="max-w-[260px] max-h-40 rounded-xl object-cover mb-2" />
             )}
             <div className="flex gap-2 flex-wrap">
               {r.kind !== 'user' && (
