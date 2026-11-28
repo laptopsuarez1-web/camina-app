@@ -4,8 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { celebrate } from '@/store/useCelebrationStore';
 import { useMyBadges, type LocalLevel } from '@/hooks/useBadges';
+import { boliviaToday } from '@/lib/bolivia';
 
-// Mira tus insignias de locales y, si alguna subió de nivel desde la última vez (o ganaste una nueva), muestra el festejo una vez.
+// Mira tus insignias de locales (y la del podio del mes) y, si alguna subió de nivel desde la última vez (o ganaste una nueva), muestra el festejo una vez.
 // Lo último visto se guarda en el teléfono por usuario. La primera vez solo se guarda, sin festejar lo que ya tenías.
 const RANK: Record<LocalLevel, number> = { visitante: 1, habitual: 2, fan: 3 };
 const MAX_PER_TIME = 2;
@@ -51,6 +52,22 @@ export function LevelUpWatcher() {
       }
     })();
     return () => { cancelled = true; };
+  }, [uid, data]);
+
+  // Podio del ranking del mes que acaba de cerrar: festejo una sola vez (solo el último mes, no los viejos).
+  useEffect(() => {
+    if (!uid || !data?.podium_month?.length) return;
+    const t = boliviaToday();
+    const prev = new Date(t.getFullYear(), t.getMonth() - 1, 1);
+    const month = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-01`;
+    const won = data.podium_month.find((m) => m.month === month);
+    if (!won) return;
+    const k = `camina_month_podium_v1:${uid}:${month}`;
+    AsyncStorage.getItem(k).then((seen) => {
+      if (seen) return;
+      AsyncStorage.setItem(k, '1').catch(() => {});
+      celebrate({ kind: 'month-podium', position: won.position, month });
+    }).catch(() => {});
   }, [uid, data]);
 
   return null;

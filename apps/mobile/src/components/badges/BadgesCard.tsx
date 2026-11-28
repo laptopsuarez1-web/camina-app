@@ -8,6 +8,7 @@ import { Glass } from '@/components/ui/Glass';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { LocalBadge } from './LocalBadge';
 import { PodiumBadge } from './PodiumBadge';
+import { MonthPodiumBadge } from './MonthPodiumBadge';
 import { rutaMonthShort } from '@/hooks/useRuta';
 import { profileBadges, type LocalBadgeT, type UserBadges } from '@/hooks/useBadges';
 
@@ -30,12 +31,16 @@ export function BadgesCard({ badges, own = true, userId }: { badges: UserBadges 
       </Press>
       {empty ? (
         <Text className="text-[13px] text-muted-light dark:text-muted-dark leading-5 mt-1">
-          Completa tu Ruta del mes, canjea en un local o sube al podio de la semana para ganar tu primera insignia.
+          Completa tu Ruta del mes, canjea en un local o sube al podio de la semana o del mes para ganar tu primera insignia.
         </Text>
       ) : (
-        // Todo en una sola fila: primero el podio semanal, después las rutas del mes y los locales (máximo 5, sin separador).
+        // Todo en una sola fila: primero el podio del mes y el semanal, después las rutas del mes y los locales (máximo 5, sin separador).
         <View className="flex-row justify-center items-center mt-3" style={{ gap: 14 }}>
-          {shownBadges.map((b) => b.kind === 'podio' ? (
+          {shownBadges.map((b) => b.kind === 'mes' ? (
+            <Press key={b.key} accessibilityRole="button" onPress={openAll} hitSlop={4}>
+              <MonthPodiumBadge position={b.podium.position} month={b.podium.month} size={48} />
+            </Press>
+          ) : b.kind === 'podio' ? (
             <Press key={b.key} accessibilityRole="button" onPress={() => own && router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } })} hitSlop={4}>
               <PodiumBadge position={b.podium.position} times={b.podium.times} size={48} />
             </Press>

@@ -14,6 +14,7 @@ import { ChallengeEndedScene, ChallengeJoinedScene } from '@/components/challeng
 import { BurstFx, ConfettiCannons } from '@/components/celebrations/Effects';
 import { RutaDoneScene, RutaStopDoneScene } from '@/components/ruta/RutaDoneScene';
 import { LevelUpScene } from '@/components/celebrations/LevelUpScene';
+import { MonthPodiumScene } from '@/components/celebrations/MonthPodiumScene';
 import { EventJoinedScene, FriendMadeScene, TicketBoughtScene } from '@/components/celebrations/MomentScenes';
 import { GroupCreatedScene, GroupGoalScene, GroupJoinedScene, GroupWeekScene, RankingResultScene, StreakScene, StreakWeekScene } from '@/components/celebrations/RingScenes';
 
@@ -282,6 +283,7 @@ export function CelebrationHost() {
       {current.kind === 'ruta-done' && <RutaDoneScene key={current.id} c={current} onDone={dismiss} />}
       {current.kind === 'ruta-stop' && <RutaStopDoneScene key={current.id} c={current} onDone={dismiss} />}
       {current.kind === 'level-up' && <LevelUpScene key={current.id} c={current} onDone={dismiss} />}
+      {current.kind === 'month-podium' && <MonthPodiumScene key={current.id} c={current} onDone={dismiss} />}
     </View>
   );
 }
