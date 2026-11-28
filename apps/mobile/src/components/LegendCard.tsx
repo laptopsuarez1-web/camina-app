@@ -86,7 +86,7 @@ export function WalkingLegendCard() {
   );
 }
 
-// Leyenda del mes en Canjes: la ve quien más canjeó este mes, sumando todos los locales. Migración 0137.
+// Leyenda del mes en Canjes: la ve quien más canjeó este mes, sumando todos los locales. Migración 0138.
 export function RedeemLegendCard({ className }: { className?: string }) {
   const { data } = useQuery({
     queryKey: ['redeem-legend'],

@@ -1,4 +1,4 @@
--- 0137: Leyenda del mes en Canjes, GENERAL: quien más canjeó en el mes sumando todos los locales
+-- 0138: Leyenda del mes en Canjes, GENERAL: quien más canjeó en el mes sumando todos los locales
 -- (canjes confirmados + visitas confirmadas de la Ruta del mes). Mes en curso, hora de Bolivia.
 -- Cada quien solo recibe su propio dato: is_me = true solo para el primero. Idempotente. Se revierte con: drop function public.redeem_legend();
 create or replace function public.redeem_legend()
