@@ -1,4 +1,4 @@
--- 0137: Insignias del podio del ranking global semanal (1.º oro, 2.º plata, 3.º bronce).
+-- 0139: Insignias del podio del ranking global semanal (1.º oro, 2.º plata, 3.º bronce).
 -- Se entregan al cerrar la semana (lunes a domingo, hora de Bolivia), con las mismas reglas del ranking global y de la escena
 -- "Subiste al podio" (my_last_week_rank, 0072): solo quien tiene «aparecer en el ranking» encendido y sumó pasos; si hay empate,
 -- las dos personas comparten el puesto. Se ven en el perfil como las demás insignias (user_badges) y se pueden elegir para la

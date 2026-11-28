@@ -38,7 +38,7 @@ export default function InsigniasScreen() {
   const { data: ruta } = useRuta();
   const current = own && ruta?.joined && !routes.some((r) => r.month === ruta.month) ? ruta : null;
   const locals = data?.locals ?? [];
-  // Podio del ranking semanal (0137). Sin la migración, la sección no aparece.
+  // Podio del ranking semanal (0139). Sin la migración, la sección no aparece.
   const podium = data?.podium;
   const [sheet, setSheet] = useState<LocalBadgeT | null>(null);
 

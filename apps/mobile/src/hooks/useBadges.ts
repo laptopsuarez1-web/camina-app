@@ -12,8 +12,8 @@ export type UserBadges = {
   banner_url: string | null;
   routes: { month: string; completed_at: string }[];
   locals: LocalBadgeT[];
-  // Podio del ranking global semanal (0137): una por puesto ganado, con cuántas veces y el lunes de la última semana.
-  // Falta (undefined) mientras el servidor no tenga la 0137.
+  // Podio del ranking global semanal (0139): una por puesto ganado, con cuántas veces y el lunes de la última semana.
+  // Falta (undefined) mientras el servidor no tenga la 0139.
   podium?: PodiumBadgeT[];
 };
 export type PodiumPos = 1 | 2 | 3;
