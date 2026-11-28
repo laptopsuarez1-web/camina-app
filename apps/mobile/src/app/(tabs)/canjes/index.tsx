@@ -46,7 +46,7 @@ import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
 import { REDEMPTION_CODE_TTL_MINUTES, ONLINE_CODE_TTL_DAYS, BUSINESS_REDEMPTION_COOLDOWN_DAYS, DAILY_POINTS_CAP, DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
 import { Glass } from '@/components/ui/Glass';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
-import { LegendCard } from '@/components/LegendCard';
+import { RedeemLegendCard } from '@/components/LegendCard';
 import { VerifyEmailCard } from '@/components/VerifyEmailCard';
 import { useEmailVerified } from '@/hooks/useEmailVerified';
 import { SkeletonGroup, SkeletonBusinessCard } from '@/components/ui/Skeleton';
@@ -989,6 +989,7 @@ export default function CanjesScreen() {
             </Press>
           </View>
           <Text className="text-muted-light dark:text-muted-dark mb-4" style={typo.body}>{balanceText} {plural(balance ?? 0, 'Punto disponible', 'Puntos disponibles')}</Text>
+          <RedeemLegendCard className="mb-3.5" />
 
           {!profile?.zone && showZonePrompt && (
             <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl p-4 mb-3.5">
@@ -1690,7 +1691,6 @@ export default function CanjesScreen() {
                   <Text className="text-[14px] leading-5 text-muted-light dark:text-muted-dark mt-3">{profileGroup.business.description}</Text>
                 ) : null}
 
-                <LegendCard businessId={profileGroup.business.id} />
 
                 <View className="flex-row flex-wrap mt-4" style={{ gap: 8 }}>
                   {profileGroup.business.address ? (
