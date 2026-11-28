@@ -85,3 +85,26 @@ export function WalkingLegendCard() {
     />
   );
 }
+
+// Leyenda del mes en Canjes: la ve quien más canjeó este mes, sumando todos los locales. Migración 0137.
+export function RedeemLegendCard({ className }: { className?: string }) {
+  const { data } = useQuery({
+    queryKey: ['redeem-legend'],
+    staleTime: 60_000,
+    queryFn: async (): Promise<{ month: string; redeems: number; is_me: boolean } | null> => {
+      const { data, error } = await supabase.rpc('redeem_legend' as never);
+      if (error || !data) return null;
+      return data as unknown as { month: string; redeems: number; is_me: boolean };
+    },
+  });
+  if (!data || !data.is_me || data.redeems <= 0) return null;
+  const mes = MESES[Number(data.month.slice(5, 7)) - 1] ?? '';
+  return (
+    <LegendBox
+      className={className}
+      title={`Leyenda de ${mes}`}
+      line={`¡Eres tú! · ${data.redeems} ${plural(data.redeems, 'canje', 'canjes')}`}
+      sub="Eres quien más canjeó este mes."
+    />
+  );
+}
