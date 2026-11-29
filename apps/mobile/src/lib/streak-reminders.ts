@@ -1,12 +1,11 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { planStreakReminders } from '@/lib/streak-reminder-plan';
-import { planEncouragement } from '@/lib/encouragement-plan';
-import { DAILY_POINTS_CAP, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
+import { planDailyNotices } from '@/lib/daily-notices-plan';
+import { recordOpenAndGetHour } from '@/lib/usual-hour';
 
-const ID_PREFIXES = ['camina-racha-', 'camina-aliento-'];
+const ID_PREFIXES = ['camina-racha-', 'camina-aliento-', 'camina-aviso-'];
 
-// Avisos locales (los programa el propio teléfono, no hace falta servidor ni llaves APNs/FCM): uno de día y uno de noche,
+// Avisos locales (los programa el propio teléfono, no hace falta servidor ni llaves APNs/FCM): UNO por día, a la hora en que la persona suele entrar,
 // para hoy (solo si todavía no cumplió la meta) y los próximos días. Cada vez que cambian los pasos se
 // reemplazan por completo, así nunca se acumulan ni avisan de una meta que ya está cumplida. No pide permiso: solo se
 // programa si ya está concedido (se pide desde Perfil o al abrir la app).
@@ -29,17 +28,8 @@ async function run(o: Snapshot): Promise<void> {
     }
     if (perm.status !== 'granted') return;
     const now = new Date();
-    const plan = [
-      ...(o.racha === false ? [] : planStreakReminders(now, { streak: o.streak, metToday: o.stepsToday >= o.goal })),
-      ...(o.aliento === false
-        ? []
-        : planEncouragement(now, {
-            stepsToday: o.stepsToday,
-            goal: o.goal,
-            pointsToday: Math.min(Math.floor(o.stepsToday / POINTS_PER_STEP_UNIT), DAILY_POINTS_CAP),
-            pointsCap: DAILY_POINTS_CAP,
-          })),
-    ];
+    const hour = await recordOpenAndGetHour(now);
+    const plan = planDailyNotices(now, { streak: o.streak, stepsToday: o.stepsToday, goal: o.goal, hour, racha: o.racha, aliento: o.aliento });
     for (const r of plan) {
       await Notifications.scheduleNotificationAsync({
         identifier: r.id,

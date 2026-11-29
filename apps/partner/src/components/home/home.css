@@ -3769,6 +3769,11 @@ html:not(.hm-js) .hm-pagewalk {
 .hm-logoscene[data-vivo][data-logo='morado'] .hm-logoscene-marca {
   display: block;
 }
+.hm-logoscene-marca.is-liso {
+  border-radius: 0;
+  background-image: none;
+  will-change: auto;
+}
 
 /* Cómo funciona en el celular: teléfono más grande y el dato de cada paso, para que no quede espacio vacío abajo. */
 @media (max-width: 999px) {

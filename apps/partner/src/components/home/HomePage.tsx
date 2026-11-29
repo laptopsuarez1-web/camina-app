@@ -225,7 +225,7 @@ function Ruta() {
           </div>
           <div className="hm-ruta-phone" data-reveal>
             <Phone className="hm-phone-video">
-              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta de noviembre con sus 3 locales, el camino a pie y la ficha de Fripap's" />
+              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta del mes con sus 3 locales y el camino a pie" />
             </Phone>
             <p className="hm-note">Grabación de la app real.</p>
           </div>
