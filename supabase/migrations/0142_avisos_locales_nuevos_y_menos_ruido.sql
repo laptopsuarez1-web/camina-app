@@ -1,4 +1,4 @@
--- 0141: avisos "se sumó a Camina" para todos los locales nuevos (máx. 2 por semana) + interruptor "Locales y novedades".
+-- 0142: avisos "se sumó a Camina" para todos los locales nuevos (máx. 2 por semana) + interruptor "Locales y novedades".
 -- No escribe nada por sí sola: crea la columna, la función y un cron diario (13:00 de Bolivia = 17:00 UTC). Se revierte con cron.unschedule('queue-new-locals').
 alter table profiles add column if not exists push_novedades boolean not null default true;
 
