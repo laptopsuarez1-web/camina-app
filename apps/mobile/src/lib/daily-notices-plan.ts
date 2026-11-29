@@ -1,9 +1,9 @@
-// Aviso diario del teléfono: UNO por día, a la hora en que la persona suele entrar (entre 10:00 y 20:00).
-// Reemplaza los tres avisos de antes (racha de día, racha de noche y aliento 18:30) para no cansar.
+// Avisos del teléfono, máximo 2 por día: racha (20:00) y "entra a caminar" (a la hora en que la persona suele entrar, entre 10:00 y 18:00).
+// Reemplaza los tres avisos de antes (racha de día, racha de noche y aliento 18:30) para no cansar. Con los avisos de locales del servidor nunca pasan de 2 al día.
 // Sin dependencias de la app para poder probarlo solo. Los textos rotan según el día, así no se repiten dos días seguidos.
-export const DEFAULT_HOUR = 19;
+export const DEFAULT_HOUR = 18;
 export const MIN_HOUR = 10;
-export const MAX_HOUR = 20;
+export const MAX_HOUR = 18;
 // Se programan solo los próximos días: si la persona no vuelve a abrir la app, los avisos se acaban solos.
 export const DAYS_AHEAD = 4;
 
@@ -50,24 +50,22 @@ const RACHA = (n: number, x: number | null): Copy[] => [
   { title: 'Racha en peligro 🔥', body: 'Sal a caminar antes de que acabe el día.' },
 ];
 
-// ¿Corresponde hablar de la racha ese día? Si no, se usa un texto personal.
-export function pickCopy(
-  day: Date,
-  o: { streak: number; remaining: number | null; racha: boolean; aliento: boolean },
-): Copy | null {
-  const n = dayNumber(day);
-  // Racha viva: se alterna un día racha y otro personal (con aliento activo), para no repetirse.
-  const useRacha = o.racha && o.streak >= 2 && (!o.aliento || n % 2 === 0);
-  if (useRacha) {
-    const pool = RACHA(o.streak, o.remaining);
-    return pool[n % pool.length];
-  }
-  if (!o.aliento) return null;
-  const pool = o.remaining != null && o.remaining > 0 ? [...FALTAN(o.remaining), ...ANIMO] : ANIMO;
-  return pool[n % pool.length];
+// Dos avisos al día como máximo: uno de racha (20:00) y otro de "entra a caminar" (a la hora usual).
+// El segundo solo sale martes, jueves y sábado; los demás días (lunes, miércoles, viernes y domingo) ese lugar es de los avisos de locales del servidor.
+export const ENTRA_DAYS = [2, 4, 6]; // getDay(): 2 = martes, 4 = jueves, 6 = sábado
+export const RACHA_HOUR = 20;
+
+export function rachaCopy(day: Date, streak: number, remaining: number | null): Copy {
+  const pool = RACHA(streak, remaining);
+  return pool[dayNumber(day) % pool.length];
 }
 
-// Hora más usual de abrir la app (mediana de las últimas aperturas), entre 10 y 20. Con pocos datos, 19:00.
+export function entraCopy(day: Date, remaining: number | null): Copy {
+  const pool = remaining != null && remaining > 0 ? [...FALTAN(remaining), ...ANIMO] : ANIMO;
+  return pool[dayNumber(day) % pool.length];
+}
+
+// Hora más usual de abrir la app (mediana de las últimas aperturas), entre 10 y 18. Con pocos datos, 18:00.
 export function usualHour(hours: number[]): number {
   if (hours.length < 3) return DEFAULT_HOUR;
   const s = [...hours].sort((a, b) => a - b);
@@ -85,12 +83,17 @@ export function planDailyNotices(
   const metToday = o.stepsToday >= o.goal;
   for (let i = 0; i <= DAYS_AHEAD; i++) {
     const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), o.hour, 0, 0);
-    if (date.getTime() <= now.getTime() + 60_000) continue;
     if (i === 0 && metToday) continue;
-    const copy = pickCopy(base, { streak: o.streak, remaining: i === 0 ? o.goal - o.stepsToday : null, racha, aliento });
-    if (!copy) continue;
-    out.push({ id: `camina-aviso-${dayKey(base)}`, date, ...copy });
+    const remaining = i === 0 ? o.goal - o.stepsToday : null;
+    const key = dayKey(base);
+    if (aliento && ENTRA_DAYS.includes(base.getDay())) {
+      const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), o.hour, 0, 0);
+      if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-entra`, date, ...entraCopy(base, remaining) });
+    }
+    if (racha && o.streak >= 2) {
+      const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), RACHA_HOUR, 0, 0);
+      if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-racha`, date, ...rachaCopy(base, o.streak, remaining) });
+    }
   }
   return out;
 }

@@ -1,4 +1,4 @@
--- 0142: avisos "se sumó a Camina" para todos los locales nuevos (máx. 2 por semana) + interruptor "Locales y novedades".
+-- 0142: avisos "se sumó a Camina" solo para locales del plan Paso Adelante, Bs 299 (máx. 2 por semana) + interruptor "Locales y novedades".
 -- No escribe nada por sí sola: crea la columna, la función y un cron diario (13:00 de Bolivia = 17:00 UTC). Se revierte con cron.unschedule('queue-new-locals').
 alter table profiles add column if not exists push_novedades boolean not null default true;
 
@@ -19,6 +19,7 @@ begin
   for v_b in
     select b.id, b.name from businesses b
     where coalesce(b.approved, false)
+      and b.plan = 'paso_adelante'
       and b.created_at > now() - interval '14 days'
       and exists (select 1 from benefits be where be.business_id = b.id and be.active)
       and not exists (select 1 from notifications_outbox o where o.data->>'type' = 'new_local' and o.data->>'business_id' = b.id::text)
