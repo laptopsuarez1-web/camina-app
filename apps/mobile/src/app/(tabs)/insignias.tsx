@@ -77,63 +77,46 @@ export default function InsigniasScreen() {
         </Text>
       )}
 
-      {podium && (own || podium.length > 0) ? (
+      {/* Las secciones del ranking solo aparecen cuando ya ganó al menos una insignia de ese tipo. */}
+      {podium && podium.length > 0 ? (
         <>
           <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Ranking semanal</Text>
-          {podium.length === 0 ? (
-            <Glass className="rounded-3xl p-4 mb-5 items-center">
-              <View className="flex-row" style={{ gap: 14 }}>
-                {([1, 2, 3] as const).map((p) => <PodiumBadge key={p} position={p} size={52} locked />)}
-              </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia semanal. Se entregan al cerrar la semana.</Text>
-            </Glass>
-          ) : (
-            <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-              {podium.map((p) => {
-                const key = `podio:${p.position}`;
-                const pos = chosen.indexOf(key) + 1;
-                return (
-                  <Press key={key} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
-                    onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                    <PodiumBadge position={p.position} times={p.times} size={72} />
-                    <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
-                    <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
-                    {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
-                    {pos > 0 && <OnProfile pos={pos} own={own} />}
-                  </Press>
-                );
-              })}
-            </View>
-          )}
+          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
+            {podium.map((p) => {
+              const key = `podio:${p.position}`;
+              const pos = chosen.indexOf(key) + 1;
+              return (
+                <Press key={key} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
+                  onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
+                  <PodiumBadge position={p.position} times={p.times} size={72} />
+                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
+                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
+                  {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
+                  {pos > 0 && <OnProfile pos={pos} own={own} />}
+                </Press>
+              );
+            })}
+          </View>
         </>
       ) : null}
 
-      {podiumMonth && (own || podiumMonth.length > 0) ? (
+      {podiumMonth && podiumMonth.length > 0 ? (
         <>
           <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Ranking del mes</Text>
-          {podiumMonth.length === 0 ? (
-            <Glass className="rounded-3xl p-4 mb-5 items-center">
-              <View className="flex-row" style={{ gap: 14 }}>
-                {([1, 2, 3] as const).map((p) => <MonthPodiumBadge key={p} position={p} size={52} locked />)}
-              </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en el mes y gana tu insignia mensual. Se entregan al cerrar el mes.</Text>
-            </Glass>
-          ) : (
-            <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-              {podiumMonth.map((p) => {
-                const key = `mes:${p.month}`;
-                const pos = chosen.indexOf(key) + 1;
-                return (
-                  <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                    <MonthPodiumBadge position={p.position} month={p.month} size={72} />
-                    <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
-                    <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
-                    {pos > 0 && <OnProfile pos={pos} own={own} />}
-                  </Press>
-                );
-              })}
-            </View>
-          )}
+          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
+            {podiumMonth.map((p) => {
+              const key = `mes:${p.month}`;
+              const pos = chosen.indexOf(key) + 1;
+              return (
+                <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
+                  <MonthPodiumBadge position={p.position} month={p.month} size={72} />
+                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
+                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
+                  {pos > 0 && <OnProfile pos={pos} own={own} />}
+                </Press>
+              );
+            })}
+          </View>
         </>
       ) : null}
 
