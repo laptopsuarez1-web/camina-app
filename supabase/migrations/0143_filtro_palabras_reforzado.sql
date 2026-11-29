@@ -14,6 +14,9 @@ create or replace function _malas_palabras_lista() returns text[] as $f$
     'mrd','ctm','ptm','hijueputa','gilipollas','conchudo','conchuda','huevon','weon','webon','careverga','gonorrea','malparido','malparida',
     'maldito','maldita','malditos','alcahuete','alcahueta','zorra','zorras','culo','culos','mamon','mamona','pajero','pajera',
     'asqueroso','asquerosa','basuras','muerete','suicidate','castrillo','castrillos','tito','titos',
+    -- más groserías graves de Bolivia y Latinoamérica
+    'pichula','pichulas','pichulo','mongolico','mongolica','mongolo','subnormal','retardado','retardada','sudaca','negrata','nigga','nigger',
+    'mamaverga','verguero','vergazo','pajeros','guevon','guebon','conchesumare','conchasumadre','conchetumare','hijoeperra',
     -- sexo
     'sexo','sex','sexy','sexual','sexuales','porno','xxx','follar','coger','cojer','cogerte','cogerla','cogerlo','cogete','cogeme',
     'chupala','chupalo','chupame','chupamela','masturbar','masturbarse','masturbacion','dedear','dedeame','dedearte',
@@ -25,7 +28,7 @@ $f$ language sql stable;
 create or replace function _malas_frases_regex() returns text as $f$
   select '(hijodeputa|hijueputa|hijaeputa|putamadre|conchatumadre|conchetumadre|malparid|chupamela|chupapija|mamaguev|comemierd|carechimba|castrill?o|'
       || 'tevoyamatar|voyamatarte|tematare|tematar|tematoa|tevoyamatar|tevoyapegar|tevoyaviolar|teviolar|ojalatemueras|ojalatemueran|'
-      || 'lamemelasbolas|lamelasbolas|lamebolas|lamemelospies|chupamelasbolas|mierda|sexoanal|sexooral|quierescoger|vamosacoger|hijodeperra)';
+      || 'lamemelasbolas|lamelasbolas|lamebolas|lamemelospies|chupamelasbolas|mierda|sexoanal|sexooral|quierescoger|vamosacoger|hijodeperra|chingatumadre|tevoyaquebrar|tevoyaacabar|tevoyadisparar|tedisparo|tevoyaculiar|partirlacara|quebrarlacara|conchesumare|conchasumadre|hijoeperra)';
 $f$ language sql immutable;
 
 -- Palabras tal como se escribe ("Pu.to", "p-u-t-a", "p u t a"): sin signos dentro de cada palabra y juntando las letras sueltas.
