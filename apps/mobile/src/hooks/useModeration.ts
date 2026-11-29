@@ -46,7 +46,7 @@ export function useBlocks() {
   return { list: query.data ?? [], ids, block, unblock };
 }
 
-export async function reportContent(kind: 'message' | 'photo' | 'user', targetUser: string | null, messageId: string | null, reason: string) {
+export async function reportContent(kind: 'message' | 'photo' | 'user' | 'group_photo' | 'banner', targetUser: string | null, messageId: string | null, reason: string) {
   const { error } = await supabase.rpc('report_content', {
     p_kind: kind,
     p_target_user: targetUser,

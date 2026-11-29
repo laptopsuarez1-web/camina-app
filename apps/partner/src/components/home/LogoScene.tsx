@@ -42,6 +42,10 @@ export default function LogoScene({ logo = 'morado' }: { logo?: 'morado' | 'tran
       const cy = vh * (0.42 + 0.08 * Math.min(1, k / 0.35));
       const h = base * Math.pow(120, e);
       const w = (h * MASCARA.w) / MASCARA.h;
+      // Desde que el hueco de la huella (unos 85 px a cada lado del centro en la máscara original) ya tapa toda la
+      // pantalla, el resto del crecimiento no se ve: se quita la máscara y el círculo. Antes seguían creciendo hasta
+      // 36.000 px y el navegador repintaba cuadros gigantes en cada paso, por eso se trababa.
+      const cubre = (h / MASCARA.h) * 85 >= Math.max(vw, vh) / 2;
       const t = Math.min(1, k / 0.35);
       const fx = 0.5 + (MASCARA.fx - 0.5) * t;
       const fy = 0.5 + (MASCARA.fy - 0.5) * t;
@@ -52,11 +56,27 @@ export default function LogoScene({ logo = 'morado' }: { logo?: 'morado' | 'tran
         const L = LOGO.lado * esc;
         const left = vw / 2 - fx * w - LOGO.x * esc;
         const top = cy - fy * h - LOGO.y * esc;
-        m.style.width = m.style.height = `${L.toFixed(1)}px`;
-        m.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+        // Cuando el círculo ya tapa toda la pantalla, se cambia por un fondo liso del mismo color: un elemento de
+        // miles de píxeles obligaba al navegador a repintar enormes cuadros en cada paso y la página se trababa.
+        const mx = left + L / 2;
+        const my = top + L / 2;
+        const lejos = Math.hypot(Math.max(mx, vw - mx), Math.max(my, vh - my));
+        const liso = L / 2 > lejos;
+        m.classList.toggle('is-liso', liso);
+        m.style.visibility = cubre ? 'hidden' : '';
+        if (cubre) {
+          // nada que dibujar: el video ya se ve entero
+        } else if (liso) {
+          m.style.width = '100%';
+          m.style.height = '100%';
+          m.style.transform = 'none';
+        } else {
+          m.style.width = m.style.height = `${L.toFixed(1)}px`;
+          m.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+        }
         m.style.opacity = String(Math.max(0, 1 - Math.max(0, k - 0.55) / 0.3));
       }
-      if (k >= 1) {
+      if (cubre || k >= 1) {
         v.style.maskImage = v.style.webkitMaskImage = 'none';
       } else {
         v.style.maskImage = v.style.webkitMaskImage = 'url(/web/huellas-mascara.png)';

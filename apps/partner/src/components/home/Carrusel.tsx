@@ -7,21 +7,16 @@ import { Coin } from './ui';
 
 // Carrusel de premios en 3D: la tarjeta del centro queda de frente y las de los costados giran hacia atrás.
 // Se desliza con el dedo, con la rueda o con las flechas del teclado. Datos reales de la app (locales.ts / data.ts).
-// Pocos y destacados: un premio por comercio con foto de portada.
-const DESTACADOS: [string, string][] = [
-  ['bloom', 'Retirado de gel / acrílico'],
-  ['elite', 'Día de entrenamiento'],
-  ['fripaps', 'Panchito'],
-  ['luzdevida', 'Sesión de fisioterapia'],
-  ['coco', 'Lavado de cabello'],
-  ['viviana', 'Lavado y planchado'],
-  ['cancheritos', 'Clase'],
-];
-const PREMIOS = DESTACADOS.flatMap(([id, nombre]) => {
-  const local = LOCALES.find((l) => l.id === id);
-  const p = local?.premios.find((x) => x.nombre === nombre);
-  return local && p ? [{ ...p, local }] : [];
-});
+// Todos los premios de todos los comercios (salen de data.ts, que se mantiene al día con la base).
+// Intercalados: primero 1 de cada local (alternando), después los premios extra de los locales que tienen más.
+const PREMIOS = (() => {
+  const salida: Array<(typeof LOCALES)[number]['premios'][number] & { local: (typeof LOCALES)[number] }> = [];
+  const max = Math.max(0, ...LOCALES.map((l) => l.premios.length));
+  for (let i = 0; i < max; i++) {
+    for (const local of LOCALES) if (local.premios[i]) salida.push({ ...local.premios[i], local });
+  }
+  return salida;
+})();
 
 export default function Carrusel() {
   const track = useRef<HTMLUListElement>(null);
