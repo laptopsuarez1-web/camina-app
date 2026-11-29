@@ -49,7 +49,7 @@ export default function RouteMap() {
 
   return (
     <div className="hm-routemap" ref={box} data-done="">
-      <Image src="/web/app/hero-mapa.webp" alt="Mapa de la Ruta del mes en la app, con Coco Barber, Fripap's y Viviana" width={1180} height={860} sizes="(max-width: 1000px) 94vw, 720px" />
+      <Image src="/web/app/hero-mapa.webp" alt="Mapa de la Ruta del mes en la app, con ChaCha, Mush y La Salteñería" width={1180} height={860} sizes="(max-width: 1000px) 94vw, 720px" />
       <svg viewBox="0 0 1180 860" aria-hidden="true">
         <defs>
           <mask id="hm-ruta-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1180" height="860">
