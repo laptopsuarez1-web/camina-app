@@ -77,66 +77,6 @@ export default function InsigniasScreen() {
         </Text>
       )}
 
-      {podium && (own || podium.length > 0) ? (
-        <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Ranking semanal</Text>
-          {podium.length === 0 ? (
-            <Glass className="rounded-3xl p-4 mb-5 items-center">
-              <View className="flex-row" style={{ gap: 14 }}>
-                {([1, 2, 3] as const).map((p) => <PodiumBadge key={p} position={p} size={52} locked />)}
-              </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia semanal. Se entregan al cerrar la semana.</Text>
-            </Glass>
-          ) : (
-            <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-              {podium.map((p) => {
-                const key = `podio:${p.position}`;
-                const pos = chosen.indexOf(key) + 1;
-                return (
-                  <Press key={key} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
-                    onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                    <PodiumBadge position={p.position} times={p.times} size={72} />
-                    <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
-                    <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
-                    {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
-                    {pos > 0 && <OnProfile pos={pos} own={own} />}
-                  </Press>
-                );
-              })}
-            </View>
-          )}
-        </>
-      ) : null}
-
-      {podiumMonth && (own || podiumMonth.length > 0) ? (
-        <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Ranking del mes</Text>
-          {podiumMonth.length === 0 ? (
-            <Glass className="rounded-3xl p-4 mb-5 items-center">
-              <View className="flex-row" style={{ gap: 14 }}>
-                {([1, 2, 3] as const).map((p) => <MonthPodiumBadge key={p} position={p} size={52} locked />)}
-              </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en el mes y gana tu insignia mensual. Se entregan al cerrar el mes.</Text>
-            </Glass>
-          ) : (
-            <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-              {podiumMonth.map((p) => {
-                const key = `mes:${p.month}`;
-                const pos = chosen.indexOf(key) + 1;
-                return (
-                  <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                    <MonthPodiumBadge position={p.position} month={p.month} size={72} />
-                    <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
-                    <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
-                    {pos > 0 && <OnProfile pos={pos} own={own} />}
-                  </Press>
-                );
-              })}
-            </View>
-          )}
-        </>
-      ) : null}
-
       <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Rutas del mes</Text>
       {current ? (
         <Press accessibilityRole="button" accessibilityLabel={`Tu Ruta de ${rutaMonthName(current.month)}: ver tu álbum`} onPress={() => router.push({ pathname: '/(tabs)/ruta-mes', params: { m: current.month } })}>
@@ -215,6 +155,54 @@ export default function InsigniasScreen() {
           {LEVELS.map((l) => `${l.label}: ${l.from === 1 ? 'primer canje' : `${l.from} puntos de nivel`}`.replace(/ /g, '\u00A0')).join(' · ')}
         </Text>
       </Glass>
+      {/* Ranking, al final y aparte: cada sección solo aparece cuando ya ganó al menos una insignia de ese tipo. Sin ninguna, en tu perfil queda solo el título con un aviso. */}
+      {own && data && !podium?.length && !podiumMonth?.length ? (
+        <>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-2 mt-7">Ranking</Text>
+          <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mb-5">Aquí aparecerán tus insignias del ranking.</Text>
+        </>
+      ) : null}
+      {podium && podium.length > 0 ? (
+        <>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-7">Ranking semanal</Text>
+          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
+            {podium.map((p) => {
+              const key = `podio:${p.position}`;
+              const pos = chosen.indexOf(key) + 1;
+              return (
+                <Press key={key} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
+                  onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
+                  <PodiumBadge position={p.position} times={p.times} size={72} />
+                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
+                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
+                  {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
+                  {pos > 0 && <OnProfile pos={pos} own={own} />}
+                </Press>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+
+      {podiumMonth && podiumMonth.length > 0 ? (
+        <>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-2">Ranking del mes</Text>
+          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
+            {podiumMonth.map((p) => {
+              const key = `mes:${p.month}`;
+              const pos = chosen.indexOf(key) + 1;
+              return (
+                <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
+                  <MonthPodiumBadge position={p.position} month={p.month} size={72} />
+                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
+                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
+                  {pos > 0 && <OnProfile pos={pos} own={own} />}
+                </Press>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}
     </ScrollView>
   );
