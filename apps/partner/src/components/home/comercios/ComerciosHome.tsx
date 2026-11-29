@@ -6,10 +6,8 @@ import Shell from '../Shell';
 import Nav from '../Nav';
 import Footer from '../Footer';
 import Steps from '../Steps';
-import RouteMap from '../RouteMap';
-import Video from '../Video';
-import { Phone, Title } from '../ui';
-import { CAP, CONTACTO, RUTAS, VID_RUTA } from '../data';
+import { Title } from '../ui';
+import { CAP, CONTACTO, RUTAS } from '../data';
 import PanelLive from './PanelLive';
 import MapaLocal from './MapaLocal';
 import { PLANS, LANZAMIENTO, CUPO_FUNDADOR_ABIERTO, WHATSAPP_NUMBER } from '@/lib/plans';
@@ -243,7 +241,6 @@ function Ruta() {
         </header>
         <div className="hm-ruta">
           <div className="hm-ruta-main" data-reveal>
-            <RouteMap />
             <ol className="hm-ruta-pasos hm-seq" data-seq>
               {[
                 ['Te toca en su Ruta', 'La persona ve tu local en su mapa del mes, con el camino a pie.'],
@@ -259,12 +256,6 @@ function Ruta() {
                 </li>
               ))}
             </ol>
-          </div>
-          <div className="hm-ruta-phone" data-reveal>
-            <Phone className="hm-phone-video">
-              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta de noviembre con sus 3 locales y el camino a pie" />
-            </Phone>
-            <p className="hm-note">Grabación de la app real.</p>
           </div>
         </div>
       </div>
