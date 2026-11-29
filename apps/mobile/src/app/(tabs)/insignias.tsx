@@ -15,6 +15,7 @@ import { RutaRing } from '@/components/ruta/RutaRing';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { LocalBadge } from '@/components/badges/LocalBadge';
 import { PodiumBadge } from '@/components/badges/PodiumBadge';
+import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, LEVELS, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
 import { rutaDone, rutaMonthName, rutaMonthShort, useRuta } from '@/hooks/useRuta';
@@ -38,8 +39,9 @@ export default function InsigniasScreen() {
   const { data: ruta } = useRuta();
   const current = own && ruta?.joined && !routes.some((r) => r.month === ruta.month) ? ruta : null;
   const locals = data?.locals ?? [];
-  // Podio del ranking semanal (0139). Sin la migración, la sección no aparece.
+  // Podio del ranking semanal (0139) y del mes (0141). Sin la migración, la sección no aparece.
   const podium = data?.podium;
+  const podiumMonth = data?.podium_month;
   const [sheet, setSheet] = useState<LocalBadgeT | null>(null);
 
   // Elegidas para el perfil, en orden (hasta 5). Mantener presionada pone o saca una.
@@ -83,7 +85,7 @@ export default function InsigniasScreen() {
               <View className="flex-row" style={{ gap: 14 }}>
                 {([1, 2, 3] as const).map((p) => <PodiumBadge key={p} position={p} size={52} locked />)}
               </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia de oro, plata o bronce. Se entregan al cerrar la semana.</Text>
+              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia semanal. Se entregan al cerrar la semana.</Text>
             </Glass>
           ) : (
             <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
@@ -97,6 +99,35 @@ export default function InsigniasScreen() {
                     <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
                     <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
                     {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
+                    {pos > 0 && <OnProfile pos={pos} own={own} />}
+                  </Press>
+                );
+              })}
+            </View>
+          )}
+        </>
+      ) : null}
+
+      {podiumMonth && (own || podiumMonth.length > 0) ? (
+        <>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Ranking del mes</Text>
+          {podiumMonth.length === 0 ? (
+            <Glass className="rounded-3xl p-4 mb-5 items-center">
+              <View className="flex-row" style={{ gap: 14 }}>
+                {([1, 2, 3] as const).map((p) => <MonthPodiumBadge key={p} position={p} size={52} locked />)}
+              </View>
+              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en el mes y gana tu insignia mensual. Se entregan al cerrar el mes.</Text>
+            </Glass>
+          ) : (
+            <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
+              {podiumMonth.map((p) => {
+                const key = `mes:${p.month}`;
+                const pos = chosen.indexOf(key) + 1;
+                return (
+                  <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
+                    <MonthPodiumBadge position={p.position} month={p.month} size={72} />
+                    <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
+                    <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
                     {pos > 0 && <OnProfile pos={pos} own={own} />}
                   </Press>
                 );

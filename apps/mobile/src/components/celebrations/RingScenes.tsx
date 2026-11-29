@@ -14,7 +14,6 @@ import { type CinePerson, type Timeline, Avatar, display, LinkButton, MainButton
 import { CaminaRing, Enter, useRingTheme, useTween } from '@/components/celebrations/Ring';
 import { AvatarImage } from '@/components/ui/AvatarImage';
 import { PodiumBadge, PODIUM_LOOK } from '@/components/badges/PodiumBadge';
-import { podiumLabel } from '@/hooks/useBadges';
 import type {
   GroupCreatedCinematic, GroupGoalCinematic, GroupJoinedCinematic, GroupWeekCinematic, RankingResultCinematic, StreakCinematic, StreakWeekCinematic,
 } from '@/components/celebrations/MomentScenes';
@@ -223,10 +222,10 @@ export function RankingResultScene({ c, onDone }: { c: RankingResultCinematic; o
   const rows: Row[] = [...podium.map((q, i) => ({ rank: i + 1, person: q, steps: q.steps, me: q.id === c.me.id })), { rank: c.position, person: c.me, steps: c.steps, me: true }];
   // Lo de abajo entra apenas termina el podio (o mientras se dibuja el anillo): sin esperas.
   const textAt = showPodium ? PODIUM_DONE - 200 : RING_AT + 300;
-  // 1.º, 2.º o 3.º: ganó la insignia de oro, plata o bronce (se entrega al cerrar la semana).
+  // 1.º, 2.º o 3.º: ganó la insignia semanal de ese puesto (se entrega al cerrar la semana).
   const medal = c.position <= 3 ? (c.position as 1 | 2 | 3) : null;
   return (
-    <Stage tl={tl} night announce={`${tier.title}. Puesto ${c.position} del ranking semanal global, ${c.weekLabel}, con ${c.steps} pasos.${medal ? ` Ganaste la insignia ${podiumLabel(medal)}.` : ''}`}
+    <Stage tl={tl} night announce={`${tier.title}. Puesto ${c.position} del ranking semanal global, ${c.weekLabel}, con ${c.steps} pasos.${medal ? ` Ganaste la insignia semanal del ${medal}.º puesto.` : ''}`}
       confetti={medal ? { at: textAt + 260, palette: [PODIUM_LOOK[medal].ring[0], PODIUM_LOOK[medal].ring[1], '#62F0B6', '#FFFFFF'] } : undefined}>
       <Enter tl={tl} delay={40}><Eyebrow>{`Ranking semanal · ${c.weekLabel}`}</Eyebrow></Enter>
       <View style={{ marginTop: showPodium ? 30 : 24 }}>
@@ -248,12 +247,12 @@ export function RankingResultScene({ c, onDone }: { c: RankingResultCinematic; o
       {medal ? (
         // En el podio: la insignia nueva entra con un salto y confeti de su color. Tocarla lleva a Mis insignias.
         <Enter tl={tl} delay={textAt + 220} scale={0.4} dy={0} duration={460} style={{ marginTop: 18 }}>
-          <Press accessibilityRole="button" accessibilityLabel={`Nueva insignia ${podiumLabel(medal)}. Ver mis insignias`} onPress={() => { onDone(); router.push('/(tabs)/insignias'); }}
+          <Press accessibilityRole="button" accessibilityLabel={`Nueva insignia semanal del ${medal}.º puesto. Ver mis insignias`} onPress={() => { onDone(); router.push('/(tabs)/insignias'); }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 12, paddingRight: 18, borderRadius: 22, backgroundColor: t.card, borderWidth: 1.5, borderColor: PODIUM_LOOK[medal].ring[1] }}>
             <PodiumBadge position={medal} size={50} />
             <View>
               <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: PODIUM_LOOK[medal].ring[0] }}>NUEVA INSIGNIA</Text>
-              <Text style={{ fontSize: 15, fontWeight: '800', color: t.text }}>{podiumLabel(medal)} de la semana</Text>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: t.text }}>{medal}.º de la semana</Text>
               <Text style={{ fontSize: 12, color: t.muted }}>Ya está en tu perfil</Text>
             </View>
           </Press>
