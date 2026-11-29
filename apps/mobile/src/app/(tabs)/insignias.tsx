@@ -155,7 +155,13 @@ export default function InsigniasScreen() {
           {LEVELS.map((l) => `${l.label}: ${l.from === 1 ? 'primer canje' : `${l.from} puntos de nivel`}`.replace(/ /g, '\u00A0')).join(' · ')}
         </Text>
       </Glass>
-      {/* Ranking, al final y aparte: cada sección solo aparece cuando ya ganó al menos una insignia de ese tipo. */}
+      {/* Ranking, al final y aparte: cada sección solo aparece cuando ya ganó al menos una insignia de ese tipo. Sin ninguna, en tu perfil queda solo el título con un aviso. */}
+      {own && data && !podium?.length && !podiumMonth?.length ? (
+        <>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-2 mt-7">Ranking</Text>
+          <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mb-5">Aquí aparecerán tus insignias del ranking.</Text>
+        </>
+      ) : null}
       {podium && podium.length > 0 ? (
         <>
           <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-7">Ranking semanal</Text>
