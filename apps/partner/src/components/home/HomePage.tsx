@@ -5,16 +5,14 @@ import Shell from './Shell';
 import Footer from './Footer';
 import Steps from './Steps';
 import Comunidad from './Comunidad';
-import RouteMap from './RouteMap';
-import Video from './Video';
 import Comercios from './Comercios';
 import Avisame from './Avisame';
 import Carrusel from './Carrusel';
 import HeroPhone from './HeroPhone';
 import LogoScene from './LogoScene';
 import ActividadCard from './ActividadCard';
-import { Phone, Title, Icon, CtaAvisame, Coin } from './ui';
-import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, TIENDAS, VID_RUTA } from './data';
+import { Title, Icon, CtaAvisame, Coin } from './ui';
+import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, TIENDAS } from './data';
 
 export default function HomePage() {
   return (
@@ -210,7 +208,6 @@ function Ruta() {
         </header>
         <div className="hm-ruta">
           <div className="hm-ruta-main" data-reveal>
-            <RouteMap />
             <ol className="hm-ruta-pasos hm-seq" data-seq>
               {pasos.map(([t, d], i) => (
                 <li key={t}>
@@ -222,12 +219,6 @@ function Ruta() {
                 </li>
               ))}
             </ol>
-          </div>
-          <div className="hm-ruta-phone" data-reveal>
-            <Phone className="hm-phone-video">
-              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta de noviembre con sus 3 locales, el camino a pie y la ficha de Fripap's" />
-            </Phone>
-            <p className="hm-note">Grabación de la app real.</p>
           </div>
         </div>
         <div className="hm-ruta-gana">

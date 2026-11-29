@@ -8,7 +8,15 @@ import { Coin } from './ui';
 // Carrusel de premios en 3D: la tarjeta del centro queda de frente y las de los costados giran hacia atrás.
 // Se desliza con el dedo, con la rueda o con las flechas del teclado. Datos reales de la app (locales.ts / data.ts).
 // Todos los premios de todos los comercios (salen de data.ts, que se mantiene al día con la base).
-const PREMIOS = LOCALES.flatMap((local) => local.premios.map((p) => ({ ...p, local })));
+// Intercalados: primero 1 de cada local (alternando), después los premios extra de los locales que tienen más.
+const PREMIOS = (() => {
+  const salida: Array<(typeof LOCALES)[number]['premios'][number] & { local: (typeof LOCALES)[number] }> = [];
+  const max = Math.max(0, ...LOCALES.map((l) => l.premios.length));
+  for (let i = 0; i < max; i++) {
+    for (const local of LOCALES) if (local.premios[i]) salida.push({ ...local.premios[i], local });
+  }
+  return salida;
+})();
 
 export default function Carrusel() {
   const track = useRef<HTMLUListElement>(null);
