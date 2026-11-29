@@ -21,6 +21,7 @@ export interface Profile {
   birth_date?: string | null;
   nearby_alerts?: boolean;
   push_servicio?: boolean;
+  push_novedades?: boolean;
   city?: string;
   bio?: string | null;
   profile_bg?: string | null;

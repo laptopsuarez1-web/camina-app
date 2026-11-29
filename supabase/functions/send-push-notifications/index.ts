@@ -84,17 +84,54 @@ Deno.serve(async (req) => {
   }
 
   // Quien apagó "Notificaciones de servicio" (canjes y Puntos por vencer) no recibe el push; el aviso queda en su bandeja.
-  const { data: prefRows } = await supabase.from('profiles').select('id, push_servicio').in('id', userIds);
+  const { data: prefRows } = await supabase.from('profiles').select('id, push_servicio, push_novedades').in('id', userIds);
   const servicioOff = new Set((prefRows ?? []).filter((p) => p.push_servicio === false).map((p) => p.id as string));
+  const novedadesOff = new Set((prefRows ?? []).filter((p) => p.push_novedades === false).map((p) => p.id as string));
   const SERVICE_TYPES = new Set(['redemption', 'redemption_expiring', 'points_expiring']);
+
+  // Para no cansar: fuera de los avisos de servicio, máximo 1 push por persona por día y solo de 9:00 a 21:00 (hora de Bolivia).
+  // El aviso que no sale como push igual queda en su bandeja. La racha ya la avisa el teléfono, por eso su push del servidor no sale.
+  const nowBo = new Date(Date.now() - 4 * 3600_000);
+  const hourBo = nowBo.getUTCHours();
+  const inWindow = hourBo >= 9 && hourBo < 21;
+  const dayStartIso = new Date(Date.UTC(nowBo.getUTCFullYear(), nowBo.getUTCMonth(), nowBo.getUTCDate(), 4)).toISOString();
+  const { data: todayRows } = await supabase
+    .from('notifications_outbox')
+    .select('user_id, data')
+    .in('user_id', userIds)
+    .gte('sent_at', dayStartIso);
+  const pushedToday = new Set<string>();
+  for (const r of todayRows ?? []) {
+    const d = (r.data ?? {}) as Record<string, unknown>;
+    if (!SERVICE_TYPES.has(String(d.type)) && d.push_skipped !== true) pushedToday.add(r.user_id as string);
+  }
+  const skippedIds: string[] = [];
 
   const messages: Array<{ to: string; title: string; body: string; data: Record<string, unknown> }> = [];
   for (const row of rows) {
-    if (servicioOff.has(row.user_id) && SERVICE_TYPES.has(String(row.data?.type))) continue;
+    const type = String(row.data?.type);
+    const isService = SERVICE_TYPES.has(type);
+    if (servicioOff.has(row.user_id) && isService) continue;
+    if (!isService) {
+      const skip =
+        type === 'streak_reminder' ||
+        !inWindow ||
+        pushedToday.has(row.user_id) ||
+        (type === 'new_local' && novedadesOff.has(row.user_id));
+      if (skip) {
+        skippedIds.push(row.id);
+        continue;
+      }
+      pushedToday.add(row.user_id);
+    }
     const tokens = tokensByUser.get(row.user_id) ?? [];
     for (const token of tokens) {
       messages.push({ to: token, title: row.title, body: row.body, data: row.data ?? {} });
     }
+  }
+  for (const id of skippedIds) {
+    const row = rows.find((r) => r.id === id)!;
+    await supabase.from('notifications_outbox').update({ data: { ...(row.data ?? {}), push_skipped: true } }).eq('id', id);
   }
 
   // Expo admite hasta 100 mensajes por llamada. Si una llamada falla, no se marcan como enviadas

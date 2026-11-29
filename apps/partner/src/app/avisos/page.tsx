@@ -23,6 +23,19 @@ const STATUS: Record<Campaign['status'], { label: string; cls: string }> = {
   rejected: { label: 'No aprobado', cls: 'text-[#a1382f] bg-[#fdecec]' },
 };
 
+// Plantillas listas con el nombre del local; se pueden editar antes de pedir el aviso.
+function plantillas(name: string): { title: string; body: string }[] {
+  const n = name.trim() || 'nuestro local';
+  return [
+    { title: `Conoce ${n}`, body: 'Pasa a visitarnos y canjea tus Puntos de Camina por un premio.' },
+    { title: `${n} te espera ☕`, body: 'Camina hasta aquí y cambia tus Puntos por algo rico.' },
+    { title: `Tus Puntos valen en ${n}`, body: 'Abre Camina, elige tu premio y pásalo a buscar.' },
+    { title: `Hoy en ${n}`, body: 'Muestra tu código de Camina en el local y llévate tu premio.' },
+    { title: `Camina hasta ${n} 🚶`, body: 'Tu próximo premio está a unos pasos de ti.' },
+    { title: `¿Antojo? Ven a ${n}`, body: 'Tenemos un premio para ti. Canjéalo con tus Puntos.' },
+  ].map((t) => ({ title: t.title.slice(0, 40), body: t.body.slice(0, 120) }));
+}
+
 export default function AvisosPage() {
   const { business } = useBusinessAuth();
   const [title, setTitle] = useState('');
@@ -86,6 +99,20 @@ export default function AvisosPage() {
       ) : (
         <div className="max-w-[560px]">
           <div className="bg-card border border-line rounded-2xl p-5 mb-5">
+            <p className="text-[12.5px] font-semibold mb-2">Elige un mensaje listo (lo puedes cambiar)</p>
+            <div className="flex flex-col gap-2 mb-4">
+              {plantillas(business?.name ?? '').map((t) => (
+                <button
+                  key={t.title}
+                  type="button"
+                  onClick={() => { setTitle(t.title); setBody(t.body); }}
+                  className={`text-left border rounded-xl px-3 py-2 ${title === t.title ? 'border-mint bg-mint/10' : 'border-line bg-white'}`}
+                >
+                  <span className="block font-semibold text-[13px]">{t.title}</span>
+                  <span className="block text-[12px] text-muted">{t.body}</span>
+                </button>
+              ))}
+            </div>
             <label className="block mb-3.5">
               <span className="block text-[12.5px] font-semibold mb-1.5">Título (máx. 40 letras)</span>
               <input
