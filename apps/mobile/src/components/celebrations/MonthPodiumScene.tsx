@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
 import { PODIUM_LOOK } from '@/components/badges/PodiumBadge';
-import { podiumLabel, type PodiumPos } from '@/hooks/useBadges';
+import { type PodiumPos } from '@/hooks/useBadges';
 import { rutaMonthName } from '@/hooks/useRuta';
 import { buzz } from '@/lib/haptics';
 import { Burst, display, EASE, Eyebrow, LinkButton, MainButton, Reveal, Stage, usePalette, useTimeline } from '@/components/challenge/ChallengeCinematics';
@@ -40,8 +40,8 @@ export function MonthPodiumScene({ c, onDone }: { c: MonthPodiumCinematic; onDon
   const at = 380;
   const title = c.position === 1 ? '¡Ganaste el mes!' : '¡Subiste al podio del mes!';
   const sub = c.position === 1
-    ? `Nadie en Camina caminó más que tú en ${mes}. Tu insignia de ${podiumLabel(1)} ya está en tu perfil.`
-    : `Fuiste la ${c.position === 2 ? 'segunda' : 'tercera'} persona que más caminó en ${mes}. Tu insignia de ${podiumLabel(c.position)} ya está en tu perfil.`;
+    ? `Nadie en Camina caminó más que tú en ${mes}. Tu insignia mensual ya está en tu perfil.`
+    : `Fuiste la ${c.position === 2 ? 'segunda' : 'tercera'} persona que más caminó en ${mes}. Tu insignia mensual ya está en tu perfil.`;
   return (
     <Stage tl={tl} announce={`${title} ${sub}`} confetti={{ at, palette: [look.ring[0], look.ring[1], '#62F0B6', '#FFFFFF'] }}>
       <Reveal tl={tl} delay={0}>

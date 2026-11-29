@@ -21,9 +21,8 @@ export type UserBadges = {
 export type PodiumMonthT = { month: string; position: PodiumPos };
 export type PodiumPos = 1 | 2 | 3;
 export type PodiumBadgeT = { position: PodiumPos; times: number; last_week: string };
-export function podiumLabel(p: PodiumPos) {
-  return p === 1 ? 'Oro' : p === 2 ? 'Plata' : 'Bronce';
-}
+// Etiqueta de las insignias del podio (lo pidió Marcos): "Semanal" o "Mensual"; el puesto va en grande adentro y en el color.
+export const PODIUM_TAG = { semana: 'Semanal', mes: 'Mensual' } as const;
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 // "16 al 22 nov" a partir del lunes de la semana (fecha sin hora, para que no corra un día por la zona horaria).
 export function podiumWeekLabel(monday: string) {

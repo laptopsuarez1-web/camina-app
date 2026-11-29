@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgLinear, Polygon, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
-import { podiumLabel, type PodiumPos } from '@/hooks/useBadges';
+import { PODIUM_TAG, type PodiumPos } from '@/hooks/useBadges';
 import { rutaMonthName, rutaMonthShort } from '@/hooks/useRuta';
 import { PODIUM_LOOK } from './PodiumBadge';
 
@@ -22,7 +22,7 @@ export function MonthPodiumBadge({ position, month, size = 62, label = true, loc
   const showLabel = label && !locked;
   const mes = month && !locked ? rutaMonthShort(month) : '';
   return (
-    <View accessible accessibilityLabel={locked ? `Insignia ${podiumLabel(position)} del ranking del mes, sin ganar` : `Insignia ${podiumLabel(position)}: ${position}.º del ranking de ${month ? rutaMonthName(month) : 'el mes'}`}
+    <View accessible accessibilityLabel={locked ? `Insignia mensual del ${position}.º puesto, sin ganar` : `Insignia mensual: ${position}.º del ranking de ${month ? rutaMonthName(month) : 'el mes'}`}
       style={{ width: size, height: size + (showLabel ? font * 0.9 : 0), alignItems: 'center' }}>
       <View style={{ width: size, height: size }}>
         <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
@@ -49,7 +49,7 @@ export function MonthPodiumBadge({ position, month, size = 62, label = true, loc
         <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: -size, right: -size, alignItems: 'center' }}>
           <LinearGradient colors={look.ring} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
             style={{ paddingHorizontal: font * 0.75, paddingVertical: font * 0.18, borderRadius: 999, borderWidth: 1.5, borderColor: '#1d1729' }}>
-            <Text allowFontScaling={false} numberOfLines={1} style={{ color: look.ink, fontWeight: '800', fontSize: font, letterSpacing: 0.2 }}>{podiumLabel(position)}</Text>
+            <Text allowFontScaling={false} numberOfLines={1} style={{ color: look.ink, fontWeight: '800', fontSize: font, letterSpacing: 0.2 }}>{PODIUM_TAG.mes}</Text>
           </LinearGradient>
         </View>
       )}

@@ -85,7 +85,7 @@ export default function InsigniasScreen() {
               <View className="flex-row" style={{ gap: 14 }}>
                 {([1, 2, 3] as const).map((p) => <PodiumBadge key={p} position={p} size={52} locked />)}
               </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia de oro, plata o bronce. Se entregan al cerrar la semana.</Text>
+              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en la semana y gana tu insignia semanal. Se entregan al cerrar la semana.</Text>
             </Glass>
           ) : (
             <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
@@ -116,7 +116,7 @@ export default function InsigniasScreen() {
               <View className="flex-row" style={{ gap: 14 }}>
                 {([1, 2, 3] as const).map((p) => <MonthPodiumBadge key={p} position={p} size={52} locked />)}
               </View>
-              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en el mes y gana tu insignia del mes. Se entregan al cerrar el mes.</Text>
+              <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3">Queda entre los 3 que más caminan en el mes y gana tu insignia mensual. Se entregan al cerrar el mes.</Text>
             </Glass>
           ) : (
             <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
