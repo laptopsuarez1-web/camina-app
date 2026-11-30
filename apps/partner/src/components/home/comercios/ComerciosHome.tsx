@@ -295,31 +295,13 @@ function Planes() {
           </div>
         )}
         <div className="cx-roi" data-reveal>
-          <h3>¿Cuánto vuelve?</h3>
-          <p>
-            Con Primer Paso no pagas nada fijo: tu único costo es el premio que eliges, y solo cuando alguien lo canjea. Si más adelante quieres un plan de pago, esta es la cuenta simple: ¿cuántos clientes nuevos que llegan por Camina necesitas al mes para cubrirlo?
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Si una compra en tu local vale</th>
-                <th>Cubres Paso Firme (Bs 99)</th>
-                <th>Cubres Paso Adelante (Bs 299)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[30, 50, 100].map((v) => (
-                <tr key={v}>
-                  <td>Bs {v}</td>
-                  <td>{Math.ceil(99 / v)} {Math.ceil(99 / v) === 1 ? 'cliente nuevo' : 'clientes nuevos'}</td>
-                  <td>{Math.ceil(299 / v)} clientes nuevos</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <small>
-            Es un ejemplo de cuentas, no una promesa de ventas. No descuenta el costo del premio ni lo que ya te compraría esa persona. Tú ves tus canjes y visitas en el panel, y lo decides con tus números. Sin contrato: cambias de plan o lo pausas cuando quieras.
-          </small>
+          <h3>Qué te llevas con Camina</h3>
+          <ul>
+            <li><b>Gente nueva que llega caminando.</b> Te ven en el mapa y en Premios personas que todavía no son tus clientes.</li>
+            <li><b>Pagas solo cuando alguien canjea.</b> Empezar es gratis y sin contrato; tu único costo es el premio que tú eliges.</li>
+            <li><b>Tú mandas.</b> Eliges el premio, los días, la hora y los cupos, y lo pausas cuando quieras.</li>
+            <li><b>Ves lo que pasa.</b> Tus canjes y visitas quedan en el panel, para decidir con tus propios números.</li>
+          </ul>
         </div>
         <div className="cx-plans" data-stagger>
           {PLANS.map((p) => (

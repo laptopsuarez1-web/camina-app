@@ -943,7 +943,7 @@
   }
 }
 
-/* ---------- ¿Cuánto vuelve? ---------- */
+/* ---------- Qué te llevas ---------- */
 .cx-roi {
   margin-bottom: 28px;
   padding: 22px 26px;
@@ -952,29 +952,12 @@
 }
 .cx-roi h3 {
   font-size: 1.1rem;
-  margin: 0 0 8px;
+  margin: 0 0 12px;
 }
-.cx-roi p {
-  margin: 0 0 14px;
-  max-width: 46em;
-}
-.cx-roi table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-.cx-roi th,
-.cx-roi td {
-  text-align: left;
-  padding: 9px 12px 9px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-.cx-roi th {
-  font-weight: 650;
-}
-.cx-roi small {
-  display: block;
-  margin-top: 12px;
-  opacity: 0.7;
-  max-width: 46em;
+.cx-roi ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
