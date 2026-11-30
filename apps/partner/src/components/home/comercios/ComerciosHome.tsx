@@ -294,6 +294,15 @@ function Planes() {
             </Link>
           </div>
         )}
+        <div className="cx-roi" data-reveal>
+          <h3>Qué te llevas con Camina</h3>
+          <ul>
+            <li><b>Gente nueva que llega caminando.</b> Te ven en el mapa y en Premios personas que todavía no son tus clientes.</li>
+            <li><b>Pagas solo cuando alguien canjea.</b> Empezar es gratis y sin contrato; tu único costo es el premio que tú eliges.</li>
+            <li><b>Tú mandas.</b> Eliges el premio, los días, la hora y los cupos, y lo pausas cuando quieras.</li>
+            <li><b>Ves lo que pasa.</b> Tus canjes y visitas quedan en el panel, para decidir con tus propios números.</li>
+          </ul>
+        </div>
         <div className="cx-plans" data-stagger>
           {PLANS.map((p) => (
             <article key={p.id} className={`cx-plan${p.featured ? ' is-feat' : ''}${p.id === 'paso_adelante' ? ' is-gold' : ''}`}>

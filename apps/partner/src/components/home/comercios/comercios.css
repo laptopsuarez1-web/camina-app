@@ -942,3 +942,22 @@
     mask-image: radial-gradient(54% 58% at 55% 50%, #000 56%, transparent 100%);
   }
 }
+
+/* ---------- Qué te llevas ---------- */
+.cx-roi {
+  margin-bottom: 28px;
+  padding: 22px 26px;
+  border-radius: var(--r);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.cx-roi h3 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+.cx-roi ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}

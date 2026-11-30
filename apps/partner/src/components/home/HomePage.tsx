@@ -245,7 +245,7 @@ function Ruta() {
               </li>
             ))}
           </ul>
-          <p className="hm-note">Sorteo del mes: premio por anunciar.</p>
+          <p className="hm-note">Cada mes hay un sorteo entre quienes completan la Ruta. El premio de cada mes se muestra en la app, en Eventos, apenas está confirmado.</p>
         </div>
       </div>
     </section>
