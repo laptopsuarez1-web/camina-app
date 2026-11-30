@@ -47,10 +47,11 @@ export function useMyWeeklyRank() {
 }
 
 // Mi puesto en la semana que cerró (lunes a domingo anterior). null si no aparecía en el ranking.
-export function useMyLastWeekRank() {
+export function useMyLastWeekRank(weekKey?: string) {
   const userId = useAuthStore((s) => s.session?.user.id);
   return useQuery({
-    queryKey: ['my-last-week-rank', userId],
+    // La semana va en la clave: si la app queda abierta de domingo a lunes, el resultado nuevo se pide de nuevo.
+    queryKey: ['my-last-week-rank', userId, weekKey],
     enabled: !!userId,
     staleTime: 60 * 60 * 1000,
     queryFn: async () => {

@@ -548,7 +548,7 @@ export function GroupWeekCard({ theme, format, data }: { theme: CardTheme; forma
         <Text style={[{ fontSize: 13, fontWeight: '800', color: '#62F0B6' }, SHADOW]}>Resultado de la semana · {data.weekLabel}</Text>
         <Text style={[{ fontSize: nameSize(data.groupName, 28), fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.8, marginTop: 2 }, SHADOW]} numberOfLines={1}>{data.groupName}</Text>
         {winner ? <View style={{ marginTop: 10 }}><CrownMark size={30} /></View> : null}
-        {winner ? <Text style={[{ fontSize: 22, fontWeight: '800', color: '#F5C645', marginTop: 2 }, SHADOW]}>Ganó {winner.isMe ? 'yo' : winner.label} · {fmtInt(winner.steps)}</Text> : null}
+        {winner ? <Text style={[{ fontSize: 22, fontWeight: '800', color: '#F5C645', marginTop: 2 }, SHADOW]}>Ganó {winner.label} · {fmtInt(winner.steps)}</Text> : null}
         {me && myRank > 1 ? <Text style={[{ fontSize: 15, fontWeight: '700', color: '#FFFFFF', marginTop: 4 }, SHADOW]}>Yo quedé {myRank}.º con {fmtInt(me.steps)} pasos</Text> : null}
       </CardFrame>
     );
@@ -572,7 +572,7 @@ export function GroupWeekCard({ theme, format, data }: { theme: CardTheme; forma
               </View>
             </View>
             <Text style={{ fontSize: story ? 13 : 11, fontWeight: '800', color: p.gold, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: story ? 10 : 6 }}>Ganó la semana</Text>
-            <Text style={{ fontSize: story ? 28 : 18, fontWeight: '800', color: p.ink }} numberOfLines={1}>{winner.isMe ? 'Yo' : winner.label}</Text>
+            <Text style={{ fontSize: story ? 28 : 18, fontWeight: '800', color: p.ink }} numberOfLines={1}>{winner.label}</Text>
             <Text style={{ fontSize: story ? 15 : 12, fontWeight: '700', color: p.muted }}>{fmtInt(winner.steps)} pasos</Text>
           </View>
         ) : null}
@@ -580,7 +580,7 @@ export function GroupWeekCard({ theme, format, data }: { theme: CardTheme; forma
           {data.rows.slice(1, story ? 7 : 4).map((r, i) => (
             <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ width: 24, fontSize: 11, fontWeight: '800', color: r.isMe ? p.accent : p.muted }}>{i + 2}.º</Text>
-              <Text style={{ width: story ? 74 : 56, fontSize: 11.5, fontWeight: r.isMe ? '800' : '600', color: r.isMe ? p.accent : p.ink }} numberOfLines={1}>{r.isMe ? 'Yo' : r.label}</Text>
+              <Text style={{ width: story ? 74 : 56, fontSize: 11.5, fontWeight: r.isMe ? '800' : '600', color: r.isMe ? p.accent : p.ink }} numberOfLines={1}>{r.label}</Text>
               <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: p.track, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.max(4, (r.steps / max) * 100)}%`, height: 7, borderRadius: 4, backgroundColor: r.isMe ? p.accent : p.bar }} />
               </View>

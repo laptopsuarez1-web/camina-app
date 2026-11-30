@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -27,7 +28,14 @@ async function once(key: string, fn: () => void) {
 export function useHomeMoments(streak: number | undefined) {
   const profile = useAuthStore((s) => s.profile);
   const userId = useAuthStore((s) => s.session?.user.id);
-  const { data: lastWeek } = useMyLastWeekRank();
+  // Lunes de esta semana (hora de Bolivia). Se recalcula al volver a la app, para que un domingo a lunes con la app en segundo plano muestre el resultado nuevo.
+  const mondayKey = () => { const m = boliviaToday(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return localDay(m); };
+  const [weekKey, setWeekKey] = useState(mondayKey);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setWeekKey(mondayKey()); });
+    return () => sub.remove();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data: lastWeek } = useMyLastWeekRank(weekKey);
 
   // Bienvenida: solo cuentas nuevas (creadas en los últimos 3 días), una vez.
   useEffect(() => {
@@ -99,7 +107,7 @@ export function useHomeMoments(streak: number | undefined) {
           .map((r) => ({ id: r.user_id, name: r.full_name || 'Caminante', photoUrl: r.photo_url, steps: Number(r.total_steps) }))))
         .catch(() => show());
     }).catch(() => {});
-  }, [lastWeek?.position, userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lastWeek?.position, userId, weekKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Un amigo que invitaste ya caminó y te dio sus 5 Puntos. La primera vez solo se anotan los que ya había.
   useEffect(() => {
