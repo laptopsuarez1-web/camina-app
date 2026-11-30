@@ -3801,3 +3801,8 @@ html:not(.hm-js) .hm-pagewalk {
     background: var(--mint-ink);
   }
 }
+
+.hm-footer-brand .hm-footer-quien {
+  font-size: 0.85rem;
+  max-width: 28em;
+}

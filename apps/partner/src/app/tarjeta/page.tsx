@@ -71,7 +71,7 @@ export default function TarjetaPage() {
     setRecarga((n) => n + 1);
   }
 
-  const goal = overview?.goal ?? 5;
+  const goal = overview?.goal ?? 10;
 
   return (
     <DashboardShell>

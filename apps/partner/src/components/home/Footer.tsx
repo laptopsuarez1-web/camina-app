@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { CONTACTO, RUTAS } from './data';
+import { operadorTexto } from '@/lib/operador';
 
 // Pie común. En la portada los enlaces de Camina van a sus secciones; en otras páginas, a la portada.
 export default function Footer({ base = '' }: { base?: string }) {
@@ -19,6 +20,7 @@ export default function Footer({ base = '' }: { base?: string }) {
               <span>CAMINA</span>
             </span>
             <p>Caminas, sumas Puntos y canjeas premios en comercios de tu ciudad.</p>
+            <p className="hm-footer-quien">{operadorTexto()} Los canjes los atiende cada comercio y las dudas las respondemos nosotros por WhatsApp o correo.</p>
           </div>
           {cols.map(([t, links]) => (
             <nav key={t} aria-label={t}>

@@ -1,3 +1,4 @@
+import { operadorTexto } from '@/lib/operador';
 import Link from 'next/link';
 
 // Mismo texto que apps/mobile/src/components/LegalSections.tsx (pantalla de
@@ -11,6 +12,13 @@ export function LegalContent() {
       </Link>
       <h1 className="text-2xl font-bold mt-4 mb-1">Términos y Privacidad</h1>
       <p className="text-muted text-[13px] mb-8">Última actualización: noviembre de 2026.</p>
+
+      <section className="mb-8">
+        <h2 className="font-bold text-[15px] mb-2">Quién opera Camina</h2>
+        <p className="text-[13.5px] leading-6 text-muted mb-3">
+          {operadorTexto()} {"Contacto: hola@caminaapp.com o WhatsApp +591 627 14286. Los premios los pone y entrega cada comercio; Camina opera la app y la web."}
+        </p>
+      </section>
 
       <section className="mb-8">
         <h2 className="font-bold text-[15px] mb-2">Términos de uso</h2>
