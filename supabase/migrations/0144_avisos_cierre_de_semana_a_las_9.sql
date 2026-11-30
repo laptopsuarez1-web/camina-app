@@ -99,3 +99,48 @@ begin
     perform cron.schedule('queue-week-close', '10 13 * * 1', 'select queue_week_close_notifications()');
   end if;
 end $f$;
+
+-- Aviso "X se sumó" (solo plan 299 Bs, ya existe desde 0142): textos propios con la ciudad del local, cuatro variantes.
+create or replace function queue_new_local_notifications() returns void
+language plpgsql security definer set search_path = public
+as $f$
+declare
+  v_week text := date_trunc('week', (now() at time zone 'America/La_Paz')::date)::date::text;
+  v_done int;
+  v_b record;
+begin
+  -- cuántos locales ya se anunciaron esta semana (tope 2)
+  select count(distinct data->>'business_id') into v_done
+  from notifications_outbox
+  where data->>'type' = 'new_local' and created_at > now() - interval '7 days';
+  if v_done >= 2 then return; end if;
+
+  for v_b in
+    select b.id, b.name, nullif(trim(b.city), '') as city from businesses b
+    where coalesce(b.approved, false)
+      and b.plan = 'paso_adelante'
+      and b.created_at > now() - interval '14 days'
+      and exists (select 1 from benefits be where be.business_id = b.id and be.active)
+      and not exists (select 1 from notifications_outbox o where o.data->>'type' = 'new_local' and o.data->>'business_id' = b.id::text)
+    order by b.created_at
+    limit (2 - v_done)
+  loop
+    insert into notifications_outbox (user_id, title, body, data, dedupe_key)
+    select p.id,
+           v_b.name || ' se sumó a Camina',
+           -- Cuatro frases que rotan según el local, con su ciudad.
+           (array[
+             'Abrió sus puertas' || coalesce(' en ' || v_b.city, '') || '. Camina hasta ahí y cambia tus Puntos.',
+             'Nuevo' || coalesce(' en ' || v_b.city, '') || ': tus pasos ya valen aquí. Ve a conocerlo.',
+             'Te espera' || coalesce(' en ' || v_b.city, '') || ' con un beneficio. Suma pasos y canjéalo.',
+             'Llegó' || coalesce(' a ' || v_b.city, ' a tu ciudad') || '. Date una vuelta y mira qué puedes canjear.'
+           ])[1 + abs(hashtext(v_b.id::text)) % 4],
+           jsonb_build_object('type', 'new_local', 'business_id', v_b.id),
+           'new_local:' || v_b.id || ':' || p.id
+    from profiles p
+    on conflict (dedupe_key) where dedupe_key is not null do nothing;
+  end loop;
+end;
+$f$;
+revoke execute on function queue_new_local_notifications() from public, anon, authenticated;
+grant execute on function queue_new_local_notifications() to service_role;
