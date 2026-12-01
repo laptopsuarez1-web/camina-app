@@ -10,7 +10,6 @@
 // Secrets: WALLET_PASS_CERT, WALLET_PASS_KEY, WALLET_WWDR (PEM), APPLE_TEAM_ID. SUPABASE_URL/ANON/SERVICE ya existen.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { ASSETS_B64 } from './assets.ts';
 import { PASS_TYPE_ID, buildPassJson, coinsOn, type WalletSnapshot } from './passjson.ts';
 import { buildPkpass } from './pkpass.ts';
 
@@ -31,31 +30,40 @@ const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSes
 
 const pem = (name: string) => (Deno.env.get(name) ?? '').replace(/\\n/g, '\n');
 
-function b64ToBytes(b64: string) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+// Imágenes del pase (franja con las monedas que lleva la persona, logo e ícono): están en caminaapp.com/wallet/.
+// Se bajan una sola vez y quedan en memoria mientras la función siga viva.
+const ASSET_BASE = Deno.env.get('WALLET_ASSET_BASE') ?? 'https://caminaapp.com/wallet';
+const assetCache = new Map<string, Uint8Array>();
+
+async function asset(name: string) {
+  const hit = assetCache.get(name);
+  if (hit) return hit;
+  const res = await fetch(`${ASSET_BASE}/${name}`);
+  if (!res.ok) throw new Error(`imagen ${name}: ${res.status}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  assetCache.set(name, bytes);
+  return bytes;
 }
 
-// Imágenes del pase: franja con las monedas que lleva la persona, logo e ícono.
-function passFiles(snap: WalletSnapshot) {
+async function passFiles(snap: WalletSnapshot) {
   const on = coinsOn(snap);
   const files: Record<string, Uint8Array> = {};
-  for (const sc of ['', '@2x', '@3x']) {
-    files[`strip${sc}.png`] = b64ToBytes(ASSETS_B64[`strip${on}${sc}`]);
-    files[`icon${sc}.png`] = b64ToBytes(ASSETS_B64[`icon${sc}`]);
-    files[`logo${sc}.png`] = b64ToBytes(ASSETS_B64[`logo${sc}`]);
-  }
+  await Promise.all(
+    ['', '@2x', '@3x'].flatMap((sc) => [
+      asset(`strip${on}${sc}.png`).then((b) => { files[`strip${sc}.png`] = b; }),
+      asset(`icon${sc}.png`).then((b) => { files[`icon${sc}.png`] = b; }),
+      asset(`logo${sc}.png`).then((b) => { files[`logo${sc}.png`] = b; }),
+    ]),
+  );
   return files;
 }
 
-function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
+async function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
   const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
   const passJson = buildPassJson({ serial, authToken, webServiceURL: `${BASE_URL}/v1`, teamId, snapshot });
   return buildPkpass({
     passJson,
-    files: passFiles(snapshot),
+    files: await passFiles(snapshot),
     certPem: pem('WALLET_PASS_CERT'),
     keyPem: pem('WALLET_PASS_KEY'),
     wwdrPem: pem('WALLET_WWDR'),
@@ -144,7 +152,7 @@ Deno.serve(async (req) => {
       if (!UUID.test(serial) || !token) return json({ error: 'No encontrado' }, 404);
       const { data } = await admin().rpc('wallet_pass_refresh', { p_serial: serial, p_token: token });
       if (!data) return json({ error: 'No encontrado' }, 404);
-      return pkpassResponse(makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
+      return pkpassResponse(await makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
     }
 
     // ---- Servicio web de Apple ----
@@ -201,7 +209,7 @@ Deno.serve(async (req) => {
         if (!data) return new Response(null, { status: 401 });
         const ims = req.headers.get('if-modified-since');
         if (ims && new Date(data.updated_at).getTime() <= new Date(ims).getTime()) return new Response(null, { status: 304 });
-        return pkpassResponse(makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
+        return pkpassResponse(await makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
       }
 
       if (parts[1] === 'log' && req.method === 'POST') {
