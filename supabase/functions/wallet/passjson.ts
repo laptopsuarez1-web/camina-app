@@ -1,8 +1,8 @@
 // Contenido del pase de Camina para Apple Wallet (pass.json). Sin dependencias: se prueba con deno o node.
 // Diseño limpio, como una tarjeta: pedido de Marcos (1 dic 2026) "sin QR, menos cargada, mejor letra".
-//   - Arriba: logo de Camina con el nombre en la letra de la marca (imagen, no texto del iPhone) y PUNTOS.
-//   - Franja (imagen 375x144 de caminaapp.com/wallet): los pasos de hoy los escribe el iPhone grandes a la izquierda;
-//     la imagen trae "FIDELIDAD 4 de 10" arriba a la derecha y las 10 monedas en fila abajo.
+//   - Arriba: logo de Camina con el nombre en la letra de la marca (imagen, no texto del iPhone).
+//   - Franja (strip.ts, dibujada para cada persona con la letra de la app): aro de la meta con los pasos de hoy,
+//     Puntos con la moneda y la fila de 10 monedas de premio. Así los números se ven como en el círculo de Inicio.
 //   - Nada más adelante: próximo premio, meta y racha van atrás (con 4 campos en la fila el iPhone los cortaba).
 //   - Sin código: Apple deja el mismo alto para todos los pases que no son de bancos; abajo queda el color de la tarjeta.
 export const PASS_TYPE_ID = 'pass.bo.camina.app';
@@ -49,6 +49,9 @@ export function buildPassJson(opts: {
   webServiceURL: string;
   teamId: string;
   snapshot: WalletSnapshot;
+  // false (lo normal): la franja ya trae pasos y Puntos dibujados con la letra de la app, el iPhone no escribe nada encima.
+  // true: respaldo si no se pudo dibujar la franja; el iPhone escribe PUNTOS y PASOS DE HOY con su letra.
+  nativeText?: boolean;
 }) {
   const s = opts.snapshot;
   const left = Math.max(0, s.goal - s.stamps);
@@ -70,8 +73,12 @@ export function buildPassJson(opts: {
     associatedStoreIdentifiers: [APP_STORE_ID],
     appLaunchURL: 'camina://tarjetas',
     storeCard: {
-      headerFields: [{ key: 'puntos', label: 'PUNTOS', value: fmt(s.points), textAlignment: 'PKTextAlignmentRight' }],
-      primaryFields: [{ key: 'pasos', label: 'PASOS DE HOY', value: fmt(s.steps) }],
+      ...(opts.nativeText
+        ? {
+            headerFields: [{ key: 'puntos', label: 'PUNTOS', value: fmt(s.points), textAlignment: 'PKTextAlignmentRight' }],
+            primaryFields: [{ key: 'pasos', label: 'PASOS DE HOY', value: fmt(s.steps) }],
+          }
+        : {}),
       backFields: [
         {
           key: 'premio',

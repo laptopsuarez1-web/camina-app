@@ -14,6 +14,8 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { PASS_TYPE_ID, SITE, buildPassJson, coinsOn, type WalletSnapshot } from './passjson.ts';
 import { buildPkpass } from './pkpass.ts';
+import { STRIP_W, stripSvg } from './strip.ts';
+import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -32,7 +34,7 @@ const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSes
 
 // Cuando cambia el diseño del pase, los pases que ya están en los iPhone se tienen que bajar de nuevo aunque los datos no
 // hayan cambiado: para Apple, un pase cambió si su fecha es más nueva. Subir esta fecha en cada cambio de diseño.
-const DESIGN_AT = Date.parse('2026-12-01T07:00:00Z');
+const DESIGN_AT = Date.parse('2026-12-01T04:45:00Z');
 const passTime = (updatedAt: string) => Math.max(new Date(updatedAt).getTime(), DESIGN_AT);
 
 // Los secretos se pegaron en el panel de Supabase a veces con comillas y con "\n" escrito: se limpian acá.
@@ -54,26 +56,64 @@ async function asset(name: string) {
   return bytes;
 }
 
-async function passFiles(snap: WalletSnapshot) {
-  const on = coinsOn(snap);
+// La franja se dibuja para cada persona (pasos, Puntos y monedas con la letra de la app): SVG -> PNG con resvg.
+// La letra (Plus Jakarta Sans), la moneda y el motor (resvg.wasm) se bajan de caminaapp.com/wallet una vez por arranque.
+const FONT_FILES = ['PlusJakartaSans_500Medium.ttf', 'PlusJakartaSans_600SemiBold.ttf', 'PlusJakartaSans_700Bold.ttf', 'PlusJakartaSans_800ExtraBold.ttf'];
+let resvgReady: Promise<void> | null = null;
+
+function toBase64(bytes: Uint8Array) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function renderStrip(snap: WalletSnapshot) {
+  resvgReady ??= asset('resvg.wasm').then((w) => initWasm(w)).catch((e) => {
+    resvgReady = null;
+    throw e;
+  });
+  await resvgReady;
+  const fonts = await Promise.all(FONT_FILES.map((f) => asset(`fonts/${f}`)));
+  const coin = `data:image/png;base64,${toBase64(await asset('coin.png'))}`;
+  const svg = stripSvg(snap, coin);
+  const out: Record<string, Uint8Array> = {};
+  for (const [sc, w] of [['', STRIP_W], ['@2x', STRIP_W * 2], ['@3x', STRIP_W * 3]] as const) {
+    const r = new Resvg(svg, { fitTo: { mode: 'width', value: w }, font: { fontBuffers: fonts, defaultFontFamily: 'Plus Jakarta Sans' } });
+    out[`strip${sc}.png`] = r.render().asPng();
+    r.free();
+  }
+  return out;
+}
+
+// drawn = true: la franja trae los números dibujados. Si no se pudo dibujar (algo falló al bajar la letra o el motor),
+// se usa la franja fija con las monedas y el iPhone escribe Puntos y pasos con su letra: la tarjeta nunca queda sin datos.
+async function passFiles(snap: WalletSnapshot): Promise<{ files: Record<string, Uint8Array>; drawn: boolean }> {
   const files: Record<string, Uint8Array> = {};
   await Promise.all(
     ['', '@2x', '@3x'].flatMap((sc) => [
-      asset(`strip${on}${sc}.png`).then((b) => { files[`strip${sc}.png`] = b; }),
       asset(`icon${sc}.png`).then((b) => { files[`icon${sc}.png`] = b; }),
       asset(`logo${sc}.png`).then((b) => { files[`logo${sc}.png`] = b; }),
     ]),
   );
-  return files;
+  try {
+    Object.assign(files, await renderStrip(snap));
+    return { files, drawn: true };
+  } catch (e) {
+    console.error('wallet: no se pudo dibujar la franja, va la fija', e);
+    const on = coinsOn(snap);
+    await Promise.all(['', '@2x', '@3x'].map((sc) => asset(`strip${on}${sc}.png`).then((b) => { files[`strip${sc}.png`] = b; })));
+    return { files, drawn: false };
+  }
 }
 
 async function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
   const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
   // Apple agrega "/v1/..." por su cuenta: webServiceURL va SIN /v1 (con /v1 llamaba a .../v1/v1/... y el pase nunca se registraba).
-  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot });
+  const { files, drawn } = await passFiles(snapshot);
+  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot, nativeText: !drawn });
   return buildPkpass({
     passJson,
-    files: await passFiles(snapshot),
+    files,
     certPem: pem('WALLET_PASS_CERT'),
     keyPem: pem('WALLET_PASS_KEY'),
     wwdrPem: pem('WALLET_WWDR'),

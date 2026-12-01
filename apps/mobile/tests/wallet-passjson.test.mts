@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPassJson, coinsOn, fmt, nextPrizeText, PASS_TYPE_ID } from '../../../supabase/functions/wallet/passjson.ts';
+import { stepsFontSize, stripSvg } from '../../../supabase/functions/wallet/strip.ts';
 
 const snap = { steps: 6842, daily_goal: 8000, stamps: 6, goal: 10, points: 1250, streak: 12 };
 
@@ -26,23 +27,39 @@ test('las monedas doradas siguen los sellos (aunque la tarjeta sea de 5)', () =>
   assert.equal(coinsOn({ stamps: 99, goal: 10 }), 10);
 });
 
-test('adelante solo van Puntos, pasos de hoy y la franja; lo demás va atrás', () => {
+test('adelante no escribe nada el iPhone: pasos y Puntos van dibujados en la franja; lo demás va atrás', () => {
   const p = buildPassJson({ serial: 's1', authToken: 'tok', webServiceURL: 'https://x', teamId: 'TEAM', snapshot: snap });
   assert.equal(p.passTypeIdentifier, PASS_TYPE_ID);
   assert.equal(p.serialNumber, 's1');
   assert.equal(p.authenticationToken, 'tok');
-  assert.equal(p.storeCard.primaryFields[0].value, '6.842');
-  assert.equal(p.storeCard.headerFields[0].value, '1.250');
-  assert.equal('secondaryFields' in p.storeCard, false);
-  assert.equal('auxiliaryFields' in p.storeCard, false);
+  for (const k of ['headerFields', 'primaryFields', 'secondaryFields', 'auxiliaryFields']) assert.equal(k in p.storeCard, false, k);
   assert.equal('barcodes' in p, false);
   assert.equal(p.sharingProhibited, true);
   const back = Object.fromEntries(p.storeCard.backFields.map((f) => [f.key, f]));
   assert.equal(back.premio.value, 'en 4 canjes');
   assert.equal(back.racha.value, '12 días');
   assert.equal(back.meta.value, '8.000 pasos');
-  const all = [...p.storeCard.headerFields, ...p.storeCard.primaryFields, ...p.storeCard.backFields];
-  assert.deepEqual(all.filter((f) => 'changeMessage' in f).map((f) => f.key), ['premio']);
+  assert.deepEqual(p.storeCard.backFields.filter((f) => 'changeMessage' in f).map((f) => f.key), ['premio']);
+});
+
+test('respaldo sin franja dibujada: el iPhone escribe Puntos y pasos', () => {
+  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap, nativeText: true });
+  assert.equal(p.storeCard.primaryFields?.[0].value, '6.842');
+  assert.equal(p.storeCard.headerFields?.[0].value, '1.250');
+});
+
+test('franja: pasos, Puntos, monedas y cuántos canjes faltan', () => {
+  const svg = stripSvg(snap, 'coin.png');
+  assert.match(svg, /width="375" height="144"/);
+  assert.match(svg, />6\.842</);
+  assert.match(svg, />1\.250</);
+  assert.equal((svg.match(/href="coin.png"/g) ?? []).length, 1 + 6);
+  assert.match(svg, /Faltan 4 canjes para tu premio/);
+  assert.match(stripSvg({ ...snap, stamps: 9 }, 'c'), /Falta 1 canje para tu premio/);
+  assert.match(stripSvg({ ...snap, stamps: 10 }, 'c'), /Premio listo/);
+  assert.equal(stepsFontSize('6.842'), 29);
+  assert.equal(stepsFontSize('10.342'), 23);
+  assert.equal(stepsFontSize('123.456'), 20);
 });
 
 test('tarjeta llena: invita a elegir el premio', () => {

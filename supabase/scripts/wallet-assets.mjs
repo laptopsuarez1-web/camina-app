@@ -1,5 +1,7 @@
 // Genera las imágenes del pase de Apple Wallet en apps/partner/public/wallet/ (la función wallet las baja de caminaapp.com/wallet/...):
-// la franja con 0 a 10 monedas (3 tamaños), el logo y el ícono.
+// el logo, el ícono y la franja fija con 0 a 10 monedas (3 tamaños; es el RESPALDO: lo normal es que la función dibuje la
+// franja de cada persona con strip.ts). Para dibujarla copia también la moneda (coin.png), la letra de la app (fonts/*.ttf)
+// y el motor resvg.wasm (de @resvg/resvg-wasm@2.6.2: si no está instalado, se deja el que ya está en la carpeta).
 // Uso (desde la raíz del repo):  node supabase/scripts/wallet-assets.mjs   (WALLET_THEME=negro para la versión negra)
 // Necesita playwright (chromium). Las monedas salen de apps/mobile/assets/camina-coin-gold.png.
 //
@@ -9,7 +11,8 @@
 //   - las 10 monedas van en una fila abajo (y 110 a 135), de borde a borde con 19 puntos de margen;
 //   - arriba a la derecha va "FIDELIDAD / 4 de 10", lejos de los pasos.
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const b64 = (p) => readFileSync(p).toString('base64');
 const coin = b64('apps/mobile/assets/camina-coin-gold.png');
@@ -82,7 +85,19 @@ async function main() {
   const dir = 'apps/partner/public/wallet';
   mkdirSync(dir, { recursive: true });
   for (const [k, v] of Object.entries(out)) writeFileSync(`${dir}/${k}.png`, v);
-  console.log('listo', Object.keys(out).length, 'imágenes');
+  // Lo que usa la función para dibujar la franja de cada persona (strip.ts).
+  copyFileSync('apps/mobile/assets/camina-coin-gold.png', `${dir}/coin.png`);
+  mkdirSync(`${dir}/fonts`, { recursive: true });
+  for (const w of ['500Medium', '600SemiBold', '700Bold', '800ExtraBold']) {
+    copyFileSync(`apps/mobile/assets/fonts/PlusJakartaSans_${w}.ttf`, `${dir}/fonts/PlusJakartaSans_${w}.ttf`);
+  }
+  try {
+    const wasm = createRequire(import.meta.url).resolve('@resvg/resvg-wasm/index_bg.wasm');
+    copyFileSync(wasm, `${dir}/resvg.wasm`);
+  } catch {
+    if (!existsSync(`${dir}/resvg.wasm`)) console.warn('falta resvg.wasm: npm i --no-save @resvg/resvg-wasm@2.6.2 y correr de nuevo');
+  }
+  console.log('listo', Object.keys(out).length, 'imágenes + moneda, letra y resvg.wasm');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();
