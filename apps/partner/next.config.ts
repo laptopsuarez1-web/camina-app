@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/alta", destination: "/registro" },
       { source: "/comercios/registro", destination: "/registro" },
+      // caminaapp.com/wallet/pase/<serie>?t=...: el archivo de la tarjeta de Apple Wallet. Lo arma la función "wallet" de Supabase,
+      // pero se sirve por acá para que la persona vea la dirección de Camina y no la de Supabase.
+      { source: "/wallet/pase/:serial", destination: `${SUPABASE_URL}/functions/v1/wallet/pass/:serial` },
     ];
   },
   async headers() {
