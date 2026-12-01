@@ -1,8 +1,8 @@
 # wallet: tarjeta de Camina en Apple Wallet
 
-Pase `pass.bo.camina.app` (storeCard), morado de la app y limpio: logo con el nombre CAMINA y una franja dibujada para cada
-persona con la letra de la app (aro de la meta con los pasos de hoy, Puntos con la moneda y las 10 monedas de premio con
-"Faltan N canjes"). Próximo premio, meta y racha van en el reverso. Sin código (Marcos no quiere QR):
+Pase `pass.bo.camina.app` (storeCard), diseño "A" negro y menta que eligió Marcos: logo (ícono + "Camina") y una franja
+dibujada para cada persona con la letra de la app: pasos de hoy, Puntos, "TARJETA DE FIDELIDAD 6 de 10" con la barra de 10
+canjes, y META y RACHA. Sin dorado, sin círculo. Sin código (Marcos no quiere QR):
 Apple da el mismo alto a todos los pases que no son de bancos, así que abajo queda el color de la tarjeta.
 
 ## Cómo llega al iPhone
@@ -23,10 +23,10 @@ Apple da el mismo alto a todos los pases que no son de bancos, así que abajo qu
 - Para que se actualice solo: programar `POST /functions/v1/wallet/push` con `Authorization: Bearer <service role key>` cada ~15-30 min (pg_cron + pg_net). Avisa solo de los pases cuyo contenido cambió.
 
 ## Imágenes
-- La franja la dibuja la función en cada pase (`strip.ts` arma un SVG y resvg lo pasa a PNG). Usa la letra Plus Jakarta Sans,
-  la moneda y `resvg.wasm`, que baja de caminaapp.com/wallet una vez por arranque. Si algo falla, usa la franja fija con las
-  monedas y el iPhone escribe Puntos y pasos con su letra (la tarjeta nunca queda sin datos).
-- Logo, ícono, franjas fijas, moneda, letra y resvg.wasm viven en `apps/partner/public/wallet/`. Se generan/copian con
+- La franja la dibuja la función en cada pase (`strip.ts` arma un SVG y resvg lo pasa a PNG). Usa la letra Plus Jakarta Sans
+  (Bold y ExtraBold) y `resvg.wasm`, que baja de caminaapp.com/wallet una vez por arranque. Si algo falla, usa la franja fija con la
+  barra de canjes y el iPhone escribe Puntos y pasos con su letra (la tarjeta nunca queda sin datos).
+- Logo, ícono, franjas fijas, letra y resvg.wasm viven en `apps/partner/public/wallet/`. Se generan/copian con
   `node supabase/scripts/wallet-assets.mjs`.
 - La franja mide 375x144 puntos (si no, Wallet la recorta). Vista previa sin iPhone: `node supabase/scripts/wallet-preview.mjs <pase descomprimido> salida.png`.
 

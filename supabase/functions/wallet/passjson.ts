@@ -1,16 +1,16 @@
 // Contenido del pase de Camina para Apple Wallet (pass.json). Sin dependencias: se prueba con deno o node.
-// Diseño limpio, como una tarjeta: pedido de Marcos (1 dic 2026) "sin QR, menos cargada, mejor letra".
-//   - Arriba: logo de Camina con el nombre en la letra de la marca (imagen, no texto del iPhone).
-//   - Franja (strip.ts, dibujada para cada persona con la letra de la app): aro de la meta con los pasos de hoy,
-//     Puntos con la moneda y la fila de 10 monedas de premio. Así los números se ven como en el círculo de Inicio.
-//   - Nada más adelante: próximo premio, meta y racha van atrás (con 4 campos en la fila el iPhone los cortaba).
+// Diseño "A" que eligió Marcos (1 dic 2026): negra y menta, sin QR, sin dorado, todo con la letra de la app.
+//   - Arriba: logo de Camina (ícono + "Camina" en Plus Jakarta Sans, imagen; no texto del iPhone).
+//   - Franja (strip.ts, dibujada para cada persona): pasos de hoy y Puntos, "TARJETA DE FIDELIDAD 6 de 10" con la barra
+//     de 10 canjes, y abajo META y RACHA. El iPhone no escribe nada adelante (su letra es fina).
+//   - Atrás: próximo premio, meta, racha y cómo funciona.
 //   - Sin código: Apple deja el mismo alto para todos los pases que no son de bancos; abajo queda el color de la tarjeta.
 export const PASS_TYPE_ID = 'pass.bo.camina.app';
 // App de Camina en el App Store (el pase muestra "Abrir Camina" y la abre en Tarjetas).
 export const APP_STORE_ID = 6826526102;
 export const SITE = 'https://caminaapp.com';
-// Morado de la app (el oscuro del degradé de los encabezados). Debe coincidir con THEMES en supabase/scripts/wallet-assets.mjs.
-export const COLORS = { background: 'rgb(28, 16, 48)', foreground: 'rgb(255, 255, 255)', label: 'rgb(98, 240, 182)' };
+// Negro de la tarjeta "A". Debe coincidir con BG en strip.ts y THEMES.negro en supabase/scripts/wallet-assets.mjs.
+export const COLORS = { background: 'rgb(11, 11, 12)', foreground: 'rgb(255, 255, 255)', label: 'rgb(98, 240, 182)' };
 
 export type WalletSnapshot = {
   steps: number;

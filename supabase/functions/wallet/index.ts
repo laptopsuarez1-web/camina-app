@@ -34,7 +34,7 @@ const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSes
 
 // Cuando cambia el diseño del pase, los pases que ya están en los iPhone se tienen que bajar de nuevo aunque los datos no
 // hayan cambiado: para Apple, un pase cambió si su fecha es más nueva. Subir esta fecha en cada cambio de diseño.
-const DESIGN_AT = Date.parse('2026-12-01T04:45:00Z');
+const DESIGN_AT = Date.parse('2026-12-01T20:15:00Z');
 const passTime = (updatedAt: string) => Math.max(new Date(updatedAt).getTime(), DESIGN_AT);
 
 // Los secretos se pegaron en el panel de Supabase a veces con comillas y con "\n" escrito: se limpian acá.
@@ -57,15 +57,9 @@ async function asset(name: string) {
 }
 
 // La franja se dibuja para cada persona (pasos, Puntos y monedas con la letra de la app): SVG -> PNG con resvg.
-// La letra (Plus Jakarta Sans), la moneda y el motor (resvg.wasm) se bajan de caminaapp.com/wallet una vez por arranque.
-const FONT_FILES = ['PlusJakartaSans_500Medium.ttf', 'PlusJakartaSans_600SemiBold.ttf', 'PlusJakartaSans_700Bold.ttf', 'PlusJakartaSans_800ExtraBold.ttf'];
+// La letra (Plus Jakarta Sans) y el motor (resvg.wasm) se bajan de caminaapp.com/wallet una vez por arranque.
+const FONT_FILES = ['PlusJakartaSans_700Bold.ttf', 'PlusJakartaSans_800ExtraBold.ttf'];
 let resvgReady: Promise<void> | null = null;
-
-function toBase64(bytes: Uint8Array) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
 
 async function renderStrip(snap: WalletSnapshot) {
   resvgReady ??= asset('resvg.wasm').then((w) => initWasm(w)).catch((e) => {
@@ -74,8 +68,7 @@ async function renderStrip(snap: WalletSnapshot) {
   });
   await resvgReady;
   const fonts = await Promise.all(FONT_FILES.map((f) => asset(`fonts/${f}`)));
-  const coin = `data:image/png;base64,${toBase64(await asset('coin.png'))}`;
-  const svg = stripSvg(snap, coin);
+  const svg = stripSvg(snap);
   const out: Record<string, Uint8Array> = {};
   for (const [sc, w] of [['', STRIP_W], ['@2x', STRIP_W * 2], ['@3x', STRIP_W * 3]] as const) {
     const r = new Resvg(svg, { fitTo: { mode: 'width', value: w }, font: { fontBuffers: fonts, defaultFontFamily: 'Plus Jakarta Sans' } });

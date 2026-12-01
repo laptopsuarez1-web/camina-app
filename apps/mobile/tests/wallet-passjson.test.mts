@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPassJson, coinsOn, fmt, nextPrizeText, PASS_TYPE_ID } from '../../../supabase/functions/wallet/passjson.ts';
-import { stepsFontSize, stripSvg } from '../../../supabase/functions/wallet/strip.ts';
+import { barOn, stepsFontSize, stripSvg } from '../../../supabase/functions/wallet/strip.ts';
 
 const snap = { steps: 6842, daily_goal: 8000, stamps: 6, goal: 10, points: 1250, streak: 12 };
 
@@ -48,18 +48,22 @@ test('respaldo sin franja dibujada: el iPhone escribe Puntos y pasos', () => {
   assert.equal(p.storeCard.headerFields?.[0].value, '1.250');
 });
 
-test('franja: pasos, Puntos, monedas y cuántos canjes faltan', () => {
-  const svg = stripSvg(snap, 'coin.png');
+test('franja: pasos, Puntos, tarjeta de fidelidad con barra de 10, meta y racha (sin monedas ni dorado)', () => {
+  const svg = stripSvg(snap);
   assert.match(svg, /width="375" height="144"/);
   assert.match(svg, />6\.842</);
   assert.match(svg, />1\.250</);
-  assert.equal((svg.match(/href="coin.png"/g) ?? []).length, 1 + 6);
-  assert.match(svg, /Faltan 4 canjes para tu premio/);
-  assert.match(stripSvg({ ...snap, stamps: 9 }, 'c'), /Falta 1 canje para tu premio/);
-  assert.match(stripSvg({ ...snap, stamps: 10 }, 'c'), /Premio listo/);
-  assert.equal(stepsFontSize('6.842'), 29);
-  assert.equal(stepsFontSize('10.342'), 23);
-  assert.equal(stepsFontSize('123.456'), 20);
+  assert.match(svg, />TARJETA DE FIDELIDAD</);
+  assert.match(svg, />6 de 10</);
+  assert.match(svg, />8\.000</);
+  assert.match(svg, />12 días</);
+  assert.equal((svg.match(/fill="#62F0B6"\/>/g) ?? []).length, 6);
+  assert.doesNotMatch(svg, /<image|<circle/);
+  assert.match(stripSvg({ ...snap, stamps: 10 }), /TARJETA LLENA/);
+  assert.match(stripSvg({ ...snap, streak: 1 }), />1 día</);
+  assert.equal(barOn(3, 5), 6);
+  assert.equal(stepsFontSize('6.842'), 38);
+  assert.equal(stepsFontSize('123.456'), 33);
 });
 
 test('tarjeta llena: invita a elegir el premio', () => {
