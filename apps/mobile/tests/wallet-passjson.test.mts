@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPassJson, coinsOn, fmt, nextPrizeText, PASS_TYPE_ID } from '../../../supabase/functions/wallet/passjson.ts';
+import { barOn, stepsFontSize, stripSvg } from '../../../supabase/functions/wallet/strip.ts';
 
 const snap = { steps: 6842, daily_goal: 8000, stamps: 6, goal: 10, points: 1250, streak: 12 };
 
@@ -26,23 +27,53 @@ test('las monedas doradas siguen los sellos (aunque la tarjeta sea de 5)', () =>
   assert.equal(coinsOn({ stamps: 99, goal: 10 }), 10);
 });
 
-test('el pase lleva los datos de hoy y los avisos solo del premio', () => {
-  const p = buildPassJson({ serial: 's1', authToken: 'tok', webServiceURL: 'https://x/v1', teamId: 'TEAM', snapshot: snap });
+test('adelante no escribe nada el iPhone: pasos y Puntos van dibujados en la franja; lo demás va atrás', () => {
+  const p = buildPassJson({ serial: 's1', authToken: 'tok', webServiceURL: 'https://x', teamId: 'TEAM', snapshot: snap });
   assert.equal(p.passTypeIdentifier, PASS_TYPE_ID);
   assert.equal(p.serialNumber, 's1');
   assert.equal(p.authenticationToken, 'tok');
-  assert.equal(p.storeCard.primaryFields[0].value, '6.842');
-  assert.equal(p.storeCard.headerFields[0].value, '1.250');
-  assert.equal(p.storeCard.secondaryFields[0].value, '6 de 10');
-  const aux = Object.fromEntries(p.storeCard.auxiliaryFields.map((f) => [f.key, f]));
-  assert.equal(aux.premio.value, 'en 4 canjes');
-  assert.equal(aux.racha.value, '12 días');
-  assert.equal(aux.meta.value, '8.000');
-  const conAviso = [...p.storeCard.headerFields, ...p.storeCard.primaryFields, ...p.storeCard.secondaryFields, ...p.storeCard.auxiliaryFields].filter((f) => 'changeMessage' in f);
-  assert.deepEqual(conAviso.map((f) => f.key), ['premio']);
+  for (const k of ['headerFields', 'primaryFields', 'secondaryFields', 'auxiliaryFields']) assert.equal(k in p.storeCard, false, k);
+  assert.equal('barcodes' in p, false);
+  assert.equal(p.sharingProhibited, true);
+  const back = Object.fromEntries(p.storeCard.backFields.map((f) => [f.key, f]));
+  assert.equal(back.premio.value, 'en 4 canjes');
+  assert.equal(back.racha.value, '12 días');
+  assert.equal(back.meta.value, '8.000 pasos');
+  assert.deepEqual(p.storeCard.backFields.filter((f) => 'changeMessage' in f).map((f) => f.key), ['premio']);
+});
+
+test('respaldo sin franja dibujada: el iPhone escribe Puntos y pasos', () => {
+  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap, nativeText: true });
+  assert.equal(p.storeCard.primaryFields?.[0].value, '6.842');
+  assert.equal(p.storeCard.headerFields?.[0].value, '1.250');
+});
+
+test('franja: pasos, Puntos, tarjeta de fidelidad con barra de 10, meta y racha (sin monedas ni dorado)', () => {
+  const svg = stripSvg(snap);
+  assert.match(svg, /width="375" height="144"/);
+  assert.match(svg, />6\.842</);
+  assert.match(svg, />1\.250</);
+  assert.match(svg, />TARJETA DE FIDELIDAD</);
+  assert.match(svg, />6 de 10</);
+  assert.match(svg, />8\.000</);
+  assert.match(svg, />12 días</);
+  assert.equal((svg.match(/fill="#62F0B6"\/>/g) ?? []).length, 6);
+  assert.doesNotMatch(svg, /<image|<circle/);
+  assert.match(stripSvg({ ...snap, stamps: 10 }), /TARJETA LLENA/);
+  assert.match(stripSvg({ ...snap, streak: 1 }), />1 día</);
+  assert.equal(barOn(3, 5), 6);
+  assert.equal(stepsFontSize('6.842'), 38);
+  assert.equal(stepsFontSize('123.456'), 33);
+});
+
+test('tarjeta llena: invita a elegir el premio', () => {
+  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, stamps: 10 } });
+  const premio = p.storeCard.backFields.find((f) => f.key === 'premio');
+  assert.equal(premio?.label, 'Tarjeta llena');
+  assert.equal(premio?.value, 'Elige tu premio');
 });
 
 test('racha de 1 día en singular', () => {
   const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, streak: 1 } });
-  assert.equal(p.storeCard.auxiliaryFields.find((f) => f.key === 'racha')?.value, '1 día');
+  assert.equal(p.storeCard.backFields.find((f) => f.key === 'racha')?.value, '1 día');
 });

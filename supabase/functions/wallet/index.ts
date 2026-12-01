@@ -1,6 +1,8 @@
 // Tarjeta de Camina en Apple Wallet.
-//   POST /wallet                      { action: 'link' }  (con la sesión de la app) -> { url } para abrir en Safari y agregar el pase.
-//   GET  /wallet/pass/{serial}?t=...  descarga el .pkpass (la clave del pase va en t).
+//   POST /wallet                      { action: 'link' }  (con la sesión de la app) -> { url, pass, serial, token }
+//        url  = página de Camina (caminaapp.com/wallet/agregar) que abre el pase: es lo que se ve si la app usa el navegador.
+//        pass = el .pkpass directo; la app con el módulo nativo lo baja y muestra la hoja "Agregar" de Apple sin salir de Camina.
+//   GET  /wallet/pass/{serial}?t=...  descarga el .pkpass (la clave del pase va en t). caminaapp.com/wallet/pase/... lo sirve por acá.
 //   Servicio web que exige Apple (https://developer.apple.com/documentation/walletpasses/adding-a-web-service-to-update-passes):
 //   POST|DELETE /wallet/v1/devices/{dev}/registrations/{passType}/{serial}
 //   GET  /wallet/v1/devices/{dev}/registrations/{passType}?passesUpdatedSince=
@@ -10,8 +12,10 @@
 // Secrets: WALLET_PASS_CERT, WALLET_PASS_KEY, WALLET_WWDR (PEM), APPLE_TEAM_ID. SUPABASE_URL/ANON/SERVICE ya existen.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { PASS_TYPE_ID, buildPassJson, coinsOn, type WalletSnapshot } from './passjson.ts';
+import { PASS_TYPE_ID, SITE, buildPassJson, coinsOn, type WalletSnapshot } from './passjson.ts';
 import { buildPkpass } from './pkpass.ts';
+import { STRIP_W, stripSvg } from './strip.ts';
+import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -28,7 +32,14 @@ const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const BASE_URL = `${SUPABASE_URL}/functions/v1/wallet`;
 const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
-const pem = (name: string) => (Deno.env.get(name) ?? '').replace(/\\n/g, '\n');
+// Cuando cambia el diseño del pase, los pases que ya están en los iPhone se tienen que bajar de nuevo aunque los datos no
+// hayan cambiado: para Apple, un pase cambió si su fecha es más nueva. Subir esta fecha en cada cambio de diseño.
+const DESIGN_AT = Date.parse('2026-12-01T20:15:00Z');
+const passTime = (updatedAt: string) => Math.max(new Date(updatedAt).getTime(), DESIGN_AT);
+
+// Los secretos se pegaron en el panel de Supabase a veces con comillas y con "\n" escrito: se limpian acá.
+const pem = (name: string) =>
+  (Deno.env.get(name) ?? '').trim().replace(/^["']+|["']+$/g, '').replace(/\\n/g, '\n').trim();
 
 // Imágenes del pase (franja con las monedas que lleva la persona, logo e ícono): están en caminaapp.com/wallet/.
 // Se bajan una sola vez y quedan en memoria mientras la función siga viva.
@@ -45,25 +56,57 @@ async function asset(name: string) {
   return bytes;
 }
 
-async function passFiles(snap: WalletSnapshot) {
-  const on = coinsOn(snap);
+// La franja se dibuja para cada persona (pasos, Puntos y monedas con la letra de la app): SVG -> PNG con resvg.
+// La letra (Plus Jakarta Sans) y el motor (resvg.wasm) se bajan de caminaapp.com/wallet una vez por arranque.
+const FONT_FILES = ['PlusJakartaSans_700Bold.ttf', 'PlusJakartaSans_800ExtraBold.ttf'];
+let resvgReady: Promise<void> | null = null;
+
+async function renderStrip(snap: WalletSnapshot) {
+  resvgReady ??= asset('resvg.wasm').then((w) => initWasm(w)).catch((e) => {
+    resvgReady = null;
+    throw e;
+  });
+  await resvgReady;
+  const fonts = await Promise.all(FONT_FILES.map((f) => asset(`fonts/${f}`)));
+  const svg = stripSvg(snap);
+  const out: Record<string, Uint8Array> = {};
+  for (const [sc, w] of [['', STRIP_W], ['@2x', STRIP_W * 2], ['@3x', STRIP_W * 3]] as const) {
+    const r = new Resvg(svg, { fitTo: { mode: 'width', value: w }, font: { fontBuffers: fonts, defaultFontFamily: 'Plus Jakarta Sans' } });
+    out[`strip${sc}.png`] = r.render().asPng();
+    r.free();
+  }
+  return out;
+}
+
+// drawn = true: la franja trae los números dibujados. Si no se pudo dibujar (algo falló al bajar la letra o el motor),
+// se usa la franja fija con las monedas y el iPhone escribe Puntos y pasos con su letra: la tarjeta nunca queda sin datos.
+async function passFiles(snap: WalletSnapshot): Promise<{ files: Record<string, Uint8Array>; drawn: boolean }> {
   const files: Record<string, Uint8Array> = {};
   await Promise.all(
     ['', '@2x', '@3x'].flatMap((sc) => [
-      asset(`strip${on}${sc}.png`).then((b) => { files[`strip${sc}.png`] = b; }),
       asset(`icon${sc}.png`).then((b) => { files[`icon${sc}.png`] = b; }),
       asset(`logo${sc}.png`).then((b) => { files[`logo${sc}.png`] = b; }),
     ]),
   );
-  return files;
+  try {
+    Object.assign(files, await renderStrip(snap));
+    return { files, drawn: true };
+  } catch (e) {
+    console.error('wallet: no se pudo dibujar la franja, va la fija', e);
+    const on = coinsOn(snap);
+    await Promise.all(['', '@2x', '@3x'].map((sc) => asset(`strip${on}${sc}.png`).then((b) => { files[`strip${sc}.png`] = b; })));
+    return { files, drawn: false };
+  }
 }
 
 async function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
   const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
-  const passJson = buildPassJson({ serial, authToken, webServiceURL: `${BASE_URL}/v1`, teamId, snapshot });
+  // Apple agrega "/v1/..." por su cuenta: webServiceURL va SIN /v1 (con /v1 llamaba a .../v1/v1/... y el pase nunca se registraba).
+  const { files, drawn } = await passFiles(snapshot);
+  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot, nativeText: !drawn });
   return buildPkpass({
     passJson,
-    files: await passFiles(snapshot),
+    files,
     certPem: pem('WALLET_PASS_CERT'),
     keyPem: pem('WALLET_PASS_KEY'),
     wwdrPem: pem('WALLET_WWDR'),
@@ -71,12 +114,12 @@ async function makePkpass(serial: string, authToken: string, snapshot: WalletSna
 }
 
 function pkpassResponse(bytes: Uint8Array, updatedAt: string) {
-  return new Response(bytes, {
+  return new Response(bytes as unknown as BodyInit, {
     status: 200,
     headers: {
       'Content-Type': 'application/vnd.apple.pkpass',
-      'Content-Disposition': 'attachment; filename="camina.pkpass"',
-      'Last-Modified': new Date(updatedAt).toUTCString(),
+      'Content-Disposition': 'attachment; filename="Camina.pkpass"',
+      'Last-Modified': new Date(passTime(updatedAt)).toUTCString(),
       'Cache-Control': 'no-store',
     },
   });
@@ -131,6 +174,9 @@ Deno.serve(async (req) => {
   const i = url.pathname.indexOf('/wallet');
   const rest = (i >= 0 ? url.pathname.slice(i + '/wallet'.length) : url.pathname).replace(/\/+$/, '');
   const parts = rest.split('/').filter(Boolean);
+  // Los primeros pases (1 dic 2026) salieron con webServiceURL terminado en /v1 y Apple llama a /v1/v1/...: se aceptan igual
+  // para que esos pases se registren y bajen solos la versión nueva.
+  if (parts[0] === 'v1' && parts[1] === 'v1') parts.shift();
 
   try {
     // ---- La app pide el enlace para agregar el pase ----
@@ -142,7 +188,14 @@ Deno.serve(async (req) => {
       const { data, error } = await userClient.rpc('wallet_link');
       if (error || !data) return json({ error: 'No pudimos preparar tu tarjeta' }, 500);
       if (!pem('WALLET_PASS_CERT') || !pem('WALLET_PASS_KEY') || !pem('WALLET_WWDR')) return json({ error: 'Tarjeta en Wallet todavía no disponible' }, 503);
-      return json({ url: `${BASE_URL}/pass/${data.serial}?t=${data.token}` });
+      const q = `?s=${data.serial}&t=${data.token}`;
+      return json({
+        url: `${SITE}/wallet/agregar${q}`,
+        pass: `${BASE_URL}/pass/${data.serial}?t=${data.token}`,
+        serial: data.serial,
+        token: data.token,
+        passTypeIdentifier: PASS_TYPE_ID,
+      });
     }
 
     // ---- Descarga del .pkpass (Safari) ----
@@ -191,7 +244,7 @@ Deno.serve(async (req) => {
         for (const r of regs ?? []) {
           const { data } = await db.rpc('wallet_pass_refresh', { p_serial: r.serial });
           if (!data) continue;
-          const t = new Date(data.updated_at).getTime();
+          const t = passTime(data.updated_at);
           if (t > sinceMs) {
             changed.push(r.serial);
             last = Math.max(last, t);
@@ -208,7 +261,8 @@ Deno.serve(async (req) => {
         const { data } = await admin().rpc('wallet_pass_refresh', { p_serial: serial, p_token: applePassToken(req) });
         if (!data) return new Response(null, { status: 401 });
         const ims = req.headers.get('if-modified-since');
-        if (ims && new Date(data.updated_at).getTime() <= new Date(ims).getTime()) return new Response(null, { status: 304 });
+        // If-Modified-Since viene con precisión de segundos.
+        if (ims && Math.floor(passTime(data.updated_at) / 1000) <= Math.floor(new Date(ims).getTime() / 1000)) return new Response(null, { status: 304 });
         return pkpassResponse(await makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
       }
 
