@@ -26,48 +26,33 @@ test('las monedas doradas siguen los sellos (aunque la tarjeta sea de 5)', () =>
   assert.equal(coinsOn({ stamps: 99, goal: 10 }), 10);
 });
 
-test('el pase lleva los datos de hoy y los avisos solo del premio', () => {
-  const p = buildPassJson({ serial: 's1', authToken: 'tok', webServiceURL: 'https://x/v1', teamId: 'TEAM', snapshot: snap });
+test('adelante solo van Puntos, pasos de hoy y la franja; lo demás va atrás', () => {
+  const p = buildPassJson({ serial: 's1', authToken: 'tok', webServiceURL: 'https://x', teamId: 'TEAM', snapshot: snap });
   assert.equal(p.passTypeIdentifier, PASS_TYPE_ID);
   assert.equal(p.serialNumber, 's1');
   assert.equal(p.authenticationToken, 'tok');
   assert.equal(p.storeCard.primaryFields[0].value, '6.842');
   assert.equal(p.storeCard.headerFields[0].value, '1.250');
-  const row = Object.fromEntries([...p.storeCard.secondaryFields, ...p.storeCard.auxiliaryFields].map((f) => [f.key, f]));
-  assert.equal(row.premio.value, 'en 4 canjes');
-  assert.equal(row.racha.value, '12 días');
-  assert.equal(row.meta.value, '8.000');
-  const conAviso = [...p.storeCard.headerFields, ...p.storeCard.primaryFields, ...p.storeCard.secondaryFields, ...p.storeCard.auxiliaryFields].filter((f) => 'changeMessage' in f);
-  assert.deepEqual(conAviso.map((f) => f.key), ['premio']);
-});
-
-// En un storeCard con franja, los campos secundarios y auxiliares van en UNA fila: con 4 campos largos el iPhone los corta.
-test('la fila de abajo tiene 3 campos cortos (nada se corta)', () => {
-  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, daily_goal: 12000, streak: 365 } });
-  const row = [...p.storeCard.secondaryFields, ...p.storeCard.auxiliaryFields];
-  assert.equal(row.length, 3);
-  for (const f of row) {
-    assert.ok(f.label.length <= 14, `etiqueta larga: ${f.label}`);
-    assert.ok(f.value.length <= 15, `valor largo: ${f.value}`);
-  }
-});
-
-test('el código QR de abajo es la invitación de la persona', () => {
-  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap, userId: 'u-1' });
-  assert.equal(p.barcodes?.[0].format, 'PKBarcodeFormatQR');
-  assert.equal(p.barcodes?.[0].message, 'https://caminaapp.com/r/u-1');
+  assert.equal('secondaryFields' in p.storeCard, false);
+  assert.equal('auxiliaryFields' in p.storeCard, false);
+  assert.equal('barcodes' in p, false);
   assert.equal(p.sharingProhibited, true);
-  const sinUsuario = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap });
-  assert.equal('barcodes' in sinUsuario, false);
+  const back = Object.fromEntries(p.storeCard.backFields.map((f) => [f.key, f]));
+  assert.equal(back.premio.value, 'en 4 canjes');
+  assert.equal(back.racha.value, '12 días');
+  assert.equal(back.meta.value, '8.000 pasos');
+  const all = [...p.storeCard.headerFields, ...p.storeCard.primaryFields, ...p.storeCard.backFields];
+  assert.deepEqual(all.filter((f) => 'changeMessage' in f).map((f) => f.key), ['premio']);
 });
 
 test('tarjeta llena: invita a elegir el premio', () => {
   const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, stamps: 10 } });
-  assert.equal(p.storeCard.secondaryFields[0].label, 'TARJETA LLENA');
-  assert.equal(p.storeCard.secondaryFields[0].value, 'Elige tu premio');
+  const premio = p.storeCard.backFields.find((f) => f.key === 'premio');
+  assert.equal(premio?.label, 'Tarjeta llena');
+  assert.equal(premio?.value, 'Elige tu premio');
 });
 
 test('racha de 1 día en singular', () => {
   const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, streak: 1 } });
-  assert.equal(p.storeCard.auxiliaryFields.find((f) => f.key === 'racha')?.value, '1 día');
+  assert.equal(p.storeCard.backFields.find((f) => f.key === 'racha')?.value, '1 día');
 });

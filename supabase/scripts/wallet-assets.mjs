@@ -1,6 +1,6 @@
 // Genera las imágenes del pase de Apple Wallet en apps/partner/public/wallet/ (la función wallet las baja de caminaapp.com/wallet/...):
 // la franja con 0 a 10 monedas (3 tamaños), el logo y el ícono.
-// Uso (desde la raíz del repo):  node supabase/scripts/wallet-assets.mjs
+// Uso (desde la raíz del repo):  node supabase/scripts/wallet-assets.mjs   (WALLET_THEME=negro para la versión negra)
 // Necesita playwright (chromium). Las monedas salen de apps/mobile/assets/camina-coin-gold.png.
 //
 // Medidas: la franja de un pase storeCard mide 375 x 144 puntos (1125 x 432 en @3x). Si la imagen tiene otra proporción,
@@ -14,27 +14,33 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const b64 = (p) => readFileSync(p).toString('base64');
 const coin = b64('apps/mobile/assets/camina-coin-gold.png');
 const logo = b64('apps/mobile/assets/logo-mint.png');
+const wordmark = b64('apps/partner/public/marca/nombre-camina-transparente.png');
 const jakarta = (w) => b64(`apps/mobile/assets/fonts/PlusJakartaSans_${w}.ttf`);
 
 export const STRIP = { W: 375, H: 144, MARGIN: 19, COIN: 25, COIN_TOP: 110 };
 const MINT = '#62F0B6';
-const BG = '#0A0A0B'; // mismo negro que backgroundColor del pase: la franja no se nota como una caja aparte
+// Mismo color que backgroundColor del pase (passjson.ts): la franja no se nota como una caja aparte.
+export const THEMES = {
+  morado: { bg: '#1C1030', ring: 'rgba(255,255,255,.26)', num: 'rgba(255,255,255,.55)' },
+  negro: { bg: '#0A0A0B', ring: 'rgba(255,255,255,.22)', num: 'rgba(255,255,255,.5)' },
+};
+const THEME = THEMES[process.env.WALLET_THEME ?? 'morado'];
 
 const fonts = `
 @font-face{font-family:J;font-weight:500;src:url(data:font/ttf;base64,${jakarta('500Medium')})}
 @font-face{font-family:J;font-weight:700;src:url(data:font/ttf;base64,${jakarta('700Bold')})}
 @font-face{font-family:J;font-weight:400;src:url(data:font/ttf;base64,${jakarta('400Regular')})}`;
 
-export function stripHtml(on) {
+export function stripHtml(on, t = THEME) {
   const { W, H, MARGIN, COIN, COIN_TOP } = STRIP;
   const pitch = (W - 2 * MARGIN - COIN) / 9;
   const coins = Array.from({ length: 10 }, (_, i) => {
     const left = MARGIN + i * pitch;
     if (i < on) return `<img src="data:image/png;base64,${coin}" style="position:absolute;left:${left}px;top:${COIN_TOP}px;width:${COIN}px;height:${COIN}px">`;
-    return `<div style="position:absolute;left:${left}px;top:${COIN_TOP}px;width:${COIN}px;height:${COIN}px;border-radius:50%;box-sizing:border-box;border:1.25px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font:600 10.5px J;color:rgba(255,255,255,.5)">${i + 1}</div>`;
+    return `<div style="position:absolute;left:${left}px;top:${COIN_TOP}px;width:${COIN}px;height:${COIN}px;border-radius:50%;box-sizing:border-box;border:1.25px solid ${t.ring};display:flex;align-items:center;justify-content:center;font:600 10.5px J;color:${t.num}">${i + 1}</div>`;
   }).join('');
   const done = on >= 10;
-  return `<html><head><style>${fonts}</style></head><body style="margin:0;width:${W}px;height:${H}px;position:relative;overflow:hidden;background:${BG}">
+  return `<html><head><style>${fonts}</style></head><body style="margin:0;width:${W}px;height:${H}px;position:relative;overflow:hidden;background:${t.bg}">
 <div style="position:absolute;right:${MARGIN}px;top:25px;text-align:right">
   <div style="font:700 10px J;letter-spacing:1.4px;color:${MINT}">${done ? 'PREMIO LISTO' : 'FIDELIDAD'}</div>
   <div style="margin-top:3px;font:400 21px J;letter-spacing:-.2px;color:#fff">${on}<span style="color:rgba(255,255,255,.55);font-size:15px"> de 10</span></div>
@@ -44,7 +50,14 @@ ${coins}
 }
 
 const iconHtml = (s) => `<html><body style="margin:0;width:${s}px;height:${s}px;background:#200A52"><img src="data:image/png;base64,${logo}" style="width:${s}px;height:${s}px;display:block"></body></html>`;
-const logoHtml = (s) => `<html><body style="margin:0;width:${s}px;height:${s}px;background:transparent"><img src="data:image/png;base64,${logo}" style="width:${s}px;height:${s}px;display:block"></body></html>`;
+// Logo del encabezado: el círculo con huellas y el nombre CAMINA con la letra de la marca (no la del iPhone).
+export const LOGO = { W: 150, H: 40 };
+const logoHtml = () => `<html><body style="margin:0;width:${LOGO.W}px;height:${LOGO.H}px;background:transparent;position:relative;overflow:hidden">
+<img src="data:image/png;base64,${logo}" style="position:absolute;left:0;top:2px;width:36px;height:36px">
+<div style="position:absolute;left:45px;top:11px;width:100px;height:18px;overflow:hidden">
+  <img src="data:image/png;base64,${wordmark}" style="position:absolute;left:${(-89 * 18) / 264}px;top:${(-108 * 18) / 264}px;height:${(500 * 18) / 264}px">
+</div>
+</body></html>`;
 
 async function main() {
   const browser = await chromium.launch();
@@ -63,7 +76,7 @@ async function main() {
   }
   for (const sc of [1, 2, 3]) {
     out[`icon${sfx(sc)}`] = await shot(iconHtml(29), 29, 29, sc);
-    out[`logo${sfx(sc)}`] = await shot(logoHtml(40), 40, 40, sc, true);
+    out[`logo${sfx(sc)}`] = await shot(logoHtml(), LOGO.W, LOGO.H, sc, true);
   }
   await browser.close();
   const dir = 'apps/partner/public/wallet';

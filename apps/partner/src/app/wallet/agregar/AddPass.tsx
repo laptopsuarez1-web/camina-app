@@ -22,9 +22,9 @@ export function AddPass({ serial, token }: { serial: string; token: string }) {
   }, [valid, passUrl]);
 
   return (
-    <main className="min-h-screen bg-[#0A0A0B] flex flex-col items-center justify-center px-6 text-center">
+    <main className="min-h-screen bg-[#1C1030] flex flex-col items-center justify-center px-6 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/wallet/logo@3x.png" alt="Camina" width={72} height={72} className="mb-6" />
+      <img src="/wallet/logo@3x.png" alt="Camina" width={180} height={48} className="mb-8" />
       <h1 className="text-white font-bold text-[24px] mb-2">Tu tarjeta Camina</h1>
       {!valid ? (
         <p className="text-white/60 text-[15px] max-w-[320px] leading-6">

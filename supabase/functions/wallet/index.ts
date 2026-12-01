@@ -32,7 +32,7 @@ const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSes
 
 // Cuando cambia el diseño del pase, los pases que ya están en los iPhone se tienen que bajar de nuevo aunque los datos no
 // hayan cambiado: para Apple, un pase cambió si su fecha es más nueva. Subir esta fecha en cada cambio de diseño.
-const DESIGN_AT = Date.parse('2026-12-01T06:00:00Z');
+const DESIGN_AT = Date.parse('2026-12-01T07:00:00Z');
 const passTime = (updatedAt: string) => Math.max(new Date(updatedAt).getTime(), DESIGN_AT);
 
 // Los secretos se pegaron en el panel de Supabase a veces con comillas y con "\n" escrito: se limpian acá.
@@ -69,10 +69,8 @@ async function passFiles(snap: WalletSnapshot) {
 
 async function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
   const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
-  // Dueño del pase: el código QR de abajo es su invitación (caminaapp.com/r/<id>).
-  const { data: owner } = await admin().from('wallet_passes').select('user_id').eq('serial', serial).maybeSingle();
   // Apple agrega "/v1/..." por su cuenta: webServiceURL va SIN /v1 (con /v1 llamaba a .../v1/v1/... y el pase nunca se registraba).
-  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot, userId: owner?.user_id ?? undefined });
+  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot });
   return buildPkpass({
     passJson,
     files: await passFiles(snapshot),

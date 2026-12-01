@@ -1,7 +1,8 @@
 # wallet: tarjeta de Camina en Apple Wallet
 
-Pase `pass.bo.camina.app` (storeCard): Puntos arriba, pasos de hoy grandes, las 10 monedas de la tarjeta de fidelidad,
-próximo premio, meta y racha, y abajo el QR de invitación de la persona (caminaapp.com/r/<id>).
+Pase `pass.bo.camina.app` (storeCard), morado de la app y limpio: logo con el nombre CAMINA, Puntos, pasos de hoy grandes y
+las 10 monedas de la tarjeta de fidelidad. Próximo premio, meta y racha van en el reverso. Sin código (Marcos no quiere QR):
+Apple da el mismo alto a todos los pases que no son de bancos, así que abajo queda el color de la tarjeta.
 
 ## Cómo llega al iPhone
 - App con el módulo nativo `apps/mobile/modules/camina-wallet` (desde el build que lo incluya): baja el `.pkpass` y muestra la

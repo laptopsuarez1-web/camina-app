@@ -89,7 +89,7 @@ export function AddToWalletButton() {
           presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
           dismissButtonStyle: 'done',
           controlsColor: '#62F0B6',
-          toolbarColor: '#0A0A0B',
+          toolbarColor: '#1C1030',
         });
       }
     } catch {
