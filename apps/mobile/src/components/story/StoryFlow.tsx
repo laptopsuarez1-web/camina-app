@@ -137,7 +137,7 @@ export function useStoryFlow() {
             {step !== 'compose' ? (
               <KeyboardSafe style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(18,10,30,0.55)', justifyContent: 'flex-end' }}>
                 {step === 'confirm' ? (
-                  <StoryConfirmSheet handle={handle} onChangeHandle={setHandle} busy={busy} onConfirm={confirm} onLater={reset} />
+                  <StoryConfirmSheet handle={handle} onChangeHandle={setHandle} busy={busy} onConfirm={confirm} onLater={reset} businessName={target?.businessName} businessInstagram={target?.businessInstagram} />
                 ) : (
                   <StoryPendingSheet onDone={reset} />
                 )}

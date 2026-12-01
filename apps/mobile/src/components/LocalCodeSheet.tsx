@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@/hooks/useLatest';
 import { Spinner } from '@/components/ui/Spinner';
 import { AccessibilityInfo, Keyboard, Modal, PanResponder, Platform, TextInput as RNTextInput, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, SlideInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { KeyboardSafe } from '@/components/ui/KeyboardSafe';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
@@ -10,6 +10,7 @@ import { useColorScheme } from 'nativewind';
 import { Press } from '@/components/ui/Press';
 import { Coin } from '@/components/ui/Coin';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
+import { Image } from 'expo-image';
 import { Check } from '@/components/icons';
 import { buzz } from '@/lib/haptics';
 import { colors } from '@/theme/tokens';
@@ -22,6 +23,8 @@ type Props = {
   businessName: string;
   logoUrl?: string | null;
   category?: string | null;
+  // Foto del premio: si hay, va en el encabezado (la misma que se vio en la hoja del premio).
+  imageUrl?: string | null;
   benefitName: string;
   // Puntos que se descuentan; con el premio de la tarjeta de fidelidad no se descuenta nada.
   costPoints: number;
@@ -32,6 +35,8 @@ type Props = {
   // Se llama cuando termina la animación de "listo": ahí el padre abre la pantalla de canje confirmado.
   onSuccess: () => void;
   onDismiss?: () => void;
+  // Capa dentro de otra pantalla (la ficha del local) en vez de un panel propio: así no se sale del local.
+  inline?: boolean;
   // Textos para usar la misma hoja en otros flujos (la Ruta del mes). Sin esto se ve igual que siempre (canje).
   copy?: { tag: string; title: string; body: string; action: string; done: string };
 };
@@ -55,6 +60,13 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
     pop.value = withSpring(1, { damping: 9, stiffness: 260 });
   }, [char, pop, reduced]);
 
+  // Código correcto: las casillas se encienden en verde una tras otra, como una ola.
+  useEffect(() => {
+    if (phase !== 'done' || reduced) return;
+    // eslint-disable-next-line react-hooks/immutability -- valor compartido de Reanimated: se modifica a propósito
+    pop.value = withDelay(index * 70, withSequence(withTiming(1.12, { duration: 130, easing: Easing.out(Easing.quad) }), withSpring(1, { damping: 10, stiffness: 240 })));
+  }, [phase, index, pop, reduced]);
+
   const style = useAnimatedStyle(() => ({
     opacity: enter.value,
     transform: [{ translateY: (1 - enter.value) * 10 }, { scale: pop.value }],
@@ -74,7 +86,7 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
           borderRadius: 18,
           borderWidth: 2,
           borderColor: border,
-          backgroundColor: theme.card,
+          backgroundColor: phase === 'done' ? (theme.dark ? 'rgba(98,240,182,0.14)' : colors.light.aquaLight) : theme.card,
           alignItems: 'center',
           justifyContent: 'center',
         },
@@ -87,7 +99,7 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
 
 // Hoja para canjear con el código de 4 números que el local le dice a la persona en la caja.
 export function LocalCodeSheet({
-  visible, businessName, logoUrl, category, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy,
+  visible, businessName, logoUrl, category, imageUrl, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy, inline,
 }: Props) {
   const theme = useThemeColors();
   const dark = useColorScheme().colorScheme === 'dark';
@@ -166,8 +178,7 @@ export function LocalCodeSheet({
   const cost = copy ? copy.tag : free ? 'Gratis con tu tarjeta' : `${costPoints} ${costPoints === 1 ? 'Punto' : 'Puntos'}`;
   const ready = code.length === DIGITS;
 
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+  const content = (
       <KeyboardSafe className="flex-1">
         <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.55)' }}>
           <Press accessible={false} feedback="none" style={{ flex: 1 }} onPress={() => { if (!lockedRef.current) onClose(); }} />
@@ -180,7 +191,11 @@ export function LocalCodeSheet({
             </View>
 
             <View className="flex-row items-center gap-2.5 mb-5">
-              <BusinessAvatar logoUrl={logoUrl} category={category} size={38} />
+              {imageUrl ? (
+                <Image source={{ uri: imageUrl }} contentFit="cover" cachePolicy="memory-disk" style={{ width: 44, height: 44, borderRadius: 14 }} />
+              ) : (
+                <BusinessAvatar logoUrl={logoUrl} category={category} size={38} />
+              )}
               <View className="flex-1">
                 <Text className="text-[14px] font-bold text-text-light dark:text-text-dark" numberOfLines={1}>{businessName}</Text>
                 <Text className="text-xs text-muted-light dark:text-muted-dark" numberOfLines={1}>{benefitName}</Text>
@@ -262,6 +277,18 @@ export function LocalCodeSheet({
           </Animated.View>
         </View>
       </KeyboardSafe>
+  );
+
+  if (inline) {
+    return visible ? (
+      <Animated.View entering={reduced ? FadeIn.duration(150) : SlideInDown.springify().damping(20).stiffness(220)} exiting={FadeOut.duration(160)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 15, elevation: 15 }}>
+        {content}
+      </Animated.View>
+    ) : null;
+  }
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+      {content}
     </Modal>
   );
 }

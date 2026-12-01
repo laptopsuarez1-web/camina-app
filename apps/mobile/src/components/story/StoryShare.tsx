@@ -142,7 +142,13 @@ export function ReviewStep({ businessName, onReview, onSkip }: { businessName: s
   );
 }
 
-export function StoryStep({ onStory, onSkip }: { onStory: () => void; onSkip: () => void }) {
+// A quién etiquetar en la historia: al local (su Instagram o, si no tiene, su nombre) y a Camina.
+function tagTargets(businessName?: string | null, businessInstagram?: string | null) {
+  const local = igHandle(businessInstagram) ?? businessName ?? null;
+  return local ? `${local} y a ${CAMINA_INSTAGRAM}` : CAMINA_INSTAGRAM;
+}
+
+export function StoryStep({ onStory, onSkip, businessName, businessInstagram }: { onStory: () => void; onSkip: () => void; businessName?: string | null; businessInstagram?: string | null }) {
   const dark = useColorScheme().colorScheme === 'dark';
   return (
     <Animated.View entering={FadeInDown.duration(380)} style={{ width: '100%' }}>
@@ -156,7 +162,7 @@ export function StoryStep({ onStory, onSkip }: { onStory: () => void; onSkip: ()
           <Text className="text-[15px] font-extrabold text-aqua-ink dark:text-mint">+{STORY_REWARD} Puntos</Text>
         </Animated.View>
         <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-3 mb-5" style={{ lineHeight: 19 }}>
-          Sácale una foto a lo que canjeaste, súbela a tu historia y etiqueta a {CAMINA_INSTAGRAM}.
+          Sácale una foto a lo que canjeaste, súbela a tu historia y etiqueta a {tagTargets(businessName, businessInstagram)}.
         </Text>
         <Press accessibilityRole="button" haptic="light" onPress={onStory} className="w-full rounded-2xl py-3.5 flex-row items-center justify-center" style={{ gap: 8, backgroundColor: dark ? colors.mint : colors.aquaDeep }}>
           <Camera size={18} color={dark ? colors.mintDark : '#fff'} />
@@ -241,7 +247,7 @@ export function StoryComposer({
           })}
         </View>
         <Text className="text-center text-[12.5px]" style={{ color: '#C4B8E8', lineHeight: 18 }}>
-          Publícala en tu historia y etiqueta a <Text style={{ color: '#fff', fontWeight: '800' }}>{CAMINA_INSTAGRAM}</Text>{igHandle(businessInstagram) ? <> y a <Text style={{ color: '#fff', fontWeight: '800' }}>{igHandle(businessInstagram)}</Text></> : null}. Cuando la veamos, te acreditamos {STORY_REWARD} Puntos.
+          Publícala en tu historia y etiqueta a <Text style={{ color: '#fff', fontWeight: '800' }}>{igHandle(businessInstagram) ?? businessName}</Text> y a <Text style={{ color: '#fff', fontWeight: '800' }}>{CAMINA_INSTAGRAM}</Text>. Cuando la veamos, te acreditamos {STORY_REWARD} Puntos.
         </Text>
         <Press accessibilityRole="button" accessibilityState={{ busy: !!busy }} disabled={busy} onPress={onPublish} className="rounded-2xl py-4 flex-row items-center justify-center" style={{ gap: 8, backgroundColor: colors.aquaDeep, opacity: busy ? 0.7 : 1 }}>
           <Instagram size={18} color="#fff" weight="bold" />
@@ -262,8 +268,12 @@ export function StoryConfirmSheet({
   onConfirm,
   onLater,
   busy,
+  businessName,
+  businessInstagram,
 }: {
   handle: string;
+  businessName?: string | null;
+  businessInstagram?: string | null;
   busy?: boolean;
   onChangeHandle: (v: string) => void;
   onConfirm: () => void;
@@ -288,7 +298,7 @@ export function StoryConfirmSheet({
         )}
         <Text accessibilityRole="header" className="text-[17px] font-extrabold text-text-light dark:text-text-dark">¿Ya subiste la historia?</Text>
         <Text className="text-[12.5px] text-center text-muted-light dark:text-muted-dark mt-1" style={{ lineHeight: 18 }}>
-          Dinos tu usuario de Instagram para encontrarla. Acuérdate de etiquetar a {CAMINA_INSTAGRAM}.
+          Dinos tu usuario de Instagram para encontrarla. Acuérdate de etiquetar a {tagTargets(businessName, businessInstagram)}.
         </Text>
       </View>
       <View className="flex-row items-center bg-bg-light dark:bg-bg-dark rounded-2xl border border-line-light dark:border-line-dark px-4 mb-4" style={{ height: 52 }}>
