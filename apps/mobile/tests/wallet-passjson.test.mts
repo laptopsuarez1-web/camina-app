@@ -66,6 +66,16 @@ test('franja: pasos, Puntos, tarjeta de fidelidad con barra de 10, meta y racha 
   assert.equal(stepsFontSize('123.456'), 33);
 });
 
+test('QR de invitación abajo con el link de siempre (5 Puntos por amigo)', () => {
+  const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap, invite: { userId: 'abc', firstName: 'Marcos' } });
+  assert.equal(p.barcodes?.[0].format, 'PKBarcodeFormatQR');
+  assert.equal(p.barcodes?.[0].message, 'https://caminaapp.com/r/abc');
+  assert.equal(p.barcodes?.[0].altText, 'Camina con Marcos');
+  assert.ok(p.storeCard.backFields.some((f) => f.key === 'invitar'));
+  const sin = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: snap, invite: { userId: 'abc' } });
+  assert.equal(sin.barcodes?.[0].altText, 'Camina conmigo');
+});
+
 test('tarjeta llena: invita a elegir el premio', () => {
   const p = buildPassJson({ serial: 's', authToken: 't', webServiceURL: 'u', teamId: 'x', snapshot: { ...snap, stamps: 10 } });
   const premio = p.storeCard.backFields.find((f) => f.key === 'premio');

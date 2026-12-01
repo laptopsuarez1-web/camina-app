@@ -2,7 +2,7 @@
 
 Pase `pass.bo.camina.app` (storeCard), diseño "A" negro y menta que eligió Marcos: logo (ícono + "Camina") y una franja
 dibujada para cada persona con la letra de la app: pasos de hoy, Puntos, "TARJETA DE FIDELIDAD 6 de 10" con la barra de 10
-canjes, y META y RACHA. Sin dorado, sin círculo. Sin código (Marcos no quiere QR):
+canjes, y META y RACHA. Sin dorado, sin círculo. Abajo, el QR de invitación (caminaapp.com/r/<id>): cada amigo que se suma con él da 5 Puntos al dueño de la tarjeta, como el link de invitar de la app. Sin código (Marcos no quiere QR):
 Apple da el mismo alto a todos los pases que no son de bancos, así que abajo queda el color de la tarjeta.
 
 ## Cómo llega al iPhone
