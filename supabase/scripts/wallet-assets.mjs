@@ -1,8 +1,8 @@
-// Genera supabase/functions/wallet/assets.ts: la franja del pase con 0 a 10 monedas (3 tamaños), el logo y el ícono.
+// Genera las imágenes del pase en apps/partner/public/wallet/ (la función wallet las baja de caminaapp.com/wallet/...): la franja con 0 a 10 monedas (3 tamaños), el logo y el ícono.
 // Uso (desde la raíz del repo):  node supabase/scripts/wallet-assets.mjs
 // Necesita playwright (chromium). Las monedas salen de apps/mobile/assets/camina-coin-gold.png.
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const coin = readFileSync('apps/mobile/assets/camina-coin-gold.png').toString('base64');
 const logo = readFileSync('apps/mobile/assets/logo-mint.png').toString('base64');
@@ -35,7 +35,7 @@ for (const sc of [1, 2, 3]) {
   out[`logo${sc === 1 ? '' : `@${sc}x`}`] = await shot(logoHtml(40), 40, 40, sc, true);
 }
 await browser.close();
-const lines = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
-writeFileSync('supabase/functions/wallet/assets.ts',
-  `// Generado por supabase/scripts/wallet-assets.mjs. No editar a mano.\nexport const ASSETS_B64: Record<string, string> = {\n${lines.join('\n')}\n};\n`);
+const dir = 'apps/partner/public/wallet';
+mkdirSync(dir, { recursive: true });
+for (const [k, v] of Object.entries(out)) writeFileSync(`${dir}/${k}.png`, Buffer.from(v, 'base64'));
 console.log('listo', Object.keys(out).length, 'imágenes');

@@ -13,7 +13,7 @@ Pase `pass.bo.camina.app`: pasos de hoy, tarjeta de fidelidad (monedas), Puntos,
 - Para que se actualice solo: programar `POST /functions/v1/wallet/push` con `Authorization: Bearer <service role key>` cada ~15-30 min (pg_cron + pg_net). Avisa solo de los pases cuyo contenido cambió. El aviso a Apple (APNs con el certificado del pase) está implementado pero NO probado todavía.
 
 ## Imágenes
-`assets.ts` se genera con `node supabase/scripts/wallet-assets.mjs` (franja con 0 a 10 monedas, logo, ícono).
+Las imágenes viven en `apps/partner/public/wallet/` (caminaapp.com/wallet/...) y se generan con `node supabase/scripts/wallet-assets.mjs`.
 
 ## Renovación
 El certificado del pase vence el 31 dic 2027: crear uno nuevo en developer.apple.com y reemplazar los secretos.
