@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, Eye, MapPin, MessageCircle, ImagePlus } from 'lucide-react';
 import { supabase, type Benefit, type Business } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
-import { CATEGORIAS } from '@/lib/categories';
+import CategoryPicker from '@/components/CategoryPicker';
 import { FichaPreview } from '@/components/FichaPreview';
 import { PresentarLocal, type VistaLocal } from '@/components/PresentarLocal';
 import { MapPicker } from '@/components/MapPicker';
@@ -286,12 +286,9 @@ export function CargarLocal({ partner, lead }: { partner: Partner; lead: Partner
           )}
 
           <p className="text-[12px] font-bold uppercase tracking-wider mt-3" style={{ color: 'var(--c-purple-text)' }}>Datos del local</p>
-          <label className={ETIQ}>Categoría
-            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className={CAMPO}>
-              <option value="">Elige una</option>
-              {CATEGORIAS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
+          <div className={ETIQ}>Categoría
+            <CategoryPicker value={categoria} onChange={setCategoria} actual={lead?.category} className="bg-card" />
+          </div>
           <label className={ETIQ}>Descripción
             <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value.slice(0, 500))} rows={3} placeholder="Qué ofrece y qué lo hace especial (2 frases bastan)" className={CAMPO} />
             <span className="text-muted text-[12px] font-normal">{descripcion.trim().length}/500 · mínimo 15</span>

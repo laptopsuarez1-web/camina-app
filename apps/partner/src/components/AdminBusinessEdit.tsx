@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { supabase, type Business } from '@/lib/supabase';
-import { opcionesCategoria } from '@/lib/categories';
+import CategoryPicker from '@/components/CategoryPicker';
 import { resolverLinkMapa, parseUbicacion } from '@/lib/maps';
 import { HorarioEditor } from '@/components/HorarioEditor';
 import { emptyWeek, summarizeWeek, weekFromText, type WeekHours } from '@/lib/hours';
@@ -108,12 +108,10 @@ export function AdminBusinessEditModal({ business: inicial, onClose, onSaved, on
           <button onClick={onClose} aria-label="Cerrar" className="p-1 text-muted"><X size={18} /></button>
         </div>
         <div className="flex flex-col gap-3">
-          <label className="block">
+          <div className="block">
             <span className="block text-[12px] font-semibold text-text mb-1">Categoría</span>
-            <select value={f.category} onChange={(e) => set('category', e.target.value)} className={input}>
-              {opcionesCategoria(business.category).map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
+            <CategoryPicker value={f.category} onChange={(c) => set('category', c)} actual={business.category} className="bg-white" />
+          </div>
           {TEXTOS.map(({ key, label, long }) => (
             <label key={key} className="block">
               <span className="block text-[12px] font-semibold text-text mb-1">{label}</span>

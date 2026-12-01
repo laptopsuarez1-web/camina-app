@@ -78,6 +78,7 @@ export const CATEGORIAS = [
   'Lavandería',
   'Cafetería & Brunch',
   'Bubble tea',
+  'Juice bar',
   'Té & Infusiones',
   'Juguería',
   'Smoothies & Açaí',
