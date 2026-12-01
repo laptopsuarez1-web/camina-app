@@ -74,7 +74,7 @@ const CATEGORY_RULES: [RegExp, CategoryStyle][] = [
   [/burger|hamburg|hot dog|salchipapa|lomito|sandwich|comida rapida|taco/, { icon: Hamburger, from: '#FFB27A', to: '#F2985C', deep: '#B0541A' }],
   [/pollo|alita|parrilla|asado|churrasc|criolla|casera|picanter|almuerzo|pension|sopa|rotiseria|catering|comida/, { icon: CookingPot, from: '#FFB27A', to: '#F2985C', deep: '#B0541A' }],
   [/sushi|ramen|marisc|pescad|cevich|japones|coreana|china|oriental|peruana/, { icon: Fish, from: '#FFB27A', to: '#F2985C', deep: '#B0541A' }],
-  [/cafe|te e|infusion|desayuno|brunch/, { icon: Coffee, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
+  [/bubble|boba|cafe|te e|infusion|desayuno|brunch/, { icon: Coffee, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
   [/vino|vinoteca|cocteler|licor|singani|tapas/, { icon: Wine, from: '#A672E8', to: '#8B4FD1', deep: '#5B31A3' }],
   [/cerveceria|pub |^bar( |$)|rooftop|discoteca|karaoke|pena/, { icon: BeerStein, from: '#A672E8', to: '#8B4FD1', deep: '#5B31A3' }],
   [/jugo|smoothie|acai|fruteria|verduleria|saludable|vegan|nutricion/, { icon: Leaf, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
