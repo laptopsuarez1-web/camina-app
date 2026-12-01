@@ -259,7 +259,6 @@ export default function CanjesScreen() {
   const afterMapClose = useRef<(() => void) | null>(null);
   const afterProfileClose = useRef<(() => void) | null>(null);
   const afterCodeClose = useRef<(() => void) | null>(null);
-  const afterLocalCodeClose = useRef<(() => void) | null>(null);
   // isOpen: si el panel ya estaba cerrado (por ejemplo, se cerró mientras se generaba el código) no habrá onDismiss.
   function runAfterClose(slot: { current: (() => void) | null }, isOpen: boolean, next: () => void) {
     if (!isOpen) next();
@@ -280,6 +279,7 @@ export default function CanjesScreen() {
     setPlacePick(null);
     setViewerList(null);
     setDetailBenefitId(null);
+    setLocalCodeFor(null);
     setProfileBusinessId(null);
   }
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -810,11 +810,9 @@ export default function CanjesScreen() {
     const b = detailBenefit;
     const pending = detailState.myPending;
     if (pending) {
-      runAfterClose(afterProfileClose, profileOpenRef.current, () => {
-        setActiveBenefit(b);
-        setActiveRedemption(pending as unknown as Redemption);
-      });
-      closeProfile();
+      setDetailBenefitId(null);
+      setActiveBenefit(b);
+      setActiveRedemption(pending as unknown as Redemption);
       return;
     }
     confirmRedeem(b);
@@ -843,10 +841,10 @@ export default function CanjesScreen() {
       handleRedeem(benefit.id, benefit);
       return;
     }
-    // Local físico: se pide el código de 4 números que el local le dice a la persona. Antes se cierra la ficha
-    // del comercio para que iOS no tenga dos paneles a la vez.
-    runAfterClose(afterProfileClose, profileOpenRef.current, () => setLocalCodeFor(benefit));
-    closeProfile();
+    // Local físico: se pide el código de 4 números que el local le dice a la persona, en una hoja dentro de la ficha
+    // (sin salir del local).
+    setDetailBenefitId(null);
+    setLocalCodeFor(benefit);
   }
 
   // Devuelve el mensaje de error para la hoja, o null si el canje quedó confirmado.
@@ -888,13 +886,10 @@ export default function CanjesScreen() {
   async function handleRedeem(benefitId: string, benefit: BenefitWithBusiness) {
     try {
       const result = await redeem.mutateAsync(benefitId);
-      // Primero se cierra la ficha del comercio; el modal del código se abre
-      // recién después para que iOS no intente mostrar dos modales a la vez.
-      runAfterClose(afterProfileClose, profileOpenRef.current, () => {
-        setActiveBenefit(benefit);
-        setActiveRedemption(result);
-      });
-      closeProfile();
+      // El código se muestra dentro de la ficha del local (sin salir del local).
+      setDetailBenefitId(null);
+      setActiveBenefit(benefit);
+      setActiveRedemption(result);
     } catch (e) {
       Alert.alert('No se pudo canjear', friendlyServerError(e, 'Intenta de nuevo.'));
     }
@@ -956,13 +951,240 @@ export default function CanjesScreen() {
     if (!activeRedemption || !activeBenefit) return;
     const target = { redemptionId: activeRedemption.id, businessName: activeBenefit.business.name, benefitName: activeBenefit.name, businessLogo: activeBenefit.business.logo_url, businessInstagram: activeBenefit.business.instagram, costPoints: activeBenefit.cost_points };
     // La hoja para elegir la foto es otro panel: se abre cuando el del código terminó de cerrarse.
-    runAfterClose(afterCodeClose, true, () => story.start(target));
+    if (profileOpenRef.current) {
+      runAfterClose(afterProfileClose, true, () => story.start(target));
+      closeProfile();
+    } else runAfterClose(afterCodeClose, true, () => story.start(target));
     setActiveRedemption(null);
     setActiveBenefit(null);
   }
 
   const mm = String(Math.floor(remainingMs / 60000)).padStart(2, '0');
   const ss = String(Math.floor((remainingMs % 60000) / 1000)).padStart(2, '0');
+
+  // Hoja del canje (código, cupón o canje confirmado). Si la ficha del local está abierta se muestra DENTRO de la ficha
+  // (no saca a la persona del local); si no, en su propio panel.
+  const redemptionBody = activeRedemption ? (
+    <>
+        {confirmed && redeemedInfo ? (
+          // Canje confirmado: hoja con Baifo festejando sobre la ficha del local y, después, los pasos (compra extra, reseña e historia) en la misma hoja.
+          paso === 'ok' ? (
+            <RedeemedScene
+              info={redeemedInfo}
+              onClose={closeCode}
+              footer={
+                answered ? (
+                  <MainButton label="Continuar" onPress={() => setPaso(reviewUrl ? 'resena' : 'historia')} />
+                ) : (
+                  <FollowupQuestion
+                    businessName={activeBenefit?.business.name ?? 'el local'}
+                    onAnswer={(extra) => {
+                      answerFollowup(extra);
+                      setPaso(reviewUrl ? 'resena' : 'historia');
+                    }}
+                  />
+                )
+              }
+            />
+          ) : (
+            <RedeemedStepScreen info={redeemedInfo} onClose={closeCode}>
+              {paso === 'resena' ? (
+                <ReviewStep
+                  businessName={activeBenefit?.business.name ?? 'el local'}
+                  onReview={() => {
+                    if (reviewUrl) void openLink(reviewUrl);
+                    // +1 a tu nivel en el local (una vez por canje).
+                    if (activeRedemption?.id) rewardReview(activeRedemption.id).catch(() => {});
+                    setPaso('historia');
+                  }}
+                  onSkip={() => setPaso('historia')}
+                />
+              ) : (
+                <StoryStep onStory={startStoryFromCode} onSkip={closeCode} />
+              )}
+            </RedeemedStepScreen>
+          )
+        ) : (
+        <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.55)' }}>
+          <View className="rounded-t-[32px] px-6 pt-3 pb-10 bg-card-light dark:bg-card-dark">
+            <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center mb-5" />
+
+            <View className="flex-row items-center justify-between gap-2.5 mb-5">
+              <View className="flex-row items-center gap-2.5 flex-1">
+                {activeBenefit && businessIcon(activeBenefit.business.name, 38, activeBenefit.business.logo_url, activeBenefit.business.category)}
+                <View className="flex-1">
+                  <Text className="text-[14px] font-bold text-text-light dark:text-text-dark">{activeBenefit?.business.name}</Text>
+                  <Text className="text-xs text-muted-light dark:text-muted-dark">{activeBenefit?.name}</Text>
+                </View>
+              </View>
+              {!confirmed && activeBenefit?.business.lat != null && activeBenefit?.business.lng != null ? (
+                <Press
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => openFullMap(activeBenefit.business.lat!, activeBenefit.business.lng!, activeBenefit.business.name)}
+                  className="flex-row items-center gap-1 bg-purple-light-light dark:bg-purple-light-dark rounded-full px-3 py-1.5"
+                >
+                  <Locate size={12} color={colors.purple} />
+                  <Text className="text-[12px] font-bold text-purple-ink dark:text-purple-soft">Cómo llegar</Text>
+                </Press>
+              ) : null}
+            </View>
+
+            {activeBenefit?.description ? (
+              <Text className="text-[13.5px] leading-5 text-muted-light dark:text-muted-dark mb-4">{activeBenefit.description}</Text>
+            ) : null}
+
+            {activeBenefit && benefitConditions(activeBenefit).length > 0 && (
+              <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl px-4 py-3 mb-4 gap-1">
+                {benefitConditions(activeBenefit).map((line) => (
+                  <Text key={line} className="text-[12px] font-semibold text-purple-ink dark:text-purple-soft">{line}</Text>
+                ))}
+              </View>
+            )}
+
+            {activeBenefit?.online && activeBenefit.online_channel === 'web' && activeRedemption ? (
+              <>
+                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 px-4 items-center mb-4">
+                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 text-center">
+                    Tu cupón de {activeBenefit.business.name}
+                  </Text>
+                  <Text
+                    accessibilityLabel={`Cupón ${activeRedemption.code}`}
+                    selectable
+                    className="text-[28px] font-extrabold tracking-[3px] text-purple text-center"
+                  >
+                    {activeRedemption.code}
+                  </Text>
+                  <Press accessibilityRole="button" hitSlop={8} onPress={() => copyText(activeRedemption.code, 'code')} className="mt-2.5 px-3 py-1.5">
+                    <Text className="text-[13px] font-bold text-purple-ink dark:text-purple-soft">{copiedKey === 'code' ? '¡Cupón copiado!' : 'Copiar cupón'}</Text>
+                  </Press>
+                </View>
+                <Text className="text-[13px] leading-5 text-muted-light dark:text-muted-dark mb-3">
+                  Abre la tienda, arma tu pedido y pega este cupón en el campo cupón antes de pagar. Ya se descontaron tus Puntos.
+                </Text>
+                {activeBenefit.business.website ? (
+                  <Press
+                    accessibilityRole="button"
+                    onPress={() => Linking.openURL(websiteUrl(activeBenefit.business.website!)).catch(() => Alert.alert('No pudimos abrir la tienda', 'Copia el cupón y entra a su página.'))}
+                    className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5"
+                  >
+                    <Text className="text-white font-bold text-[15px]">Ir a la tienda</Text>
+                  </Press>
+                ) : null}
+                <Press accessibilityRole="button" onPress={closeCode} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
+                  <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">Listo</Text>
+                </Press>
+              </>
+            ) : activeBenefit?.online && !expired && activeRedemption ? (
+              <>
+                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 px-4 items-center mb-4">
+                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 text-center">
+                    Tu código para {activeBenefit.business.name}
+                  </Text>
+                  <Text
+                    accessibilityLabel={`Código ${activeRedemption.code.split('').join(' ')}`}
+                    className="text-[34px] font-extrabold tracking-[8px] text-purple"
+                  >
+                    {activeRedemption.code.slice(0, 3)} {activeRedemption.code.slice(3)}
+                  </Text>
+                  <Press accessibilityRole="button" hitSlop={8} onPress={() => copyText(activeRedemption.code, 'code')} className="mt-2.5 px-3 py-1.5">
+                    <Text className="text-[13px] font-bold text-purple-ink dark:text-purple-soft">{copiedKey === 'code' ? '¡Código copiado!' : 'Copiar código'}</Text>
+                  </Press>
+                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mt-2 text-center">
+                    Vale hasta el {dayMonth(activeRedemption.code_expires_at)}. Tus Puntos se descuentan cuando la tienda lo confirma.
+                  </Text>
+                </View>
+                {(() => {
+                  const message = onlineMessage(activeBenefit.name, activeRedemption.code);
+                  const contact = onlineContact(activeBenefit.business, activeBenefit.online_channel, message);
+                  const via = activeBenefit.online_channel ? ONLINE_CHANNEL_LABEL[activeBenefit.online_channel] : 'sus redes';
+                  return (
+                    <>
+                      <Text className="text-[13px] leading-5 text-muted-light dark:text-muted-dark mb-3">
+                        Mándale este código a la tienda por {via} y coordinen el pago y la entrega. Ellos lo confirman cuando lo reciban.
+                      </Text>
+                      <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl px-4 py-3 mb-3">
+                        <Text className="text-[12.5px] leading-[18px] text-purple-ink dark:text-purple-soft">{message.replace(/\*/g, '')}</Text>
+                      </View>
+                      {contact ? (
+                        <Press
+                          accessibilityRole="button"
+                          onPress={async () => {
+                            // Solo WhatsApp acepta el texto ya escrito; en las redes se copia el mensaje para pegarlo en el chat.
+                            if (!contact.prefilled) await copyText(message, 'msg');
+                            Linking.openURL(contact.url).catch(() => Alert.alert('No pudimos abrir el enlace', 'Copia el mensaje y escríbele a la tienda.'));
+                          }}
+                          className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5"
+                        >
+                          <Text className="text-white font-bold text-[15px]">
+                            {contact.prefilled ? 'Escribir por WhatsApp' : `Copiar mensaje y abrir ${via}`}
+                          </Text>
+                        </Press>
+                      ) : null}
+                      <Press accessibilityRole="button" onPress={() => copyText(message, 'msg')} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
+                        <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">{copiedKey === 'msg' ? '¡Mensaje copiado!' : 'Copiar mensaje'}</Text>
+                      </Press>
+                    </>
+                  );
+                })()}
+              </>
+            ) : !expired ? (
+              <>
+                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 items-center mb-4">
+                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-1.5">Muestra este código en el mostrador</Text>
+                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 px-6 text-center">Tus Puntos se descuentan cuando el local lo confirma.</Text>
+                  {/* Se lee dígito por dígito, para dictárselo al comercio. */}
+                  <Text
+                    accessibilityLabel={`Código ${(activeRedemption?.code ?? '').split('').join(' ')}`}
+                    className="text-[34px] font-extrabold tracking-[8px] text-purple"
+                  >
+                    {activeRedemption?.code.slice(0, 3)} {activeRedemption?.code.slice(3)}
+                  </Text>
+                </View>
+                <View className="flex-row items-center justify-center gap-2.5 mb-6">
+                  <ProgressRing size={34} strokeWidth={4} progress={remainingMs / ttlMs} progressColor={colors.warn} trackColor={colors.light.line} />
+                  <Text className="text-[13px] text-muted-light dark:text-muted-dark">
+                    Vence en <Text className="font-bold text-text-light dark:text-text-dark">{mm}:{ss}</Text>
+                  </Text>
+                </View>
+                {/* "Ya lo mostré" no cierra: queda esperando que el local valide y pasa solo a "Canje confirmado". */}
+                {shownId === activeId ? (
+                  <View accessibilityLiveRegion="polite" className="flex-row items-center justify-center gap-2.5 bg-bg-light dark:bg-bg-dark rounded-2xl py-4 mb-2.5">
+                    <Spinner size="small" color={colors.aqua} />
+                    <Text className="text-[14px] font-semibold text-text-light dark:text-text-dark">
+                      Esperando que {activeBenefit?.business.name ?? 'el local'} lo confirme…
+                    </Text>
+                  </View>
+                ) : (
+                  <Press accessibilityRole="button" onPress={() => setShownId(activeId)} className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5">
+                    <Text className="text-white font-bold text-[15px]">Ya lo mostré</Text>
+                  </Press>
+                )}
+              </>
+            ) : (
+              <>
+                <View className="bg-warn-light rounded-3xl py-6 items-center mb-4">
+                  <Text accessibilityLiveRegion="polite" className="text-warn-deep font-bold text-base">Código vencido</Text>
+                  <Text className="text-[#8A5A2E] text-xs mt-1">
+                    {activeBenefit?.online ? 'La tienda no llegó a confirmarlo a tiempo.' : 'No llegaste a mostrarlo a tiempo.'}
+                  </Text>
+                </View>
+                <Press accessibilityRole="button" onPress={handleCancelExpired} disabled={cancelExpired.isPending} className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5">
+                  <Text className="text-white font-bold text-[15px]">Cancelar y recuperar Puntos</Text>
+                </Press>
+                <Press accessibilityRole="button" onPress={handleRegenerate} disabled={regenerate.isPending} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
+                  <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">Generar un código nuevo</Text>
+                </Press>
+              </>
+            )}
+            <Press accessibilityRole="button" hitSlop={{ top: 6, bottom: 20 }} onPress={closeCode} style={{ marginTop: 14 }}>
+              <Text className="text-muted-light dark:text-muted-dark text-[13px] text-center">Cerrar</Text>
+            </Press>
+          </View>
+        </View>
+        )}
+    </>
+  ) : null;
 
   return (
     <View className="flex-1">
@@ -1573,7 +1795,6 @@ export default function CanjesScreen() {
           </View>
           {/* Locales cerca tuyo: hoja abajo del mapa. Se achica tocando la barrita o deslizando hacia abajo y se esconde mientras hay un local abierto. */}
           {mapCardOpen || !nearbyMap.length ? null : (
-            // eslint-disable-next-line react-hooks/refs -- la ref solo se lee al tocar o arrastrar, no al dibujar
             <View {...sheetPan.panHandlers} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: bottomInset + 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: '#1d1530', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
               <Press accessibilityRole="button" accessibilityLabel={sheetOpen ? 'Achicar la lista de locales' : 'Ver locales cerca tuyo'} onPress={() => setSheetOpen((v) => !v)} feedback="none"
                 style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 6 }}>
@@ -1658,7 +1879,7 @@ export default function CanjesScreen() {
       <Modal
         visible={!!profileGroup}
         animationType="slide"
-        onRequestClose={() => (galleryOpen ? setGalleryOpen(false) : closeProfile())}
+        onRequestClose={() => (galleryOpen ? setGalleryOpen(false) : localCodeFor ? setLocalCodeFor(null) : activeRedemption ? closeCode() : closeProfile())}
         onDismiss={() => flushAfterClose(afterProfileClose)}>
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
@@ -1963,11 +2184,8 @@ export default function CanjesScreen() {
                                 accessibilityState={{ busy: redeeming }}
                                 onPress={() => {
                                   if (myPending) {
-                                    runAfterClose(afterProfileClose, profileOpenRef.current, () => {
-                                      setActiveBenefit(b);
-                                      setActiveRedemption(myPending as unknown as Redemption);
-                                    });
-                                    closeProfile();
+                                    setActiveBenefit(b);
+                                    setActiveRedemption(myPending as unknown as Redemption);
                                     return;
                                   }
                                   // Nunca canjea directo: primero la hoja del premio (condiciones, cómo canjear, reserva) y ahí "Canjear".
@@ -2083,6 +2301,33 @@ export default function CanjesScreen() {
               onOpenPhoto={detailBenefit.image_url ? openDetailPhoto : undefined}
             />
           ) : null}
+          {/* Código del local y canje confirmado: capas dentro de la ficha, así la persona sigue en el local. */}
+          <LocalCodeSheet
+            inline
+            visible={!!localCodeFor}
+            businessName={localCodeFor?.business.name ?? ''}
+            logoUrl={localCodeFor?.business.logo_url}
+            category={localCodeFor?.business.category}
+            imageUrl={localCodeFor?.image_url}
+            benefitName={localCodeFor?.name ?? ''}
+            costPoints={localCodeFor?.cost_points ?? 0}
+            free={!!localCodeFor && cardPrizeId === localCodeFor.id}
+            onClose={() => setLocalCodeFor(null)}
+            onSubmit={(code) => (localCodeFor ? submitLocalCode(localCodeFor, code) : Promise.resolve(null))}
+            onSuccess={() => {
+              const done = localResult.current;
+              localResult.current = null;
+              if (!done) return;
+              setLocalCodeFor(null);
+              setActiveBenefit(done.benefit);
+              setActiveRedemption(done.redemption);
+            }}
+          />
+          {redemptionBody ? (
+            <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 20, elevation: 20 }}>
+              {redemptionBody}
+            </View>
+          ) : null}
           {/* El visor va después de la hoja del premio: la foto del premio se abre en grande encima de la hoja. */}
           {galleryOpen && (viewerList ?? galleryPhotos).length > 0 ? (
             <PhotoViewer photos={viewerList ?? galleryPhotos} index={galleryIndex} onIndex={setGalleryIndex} onClose={() => { setGalleryOpen(false); setViewerList(null); }} />
@@ -2110,249 +2355,10 @@ export default function CanjesScreen() {
           ) : null}
         </View>
       </Modal>
-      <LocalCodeSheet
-        visible={!!localCodeFor}
-        businessName={localCodeFor?.business.name ?? ''}
-        logoUrl={localCodeFor?.business.logo_url}
-        category={localCodeFor?.business.category}
-        imageUrl={localCodeFor?.image_url}
-        benefitName={localCodeFor?.name ?? ''}
-        costPoints={localCodeFor?.cost_points ?? 0}
-        free={!!localCodeFor && cardPrizeId === localCodeFor.id}
-        onClose={() => setLocalCodeFor(null)}
-        onSubmit={(code) => (localCodeFor ? submitLocalCode(localCodeFor, code) : Promise.resolve(null))}
-        onSuccess={() => {
-          const done = localResult.current;
-          localResult.current = null;
-          if (!done) return;
-          runAfterClose(afterLocalCodeClose, true, () => {
-            setActiveBenefit(done.benefit);
-            setActiveRedemption(done.redemption);
-          });
-          setLocalCodeFor(null);
-        }}
-        onDismiss={() => flushAfterClose(afterLocalCodeClose)}
-      />
 
       {/* Código de canje */}
-      <Modal visible={!!activeRedemption} transparent animationType={confirmed ? 'fade' : 'slide'} statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
-        {confirmed && redeemedInfo ? (
-          // Canje confirmado: festejo a pantalla completa y, después, los pasos (compra extra, reseña e historia) en el mismo fondo.
-          paso === 'ok' ? (
-            <RedeemedScene
-              info={redeemedInfo}
-              onClose={closeCode}
-              footer={
-                answered ? (
-                  <MainButton label="Continuar" onPress={() => setPaso(reviewUrl ? 'resena' : 'historia')} />
-                ) : (
-                  <FollowupQuestion
-                    businessName={activeBenefit?.business.name ?? 'el local'}
-                    onAnswer={(extra) => {
-                      answerFollowup(extra);
-                      setPaso(reviewUrl ? 'resena' : 'historia');
-                    }}
-                  />
-                )
-              }
-            />
-          ) : (
-            <RedeemedStepScreen info={redeemedInfo} onClose={closeCode}>
-              {paso === 'resena' ? (
-                <ReviewStep
-                  businessName={activeBenefit?.business.name ?? 'el local'}
-                  onReview={() => {
-                    if (reviewUrl) void openLink(reviewUrl);
-                    // +1 a tu nivel en el local (una vez por canje).
-                    if (activeRedemption?.id) rewardReview(activeRedemption.id).catch(() => {});
-                    setPaso('historia');
-                  }}
-                  onSkip={() => setPaso('historia')}
-                />
-              ) : (
-                <StoryStep onStory={startStoryFromCode} onSkip={closeCode} />
-              )}
-            </RedeemedStepScreen>
-          )
-        ) : (
-        <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.55)' }}>
-          <View className="rounded-t-[32px] px-6 pt-3 pb-10 bg-card-light dark:bg-card-dark">
-            <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center mb-5" />
-
-            <View className="flex-row items-center justify-between gap-2.5 mb-5">
-              <View className="flex-row items-center gap-2.5 flex-1">
-                {activeBenefit && businessIcon(activeBenefit.business.name, 38, activeBenefit.business.logo_url, activeBenefit.business.category)}
-                <View className="flex-1">
-                  <Text className="text-[14px] font-bold text-text-light dark:text-text-dark">{activeBenefit?.business.name}</Text>
-                  <Text className="text-xs text-muted-light dark:text-muted-dark">{activeBenefit?.name}</Text>
-                </View>
-              </View>
-              {!confirmed && activeBenefit?.business.lat != null && activeBenefit?.business.lng != null ? (
-                <Press
-                  accessibilityRole="link"
-                  hitSlop={8}
-                  onPress={() => openFullMap(activeBenefit.business.lat!, activeBenefit.business.lng!, activeBenefit.business.name)}
-                  className="flex-row items-center gap-1 bg-purple-light-light dark:bg-purple-light-dark rounded-full px-3 py-1.5"
-                >
-                  <Locate size={12} color={colors.purple} />
-                  <Text className="text-[12px] font-bold text-purple-ink dark:text-purple-soft">Cómo llegar</Text>
-                </Press>
-              ) : null}
-            </View>
-
-            {activeBenefit?.description ? (
-              <Text className="text-[13.5px] leading-5 text-muted-light dark:text-muted-dark mb-4">{activeBenefit.description}</Text>
-            ) : null}
-
-            {activeBenefit && benefitConditions(activeBenefit).length > 0 && (
-              <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl px-4 py-3 mb-4 gap-1">
-                {benefitConditions(activeBenefit).map((line) => (
-                  <Text key={line} className="text-[12px] font-semibold text-purple-ink dark:text-purple-soft">{line}</Text>
-                ))}
-              </View>
-            )}
-
-            {activeBenefit?.online && activeBenefit.online_channel === 'web' && activeRedemption ? (
-              <>
-                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 px-4 items-center mb-4">
-                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 text-center">
-                    Tu cupón de {activeBenefit.business.name}
-                  </Text>
-                  <Text
-                    accessibilityLabel={`Cupón ${activeRedemption.code}`}
-                    selectable
-                    className="text-[28px] font-extrabold tracking-[3px] text-purple text-center"
-                  >
-                    {activeRedemption.code}
-                  </Text>
-                  <Press accessibilityRole="button" hitSlop={8} onPress={() => copyText(activeRedemption.code, 'code')} className="mt-2.5 px-3 py-1.5">
-                    <Text className="text-[13px] font-bold text-purple-ink dark:text-purple-soft">{copiedKey === 'code' ? '¡Cupón copiado!' : 'Copiar cupón'}</Text>
-                  </Press>
-                </View>
-                <Text className="text-[13px] leading-5 text-muted-light dark:text-muted-dark mb-3">
-                  Abre la tienda, arma tu pedido y pega este cupón en el campo cupón antes de pagar. Ya se descontaron tus Puntos.
-                </Text>
-                {activeBenefit.business.website ? (
-                  <Press
-                    accessibilityRole="button"
-                    onPress={() => Linking.openURL(websiteUrl(activeBenefit.business.website!)).catch(() => Alert.alert('No pudimos abrir la tienda', 'Copia el cupón y entra a su página.'))}
-                    className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5"
-                  >
-                    <Text className="text-white font-bold text-[15px]">Ir a la tienda</Text>
-                  </Press>
-                ) : null}
-                <Press accessibilityRole="button" onPress={closeCode} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
-                  <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">Listo</Text>
-                </Press>
-              </>
-            ) : activeBenefit?.online && !expired && activeRedemption ? (
-              <>
-                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 px-4 items-center mb-4">
-                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 text-center">
-                    Tu código para {activeBenefit.business.name}
-                  </Text>
-                  <Text
-                    accessibilityLabel={`Código ${activeRedemption.code.split('').join(' ')}`}
-                    className="text-[34px] font-extrabold tracking-[8px] text-purple"
-                  >
-                    {activeRedemption.code.slice(0, 3)} {activeRedemption.code.slice(3)}
-                  </Text>
-                  <Press accessibilityRole="button" hitSlop={8} onPress={() => copyText(activeRedemption.code, 'code')} className="mt-2.5 px-3 py-1.5">
-                    <Text className="text-[13px] font-bold text-purple-ink dark:text-purple-soft">{copiedKey === 'code' ? '¡Código copiado!' : 'Copiar código'}</Text>
-                  </Press>
-                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mt-2 text-center">
-                    Vale hasta el {dayMonth(activeRedemption.code_expires_at)}. Tus Puntos se descuentan cuando la tienda lo confirma.
-                  </Text>
-                </View>
-                {(() => {
-                  const message = onlineMessage(activeBenefit.name, activeRedemption.code);
-                  const contact = onlineContact(activeBenefit.business, activeBenefit.online_channel, message);
-                  const via = activeBenefit.online_channel ? ONLINE_CHANNEL_LABEL[activeBenefit.online_channel] : 'sus redes';
-                  return (
-                    <>
-                      <Text className="text-[13px] leading-5 text-muted-light dark:text-muted-dark mb-3">
-                        Mándale este código a la tienda por {via} y coordinen el pago y la entrega. Ellos lo confirman cuando lo reciban.
-                      </Text>
-                      <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl px-4 py-3 mb-3">
-                        <Text className="text-[12.5px] leading-[18px] text-purple-ink dark:text-purple-soft">{message.replace(/\*/g, '')}</Text>
-                      </View>
-                      {contact ? (
-                        <Press
-                          accessibilityRole="button"
-                          onPress={async () => {
-                            // Solo WhatsApp acepta el texto ya escrito; en las redes se copia el mensaje para pegarlo en el chat.
-                            if (!contact.prefilled) await copyText(message, 'msg');
-                            Linking.openURL(contact.url).catch(() => Alert.alert('No pudimos abrir el enlace', 'Copia el mensaje y escríbele a la tienda.'));
-                          }}
-                          className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5"
-                        >
-                          <Text className="text-white font-bold text-[15px]">
-                            {contact.prefilled ? 'Escribir por WhatsApp' : `Copiar mensaje y abrir ${via}`}
-                          </Text>
-                        </Press>
-                      ) : null}
-                      <Press accessibilityRole="button" onPress={() => copyText(message, 'msg')} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
-                        <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">{copiedKey === 'msg' ? '¡Mensaje copiado!' : 'Copiar mensaje'}</Text>
-                      </Press>
-                    </>
-                  );
-                })()}
-              </>
-            ) : !expired ? (
-              <>
-                <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 items-center mb-4">
-                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-1.5">Muestra este código en el mostrador</Text>
-                  <Text className="text-[12px] text-muted-light dark:text-muted-dark mb-2 px-6 text-center">Tus Puntos se descuentan cuando el local lo confirma.</Text>
-                  {/* Se lee dígito por dígito, para dictárselo al comercio. */}
-                  <Text
-                    accessibilityLabel={`Código ${(activeRedemption?.code ?? '').split('').join(' ')}`}
-                    className="text-[34px] font-extrabold tracking-[8px] text-purple"
-                  >
-                    {activeRedemption?.code.slice(0, 3)} {activeRedemption?.code.slice(3)}
-                  </Text>
-                </View>
-                <View className="flex-row items-center justify-center gap-2.5 mb-6">
-                  <ProgressRing size={34} strokeWidth={4} progress={remainingMs / ttlMs} progressColor={colors.warn} trackColor={colors.light.line} />
-                  <Text className="text-[13px] text-muted-light dark:text-muted-dark">
-                    Vence en <Text className="font-bold text-text-light dark:text-text-dark">{mm}:{ss}</Text>
-                  </Text>
-                </View>
-                {/* "Ya lo mostré" no cierra: queda esperando que el local valide y pasa solo a "Canje confirmado". */}
-                {shownId === activeId ? (
-                  <View accessibilityLiveRegion="polite" className="flex-row items-center justify-center gap-2.5 bg-bg-light dark:bg-bg-dark rounded-2xl py-4 mb-2.5">
-                    <Spinner size="small" color={colors.aqua} />
-                    <Text className="text-[14px] font-semibold text-text-light dark:text-text-dark">
-                      Esperando que {activeBenefit?.business.name ?? 'el local'} lo confirme…
-                    </Text>
-                  </View>
-                ) : (
-                  <Press accessibilityRole="button" onPress={() => setShownId(activeId)} className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5">
-                    <Text className="text-white font-bold text-[15px]">Ya lo mostré</Text>
-                  </Press>
-                )}
-              </>
-            ) : (
-              <>
-                <View className="bg-warn-light rounded-3xl py-6 items-center mb-4">
-                  <Text accessibilityLiveRegion="polite" className="text-warn-deep font-bold text-base">Código vencido</Text>
-                  <Text className="text-[#8A5A2E] text-xs mt-1">
-                    {activeBenefit?.online ? 'La tienda no llegó a confirmarlo a tiempo.' : 'No llegaste a mostrarlo a tiempo.'}
-                  </Text>
-                </View>
-                <Press accessibilityRole="button" onPress={handleCancelExpired} disabled={cancelExpired.isPending} className="bg-aqua-deep rounded-2xl py-4 items-center mb-2.5">
-                  <Text className="text-white font-bold text-[15px]">Cancelar y recuperar Puntos</Text>
-                </Press>
-                <Press accessibilityRole="button" onPress={handleRegenerate} disabled={regenerate.isPending} className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl py-3.5 items-center mb-2.5">
-                  <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">Generar un código nuevo</Text>
-                </Press>
-              </>
-            )}
-            <Press accessibilityRole="button" hitSlop={{ top: 6, bottom: 20 }} onPress={closeCode} style={{ marginTop: 14 }}>
-              <Text className="text-muted-light dark:text-muted-dark text-[13px] text-center">Cerrar</Text>
-            </Press>
-          </View>
-        </View>
-        )}
+      <Modal visible={!!activeRedemption && !profileGroup} transparent animationType="slide" statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
+        {redemptionBody}
       </Modal>
       {story.element}
     </View>

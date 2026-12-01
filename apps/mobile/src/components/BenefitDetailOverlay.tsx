@@ -4,13 +4,12 @@ import { Animated, Easing, PanResponder, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { openWhatsapp } from '@/lib/open-link';
-import { WhatsappIcon, Gift, X, Calendar } from '@/components/icons';
+import { WhatsappIcon, Gift, Calendar } from '@/components/icons';
 import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Coin } from '@/components/ui/Coin';
 import { Spinner } from '@/components/ui/Spinner';
-import { BusinessAvatar } from '@/components/CategoryAvatar';
 import type { OpeningHours } from '@/components/BusinessHours';
 import { colors } from '@/theme/tokens';
 import { ONLINE_CODE_TTL_DAYS } from '@/constants/business-rules';
@@ -81,7 +80,6 @@ function stepsFor(b: Benefit): string[] {
   return ['Acércate al mostrador.', 'Toca Canjear y pídele al local su código de 4 números.', 'Escríbelo en la app y ¡disfruta tu premio!'];
 }
 
-const BANNER_H = 128;
 const PHOTO = 112;
 
 export function BenefitDetailOverlay({
@@ -130,8 +128,7 @@ export function BenefitDetailOverlay({
   const phoneDigits = (business.phone ?? '').replace(/\D/g, '');
   const canWhatsapp = phoneDigits.length >= 7;
   const withBooking = !!b.requires_booking && !b.online;
-  const bannerUrl = b.image_url ?? business.cover_url ?? null;
-  const cost = action?.cost ?? b.cost_points;
+    const cost = action?.cost ?? b.cost_points;
   const whatsapp = () =>
     openWhatsapp(
       `https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hola, quiero ${withBooking ? 'reservar' : 'coordinar'} mi premio "${b.name}" de Camina.`)}`,
@@ -145,61 +142,18 @@ export function BenefitDetailOverlay({
       <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: fade }}>
         <Press accessibilityRole="button" accessibilityLabel="Cerrar premio" feedback="none" onPress={dismiss} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(12,6,22,0.6)' }} />
       </Animated.View>
-      <Animated.View style={{ maxHeight: '90%', transform: [{ translateY: dy }] }}>
+      <Animated.View pointerEvents="box-none" style={{ maxHeight: '92%', paddingTop: PHOTO / 2, transform: [{ translateY: dy }] }}>
         <View style={{ flexShrink: 1, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden', backgroundColor: sheetBg }}>
-          {/* Encabezado: la foto del premio desenfocada como portada, el local arriba y la foto nítida a la izquierda, montada sobre el borde. */}
+          {/* Encabezado como Pasito: sin portada. La foto del premio sale por arriba del borde a la izquierda y el costo va a la derecha. */}
           <View {...pan.panHandlers}>
-            <View style={{ height: BANNER_H, overflow: 'hidden' }}>
-              {bannerUrl ? (
-                <Image source={{ uri: bannerUrl }} blurRadius={26} contentFit="cover" cachePolicy="memory-disk" style={{ position: 'absolute', top: -20, left: -20, right: -20, bottom: -20 }} />
-              ) : (
-                <LinearGradient colors={[colors.purpleDeep, '#3a2668', '#1c1030']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-              )}
-              <LinearGradient
-                pointerEvents="none"
-                colors={dark ? ['rgba(18,10,30,0.25)', 'rgba(18,10,30,0.35)', sheetBg] : ['rgba(18,10,30,0.18)', 'rgba(18,10,30,0.12)', 'rgba(255,255,255,0.0)']}
-                locations={[0, 0.55, 1]}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-              />
-              {/* Brillo morado de Camina en una esquina: le da profundidad sin tapar la foto. */}
-              <LinearGradient pointerEvents="none" colors={['rgba(139,79,209,0.45)', 'rgba(139,79,209,0)']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.9 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-              <View className="w-9 h-1.5 rounded-full self-center" style={{ marginTop: 9, backgroundColor: 'rgba(255,255,255,0.6)' }} />
-              <View className="flex-row items-center" style={{ position: 'absolute', top: 22, left: 16, right: 16, gap: 8 }}>
-                <View className="flex-row items-center rounded-full" style={{ gap: 7, paddingLeft: 4, paddingRight: 11, paddingVertical: 4, backgroundColor: 'rgba(18,10,30,0.42)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', flexShrink: 1 }}>
-                  <BusinessAvatar logoUrl={business.logo_url} category={business.category} size={24} />
-                  <Text numberOfLines={1} className="text-[13px] font-bold" style={{ color: '#FFFFFF', flexShrink: 1 }}>{business.name}</Text>
+            <View className="w-9 h-1.5 rounded-full self-center bg-line-light dark:bg-line-dark" style={{ marginTop: 9 }} />
+            <View className="flex-row items-center justify-end" style={{ paddingHorizontal: 20, minHeight: PHOTO / 2 + 6, paddingBottom: 4 }}>
+              {cost === 0 ? (
+                <View className="flex-row items-center rounded-full bg-aqua-light-light dark:bg-aqua-light-dark" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}>
+                  <Coin size={20} />
+                  <Text className="text-[15px] font-bold text-aqua-ink dark:text-aqua">Gratis</Text>
                 </View>
-                <View style={{ flex: 1 }} />
-                <Press accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={10} onPress={dismiss} className="items-center justify-center rounded-full" style={{ width: 34, height: 34, backgroundColor: 'rgba(18,10,30,0.42)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }}>
-                  <X size={15} color="#FFFFFF" weight="bold" />
-                </Press>
-              </View>
-            </View>
-            {/* Foto del premio a la izquierda (como Pasito) y el costo a la derecha. */}
-            <View className="flex-row items-end justify-between" style={{ paddingHorizontal: 20, marginTop: -PHOTO / 2 }}>
-              <Press
-                accessibilityRole={b.image_url && onOpenPhoto ? 'imagebutton' : undefined}
-                accessibilityLabel={b.image_url ? `Foto de ${b.name}. Toca para verla en grande` : undefined}
-                disabled={!b.image_url || !onOpenPhoto}
-                onPress={onOpenPhoto}
-                style={{ width: PHOTO, height: PHOTO, borderRadius: 30, borderWidth: 4, borderColor: sheetBg, backgroundColor: sheetBg, shadowColor: '#120A1E', shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}
-              >
-                {b.image_url ? (
-                  <Image accessibilityIgnoresInvertColors source={{ uri: b.image_url }} contentFit="cover" cachePolicy="memory-disk" transition={150} style={{ flex: 1, borderRadius: 26 }} />
-                ) : (
-                  <LinearGradient colors={dark ? ['#3B2566', '#2A1A4A'] : ['#F1EBFA', '#E2D3F7']} style={{ flex: 1, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
-                    <Gift size={40} color={dark ? colors.purpleSoft : colors.purple} />
-                  </LinearGradient>
-                )}
-              </Press>
-              <View style={{ paddingBottom: 6 }}>
-                {cost === 0 ? (
-                  <View className="flex-row items-center rounded-full bg-aqua-light-light dark:bg-aqua-light-dark" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}>
-                    <Coin size={20} />
-                    <Text className="text-[15px] font-bold text-aqua-ink dark:text-aqua">Gratis</Text>
-                  </View>
-                ) : <CostPill cost={cost} />}
-              </View>
+              ) : <CostPill cost={cost} />}
             </View>
           </View>
 
@@ -243,7 +197,7 @@ export function BenefitDetailOverlay({
                   <View className="flex-1">
                     <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">Este premio es con reserva</Text>
                     <Text className="text-[13px] text-muted-light dark:text-muted-dark" style={{ marginTop: 2, lineHeight: 18 }}>
-                      {b.booking_note ? b.booking_note : 'Escríbele al local para asegurar tu lugar. Al llegar, lo canjeas con su código.'}
+                      Escríbele al local para asegurar tu lugar. Al llegar, lo canjeas con su código.
                     </Text>
                   </View>
                 </View>
@@ -324,6 +278,22 @@ export function BenefitDetailOverlay({
             )}
           </View>
         </View>
+        {/* Foto del premio a la izquierda (como Pasito), montada sobre el borde de la hoja. */}
+        <Press
+          accessibilityRole={b.image_url && onOpenPhoto ? 'imagebutton' : undefined}
+          accessibilityLabel={b.image_url ? `Foto de ${b.name}. Toca para verla en grande` : undefined}
+          disabled={!b.image_url || !onOpenPhoto}
+          onPress={onOpenPhoto}
+          style={{ position: 'absolute', top: 0, left: 20, width: PHOTO, height: PHOTO, borderRadius: 30, borderWidth: 4, borderColor: sheetBg, backgroundColor: sheetBg, shadowColor: '#120A1E', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}
+        >
+          {b.image_url ? (
+            <Image accessibilityIgnoresInvertColors source={{ uri: b.image_url }} contentFit="cover" cachePolicy="memory-disk" transition={150} style={{ flex: 1, borderRadius: 26 }} />
+          ) : (
+            <LinearGradient colors={dark ? ['#3B2566', '#2A1A4A'] : ['#F1EBFA', '#E2D3F7']} style={{ flex: 1, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
+              <Gift size={40} color={dark ? colors.purpleSoft : colors.purple} />
+            </LinearGradient>
+          )}
+        </Press>
       </Animated.View>
     </View>
   );

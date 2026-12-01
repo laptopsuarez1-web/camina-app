@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@/hooks/useLatest';
 import { Spinner } from '@/components/ui/Spinner';
 import { AccessibilityInfo, Keyboard, Modal, PanResponder, Platform, TextInput as RNTextInput, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, SlideInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { KeyboardSafe } from '@/components/ui/KeyboardSafe';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
@@ -35,6 +35,8 @@ type Props = {
   // Se llama cuando termina la animación de "listo": ahí el padre abre la pantalla de canje confirmado.
   onSuccess: () => void;
   onDismiss?: () => void;
+  // Capa dentro de otra pantalla (la ficha del local) en vez de un panel propio: así no se sale del local.
+  inline?: boolean;
   // Textos para usar la misma hoja en otros flujos (la Ruta del mes). Sin esto se ve igual que siempre (canje).
   copy?: { tag: string; title: string; body: string; action: string; done: string };
 };
@@ -97,7 +99,7 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
 
 // Hoja para canjear con el código de 4 números que el local le dice a la persona en la caja.
 export function LocalCodeSheet({
-  visible, businessName, logoUrl, category, imageUrl, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy,
+  visible, businessName, logoUrl, category, imageUrl, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy, inline,
 }: Props) {
   const theme = useThemeColors();
   const dark = useColorScheme().colorScheme === 'dark';
@@ -176,8 +178,7 @@ export function LocalCodeSheet({
   const cost = copy ? copy.tag : free ? 'Gratis con tu tarjeta' : `${costPoints} ${costPoints === 1 ? 'Punto' : 'Puntos'}`;
   const ready = code.length === DIGITS;
 
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+  const content = (
       <KeyboardSafe className="flex-1">
         <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.55)' }}>
           <Press accessible={false} feedback="none" style={{ flex: 1 }} onPress={() => { if (!lockedRef.current) onClose(); }} />
@@ -276,6 +277,18 @@ export function LocalCodeSheet({
           </Animated.View>
         </View>
       </KeyboardSafe>
+  );
+
+  if (inline) {
+    return visible ? (
+      <Animated.View entering={reduced ? FadeIn.duration(150) : SlideInDown.springify().damping(20).stiffness(220)} exiting={FadeOut.duration(160)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 15, elevation: 15 }}>
+        {content}
+      </Animated.View>
+    ) : null;
+  }
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+      {content}
     </Modal>
   );
 }
