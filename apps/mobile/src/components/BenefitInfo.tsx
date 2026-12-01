@@ -1,11 +1,13 @@
-import { Linking, Platform, View } from 'react-native';
+import { Linking, Platform, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Press } from '@/components/ui/Press';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
 import { Coin } from '@/components/ui/Coin';
 import { BusinessHours, type OpeningHours } from '@/components/BusinessHours';
-import { IconBubble, Calendar, MapPin, Storefront, ShoppingBag, GlobeIcon, UserPlus } from '@/components/icons';
+import { IconBubble, Calendar, Clock, MapPin, Storefront, ShoppingBag, GlobeIcon, UserPlus } from '@/components/icons';
+import { colors } from '@/theme/tokens';
+import { useColorScheme } from 'nativewind';
 import { plural } from '@/lib/format';
 
 // Lo que muestran juntos el detalle de un canje y el detalle de un premio de la ficha: costo, cuándo y dónde vale, qué incluye.
@@ -258,4 +260,25 @@ export function ChannelChip({ b }: { b: BenefitFacts }) {
     : b.dine_in_only
       ? <Chip icon={Storefront} tone="gold" label="Solo en el local" />
       : <Chip icon={ShoppingBag} tone="aqua" label="Local o para llevar" />;
+}
+
+// Etiquetas cortas del estado de un premio (como las de Pasito): se leen de un vistazo en la tarjeta y en la hoja.
+// "Con reserva" va en morado lleno para que no se pase por alto.
+export function BookingTag({ style }: { style?: ViewStyle }) {
+  return (
+    <View accessibilityLabel="Con reserva" className="flex-row items-center self-start rounded-full" style={[{ gap: 5, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: colors.purpleDeep }, style]}>
+      <Calendar size={12} color="#FFFFFF" />
+      <Text className="text-[11.5px] font-bold" style={{ color: '#FFFFFF' }}>Con reserva</Text>
+    </View>
+  );
+}
+
+export function ClosedTag({ label = 'Fuera de horario' }: { label?: string }) {
+  const dark = useColorScheme().colorScheme === 'dark';
+  return (
+    <View className="flex-row items-center self-start rounded-full" style={{ gap: 5, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: dark ? 'rgba(242,152,92,0.16)' : colors.warnLight }}>
+      <Clock size={12} color={colors.warn} />
+      <Text className="text-[11.5px] font-bold text-warn-deep dark:text-warn-soft">{label}</Text>
+    </View>
+  );
 }

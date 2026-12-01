@@ -1,4 +1,3 @@
-import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { PullBaifo } from '@/components/ui/PullBaifo';
 import { DEFAULT_CITY, cityRegion } from '@/constants/cities';
 import { Spinner } from '@/components/ui/Spinner';
@@ -10,7 +9,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { CatalogSection } from '@/components/CatalogSection';
-import Reanimated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { openLink, openWhatsapp } from '@/lib/open-link';
 import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
@@ -31,6 +29,8 @@ import { askForReviewOnce } from '@/lib/review';
 import { rewardReview } from '@/hooks/useBadges';
 import { LevelCard } from '@/components/badges/LevelCard';
 import { FollowupQuestion, ReviewStep, StoryStep } from '@/components/story/StoryShare';
+import { RedeemedScene, RedeemedStepScreen, type RedeemedInfo } from '@/components/celebrations/RedeemedScene';
+import { MainButton } from '@/components/challenge/ChallengeCinematics';
 import { useStoryFlow } from '@/components/story/StoryFlow';
 import { BellButton } from '@/components/ui/BellButton';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -43,7 +43,7 @@ import { shareCoarseLocation } from '@/lib/coarse-location';
 import type { Redemption } from '@/lib/database.types';
 import { colors } from '@/theme/tokens';
 import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
-import { REDEMPTION_CODE_TTL_MINUTES, ONLINE_CODE_TTL_DAYS, BUSINESS_REDEMPTION_COOLDOWN_DAYS, DAILY_POINTS_CAP, DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
+import { REDEMPTION_CODE_TTL_MINUTES, BUSINESS_REDEMPTION_COOLDOWN_DAYS, DAILY_POINTS_CAP, DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
 import { Glass } from '@/components/ui/Glass';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
 import { RedeemLegendCard } from '@/components/LegendCard';
@@ -51,7 +51,7 @@ import { VerifyEmailCard } from '@/components/VerifyEmailCard';
 import { useEmailVerified } from '@/hooks/useEmailVerified';
 import { SkeletonGroup, SkeletonBusinessCard } from '@/components/ui/Skeleton';
 import { typo } from '@/theme/type';
-import { comboPrice, bs as bsLabel } from '@/components/BenefitInfo';
+import { comboPrice, bs as bsLabel, BookingTag } from '@/components/BenefitInfo';
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
 import { GOLD, isFeatured, GoldBadge } from '@/components/ui/Featured';
 import { useRedeemCounts } from '@/hooks/useRedeemCounts';
@@ -84,6 +84,69 @@ function discountTag(b: { type?: string | null; discount_percent?: number | stri
   const bs = /(\d+(?:[.,]\d+)?)\s*(bs|bob)\b/i.exec(d) ?? /\bbs\.?\s*(\d+(?:[.,]\d+)?)/i.exec(d);
   if (bs) return `-Bs ${bs[1]}`;
   return d && d.length <= 14 ? d : 'Descuento';
+}
+
+// Estado de un premio de la ficha (horario, cupos, sucursal, saldo): lo usan la tarjeta y la hoja del premio.
+type PrizeCtx = {
+  onlineRedeemed?: ReturnType<typeof useOnlineRedeemed>['data'];
+  remainingToday?: ReturnType<typeof useBenefitsRemainingToday>['data'];
+  remainingPeriod?: ReturnType<typeof useBenefitsRemainingPeriod>['data'];
+  myRedemptions?: ReturnType<typeof useMyRedemptions>['data'];
+  branchRules?: ReturnType<typeof useBenefitBranchRules>['data'];
+  placeId: string;
+  places: Place[];
+  cardPrizeId: string | null | undefined;
+  balance: number | undefined;
+  balanceError: boolean;
+  redeemingId: string | null;
+  dailyGoal: number | null | undefined;
+};
+function computePrizeState(b: BenefitWithBusiness, c: PrizeCtx) {
+  const available = isBenefitAvailableNow(b);
+  // Online: los cupos son totales (no por día). Sin dato todavía, se deja canjear y el servidor valida.
+  const isWeb = !!b.online && b.online_channel === 'web';
+  const onlineInfo = c.onlineRedeemed?.get(b.id);
+  const unlimited = isWeb ? onlineInfo?.codesLeft == null : b.online ? b.online_quota == null : b.daily_quota == null && b.weekly_quota == null && b.monthly_quota == null;
+  const remaining = isWeb
+    ? (onlineInfo?.codesLeft ?? Infinity)
+    : b.online
+      ? (b.online_quota == null ? Infinity : Math.max(0, b.online_quota - (onlineInfo?.redeemed ?? 0)))
+      // Sin local: el tope más chico entre día, semana y mes es el que manda.
+      : Math.min(
+          b.daily_quota == null ? Infinity : Math.max(0, b.daily_quota - (c.remainingToday?.get(b.id) ?? 0)),
+          b.weekly_quota == null ? Infinity : Math.max(0, b.weekly_quota - (c.remainingPeriod?.get(b.id)?.week ?? 0)),
+          b.monthly_quota == null ? Infinity : Math.max(0, b.monthly_quota - (c.remainingPeriod?.get(b.id)?.month ?? 0)),
+        );
+  // Si ya canjeó este premio online y el código sigue vigente, el botón vuelve a mostrar el código.
+  // Con cupón propio de la tienda el canje sale confirmado y el cupón se puede volver a ver durante la espera de 14 días.
+  const myPending = b.online
+    ? (c.myRedemptions ?? []).find((r) => {
+        if (r.benefit_id !== b.id) return false;
+        if (isWeb) return r.status === 'confirmed' && Date.now() - new Date(r.created_at.replace(/(\.\d{3})\d+/, '$1')).getTime() < BUSINESS_REDEMPTION_COOLDOWN_DAYS * 86_400_000;
+        return r.status === 'pending' && new Date(r.code_expires_at.replace(/(\.\d{3})\d+/, '$1')).getTime() > Date.now();
+      })
+    : undefined;
+  // Premios por sucursal (0134): si el comercio lo eligió solo para algunas sucursales, vale solo ahí,
+  // y cada sucursal puede tener sus cupos de hoy. Los online no dependen de la sucursal.
+  const atBranch = b.online ? ({ kind: 'all' } as const) : availabilityAt(c.branchRules?.rules.get(b.id), c.placeId, c.places, c.branchRules?.usedToday.get(b.id));
+  const notHere = atBranch.kind === 'elsewhere';
+  const branchLeft = atBranch.kind === 'here' ? atBranch.remainingToday : null;
+  const branchBinds = branchLeft != null && branchLeft <= remaining;
+  const left = branchLeft != null ? Math.min(remaining, branchLeft) : remaining;
+  const limited = !unlimited || branchLeft != null;
+  const outOfStock = limited && left <= 0;
+  // Premio de la tarjeta de fidelidad de Camina (el local participa) y, si la persona lo eligió con su tarjeta completa, sale gratis (0 Puntos).
+  const freeByCard = c.cardPrizeId === b.id;
+  const cost = freeByCard ? 0 : b.cost_points;
+  const canAfford = (c.balance ?? 0) >= cost;
+  const canRedeem = !!myPending || (canAfford && available && !outOfStock && !notHere);
+  const redeeming = c.redeemingId === b.id;
+  // Cuánto falta en días, caminando la meta diaria (1 Punto cada 1.000 pasos, hasta el tope del día).
+  const missing = Math.max(0, cost - (c.balance ?? 0));
+  const perDay = Math.min(Math.max(1, Math.floor(Math.max(c.dailyGoal ?? DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL) / POINTS_PER_STEP_UNIT)), DAILY_POINTS_CAP);
+  const daysToAfford = c.balance !== undefined && missing > 0 && available && !outOfStock && !notHere && !myPending ? Math.ceil(missing / perDay) : 0;
+  const note = myPending ? null : notHere ? 'No está en esta sucursal' : !available ? 'Fuera de horario' : outOfStock ? (b.online ? 'Sin cupos' : branchBinds ? 'Sin cupones hoy en esta sucursal' : 'Sin cupones hoy') : !canAfford ? (c.balance === undefined ? (c.balanceError ? 'No pudimos ver tus Puntos' : 'Cargando tus Puntos…') : `Te faltan ${cost - (c.balance ?? 0)} ${plural(cost - (c.balance ?? 0), 'Punto', 'Puntos')}`) : null;
+  return { available, isWeb, onlineInfo, unlimited, remaining, myPending, atBranch, notHere, branchLeft, branchBinds, left, limited, outOfStock, freeByCard, cost, canAfford, canRedeem, redeeming, missing, perDay, daysToAfford, note };
 }
 
 export default function CanjesScreen() {
@@ -239,7 +302,10 @@ export default function CanjesScreen() {
   const [confirmedId, setConfirmedId] = useState<string | null>(null);
   const [answeredId, setAnsweredId] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
-  const confirmed = !!activeId && confirmedId === activeId;
+  // El canje con el código del local ya vuelve confirmado: se festeja al instante, sin esperar la primera consulta.
+  // (El cupón de la página web también nace confirmado, pero ese se muestra como cupón, no como festejo.)
+  const isWebCoupon = !!activeBenefit?.online && activeBenefit.online_channel === 'web';
+  const confirmed = !!activeId && (confirmedId === activeId || (activeRedemption?.status === 'confirmed' && !isWebCoupon));
   const answered = !!activeId && answeredId === activeId;
   // Al cerrar un canje confirmado se refrescan las insignias: si subiste de nivel en el local, aparece el festejo
   // (después del canje, para no taparlo).
@@ -257,6 +323,24 @@ export default function CanjesScreen() {
   const [pasoDe, setPasoDe] = useState<{ id: string | null; paso: Paso }>({ id: null, paso: 'ok' });
   const paso: Paso = pasoDe.id === activeId ? pasoDe.paso : 'ok';
   const setPaso = (p: Paso) => setPasoDe({ id: activeId, paso: p });
+  // Lo que muestra el festejo del canje confirmado. La hora queda fija la primera vez que se ve.
+  const confirmedAt = activeRedemption?.confirmed_at ? new Date(activeRedemption.confirmed_at.replace(/(\.\d{3})\d+/, '$1')) : null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- la hora se toma de nuevo con cada canje que se abre
+  const seenAt = useMemo(() => new Date(), [activeId]);
+  const redeemedInfo: RedeemedInfo | null = activeBenefit && activeRedemption
+    ? {
+        benefitName: activeBenefit.name,
+        businessName: activeBenefit.business.name,
+        logoUrl: activeBenefit.business.logo_url,
+        category: activeBenefit.business.category,
+        imageUrl: activeBenefit.image_url,
+        cost: activeRedemption.loyalty_free ? 0 : (activeRedemption.cost_points ?? activeBenefit.cost_points),
+        at: confirmedAt && !Number.isNaN(confirmedAt.getTime()) ? confirmedAt : seenAt,
+        bonus: (activeId && bonusById[activeId]) || activeRedemption.new_place_bonus || null,
+        card: caminaCard && !activeRedemption.loyalty_free ? { stamps: caminaCard.stamps, goal: caminaCard.goal } : null,
+        usedCard: !!activeRedemption.loyalty_free,
+      }
+    : null;
   useEffect(() => {
     if (!activeId) return;
     const check = async () => {
@@ -708,6 +792,38 @@ export default function CanjesScreen() {
   }, [profileGroup]);
   const [detailBenefitId, setDetailBenefitId] = useState<string | null>(null);
   const detailBenefit = profileGroup?.benefits.find((x) => x.id === detailBenefitId) ?? null;
+  // Lo que necesita computePrizeState de la pantalla (cupos, saldo, sucursal, tarjeta).
+  // Se calcula una vez por cambio de datos para todos los premios de la ficha (la tarjeta y la hoja usan lo mismo).
+  const redeemingId = redeem.isPending ? (redeem.variables ?? null) : null;
+  const dailyGoal = profile?.daily_goal;
+  const prizeStates = useMemo(() => {
+    const ctx: PrizeCtx = {
+      onlineRedeemed, remainingToday, remainingPeriod, myRedemptions, branchRules,
+      placeId: profilePlaceId, places: profilePlaces, cardPrizeId, balance, balanceError, redeemingId, dailyGoal,
+    };
+    return new Map((profileGroup?.benefits ?? []).map((b) => [b.id, computePrizeState(b, ctx)] as const));
+  }, [profileGroup, onlineRedeemed, remainingToday, remainingPeriod, myRedemptions, branchRules, profilePlaceId, profilePlaces, cardPrizeId, balance, balanceError, redeemingId, dailyGoal]);
+  const detailState = detailBenefit ? prizeStates.get(detailBenefit.id) ?? null : null;
+  // Botón "Canjear" de la hoja del premio (o "Ver mi código" si ya tiene uno vigente).
+  function redeemFromSheet() {
+    if (!detailBenefit || !detailState) return;
+    const b = detailBenefit;
+    const pending = detailState.myPending;
+    if (pending) {
+      runAfterClose(afterProfileClose, profileOpenRef.current, () => {
+        setActiveBenefit(b);
+        setActiveRedemption(pending as unknown as Redemption);
+      });
+      closeProfile();
+      return;
+    }
+    confirmRedeem(b);
+  }
+  function openDetailPhoto() {
+    if (!detailBenefit?.image_url || !profileGroup) return;
+    const fotos = profileGroup.benefits.map((x) => x.image_url).filter(Boolean) as string[];
+    openViewer(fotos, fotos.indexOf(detailBenefit.image_url));
+  }
   const { data: newPlaceBonus } = useNewPlaceBonus(profileGroup?.business.id);
 
   // Portada primero y después las demás fotos del local.
@@ -715,41 +831,16 @@ export default function CanjesScreen() {
     ? ([profileGroup.business.cover_url, ...(profileGroup.business.photos ?? [])].filter(Boolean) as string[])
     : [];
 
-  // "Tu 1 Punto se descuenta" / "Tus 50 Puntos se descuentan".
-  const pointsCharged = (n: number) =>
-    n === 1 ? 'Tu 1 Punto se descuenta' : `Tus ${n} Puntos se descuentan`;
-
-  // Antes de generar el código se confirma: el código vence en minutos y hay que estar en el local.
+  // Se llama desde el botón "Canjear" de la hoja del premio: ahí ya se vieron las condiciones, así que no se vuelve a preguntar.
   function confirmRedeem(benefit: BenefitWithBusiness) {
     // Sin correo verificado no se canjea: primero se pide el código (se puede volver atrás).
     if (!emailVerified.verified && userEmail) {
       setVerifyGate(benefit);
       return;
     }
-    const free = cardPrizeId === benefit.id;
-    if (benefit.online && benefit.online_channel === 'web') {
-      Alert.alert(
-        `¿Canjear ${benefit.name}?`,
-        `Te damos un cupón de ${benefit.business.name} para pegar en el campo cupón al pagar en su página. ` +
-          (free ? 'Es el premio de tu tarjeta: no se te descuentan Puntos.' : `${pointsCharged(benefit.cost_points)} ahora.`),
-        [
-          { text: 'Todavía no', style: 'cancel' },
-          { text: 'Obtener cupón', onPress: () => handleRedeem(benefit.id, benefit) },
-        ]
-      );
-      return;
-    }
+    // Online: sin "¿Seguro?" (la hoja del premio ya explicó todo y el botón "Canjear" es la confirmación).
     if (benefit.online) {
-      const via = benefit.online_channel ? ONLINE_CHANNEL_LABEL[benefit.online_channel] : 'sus redes';
-      Alert.alert(
-        `¿Canjear ${benefit.name}?`,
-        `Te damos un código que dura ${ONLINE_CODE_TTL_DAYS} días y un mensaje listo para mandarle a ${benefit.business.name} por ${via}. ` +
-          (free ? 'Es el premio de tu tarjeta: no se te descuentan Puntos.' : `${pointsCharged(benefit.cost_points)} cuando la tienda confirme el código.`),
-        [
-          { text: 'Todavía no', style: 'cancel' },
-          { text: 'Generar código', onPress: () => handleRedeem(benefit.id, benefit) },
-        ]
-      );
+      handleRedeem(benefit.id, benefit);
       return;
     }
     // Local físico: se pide el código de 4 números que el local le dice a la persona. Antes se cierra la ficha
@@ -1811,51 +1902,9 @@ export default function CanjesScreen() {
                       </Text>
                       <View style={{ gap: 12 }}>
                         {list.map((b) => {
-                          const available = isBenefitAvailableNow(b);
-                          // Online: los cupos son totales (no por día). Sin dato todavía, se deja canjear y el servidor valida.
-                          const isWeb = !!b.online && b.online_channel === 'web';
-                          const onlineInfo = onlineRedeemed?.get(b.id);
-                          const unlimited = isWeb ? onlineInfo?.codesLeft == null : b.online ? b.online_quota == null : b.daily_quota == null && b.weekly_quota == null && b.monthly_quota == null;
-                          const remaining = isWeb
-                            ? (onlineInfo?.codesLeft ?? Infinity)
-                            : b.online
-                              ? (b.online_quota == null ? Infinity : Math.max(0, b.online_quota - (onlineInfo?.redeemed ?? 0)))
-                              // Sin local: el tope más chico entre día, semana y mes es el que manda.
-              : Math.min(
-                  b.daily_quota == null ? Infinity : Math.max(0, b.daily_quota - (remainingToday?.get(b.id) ?? 0)),
-                  b.weekly_quota == null ? Infinity : Math.max(0, b.weekly_quota - (remainingPeriod?.get(b.id)?.week ?? 0)),
-                  b.monthly_quota == null ? Infinity : Math.max(0, b.monthly_quota - (remainingPeriod?.get(b.id)?.month ?? 0)),
-                );
-                          // Si ya canjeó este premio online y el código sigue vigente, el botón vuelve a mostrar el código.
-                          // Con cupón propio de la tienda el canje sale confirmado y el cupón se puede volver a ver durante la espera de 14 días.
-                          const myPending = b.online
-                            ? (myRedemptions ?? []).find((r) => {
-                                if (r.benefit_id !== b.id) return false;
-                                if (isWeb) return r.status === 'confirmed' && Date.now() - new Date(r.created_at.replace(/(\.\d{3})\d+/, '$1')).getTime() < BUSINESS_REDEMPTION_COOLDOWN_DAYS * 86_400_000;
-                                return r.status === 'pending' && new Date(r.code_expires_at.replace(/(\.\d{3})\d+/, '$1')).getTime() > Date.now();
-                              })
-                            : undefined;
-                          // Premios por sucursal (0134): si el comercio lo eligió solo para algunas sucursales, vale solo ahí,
-                          // y cada sucursal puede tener sus cupos de hoy. Los online no dependen de la sucursal.
-                          const atBranch = b.online ? ({ kind: 'all' } as const) : availabilityAt(branchRules?.rules.get(b.id), profilePlaceId, profilePlaces, branchRules?.usedToday.get(b.id));
-                          const notHere = atBranch.kind === 'elsewhere';
-                          const branchLeft = atBranch.kind === 'here' ? atBranch.remainingToday : null;
-                          const branchBinds = branchLeft != null && branchLeft <= remaining;
-                          const left = branchLeft != null ? Math.min(remaining, branchLeft) : remaining;
-                          const limited = !unlimited || branchLeft != null;
-                          const outOfStock = limited && left <= 0;
-                          // Premio de la tarjeta de fidelidad de Camina (el local participa) y, si la persona lo eligió con su tarjeta completa, sale gratis (0 Puntos).
+                          const { available, myPending, atBranch, notHere, branchBinds, left, limited, outOfStock, freeByCard, cost, canRedeem, redeeming, daysToAfford, note, isWeb } = prizeStates.get(b.id)!;
                           const isLoyaltyPrize = profileGroup.business.loyalty_benefit_id === b.id;
-                          const freeByCard = cardPrizeId === b.id;
-                          const cost = freeByCard ? 0 : b.cost_points;
-                          const canAfford = (balance ?? 0) >= cost;
-                          const canRedeem = !!myPending || (canAfford && available && !outOfStock && !notHere);
-                          const redeeming = redeem.isPending && redeem.variables === b.id;
-                          // Cuánto falta en días, caminando la meta diaria (1 Punto cada 1.000 pasos, hasta el tope del día).
-                          const missing = Math.max(0, cost - (balance ?? 0));
-                          const perDay = Math.min(Math.max(1, Math.floor(Math.max(profile?.daily_goal ?? DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL) / POINTS_PER_STEP_UNIT)), DAILY_POINTS_CAP);
-                          const daysToAfford = balance !== undefined && missing > 0 && available && !outOfStock && !notHere && !myPending ? Math.ceil(missing / perDay) : 0;
-                          const note = myPending ? null : notHere ? 'No está en esta sucursal' : !available ? 'Fuera de horario' : outOfStock ? (b.online ? 'Sin cupos' : branchBinds ? 'Sin cupones hoy en esta sucursal' : 'Sin cupones hoy') : !canAfford ? (balance === undefined ? (balanceError ? 'No pudimos ver tus Puntos' : 'Cargando tus Puntos…') : `Te faltan ${cost - (balance ?? 0)} ${plural(cost - (balance ?? 0), 'Punto', 'Puntos')}`) : null;
+                          const withBooking = !!b.requires_booking && !b.online;
                           return (
                             <Glass
                               key={b.id}
@@ -1864,29 +1913,21 @@ export default function CanjesScreen() {
                             >
                               <Press
                                 accessibilityRole="button"
-                                accessibilityLabel={`${b.name}. Ver detalle: horario, validez y condiciones`}
+                                accessibilityLabel={`${b.name}${withBooking ? ', con reserva' : ''}. Ver condiciones y canjear`}
                                 onPress={() => setDetailBenefitId(b.id)}
                                 className="flex-row items-center"
                                 style={{ gap: 14 }}
                               >
+                                {/* Tocar la foto también abre la hoja del premio (ahí se puede ver en grande). */}
                                 {b.image_url ? (
-                                  <Press
-                                    accessibilityRole={Platform.OS === 'web' ? undefined : 'imagebutton'}
-                                    accessibilityLabel={`Ver la foto de ${b.name} en grande`}
-                                    feedback="none"
-                                    onPress={() => {
-                                      const fotos = profileGroup.benefits.map((x) => x.image_url).filter(Boolean) as string[];
-                                      openViewer(fotos, fotos.indexOf(b.image_url as string));
-                                    }}
-                                  >
-                                    <CachedImage source={{ uri: b.image_url }} style={{ width: 84, height: 84, borderRadius: 18 }} />
-                                  </Press>
+                                  <CachedImage source={{ uri: b.image_url }} style={{ width: 84, height: 84, borderRadius: 18 }} />
                                 ) : (
                                   <View className="bg-purple-light-light dark:bg-purple-light-dark items-center justify-center" style={{ width: 84, height: 84, borderRadius: 18 }}>
                                     <Gift size={28} color={colors.purple} />
                                   </View>
                                 )}
                                 <View className="flex-1">
+                                  {withBooking ? <BookingTag style={{ marginBottom: 6 }} /> : null}
                                   <Text className="text-[16px] font-bold text-text-light dark:text-text-dark" numberOfLines={2}>{b.name}</Text>
                                   {isLoyaltyPrize ? (
                                     <Text className="text-[12px] font-bold mt-0.5" style={{ color: '#8F6307' }}>{freeByCard ? 'Premio de tu tarjeta: gratis' : 'Premio de la tarjeta de fidelidad'}</Text>
@@ -1929,10 +1970,12 @@ export default function CanjesScreen() {
                                     closeProfile();
                                     return;
                                   }
-                                  confirmRedeem(b);
+                                  // Nunca canjea directo: primero la hoja del premio (condiciones, cómo canjear, reserva) y ahí "Canjear".
+                                  setDetailBenefitId(b.id);
                                 }}
                                 haptic="light"
-                                disabled={!canRedeem || redeem.isPending}
+                                accessibilityHint={myPending ? undefined : 'Abre las condiciones del premio'}
+                                disabled={redeem.isPending}
                                 className={`rounded-2xl items-center justify-center flex-row mt-3 ${canRedeem ? 'bg-aqua-deep' : 'bg-line-light dark:bg-line-dark'}`}
                                 style={{ paddingVertical: 11, gap: 8 }}
                               >
@@ -2021,11 +2064,28 @@ export default function CanjesScreen() {
             </ScrollView>
           {/* Fotos del local: una capa dentro de la ficha, NO otro panel (Modal). En iPhone, un panel abierto encima
               de otro y cerrado junto con él dejaba la pantalla sin responder y el mapa, al abrirlo después, no se movía. */}
+          {detailBenefit && profileGroup && detailState ? (
+            <BenefitDetailOverlay
+              key={detailBenefit.id}
+              benefit={detailBenefit}
+              business={profileGroup.business}
+              onClose={() => setDetailBenefitId(null)}
+              action={{
+                cost: detailState.cost,
+                canRedeem: detailState.canRedeem,
+                busy: detailState.redeeming,
+                pending: detailState.myPending ? (detailState.isWeb ? 'coupon' : 'code') : null,
+                note: detailState.note,
+                closed: !detailState.available,
+                hint: detailState.daysToAfford > 0 ? (detailState.daysToAfford === 1 ? 'Lo juntas mañana caminando tu meta' : `Unos ${detailState.daysToAfford} días caminando tu meta`) : null,
+              }}
+              onRedeem={redeemFromSheet}
+              onOpenPhoto={detailBenefit.image_url ? openDetailPhoto : undefined}
+            />
+          ) : null}
+          {/* El visor va después de la hoja del premio: la foto del premio se abre en grande encima de la hoja. */}
           {galleryOpen && (viewerList ?? galleryPhotos).length > 0 ? (
             <PhotoViewer photos={viewerList ?? galleryPhotos} index={galleryIndex} onIndex={setGalleryIndex} onClose={() => { setGalleryOpen(false); setViewerList(null); }} />
-          ) : null}
-          {detailBenefit && profileGroup ? (
-            <BenefitDetailOverlay benefit={detailBenefit} business={profileGroup.business} onClose={() => setDetailBenefitId(null)} />
           ) : null}
           </View>
         )}
@@ -2055,6 +2115,7 @@ export default function CanjesScreen() {
         businessName={localCodeFor?.business.name ?? ''}
         logoUrl={localCodeFor?.business.logo_url}
         category={localCodeFor?.business.category}
+        imageUrl={localCodeFor?.image_url}
         benefitName={localCodeFor?.name ?? ''}
         costPoints={localCodeFor?.cost_points ?? 0}
         free={!!localCodeFor && cardPrizeId === localCodeFor.id}
@@ -2074,7 +2135,46 @@ export default function CanjesScreen() {
       />
 
       {/* Código de canje */}
-      <Modal visible={!!activeRedemption} transparent animationType="slide" onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
+      <Modal visible={!!activeRedemption} transparent animationType={confirmed ? 'fade' : 'slide'} statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
+        {confirmed && redeemedInfo ? (
+          // Canje confirmado: festejo a pantalla completa y, después, los pasos (compra extra, reseña e historia) en el mismo fondo.
+          paso === 'ok' ? (
+            <RedeemedScene
+              info={redeemedInfo}
+              onClose={closeCode}
+              footer={
+                answered ? (
+                  <MainButton label="Continuar" onPress={() => setPaso(reviewUrl ? 'resena' : 'historia')} />
+                ) : (
+                  <FollowupQuestion
+                    businessName={activeBenefit?.business.name ?? 'el local'}
+                    onAnswer={(extra) => {
+                      answerFollowup(extra);
+                      setPaso(reviewUrl ? 'resena' : 'historia');
+                    }}
+                  />
+                )
+              }
+            />
+          ) : (
+            <RedeemedStepScreen info={redeemedInfo} onClose={closeCode}>
+              {paso === 'resena' ? (
+                <ReviewStep
+                  businessName={activeBenefit?.business.name ?? 'el local'}
+                  onReview={() => {
+                    if (reviewUrl) void openLink(reviewUrl);
+                    // +1 a tu nivel en el local (una vez por canje).
+                    if (activeRedemption?.id) rewardReview(activeRedemption.id).catch(() => {});
+                    setPaso('historia');
+                  }}
+                  onSkip={() => setPaso('historia')}
+                />
+              ) : (
+                <StoryStep onStory={startStoryFromCode} onSkip={closeCode} />
+              )}
+            </RedeemedStepScreen>
+          )
+        ) : (
         <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.55)' }}>
           <View className="rounded-t-[32px] px-6 pt-3 pb-10 bg-card-light dark:bg-card-dark">
             <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center mb-5" />
@@ -2145,77 +2245,6 @@ export default function CanjesScreen() {
                   <Text className="text-purple-ink dark:text-purple-soft font-semibold text-[14px]">Listo</Text>
                 </Press>
               </>
-            ) : confirmed ? (
-              <View className="items-center">
-                {paso === 'ok' ? (
-                  <View className="bg-aqua-light-light dark:bg-aqua-light-dark rounded-3xl py-6 px-4 items-center mb-4 w-full">
-                    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                      {[{ l: -84, t: 16, d: 600, c: '#F2B01E' }, { l: 78, t: 6, d: 750, c: colors.mint }, { l: -78, t: 96, d: 900, c: colors.mint }, { l: 72, t: 100, d: 1050, c: '#F2B01E' }].map((sp, i) => (
-                        <Reanimated.Text key={i} entering={FadeIn.delay(sp.d).duration(700)} allowFontScaling={false} style={{ position: 'absolute', left: '50%', marginLeft: sp.l, top: sp.t, fontSize: 18, color: sp.c }}>✦</Reanimated.Text>
-                      ))}
-                      <Reanimated.View entering={FadeInUp.delay(100).duration(550)}>
-                        <BaifoMascot pose="festeja" height={132} />
-                      </Reanimated.View>
-                    </View>
-                    <Reanimated.View entering={FadeInUp.delay(450).duration(380)} style={{ alignItems: 'center' }}>
-                      <Text accessibilityLiveRegion="polite" className="text-aqua-ink dark:text-aqua font-extrabold text-[19px] mt-3">¡Canje confirmado!</Text>
-                      <Text className="text-muted-light dark:text-muted-dark text-[12.5px] mt-1 text-center">
-                        {activeBenefit?.business.name} ya te entregó tu beneficio.
-                      </Text>
-                    </Reanimated.View>
-                    {activeId && bonusById[activeId] ? (
-                      <Reanimated.View entering={FadeIn.delay(900).duration(500)}>
-                        <Text accessibilityLiveRegion="polite" className="text-aqua-ink dark:text-aqua text-[13px] font-bold mt-2 text-center">
-                          {`¡+${bonusById[activeId]} Puntos por probar un local nuevo!`}
-                        </Text>
-                      </Reanimated.View>
-                    ) : null}
-                    {activeRedemption?.loyalty_free ? (
-                      <Text className="text-text-light dark:text-text-dark text-[13px] font-semibold mt-2 text-center">
-                        Usaste el premio de tu tarjeta: empieza de nuevo.
-                      </Text>
-                    ) : caminaCard ? (
-                      <Text className="text-text-light dark:text-text-dark text-[13px] font-semibold mt-2 text-center">
-                        {caminaCard.stamps >= caminaCard.goal
-                          ? '¡Completaste tu tarjeta de fidelidad! Elige tu premio en Puntos.'
-                          : `Sumaste un sello: ${caminaCard.stamps} de ${caminaCard.goal}.`}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : null}
-                {paso === 'ok' ? (
-                  answered ? (
-                    <Press
-                      accessibilityRole="button"
-                      onPress={() => setPaso(reviewUrl ? 'resena' : 'historia')}
-                      className="w-full bg-aqua-deep rounded-2xl py-3.5 items-center"
-                    >
-                      <Text className="text-white font-bold text-[14px]">Continuar</Text>
-                    </Press>
-                  ) : (
-                    <FollowupQuestion
-                      businessName={activeBenefit?.business.name ?? 'el local'}
-                      onAnswer={(extra) => {
-                        answerFollowup(extra);
-                        setPaso(reviewUrl ? 'resena' : 'historia');
-                      }}
-                    />
-                  )
-                ) : null}
-                {paso === 'resena' ? (
-                  <ReviewStep
-                    businessName={activeBenefit?.business.name ?? 'el local'}
-                    onReview={() => {
-                      if (reviewUrl) void openLink(reviewUrl);
-                      // +1 a tu nivel en el local (una vez por canje).
-                      if (activeRedemption?.id) rewardReview(activeRedemption.id).catch(() => {});
-                      setPaso('historia');
-                    }}
-                    onSkip={() => setPaso('historia')}
-                  />
-                ) : null}
-                {paso === 'historia' ? <StoryStep onStory={startStoryFromCode} onSkip={closeCode} /> : null}
-              </View>
             ) : activeBenefit?.online && !expired && activeRedemption ? (
               <>
                 <View className="bg-bg-light dark:bg-bg-dark rounded-3xl py-6 px-4 items-center mb-4">
@@ -2323,6 +2352,7 @@ export default function CanjesScreen() {
             </Press>
           </View>
         </View>
+        )}
       </Modal>
       {story.element}
     </View>

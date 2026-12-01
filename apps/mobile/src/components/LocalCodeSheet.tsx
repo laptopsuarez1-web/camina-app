@@ -10,6 +10,7 @@ import { useColorScheme } from 'nativewind';
 import { Press } from '@/components/ui/Press';
 import { Coin } from '@/components/ui/Coin';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
+import { Image } from 'expo-image';
 import { Check } from '@/components/icons';
 import { buzz } from '@/lib/haptics';
 import { colors } from '@/theme/tokens';
@@ -22,6 +23,8 @@ type Props = {
   businessName: string;
   logoUrl?: string | null;
   category?: string | null;
+  // Foto del premio: si hay, va en el encabezado (la misma que se vio en la hoja del premio).
+  imageUrl?: string | null;
   benefitName: string;
   // Puntos que se descuentan; con el premio de la tarjeta de fidelidad no se descuenta nada.
   costPoints: number;
@@ -55,6 +58,13 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
     pop.value = withSpring(1, { damping: 9, stiffness: 260 });
   }, [char, pop, reduced]);
 
+  // Código correcto: las casillas se encienden en verde una tras otra, como una ola.
+  useEffect(() => {
+    if (phase !== 'done' || reduced) return;
+    // eslint-disable-next-line react-hooks/immutability -- valor compartido de Reanimated: se modifica a propósito
+    pop.value = withDelay(index * 70, withSequence(withTiming(1.12, { duration: 130, easing: Easing.out(Easing.quad) }), withSpring(1, { damping: 10, stiffness: 240 })));
+  }, [phase, index, pop, reduced]);
+
   const style = useAnimatedStyle(() => ({
     opacity: enter.value,
     transform: [{ translateY: (1 - enter.value) * 10 }, { scale: pop.value }],
@@ -74,7 +84,7 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
           borderRadius: 18,
           borderWidth: 2,
           borderColor: border,
-          backgroundColor: theme.card,
+          backgroundColor: phase === 'done' ? (theme.dark ? 'rgba(98,240,182,0.14)' : colors.light.aquaLight) : theme.card,
           alignItems: 'center',
           justifyContent: 'center',
         },
@@ -87,7 +97,7 @@ function Cell({ char, active, phase, index }: { char: string; active: boolean; p
 
 // Hoja para canjear con el código de 4 números que el local le dice a la persona en la caja.
 export function LocalCodeSheet({
-  visible, businessName, logoUrl, category, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy,
+  visible, businessName, logoUrl, category, imageUrl, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy,
 }: Props) {
   const theme = useThemeColors();
   const dark = useColorScheme().colorScheme === 'dark';
@@ -180,7 +190,11 @@ export function LocalCodeSheet({
             </View>
 
             <View className="flex-row items-center gap-2.5 mb-5">
-              <BusinessAvatar logoUrl={logoUrl} category={category} size={38} />
+              {imageUrl ? (
+                <Image source={{ uri: imageUrl }} contentFit="cover" cachePolicy="memory-disk" style={{ width: 44, height: 44, borderRadius: 14 }} />
+              ) : (
+                <BusinessAvatar logoUrl={logoUrl} category={category} size={38} />
+              )}
               <View className="flex-1">
                 <Text className="text-[14px] font-bold text-text-light dark:text-text-dark" numberOfLines={1}>{businessName}</Text>
                 <Text className="text-xs text-muted-light dark:text-muted-dark" numberOfLines={1}>{benefitName}</Text>
