@@ -34,7 +34,7 @@ const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSes
 
 // Cuando cambia el diseño del pase, los pases que ya están en los iPhone se tienen que bajar de nuevo aunque los datos no
 // hayan cambiado: para Apple, un pase cambió si su fecha es más nueva. Subir esta fecha en cada cambio de diseño.
-const DESIGN_AT = Date.parse('2026-12-01T20:15:00Z');
+const DESIGN_AT = Date.parse('2026-12-01T21:10:00Z');
 const passTime = (updatedAt: string) => Math.max(new Date(updatedAt).getTime(), DESIGN_AT);
 
 // Los secretos se pegaron en el panel de Supabase a veces con comillas y con "\n" escrito: se limpian acá.
@@ -99,11 +99,22 @@ async function passFiles(snap: WalletSnapshot): Promise<{ files: Record<string, 
   }
 }
 
+// Dueño del pase y su primer nombre, para el QR de invitación ("Escanea y camina con Marcos").
+async function passOwner(serial: string) {
+  const db = admin();
+  const { data: pass } = await db.from('wallet_passes').select('user_id').eq('serial', serial).maybeSingle();
+  if (!pass?.user_id) return undefined;
+  const { data: prof } = await db.from('profiles').select('full_name').eq('id', pass.user_id).maybeSingle();
+  const first = String(prof?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
+  return { userId: pass.user_id as string, firstName: first ? first.slice(0, 18) : null };
+}
+
 async function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
   const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
+  const invite = await passOwner(serial).catch(() => undefined);
   // Apple agrega "/v1/..." por su cuenta: webServiceURL va SIN /v1 (con /v1 llamaba a .../v1/v1/... y el pase nunca se registraba).
   const { files, drawn } = await passFiles(snapshot);
-  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot, nativeText: !drawn });
+  const passJson = buildPassJson({ serial, authToken, webServiceURL: BASE_URL, teamId, snapshot, nativeText: !drawn, invite });
   return buildPkpass({
     passJson,
     files,

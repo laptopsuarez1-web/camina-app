@@ -3,8 +3,9 @@
 //   - Arriba: logo de Camina (ícono + "Camina" en Plus Jakarta Sans, imagen; no texto del iPhone).
 //   - Franja (strip.ts, dibujada para cada persona): pasos de hoy y Puntos, "TARJETA DE FIDELIDAD 6 de 10" con la barra
 //     de 10 canjes, y abajo META y RACHA. El iPhone no escribe nada adelante (su letra es fina).
+//   - Abajo: QR de invitación (el link de siempre, caminaapp.com/r/<id>): quien lo escanea baja Camina o te agrega, y te da
+//     5 Puntos cuando se registra y consigue su primer Punto. Apple deja ese espacio solo para un código (el alto es fijo).
 //   - Atrás: próximo premio, meta, racha y cómo funciona.
-//   - Sin código: Apple deja el mismo alto para todos los pases que no son de bancos; abajo queda el color de la tarjeta.
 export const PASS_TYPE_ID = 'pass.bo.camina.app';
 // App de Camina en el App Store (el pase muestra "Abrir Camina" y la abre en Tarjetas).
 export const APP_STORE_ID = 6826526102;
@@ -20,6 +21,11 @@ export type WalletSnapshot = {
   points: number;
   streak: number;
 };
+
+// Link de invitación (igual que referralLink en apps/mobile/src/constants/sharing.ts).
+export function inviteLink(userId: string) {
+  return `${SITE}/r/${userId}`;
+}
 
 // 6842 -> "6.842" (igual que en la app, sin depender de Intl del servidor).
 export function fmt(n: number) {
@@ -52,6 +58,8 @@ export function buildPassJson(opts: {
   // false (lo normal): la franja ya trae pasos y Puntos dibujados con la letra de la app, el iPhone no escribe nada encima.
   // true: respaldo si no se pudo dibujar la franja; el iPhone escribe PUNTOS y PASOS DE HOY con su letra.
   nativeText?: boolean;
+  // Dueño de la tarjeta: con esto va el QR de invitación abajo.
+  invite?: { userId: string; firstName?: string | null };
 }) {
   const s = opts.snapshot;
   const left = Math.max(0, s.goal - s.stamps);
@@ -72,6 +80,18 @@ export function buildPassJson(opts: {
     suppressStripShine: true,
     associatedStoreIdentifiers: [APP_STORE_ID],
     appLaunchURL: 'camina://tarjetas',
+    ...(opts.invite
+      ? {
+          barcodes: [
+            {
+              format: 'PKBarcodeFormatQR',
+              message: inviteLink(opts.invite.userId),
+              messageEncoding: 'iso-8859-1',
+              altText: opts.invite.firstName ? `Camina con ${opts.invite.firstName}` : 'Camina conmigo',
+            },
+          ],
+        }
+      : {}),
     storeCard: {
       ...(opts.nativeText
         ? {
@@ -94,6 +114,15 @@ export function buildPassJson(opts: {
           label: 'Tarjeta de fidelidad',
           value: `Llevas ${s.stamps} de ${s.goal} sellos. Cada canje que confirma un comercio suma un sello, en cualquier comercio de Camina. Con ${s.goal} sellos eliges un premio gratis.`,
         },
+        ...(opts.invite
+          ? [
+              {
+                key: 'invitar',
+                label: 'Invita amigos con el QR',
+                value: 'Muestra el QR de tu tarjeta. Por cada amigo que se suma con él ganas 5 Puntos, cuando consigue su primer Punto.',
+              },
+            ]
+          : []),
         {
           key: 'actualizar',
           label: 'Se actualiza sola',
