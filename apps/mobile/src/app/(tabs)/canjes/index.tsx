@@ -337,8 +337,6 @@ export default function CanjesScreen() {
         cost: activeRedemption.loyalty_free ? 0 : (activeRedemption.cost_points ?? activeBenefit.cost_points),
         at: confirmedAt && !Number.isNaN(confirmedAt.getTime()) ? confirmedAt : seenAt,
         bonus: (activeId && bonusById[activeId]) || activeRedemption.new_place_bonus || null,
-        card: caminaCard && !activeRedemption.loyalty_free ? caminaCard : null,
-        usedCard: !!activeRedemption.loyalty_free,
       }
     : null;
   useEffect(() => {
@@ -1000,7 +998,7 @@ export default function CanjesScreen() {
                   onSkip={() => setPaso('historia')}
                 />
               ) : (
-                <StoryStep onStory={startStoryFromCode} onSkip={closeCode} />
+                <StoryStep onStory={startStoryFromCode} onSkip={closeCode} businessName={activeBenefit?.business.name} businessInstagram={activeBenefit?.business.instagram} />
               )}
             </RedeemedStepScreen>
           )

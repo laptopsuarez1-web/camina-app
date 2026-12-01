@@ -1,9 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, useAnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
@@ -13,17 +11,13 @@ import { BusinessAvatar } from '@/components/CategoryAvatar';
 import { Check, X } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { buzz } from '@/lib/haptics';
-import { CaminaStamps } from '@/components/loyalty/CaminaCardView';
-import type { CaminaCard } from '@/lib/database.types';
 import {
-  GOLD, display, Reveal, useBeat, usePalette, useTimeline, type Timeline,
+  display, Reveal, useBeat, usePalette, useTimeline, type Timeline,
 } from '@/components/challenge/ChallengeCinematics';
 
 // "¡Canje confirmado!" como hoja sobre la ficha del local (no saca a la persona del local), con Baifo festejando:
-//  1. Sube la hoja y Baifo salta desde abajo con un brillo verde detrás; aparece el ✓ a su lado.
-//  2. Entra el premio canjeado (foto, local, hora y lo que costó).
-//  3. Abajo, el bono de local nuevo y la tarjeta de fidelidad con sus monedas doradas (cae la nueva).
-// Sin confeti ni sello. Después siguen la reseña en Google y la historia de Instagram.
+// Baifo salta desde abajo, aparece el título, el premio canjeado (foto, local, hora y lo que costó) y el bono de local nuevo.
+// Sin confeti, brillos ni tarjeta de fidelidad. Después siguen la reseña en Google y la historia de Instagram.
 // Tocar arriba salta al final. Con "reducir movimiento" todo aparece con un fundido.
 
 export type RedeemedInfo = {
@@ -35,8 +29,6 @@ export type RedeemedInfo = {
   cost: number; // 0 = premio gratis de la tarjeta
   at: Date;
   bonus?: number | null; // +Puntos por probar un local nuevo
-  card?: CaminaCard | null; // tarjeta de fidelidad después de este canje (sellos = monedas doradas)
-  usedCard?: boolean; // este canje fue el premio de la tarjeta
 };
 
 const BAIFO_H = 150;
@@ -46,72 +38,14 @@ const EXTRAS_AT = 900;
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-// Brillo verde que respira detrás de Baifo.
-function Glow({ tl, dark }: { tl: Timeline; dark: boolean }) {
-  const k = useBeat(tl, BAIFO_AT, { duration: 600 });
-  const pulse = useSharedValue(0);
-  useEffect(() => {
-    if (tl.reduced) return;
-    pulse.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const a = useAnimatedStyle(() => ({ opacity: k.value * (0.75 + 0.25 * pulse.value), transform: [{ scale: (0.6 + 0.4 * k.value) * (1 + 0.05 * pulse.value) }] }));
-  return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 260, height: 260 }, a]}>
-      <Svg width={260} height={260}>
-        <Defs>
-          <RadialGradient id="redeemGlow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={colors.mint} stopOpacity={dark ? 0.42 : 0.55} />
-            <Stop offset="0.55" stopColor={colors.mint} stopOpacity={dark ? 0.14 : 0.2} />
-            <Stop offset="1" stopColor={colors.mint} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={130} cy={130} r={130} fill="url(#redeemGlow)" />
-      </Svg>
-    </Animated.View>
-  );
-}
-
-// Destellitos ✦ alrededor de Baifo que titilan.
-const SPARKS = [
-  { x: -104, y: 18, s: 20, c: GOLD, d: POP_AT + 60 },
-  { x: 92, y: 4, s: 16, c: colors.mint, d: POP_AT + 140 },
-  { x: -88, y: 112, s: 14, c: colors.mint, d: POP_AT + 220 },
-  { x: 100, y: 104, s: 20, c: GOLD, d: POP_AT + 300 },
-  { x: -40, y: -6, s: 11, c: '#FFFFFF', d: POP_AT + 380 },
-  { x: 52, y: 150, s: 12, c: '#B7A6F0', d: POP_AT + 460 },
-];
-function Spark({ tl, x, y, s, c, d, i }: { tl: Timeline; x: number; y: number; s: number; c: string; d: number; i: number }) {
-  const k = useBeat(tl, d, { spring: true });
-  const tw = useSharedValue(0);
-  useEffect(() => {
-    if (tl.reduced) return;
-    tw.value = withRepeat(withTiming(1, { duration: 900 + i * 170, easing: Easing.inOut(Easing.sin) }), -1, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const a = useAnimatedStyle(() => ({ opacity: Math.min(1, k.value * 1.5) * (0.55 + 0.45 * tw.value), transform: [{ scale: k.value * (0.8 + 0.3 * tw.value) }, { rotate: `${tw.value * 25}deg` }] }));
-  return (
-    <Animated.Text allowFontScaling={false} style={[{ position: 'absolute', left: '50%', marginLeft: x - s / 2, top: y, fontSize: s, color: c }, a]}>✦</Animated.Text>
-  );
-}
-
-// Baifo salta desde abajo (con su propio saltito de festejo) y el ✓ aparece a su lado.
-function BaifoHero({ tl, dark }: { tl: Timeline; dark: boolean }) {
+// Baifo salta desde abajo con su propio saltito de festejo.
+function BaifoHero({ tl }: { tl: Timeline }) {
   const jump = useBeat(tl, BAIFO_AT, { spring: true });
-  const check = useBeat(tl, POP_AT, { spring: true });
   const jumpStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, jump.value * 2), transform: [{ translateY: (1 - jump.value) * 70 }, { scale: 0.55 + 0.45 * jump.value }] }));
-  const checkStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, check.value * 2), transform: [{ scale: 0.2 + 0.8 * check.value }, { rotate: `${(1 - check.value) * -35}deg` }] }));
   return (
-    <View style={{ height: BAIFO_H + 28, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end' }}>
-      <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <Glow tl={tl} dark={dark} />
-      </View>
-      {SPARKS.map((sp, i) => <Spark key={i} tl={tl} i={i} {...sp} />)}
+    <View style={{ height: BAIFO_H + 20, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end' }}>
       <Animated.View style={[{ transformOrigin: 'bottom' }, jumpStyle]}>
         <BaifoMascot pose="festeja" height={BAIFO_H} />
-        <Animated.View style={[{ position: 'absolute', right: -22, bottom: 8, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: dark ? colors.dark.card : colors.light.card }, checkStyle]}>
-          <Check size={22} color={colors.mintDark} weight="bold" />
-        </Animated.View>
       </Animated.View>
     </View>
   );
@@ -134,8 +68,6 @@ function SheetFrame({ children, onClose, overlay }: { children: ReactNode; onClo
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(12,6,22,0.6)' }}>
       <View className="rounded-t-[32px] bg-card-light dark:bg-card-dark" style={{ overflow: 'hidden', paddingBottom: insets.bottom + 18 }}>
-        {/* Luz verde suave de arriba: el momento es de festejo. */}
-        <LinearGradient pointerEvents="none" colors={p.dark ? ['rgba(98,240,182,0.16)', 'rgba(98,240,182,0)'] : ['rgba(98,240,182,0.26)', 'rgba(98,240,182,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 260 }} />
         <View className="w-9 h-1.5 rounded-full self-center bg-line-light dark:bg-line-dark" style={{ marginTop: 10 }} />
         {children}
         <Press
@@ -163,14 +95,12 @@ export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; f
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const extras = !!info.bonus || !!info.card || !!info.usedCard;
-  const cardDone = !!info.card && info.card.stamps >= info.card.goal;
 
   return (
     <SheetFrame onClose={onClose}>
       <View accessibilityViewIsModal style={{ paddingHorizontal: 22 }}>
         <Press accessible={false} feedback="none" onPress={() => tl.playing && tl.skip()} style={{ alignItems: 'center' }}>
-          <BaifoHero tl={tl} dark={p.dark} />
+          <BaifoHero tl={tl} />
           <Reveal tl={tl} delay={POP_AT + 40} pop from={0.6} style={{ marginTop: 10 }}>
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={{ ...display(30), color: p.text, textAlign: 'center' }}>¡Canje confirmado!</Text>
           </Reveal>
@@ -196,26 +126,12 @@ export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; f
           </View>
         </Reveal>
 
-        {extras ? (
+        {info.bonus ? (
           <Reveal tl={tl} delay={EXTRAS_AT} style={{ alignSelf: 'stretch', marginTop: 10, gap: 8 }}>
             {info.bonus ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: p.dark ? 'rgba(226,179,60,0.14)' : '#FFF3D1' }}>
                 <Coin size={18} />
                 <Text style={{ fontSize: 13.5, fontWeight: '800', color: p.gold }}>+{info.bonus} Puntos por probar un local nuevo</Text>
-              </View>
-            ) : null}
-            {info.usedCard ? (
-              <Text style={{ fontSize: 13, fontWeight: '700', color: p.text, textAlign: 'center' }}>Usaste el premio de tu tarjeta: empieza una nueva.</Text>
-            ) : info.card ? (
-              <View style={{ gap: 12, padding: 14, borderRadius: 20, backgroundColor: p.dark ? 'rgba(255,255,255,0.04)' : '#F6F1FD', borderWidth: 1, borderColor: cardDone ? GOLD : p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 14, fontWeight: '800', color: p.text }}>{cardDone ? '¡Completaste tu tarjeta!' : 'Tarjeta de fidelidad'}</Text>
-                  <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: cardDone ? GOLD : p.chip }}>
-                    <Text style={{ fontSize: 12, fontWeight: '800', color: cardDone ? '#3A2A05' : p.text }}>{Math.min(info.card.stamps, info.card.goal)} de {info.card.goal}</Text>
-                  </View>
-                </View>
-                <CaminaStamps card={info.card} size={34} animate />
-                {cardDone ? <Text style={{ fontSize: 13, fontWeight: '700', color: p.gold, textAlign: 'center' }}>Elige tu premio gratis en Puntos.</Text> : null}
               </View>
             ) : null}
           </Reveal>
