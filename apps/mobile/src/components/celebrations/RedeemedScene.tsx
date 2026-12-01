@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
@@ -68,6 +69,8 @@ function SheetFrame({ children, onClose, overlay }: { children: ReactNode; onClo
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(12,6,22,0.6)' }}>
       <View className="rounded-t-[32px] bg-card-light dark:bg-card-dark" style={{ overflow: 'hidden', paddingBottom: insets.bottom + 18 }}>
+        {/* Luz verde suave de arriba: el momento es de festejo. */}
+        <LinearGradient pointerEvents="none" colors={p.dark ? ['rgba(98,240,182,0.16)', 'rgba(98,240,182,0)'] : ['rgba(98,240,182,0.26)', 'rgba(98,240,182,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 260 }} />
         <View className="w-9 h-1.5 rounded-full self-center bg-line-light dark:bg-line-dark" style={{ marginTop: 10 }} />
         {children}
         <Press
