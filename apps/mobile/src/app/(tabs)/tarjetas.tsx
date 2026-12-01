@@ -14,6 +14,7 @@ import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
 import { CaminaCardView } from '@/components/loyalty/CaminaCardView';
 import { PrizeSheet } from '@/components/loyalty/PrizeSheet';
+import { AddToWalletButton } from '@/components/loyalty/AddToWalletButton';
 import { useCaminaCard, useChooseCaminaPrize } from '@/hooks/useCaminaCard';
 import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
 import type { CaminaPastCard } from '@/lib/database.types';
@@ -88,6 +89,7 @@ export default function TarjetasScreen() {
         {card ? (
           <>
             <CaminaCardView card={card} onOpen={() => setPrizeOpen(true)} animate />
+            <AddToWalletButton />
             <PrizeSheet
               card={card}
               visible={prizeOpen}

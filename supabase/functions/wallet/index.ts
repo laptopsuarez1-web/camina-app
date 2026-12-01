@@ -1,0 +1,234 @@
+// Tarjeta de Camina en Apple Wallet.
+//   POST /wallet                      { action: 'link' }  (con la sesión de la app) -> { url } para abrir en Safari y agregar el pase.
+//   GET  /wallet/pass/{serial}?t=...  descarga el .pkpass (la clave del pase va en t).
+//   Servicio web que exige Apple (https://developer.apple.com/documentation/walletpasses/adding-a-web-service-to-update-passes):
+//   POST|DELETE /wallet/v1/devices/{dev}/registrations/{passType}/{serial}
+//   GET  /wallet/v1/devices/{dev}/registrations/{passType}?passesUpdatedSince=
+//   GET  /wallet/v1/passes/{passType}/{serial}      POST /wallet/v1/log
+//   POST /wallet/push                 (solo con la service role key) revisa los pases y avisa a Apple de los que cambiaron.
+// Se despliega SIN verificar JWT (Apple no manda sesión de Supabase): supabase functions deploy wallet --no-verify-jwt
+// Secrets: WALLET_PASS_CERT, WALLET_PASS_KEY, WALLET_WWDR (PEM), APPLE_TEAM_ID. SUPABASE_URL/ANON/SERVICE ya existen.
+
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { ASSETS_B64 } from './assets.ts';
+import { PASS_TYPE_ID, buildPassJson, coinsOn, type WalletSnapshot } from './passjson.ts';
+import { buildPkpass } from './pkpass.ts';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
+const BASE_URL = `${SUPABASE_URL}/functions/v1/wallet`;
+const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+
+const pem = (name: string) => (Deno.env.get(name) ?? '').replace(/\\n/g, '\n');
+
+function b64ToBytes(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Imágenes del pase: franja con las monedas que lleva la persona, logo e ícono.
+function passFiles(snap: WalletSnapshot) {
+  const on = coinsOn(snap);
+  const files: Record<string, Uint8Array> = {};
+  for (const sc of ['', '@2x', '@3x']) {
+    files[`strip${sc}.png`] = b64ToBytes(ASSETS_B64[`strip${on}${sc}`]);
+    files[`icon${sc}.png`] = b64ToBytes(ASSETS_B64[`icon${sc}`]);
+    files[`logo${sc}.png`] = b64ToBytes(ASSETS_B64[`logo${sc}`]);
+  }
+  return files;
+}
+
+function makePkpass(serial: string, authToken: string, snapshot: WalletSnapshot) {
+  const teamId = Deno.env.get('APPLE_TEAM_ID') ?? '';
+  const passJson = buildPassJson({ serial, authToken, webServiceURL: `${BASE_URL}/v1`, teamId, snapshot });
+  return buildPkpass({
+    passJson,
+    files: passFiles(snapshot),
+    certPem: pem('WALLET_PASS_CERT'),
+    keyPem: pem('WALLET_PASS_KEY'),
+    wwdrPem: pem('WALLET_WWDR'),
+  });
+}
+
+function pkpassResponse(bytes: Uint8Array, updatedAt: string) {
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/vnd.apple.pkpass',
+      'Content-Disposition': 'attachment; filename="camina.pkpass"',
+      'Last-Modified': new Date(updatedAt).toUTCString(),
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+// ApplePass <clave>
+function applePassToken(req: Request) {
+  const h = req.headers.get('authorization') ?? '';
+  return h.startsWith('ApplePass ') ? h.slice('ApplePass '.length).trim() : '';
+}
+
+async function pushAll(serials: string[]) {
+  // Apple pide un aviso vacío por cada teléfono registrado, con el certificado del pase.
+  const cert = pem('WALLET_PASS_CERT');
+  const key = pem('WALLET_PASS_KEY');
+  // deno-lint-ignore no-explicit-any
+  const client = (Deno as any).createHttpClient({ cert, key, http2: true });
+  const db = admin();
+  let sent = 0;
+  let failed = 0;
+  for (const serial of serials) {
+    const { data: regs } = await db.from('wallet_registrations').select('device_id, push_token').eq('serial', serial);
+    for (const r of regs ?? []) {
+      try {
+        // deno-lint-ignore no-explicit-any
+        const res = await fetch(`https://api.push.apple.com/3/device/${r.push_token}`, {
+          method: 'POST',
+          headers: { 'apns-topic': PASS_TYPE_ID },
+          body: '{}',
+          client,
+        } as any);
+        if (res.ok) sent++;
+        else {
+          failed++;
+          console.warn('wallet push: Apple respondió', res.status, await res.text());
+          // 410 = el pase ya no está en ese teléfono.
+          if (res.status === 410) await db.from('wallet_registrations').delete().eq('device_id', r.device_id).eq('serial', serial);
+        }
+      } catch (e) {
+        failed++;
+        console.warn('wallet push: error', e);
+      }
+    }
+  }
+  return { sent, failed };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+
+  const url = new URL(req.url);
+  const i = url.pathname.indexOf('/wallet');
+  const rest = (i >= 0 ? url.pathname.slice(i + '/wallet'.length) : url.pathname).replace(/\/+$/, '');
+  const parts = rest.split('/').filter(Boolean);
+
+  try {
+    // ---- La app pide el enlace para agregar el pase ----
+    if (parts.length === 0 && req.method === 'POST') {
+      const auth = req.headers.get('authorization') ?? '';
+      const userClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+      const { data: userData, error: userErr } = await userClient.auth.getUser();
+      if (userErr || !userData.user) return json({ error: 'No autorizado' }, 401);
+      const { data, error } = await userClient.rpc('wallet_link');
+      if (error || !data) return json({ error: 'No pudimos preparar tu tarjeta' }, 500);
+      if (!pem('WALLET_PASS_CERT') || !pem('WALLET_PASS_KEY') || !pem('WALLET_WWDR')) return json({ error: 'Tarjeta en Wallet todavía no disponible' }, 503);
+      return json({ url: `${BASE_URL}/pass/${data.serial}?t=${data.token}` });
+    }
+
+    // ---- Descarga del .pkpass (Safari) ----
+    if (parts[0] === 'pass' && parts.length === 2 && req.method === 'GET') {
+      const serial = parts[1];
+      const token = url.searchParams.get('t') ?? '';
+      if (!UUID.test(serial) || !token) return json({ error: 'No encontrado' }, 404);
+      const { data } = await admin().rpc('wallet_pass_refresh', { p_serial: serial, p_token: token });
+      if (!data) return json({ error: 'No encontrado' }, 404);
+      return pkpassResponse(makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
+    }
+
+    // ---- Servicio web de Apple ----
+    if (parts[0] === 'v1') {
+      // Registrar / quitar un teléfono
+      if (parts[1] === 'devices' && parts[3] === 'registrations' && parts.length === 6) {
+        const deviceId = parts[2];
+        const serial = parts[5];
+        if (parts[4] !== PASS_TYPE_ID || !UUID.test(serial)) return new Response(null, { status: 404 });
+        const db = admin();
+        const { data } = await db.rpc('wallet_pass_refresh', { p_serial: serial, p_token: applePassToken(req) });
+        if (!data) return new Response(null, { status: 401 });
+        if (req.method === 'POST') {
+          const body = await req.json().catch(() => ({}));
+          const pushToken = typeof body.pushToken === 'string' ? body.pushToken : '';
+          if (!pushToken) return new Response(null, { status: 400 });
+          const { data: existing } = await db.from('wallet_registrations').select('device_id').eq('device_id', deviceId).eq('serial', serial).maybeSingle();
+          await db.from('wallet_registrations').upsert({ device_id: deviceId, serial, push_token: pushToken }, { onConflict: 'device_id,serial' });
+          return new Response(null, { status: existing ? 200 : 201 });
+        }
+        if (req.method === 'DELETE') {
+          await db.from('wallet_registrations').delete().eq('device_id', deviceId).eq('serial', serial);
+          return new Response(null, { status: 200 });
+        }
+      }
+
+      // Qué pases de ese teléfono cambiaron
+      if (parts[1] === 'devices' && parts[3] === 'registrations' && parts.length === 5 && req.method === 'GET') {
+        if (parts[4] !== PASS_TYPE_ID) return new Response(null, { status: 404 });
+        const db = admin();
+        const { data: regs } = await db.from('wallet_registrations').select('serial').eq('device_id', parts[2]);
+        const since = url.searchParams.get('passesUpdatedSince');
+        const sinceMs = since ? Number(since) : 0;
+        const changed: string[] = [];
+        let last = sinceMs;
+        for (const r of regs ?? []) {
+          const { data } = await db.rpc('wallet_pass_refresh', { p_serial: r.serial });
+          if (!data) continue;
+          const t = new Date(data.updated_at).getTime();
+          if (t > sinceMs) {
+            changed.push(r.serial);
+            last = Math.max(last, t);
+          }
+        }
+        if (changed.length === 0) return new Response(null, { status: 204 });
+        return json({ serialNumbers: changed, lastUpdated: String(last) });
+      }
+
+      // El pase actualizado
+      if (parts[1] === 'passes' && parts.length === 4 && req.method === 'GET') {
+        const serial = parts[3];
+        if (parts[2] !== PASS_TYPE_ID || !UUID.test(serial)) return new Response(null, { status: 404 });
+        const { data } = await admin().rpc('wallet_pass_refresh', { p_serial: serial, p_token: applePassToken(req) });
+        if (!data) return new Response(null, { status: 401 });
+        const ims = req.headers.get('if-modified-since');
+        if (ims && new Date(data.updated_at).getTime() <= new Date(ims).getTime()) return new Response(null, { status: 304 });
+        return pkpassResponse(makePkpass(serial, data.auth_token, data.snapshot), data.updated_at);
+      }
+
+      if (parts[1] === 'log' && req.method === 'POST') {
+        console.log('wallet log', JSON.stringify(await req.json().catch(() => ({}))).slice(0, 2000));
+        return new Response(null, { status: 200 });
+      }
+    }
+
+    // ---- Avisar a Apple de los pases que cambiaron (para una tarea programada o prueba manual) ----
+    if (parts[0] === 'push' && req.method === 'POST') {
+      if ((req.headers.get('authorization') ?? '') !== `Bearer ${SERVICE_KEY}`) return json({ error: 'No autorizado' }, 401);
+      const db = admin();
+      const { data: regs } = await db.from('wallet_registrations').select('serial');
+      const serials = [...new Set((regs ?? []).map((r) => r.serial as string))];
+      const stale: string[] = [];
+      for (const serial of serials) {
+        const { data: before } = await db.from('wallet_passes').select('updated_at').eq('serial', serial).maybeSingle();
+        const { data: after } = await db.rpc('wallet_pass_refresh', { p_serial: serial });
+        if (after && before && after.updated_at !== before.updated_at) stale.push(serial);
+      }
+      const result = stale.length ? await pushAll(stale) : { sent: 0, failed: 0 };
+      return json({ revisados: serials.length, cambiaron: stale.length, ...result });
+    }
+
+    return json({ error: 'No encontrado' }, 404);
+  } catch (e) {
+    console.error('wallet error', e);
+    return json({ error: 'Error inesperado' }, 500);
+  }
+});
