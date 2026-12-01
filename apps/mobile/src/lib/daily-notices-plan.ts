@@ -60,8 +60,14 @@ export function rachaCopy(day: Date, streak: number, remaining: number | null): 
   return pool[dayNumber(day) % pool.length];
 }
 
-export function entraCopy(day: Date, remaining: number | null): Copy {
-  const pool = remaining != null && remaining > 0 ? [...FALTAN(remaining), ...ANIMO] : ANIMO;
+// El aviso de entrar (10:00-18:00) nunca habla del avance de la meta: eso solo sale de noche.
+export function entraCopy(day: Date): Copy {
+  return ANIMO[dayNumber(day) % ANIMO.length];
+}
+
+// Aviso nocturno de avance ("Casi, casi"), a las 20:00.
+export function faltanCopy(day: Date, remaining: number): Copy {
+  const pool = FALTAN(remaining);
   return pool[dayNumber(day) % pool.length];
 }
 
@@ -86,11 +92,17 @@ export function planDailyNotices(
     if (i === 0 && metToday) continue;
     const remaining = i === 0 ? o.goal - o.stepsToday : null;
     const key = dayKey(base);
+    const conRacha = racha && o.streak >= 2;
     if (aliento && ENTRA_DAYS.includes(base.getDay())) {
-      const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), o.hour, 0, 0);
-      if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-entra`, date, ...entraCopy(base, remaining) });
+      // Hoy, si faltan pasos y no hay aviso de racha a las 20:00, el aviso de ese día es el de avance, de noche.
+      const faltan = remaining != null && remaining > 0 && !conRacha;
+      const date = faltan
+        ? new Date(base.getFullYear(), base.getMonth(), base.getDate(), RACHA_HOUR, 0, 0)
+        : new Date(base.getFullYear(), base.getMonth(), base.getDate(), o.hour, 0, 0);
+      const copy = faltan ? faltanCopy(base, remaining as number) : entraCopy(base);
+      if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-entra`, date, ...copy });
     }
-    if (racha && o.streak >= 2) {
+    if (conRacha) {
       const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), RACHA_HOUR, 0, 0);
       if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-racha`, date, ...rachaCopy(base, o.streak, remaining) });
     }
