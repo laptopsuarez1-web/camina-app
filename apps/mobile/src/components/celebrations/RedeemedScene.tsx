@@ -10,18 +10,20 @@ import { Press } from '@/components/ui/Press';
 import { Coin } from '@/components/ui/Coin';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
-import { Check, Clock, X } from '@/components/icons';
+import { Check, X } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { buzz } from '@/lib/haptics';
+import { CaminaStamps } from '@/components/loyalty/CaminaCardView';
+import type { CaminaCard } from '@/lib/database.types';
 import {
-  Burst, Confetti, GOLD, display, Reveal, Stamp, useBeat, usePalette, useTimeline, type Timeline,
+  GOLD, display, Reveal, useBeat, usePalette, useTimeline, type Timeline,
 } from '@/components/challenge/ChallengeCinematics';
 
 // "¡Canje confirmado!" como hoja sobre la ficha del local (no saca a la persona del local), con Baifo festejando:
-//  1. Sube la hoja y Baifo salta desde abajo con un brillo verde detrás.
-//  2. Destello y confeti; aparece el ✓ junto a Baifo.
-//  3. Entra el ticket del canje (foto del premio, lo que costó) y cae el sello CANJEADO.
-//  4. Abajo, el bono de local nuevo y el sello de la tarjeta.
+//  1. Sube la hoja y Baifo salta desde abajo con un brillo verde detrás; aparece el ✓ a su lado.
+//  2. Entra el premio canjeado (foto, local, hora y lo que costó).
+//  3. Abajo, el bono de local nuevo y la tarjeta de fidelidad con sus monedas doradas (cae la nueva).
+// Sin confeti ni sello. Después siguen la reseña en Google y la historia de Instagram.
 // Tocar arriba salta al final. Con "reducir movimiento" todo aparece con un fundido.
 
 export type RedeemedInfo = {
@@ -33,14 +35,14 @@ export type RedeemedInfo = {
   cost: number; // 0 = premio gratis de la tarjeta
   at: Date;
   bonus?: number | null; // +Puntos por probar un local nuevo
-  card?: { stamps: number; goal: number } | null; // tarjeta de fidelidad después de este canje
+  card?: CaminaCard | null; // tarjeta de fidelidad después de este canje (sellos = monedas doradas)
   usedCard?: boolean; // este canje fue el premio de la tarjeta
 };
 
 const BAIFO_H = 150;
 const BAIFO_AT = 160;
 const POP_AT = 420; // destello, confeti y ✓
-const STAMP_AT = 1050;
+const EXTRAS_AT = 900;
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
@@ -105,32 +107,12 @@ function BaifoHero({ tl, dark }: { tl: Timeline; dark: boolean }) {
         <Glow tl={tl} dark={dark} />
       </View>
       {SPARKS.map((sp, i) => <Spark key={i} tl={tl} i={i} {...sp} />)}
-      <Burst tl={tl} delay={POP_AT} palette={[colors.mint, GOLD, '#FFFFFF', '#B7A6F0']} count={18} radius={120} style={{ left: '50%', top: (BAIFO_H + 28) / 2 }} />
       <Animated.View style={[{ transformOrigin: 'bottom' }, jumpStyle]}>
         <BaifoMascot pose="festeja" height={BAIFO_H} />
         <Animated.View style={[{ position: 'absolute', right: -22, bottom: 8, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: dark ? colors.dark.card : colors.light.card }, checkStyle]}>
           <Check size={22} color={colors.mintDark} weight="bold" />
         </Animated.View>
       </Animated.View>
-    </View>
-  );
-}
-
-// Fila de sellos de la tarjeta de fidelidad: el sello nuevo cae con resorte.
-function CardStamps({ tl, stamps, goal, delay }: { tl: Timeline; stamps: number; goal: number; delay: number }) {
-  const p = usePalette();
-  const k = useBeat(tl, delay, { spring: true });
-  const fresh = useAnimatedStyle(() => ({ opacity: Math.min(1, k.value * 2), transform: [{ scale: 1.9 - 0.9 * k.value }] }));
-  const n = Math.min(goal, 12);
-  const filled = Math.min(stamps, n);
-  return (
-    <View style={{ flexDirection: 'row', gap: 5, justifyContent: 'center' }}>
-      {Array.from({ length: n }, (_, i) => {
-        const on = i < filled;
-        const isNew = i === filled - 1;
-        const dot = <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: on ? colors.mint : p.track, borderWidth: on ? 0 : 1, borderColor: p.dark ? 'rgba(255,255,255,0.12)' : 'rgba(91,49,163,0.15)' }} />;
-        return isNew ? <Animated.View key={i} style={fresh}>{dot}</Animated.View> : <View key={i}>{dot}</View>;
-      })}
     </View>
   );
 }
@@ -174,12 +156,10 @@ function SheetFrame({ children, onClose, overlay }: { children: ReactNode; onClo
 export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; footer: ReactNode; onClose: () => void }) {
   const p = usePalette();
   const tl = useTimeline(2600);
-  const sheetBg = p.dark ? colors.dark.card : colors.light.card;
 
   useEffect(() => {
     if (tl.reduced) { buzz.success(); return; }
     tl.at(POP_AT, buzz.success);
-    tl.at(STAMP_AT, buzz.medium);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -187,10 +167,7 @@ export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; f
   const cardDone = !!info.card && info.card.stamps >= info.card.goal;
 
   return (
-    <SheetFrame
-      onClose={onClose}
-      overlay={<View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Confetti tl={tl} delay={POP_AT} palette={[colors.mint, GOLD, '#B7A6F0', colors.aqua, '#FFFFFF']} count={56} /></View>}
-    >
+    <SheetFrame onClose={onClose}>
       <View accessibilityViewIsModal style={{ paddingHorizontal: 22 }}>
         <Press accessible={false} feedback="none" onPress={() => tl.playing && tl.skip()} style={{ alignItems: 'center' }}>
           <BaifoHero tl={tl} dark={p.dark} />
@@ -204,41 +181,23 @@ export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; f
           </Reveal>
         </Press>
 
-        {/* Ticket del canje: foto del premio, lo que costó y el sello CANJEADO. */}
+        {/* El premio canjeado: foto, local, hora y lo que costó. */}
         <Reveal tl={tl} delay={POP_AT + 300} dy={22} style={{ alignSelf: 'stretch', marginTop: 18 }}>
-          <View style={{ borderRadius: 22, backgroundColor: p.dark ? 'rgba(255,255,255,0.05)' : '#F6F1FD', borderWidth: 1, borderColor: p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)', padding: 14, overflow: 'hidden' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <PrizeThumb info={info} size={50} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={{ fontSize: 15.5, fontWeight: '800', color: p.text, lineHeight: 20 }}>{info.benefitName}</Text>
-                <Text numberOfLines={1} style={{ fontSize: 13, color: p.muted, marginTop: 2 }}>{info.businessName}</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: p.dark ? 'rgba(98,240,182,0.12)' : 'rgba(31,122,102,0.10)' }}>
-                <Coin size={18} />
-                <Text style={{ fontSize: 14, fontWeight: '800', color: p.accent, fontVariant: ['tabular-nums'] }}>{info.cost > 0 ? `−${info.cost}` : 'Gratis'}</Text>
-              </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, backgroundColor: p.dark ? 'rgba(255,255,255,0.05)' : '#F6F1FD', borderWidth: 1, borderColor: p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)', padding: 14 }}>
+            <PrizeThumb info={info} size={52} />
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={2} style={{ fontSize: 15.5, fontWeight: '800', color: p.text, lineHeight: 20 }}>{info.benefitName}</Text>
+              <Text numberOfLines={1} style={{ fontSize: 13, color: p.muted, marginTop: 2, fontVariant: ['tabular-nums'] }}>{info.businessName} · Hoy, {hhmm(info.at)}</Text>
             </View>
-            <View style={{ height: 20, justifyContent: 'center', marginVertical: 6 }}>
-              <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: p.dark ? 'rgba(255,255,255,0.14)' : 'rgba(91,49,163,0.18)' }} />
-              <View style={{ position: 'absolute', left: -25, width: 20, height: 20, borderRadius: 10, backgroundColor: sheetBg }} />
-              <View style={{ position: 'absolute', right: -25, width: 20, height: 20, borderRadius: 10, backgroundColor: sheetBg }} />
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Clock size={14} color={p.muted} />
-                <Text style={{ fontSize: 13, color: p.muted, fontVariant: ['tabular-nums'] }}>Hoy, {hhmm(info.at)}</Text>
-              </View>
-              <Stamp tl={tl} delay={STAMP_AT} rotate={-7}>
-                <View style={{ borderWidth: 2.5, borderColor: p.stamp, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: p.dark ? 'rgba(98,240,182,0.12)' : 'rgba(98,240,182,0.22)' }}>
-                  <Text style={{ ...display(15), color: p.stamp, letterSpacing: 1.6 }}>CANJEADO</Text>
-                </View>
-              </Stamp>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: p.dark ? 'rgba(98,240,182,0.12)' : 'rgba(31,122,102,0.10)' }}>
+              <Coin size={18} />
+              <Text style={{ fontSize: 14, fontWeight: '800', color: p.accent, fontVariant: ['tabular-nums'] }}>{info.cost > 0 ? `−${info.cost}` : 'Gratis'}</Text>
             </View>
           </View>
         </Reveal>
 
         {extras ? (
-          <Reveal tl={tl} delay={STAMP_AT + 180} style={{ alignSelf: 'stretch', marginTop: 10, gap: 8 }}>
+          <Reveal tl={tl} delay={EXTRAS_AT} style={{ alignSelf: 'stretch', marginTop: 10, gap: 8 }}>
             {info.bonus ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: p.dark ? 'rgba(226,179,60,0.14)' : '#FFF3D1' }}>
                 <Coin size={18} />
@@ -248,17 +207,21 @@ export function RedeemedScene({ info, footer, onClose }: { info: RedeemedInfo; f
             {info.usedCard ? (
               <Text style={{ fontSize: 13, fontWeight: '700', color: p.text, textAlign: 'center' }}>Usaste el premio de tu tarjeta: empieza una nueva.</Text>
             ) : info.card ? (
-              <View style={{ alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 16, backgroundColor: p.dark ? 'rgba(255,255,255,0.04)' : '#F6F1FD' }}>
-                <CardStamps tl={tl} stamps={info.card.stamps} goal={info.card.goal} delay={STAMP_AT + 320} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: p.text, textAlign: 'center' }}>
-                  {cardDone ? '¡Completaste tu tarjeta! Elige tu premio en Puntos.' : `Sumaste un sello: ${info.card.stamps} de ${info.card.goal}`}
-                </Text>
+              <View style={{ gap: 12, padding: 14, borderRadius: 20, backgroundColor: p.dark ? 'rgba(255,255,255,0.04)' : '#F6F1FD', borderWidth: 1, borderColor: cardDone ? GOLD : p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color: p.text }}>{cardDone ? '¡Completaste tu tarjeta!' : 'Tarjeta de fidelidad'}</Text>
+                  <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: cardDone ? GOLD : p.chip }}>
+                    <Text style={{ fontSize: 12, fontWeight: '800', color: cardDone ? '#3A2A05' : p.text }}>{Math.min(info.card.stamps, info.card.goal)} de {info.card.goal}</Text>
+                  </View>
+                </View>
+                <CaminaStamps card={info.card} size={34} animate />
+                {cardDone ? <Text style={{ fontSize: 13, fontWeight: '700', color: p.gold, textAlign: 'center' }}>Elige tu premio gratis en Puntos.</Text> : null}
               </View>
             ) : null}
           </Reveal>
         ) : null}
 
-        <Reveal tl={tl} delay={STAMP_AT + 380} dy={16} style={{ alignSelf: 'stretch', marginTop: 18 }}>
+        <Reveal tl={tl} delay={EXTRAS_AT + 200} dy={16} style={{ alignSelf: 'stretch', marginTop: 18 }}>
           {footer}
         </Reveal>
       </View>
