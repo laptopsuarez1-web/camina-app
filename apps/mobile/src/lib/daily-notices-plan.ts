@@ -37,7 +37,7 @@ const ANIMO: Copy[] = [
 // Hoy, con los pasos que faltan.
 const FALTAN = (x: number): Copy[] => [
   { title: 'Todavía puedes sumar', body: `Te faltan ${nf(x)} pasos para tu meta de hoy. Abre Camina para que cuenten.` },
-  { title: 'Casi, casi', body: `${nf(x)} pasos más y cumples tu meta de hoy.` },
+  { title: 'Tu meta está cerca', body: `Solo ${nf(x)} pasos más y la cumples hoy.` },
   { title: '¿Una vueltita antes de dormir?', body: `Con ${nf(x)} pasos más llegas a tu meta.` },
 ];
 
