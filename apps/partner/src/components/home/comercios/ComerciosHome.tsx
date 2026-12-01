@@ -303,6 +303,17 @@ function Planes() {
             <li><b>Ves lo que pasa.</b> Tus canjes y visitas quedan en el panel, para decidir con tus propios números.</li>
           </ul>
         </div>
+        <div className="cx-todos" data-reveal>
+          <h3>En todos los planes, incluido el gratis, tu ficha es completa</h3>
+          <p>Desde tu panel cargas, sin costo extra:</p>
+          <ul>
+            <li>Tus redes: Instagram, Facebook y TikTok</li>
+            <li>WhatsApp, sitio web y link de reseñas</li>
+            <li>Tu catálogo o menú: con link, PDF o producto por producto</li>
+            <li>Logo, portada y galería de fotos</li>
+            <li>Horarios y ubicación con el botón Cómo llegar</li>
+          </ul>
+        </div>
         <div className="cx-plans" data-stagger>
           {PLANS.map((p) => (
             <article key={p.id} className={`cx-plan${p.featured ? ' is-feat' : ''}${p.id === 'paso_adelante' ? ' is-gold' : ''}`}>
