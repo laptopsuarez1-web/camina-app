@@ -88,6 +88,8 @@ export const LOCALES: Local[] = [
   { id: 'armybox', nombre: 'Army Box Tarija', categoria: 'Gimnasio y deporte', direccion: 'Av. Jaime Paz Zamora antes de la Av. España', logo: L('armybox-app'), premios: [] },
   { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [] },
   { id: 'ulu', nombre: 'Ulu', categoria: 'Café', direccion: 'Gral Pantoja #665', logo: L('ulu-app'), premios: [{ nombre: 'Macarons', detalle: 'Gratis', puntos: 16 }] },
+  { id: 'billarmania', nombre: 'Billarmanía', categoria: 'Billar', direccion: 'Calle Ingavi, esquina Lazcano', logo: L('billarmania-app'), premios: [] },
+  { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
 ];
 
 export const CONTACTO = {
