@@ -29,6 +29,8 @@ export function CropDialog({
   const [zoomSel, setZoom] = useState<number | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 }); // desplazamiento del centro de la foto respecto al marco (px de pantalla)
   const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const dedos = useRef(new Map<number, { x: number; y: number }>()); // dedos tocando el marco (para el pellizco)
+  const pinch = useRef<{ dist: number; zoom: number; x: number; y: number } | null>(null);
   const [vw, setVw] = useState(300);
 
   const box = useRef<HTMLDivElement>(null);
@@ -66,6 +68,15 @@ export function CropDialog({
   const limY = Math.max(0, (dh - fh) / 2);
   const x = Math.min(limX, Math.max(-limX, pos.x));
   const y = Math.min(limY, Math.max(-limY, pos.y));
+
+  function soltar(id: number) {
+    dedos.current.delete(id);
+    pinch.current = null;
+    drag.current = null;
+    // Si queda un dedo, sigue moviendo desde donde está (sin saltos).
+    const resto = [...dedos.current.values()][0];
+    if (resto) drag.current = { px: resto.x, py: resto.y, x, y };
+  }
 
   function confirm() {
     if (!img) return;
@@ -108,7 +119,7 @@ export function CropDialog({
     <div className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div ref={box} className="bg-white rounded-2xl p-5 w-full max-w-[420px] shadow-xl">
         <h3 className="text-[16px] font-bold">{title}</h3>
-        <p className="text-[12.5px] text-muted mt-0.5 mb-3">Arrastra la foto para moverla. Con la barra la acercas o la alejas hasta verla entera.</p>
+        <p className="text-[12.5px] text-muted mt-0.5 mb-3">Arrastra la foto con el dedo para moverla. Con dos dedos (pellizco) o con la barra la acercas o la alejas.</p>
         {failed ? (
           <p className="text-warn text-[13px] py-6 text-center">No pudimos abrir esa foto. Elige otra.</p>
         ) : (
@@ -117,14 +128,31 @@ export function CropDialog({
             style={{ width: fw, height: fh, borderRadius: round ? '9999px' : 12 }}
             onPointerDown={(e) => {
               (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              drag.current = { px: e.clientX, py: e.clientY, x, y };
+              dedos.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (dedos.current.size === 2) {
+                const [a, b] = [...dedos.current.values()];
+                pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom, x, y };
+                drag.current = null;
+              } else {
+                drag.current = { px: e.clientX, py: e.clientY, x, y };
+              }
             }}
             onPointerMove={(e) => {
+              if (dedos.current.has(e.pointerId)) dedos.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              const p = pinch.current;
+              if (p && dedos.current.size >= 2) {
+                // Pellizco: acerca o aleja según cuánto se separan los dedos; la foto se queda centrada en lo que se ve.
+                const [a, b] = [...dedos.current.values()];
+                const nz = Math.min(5, Math.max(entera, (p.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / p.dist));
+                setZoom(nz);
+                setPos({ x: (p.x * nz) / p.zoom, y: (p.y * nz) / p.zoom });
+                return;
+              }
               const d = drag.current;
               if (d) setPos({ x: d.x + e.clientX - d.px, y: d.y + e.clientY - d.py });
             }}
-            onPointerUp={() => (drag.current = null)}
-            onPointerCancel={() => (drag.current = null)}
+            onPointerUp={(e) => soltar(e.pointerId)}
+            onPointerCancel={(e) => soltar(e.pointerId)}
             onWheel={(e) => setZoom(Math.min(5, Math.max(entera, zoom - e.deltaY / 400)))}
           >
             {img && (
