@@ -17,7 +17,7 @@ import { MIN_DAILY_GOAL } from '@/constants/business-rules';
 import { colors } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useThemeColors';
 import { Glass } from '@/components/ui/Glass';
-import { RULE_LABEL, RUTA_RULES, type ChallengeRule } from '@/hooks/useChallenges';
+import { RUTA_RULES, type ChallengeRule } from '@/hooks/useChallenges';
 import { ChallengeCreatedScene } from '@/components/challenge/ChallengeCinematics';
 import { friendlyServerError } from '@/lib/errors';
 import { localDay } from '@/lib/format';
@@ -131,9 +131,11 @@ export default function NuevoDesafioScreen() {
         <ChallengeCreatedScene
           name={name.trim()}
           groupName={groupName}
-          chips={[RULE_LABEL[rule], rule === 'ruta' ? 'Gana quien visita más locales' : `${goal.toLocaleString('es-BO')} por día`, `${days} ${days === 1 ? 'día' : 'días'}`]}
+          rule={rule}
+          goal={goal}
           stake={stake}
-          dates={`Del ${fmtShort(start)} al ${fmtShort(end)}`}
+          startLabel={fmtShort(start)}
+          endLabel={fmtShort(end)}
           days={days}
           me={meP}
           others={othersP}

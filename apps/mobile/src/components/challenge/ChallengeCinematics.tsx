@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, Share, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Platform, ScrollView, Share, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
   Easing, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming,
@@ -14,7 +14,9 @@ import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { AvatarImage } from '@/components/ui/AvatarImage';
 import { Coin } from '@/components/ui/Coin';
-import { Trophy } from '@/components/icons';
+import { type IconProps, Calendar, Check, Clock, Flame, Footprints, IconBubble, MapPin, Storefront, Target, Trophy, UserPlus, Users } from '@/components/icons';
+import { BaifoMascot } from '@/components/ui/BaifoMascot';
+import { RULE_LABEL, type ChallengeRule } from '@/hooks/useChallenges';
 import { CrownMark } from '@/components/CrownMark';
 import { colors } from '@/theme/tokens';
 import { brandFontsReady, WORDMARK_FAMILY } from '@/theme/fonts';
@@ -292,117 +294,169 @@ export function LinkButton({ label, onPress, color }: { label: string; onPress: 
 }
 
 // =====================================================================
-// 1) Crear: el boleto del desafío
+// 1) Crear: Baifo arranca el desafío
 // =====================================================================
 
-// Desafío creado. Sin aro ni confeti: arriba el grupo (tu cara primero y los demás que se suman), el nombre letra por
-// letra y la pista del desafío: una línea que se recorre de la salida a la meta, con un punto por día que se enciende.
-// Después las reglas en chips y el pozo, si hay.
+const RULE_ICON: Record<ChallengeRule, (p: IconProps) => React.ReactElement> = { steps: Footprints, days: Calendar, streak: Flame, ruta: MapPin };
+
+// Un dato del desafío dentro de la tarjeta: ficha con ícono, valor y qué es.
+function RuleStat({ icon, value, label }: { icon: (p: IconProps) => React.ReactElement; value: string; label: string }) {
+  const p = usePalette();
+  return (
+    <View style={{ flex: 1, alignItems: 'center', gap: 7 }}>
+      <IconBubble icon={icon} size={38} />
+      <View style={{ alignItems: 'center' }}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 15, fontWeight: '800', color: p.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+        <Text numberOfLines={1} style={{ fontSize: 11.5, color: p.muted, marginTop: 1 }}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
+// Desafío creado, con el estilo de las hojas nuevas: Baifo sale caminando, "Desafío creado" con el nombre grande,
+// una tarjeta con la regla, la meta y la duración (y la pista de los días que se recorre de hoy al trofeo),
+// el grupo con sus caras y, abajo y siempre a mano, Invitar / Ir al grupo / Volver al inicio. Sin confeti ni brillos.
 export function ChallengeCreatedScene({
-  name, groupName, chips, stake, dates, days = 7, me, others = [], onInvite, onGoGroup, onHome,
+  name, groupName, rule, goal, stake, startLabel, endLabel, days = 7, me, others = [], onInvite, onGoGroup, onHome,
 }: {
-  name: string; groupName?: string; chips: string[]; stake: number; dates: string; days?: number;
+  name: string; groupName?: string; rule: ChallengeRule; goal: number; stake: number; startLabel: string; endLabel: string; days?: number;
   me?: CinePerson | null; others?: CinePerson[];
   onInvite: () => void; onGoGroup: () => void; onHome: () => void;
 }) {
   const p = usePalette();
-  const tl = useTimeline(3200);
-  const letters = Array.from(name);
-  const small = letters.length > 14;
-  const pot = useCount(tl, 0, stake, 2300, 600);
+  const { height } = useWindowDimensions();
+  const compact = height < 740;
+  const baifoH = height < 700 ? 84 : compact ? 100 : 128;
+  const tl = useTimeline(2600);
+  const pot = useCount(tl, 0, stake, 1500, 600);
   const people = [...(me ? [me] : []), ...others].slice(0, 5);
   const extra = Math.max(0, (me ? 1 : 0) + others.length - people.length);
   const ticks = Math.max(2, Math.min(days, 10));
+  const daysLabel = `${days} ${days === 1 ? 'día' : 'días'}`;
+  const ruta = rule === 'ruta';
+  const card = { borderRadius: 22, backgroundColor: p.dark ? 'rgba(255,255,255,0.05)' : '#F6F1FD', borderWidth: 1, borderColor: p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)' } as const;
+
   useEffect(() => {
     if (tl.reduced) { buzz.success(); return; }
-    buzz.light();
-    tl.at(1500, buzz.selection);
-    tl.at(2250, buzz.success);
+    tl.at(260, buzz.light);
+    tl.at(1450, buzz.success);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // La pista se recorre de izquierda a derecha.
-  const run = useBeat(tl, 1250, { duration: 1000 });
+
+  // Baifo entra saltando desde abajo.
+  const jump = useBeat(tl, 80, { spring: true });
+  const jumpStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, jump.value * 2), transform: [{ translateY: (1 - jump.value) * 60 }, { scale: 0.6 + 0.4 * jump.value }] }));
+  // La pista se recorre de hoy al trofeo.
+  const run = useBeat(tl, 900, { duration: 900 });
   const runStyle = useAnimatedStyle(() => ({ width: `${run.value * 100}%` }));
   const walker = useAnimatedStyle(() => ({ left: `${run.value * 100}%`, opacity: run.value > 0 && run.value < 1 ? 1 : 0 }));
+
   return (
-    <Stage tl={tl} announce={`${name} está en marcha. ${dates}`}>
-      <Reveal tl={tl} delay={100}><Eyebrow color={p.muted}>{groupName ? `Nuevo desafío · ${groupName}` : 'Nuevo desafío'}</Eyebrow></Reveal>
+    <Stage tl={tl} announce={`Desafío ${name} creado. Del ${startLabel} al ${endLabel}.`} align="top">
+      {/* Luz verde suave de arriba, como en el canje confirmado. */}
+      <LinearGradient pointerEvents="none" colors={['rgba(98,240,182,0.14)', 'rgba(98,240,182,0)']} style={{ position: 'absolute', top: 0, left: -22, right: -22, height: 320 }} />
 
-      {/* El grupo: las caras entran una tras otra y quedan encimadas. */}
-      <View style={{ flexDirection: 'row', marginTop: 18, alignItems: 'center' }}>
-        {people.map((x, i) => (
-          <Reveal key={x.id} tl={tl} delay={250 + i * 110} pop from={0.4} style={{ marginLeft: i ? -12 : 0, zIndex: 10 - i }}>
-            <Avatar p={x} size={i === 0 ? 54 : 46} ring={i === 0 ? colors.mint : p.glassLine} />
-          </Reveal>
-        ))}
-        {extra > 0 ? (
-          <Reveal tl={tl} delay={250 + people.length * 110} pop from={0.4} style={{ marginLeft: -12 }}>
-            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: p.chip, borderWidth: 3, borderColor: p.glassLine, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: p.text, fontWeight: '800', fontSize: 14 }}>+{extra}</Text>
-            </View>
-          </Reveal>
-        ) : null}
-      </View>
-
-      <View accessible accessibilityLabel={name} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
-        {letters.map((ch, i) => (
-          <Reveal key={i} tl={tl} delay={600 + Math.min(i, 14) * 45} pop from={0.6}>
-            <Text style={{ ...display(small ? 26 : 32), color: p.text, lineHeight: small ? 32 : 38 }}>{ch === ' ' ? ' ' : ch}</Text>
-          </Reveal>
-        ))}
-      </View>
-
-      {/* La pista: salida, un punto por día y la meta con el trofeo. */}
-      <Reveal tl={tl} delay={1100} style={{ alignSelf: 'stretch', marginTop: 22, paddingHorizontal: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text style={{ color: p.muted, fontWeight: '800', fontSize: 11, letterSpacing: 1 }}>HOY</Text>
-          <View style={{ flex: 1, height: 26, justifyContent: 'center' }}>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: p.track }} />
-            <Animated.View style={[{ position: 'absolute', left: 0, height: 6, borderRadius: 3, backgroundColor: colors.mint }, runStyle]} />
-            <View style={{ position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
-              {Array.from({ length: ticks }).map((_, i) => (
-                <Reveal key={i} tl={tl} delay={1250 + (i / (ticks - 1)) * 950} pop from={0.3}>
-                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.mint, borderWidth: 2, borderColor: p.bg[1] }} />
-                </Reveal>
-              ))}
-            </View>
-            <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', shadowColor: colors.mint, shadowOpacity: 0.9, shadowRadius: 8 }, walker]} />
-          </View>
-          <Reveal tl={tl} delay={2200} pop from={0.3}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(226,179,60,0.16)', borderWidth: 1.5, borderColor: GOLD, alignItems: 'center', justifyContent: 'center' }}>
-              <Trophy size={19} color={GOLD} />
-            </View>
-          </Reveal>
+      {/* En pantallas chicas lo del medio se puede deslizar; los botones quedan siempre abajo. */}
+      <ScrollView style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center' }} showsVerticalScrollIndicator={false} bounces={false}>
+        <View style={{ height: baifoH + 6, alignItems: 'center', justifyContent: 'flex-end' }}>
+          <Animated.View style={[{ transformOrigin: 'bottom' }, jumpStyle]}>
+            <BaifoMascot pose="camina" height={baifoH} />
+          </Animated.View>
         </View>
-        <Text style={{ color: p.muted, fontSize: 12.5, textAlign: 'center', marginTop: 6 }}>{dates}</Text>
-      </Reveal>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 14 }}>
-        {chips.map((c, i) => (
-          <Stamp key={c} tl={tl} delay={2250 + i * 120}>
-            <View style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: p.chip }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: p.text }}>{c}</Text>
-            </View>
-          </Stamp>
-        ))}
-      </View>
-      {stake > 0 && (
-        <Reveal tl={tl} delay={2300} dy={6} style={{ marginTop: 10 }}>
-          <View accessible accessibilityLabel={`${stake} Puntos en juego por persona`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(226,179,60,0.16)', borderWidth: 1, borderColor: 'rgba(226,179,60,0.5)' }}>
-            <Coin size={18} />
-            <Text style={{ fontWeight: '800', fontSize: 16, color: p.gold, fontVariant: ['tabular-nums'] }}>{pot}</Text>
-            <Text style={{ fontWeight: '700', fontSize: 13, color: p.gold }}>en juego por persona</Text>
+        <Reveal tl={tl} delay={280} style={{ marginTop: 14, alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: p.dark ? 'rgba(98,240,182,0.12)' : 'rgba(31,122,102,0.10)' }}>
+            <Check size={12} color={p.accent} weight="bold" />
+            <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '800', color: p.accent, letterSpacing: 0.3 }}>
+              {groupName ? `Desafío creado en ${groupName}` : 'Desafío creado'}
+            </Text>
           </View>
         </Reveal>
-      )}
-      <Reveal tl={tl} delay={2600}>
-        <Text style={{ fontSize: 13, color: p.muted, textAlign: 'center', marginTop: 14, lineHeight: 19, maxWidth: 290 }}>
-          {stake > 0 ? 'Invita a tu grupo: el primero en cumplir se lleva la mitad del pozo y el resto se reparte entre los demás que cumplan.' : 'Invita a tu grupo: sus pasos cuentan desde que se suman.'}
-        </Text>
-      </Reveal>
-      <Reveal tl={tl} delay={2750} dy={20} style={{ alignSelf: 'stretch', marginTop: 24 }}>
-        <MainButton label="Invitar al grupo" onPress={onInvite} />
-        <LinkButton label="Ir al grupo" onPress={onGoGroup} color={p.accent} />
+        <Reveal tl={tl} delay={360} pop from={0.7} style={{ marginTop: 10, paddingHorizontal: 6 }}>
+          <Text accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={{ ...display(name.length > 16 ? 28 : 34), color: p.text, textAlign: 'center' }}>{name}</Text>
+        </Reveal>
+
+        {/* La tarjeta del desafío: regla, meta y duración, y la pista de los días. */}
+        <Reveal tl={tl} delay={560} dy={22} style={{ alignSelf: 'stretch', marginTop: compact ? 16 : 22 }}>
+          <View style={{ ...card, paddingTop: 16, paddingBottom: 14, paddingHorizontal: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+              <RuleStat icon={RULE_ICON[rule]} value={RULE_LABEL[rule]} label="Regla" />
+              <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: p.track, marginVertical: 6 }} />
+              {ruta
+                ? <RuleStat icon={Storefront} value="Locales" label="visitados" />
+                : <RuleStat icon={Target} value={goal.toLocaleString('es-BO')} label="pasos por día" />}
+              <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: p.track, marginVertical: 6 }} />
+              <RuleStat icon={Clock} value={daysLabel} label="de duración" />
+            </View>
+
+            <View style={{ height: 1, backgroundColor: p.track, marginTop: 14, marginBottom: 12, marginHorizontal: 4 }} />
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
+              <View style={{ flex: 1 }}>
+                <View style={{ height: 20, justifyContent: 'center' }}>
+                  <View style={{ height: 4, borderRadius: 2, backgroundColor: p.track }} />
+                  <Animated.View style={[{ position: 'absolute', left: 0, height: 4, borderRadius: 2, backgroundColor: colors.mint }, runStyle]} />
+                  <View style={{ position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {Array.from({ length: ticks }).map((_, i) => (
+                      <Reveal key={i} tl={tl} delay={900 + (i / (ticks - 1)) * 850} pop from={0.3}>
+                        <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.mint }} />
+                      </Reveal>
+                    ))}
+                  </View>
+                  <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff', shadowColor: colors.mint, shadowOpacity: 0.9, shadowRadius: 6 }, walker]} />
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: p.accent }}>Hoy · {startLabel}</Text>
+                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: p.muted, fontVariant: ['tabular-nums'] }}>{endLabel}</Text>
+                </View>
+              </View>
+              <Reveal tl={tl} delay={1750} pop from={0.3}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(226,179,60,0.16)', borderWidth: 1.5, borderColor: GOLD, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+                  <Trophy size={17} color={GOLD} />
+                </View>
+              </Reveal>
+            </View>
+
+            {stake > 0 && (
+              <View accessible accessibilityLabel={`${stake} Puntos en juego por persona`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: p.dark ? 'rgba(226,179,60,0.14)' : '#FFF3D1' }}>
+                <Coin size={18} />
+                <Text style={{ fontWeight: '800', fontSize: 15, color: p.gold, fontVariant: ['tabular-nums'] }}>{pot}</Text>
+                <Text style={{ fontWeight: '700', fontSize: 13, color: p.gold }}>Puntos en juego por persona</Text>
+              </View>
+            )}
+          </View>
+        </Reveal>
+
+        {/* El grupo: las caras y para qué invitar. */}
+        <Reveal tl={tl} delay={760} dy={22} style={{ alignSelf: 'stretch', marginTop: 10 }}>
+          <View style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {people.map((x, i) => (
+                <Reveal key={x.id} tl={tl} delay={900 + i * 90} pop from={0.4} style={{ marginLeft: i ? -10 : 0, zIndex: 10 - i }}>
+                  <Avatar p={x} size={34} ring={p.dark ? colors.dark.card : colors.light.card} />
+                </Reveal>
+              ))}
+              {extra > 0 ? (
+                <View style={{ marginLeft: -10, width: 34, height: 34, borderRadius: 17, backgroundColor: p.chip, borderWidth: 3, borderColor: p.dark ? colors.dark.card : colors.light.card, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: p.text, fontWeight: '800', fontSize: 11 }}>+{extra}</Text>
+                </View>
+              ) : null}
+            </View>
+            <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: p.muted }}>
+              {stake > 0
+                ? 'Invita a tu grupo: el primero en cumplir se lleva la mitad del pozo y el resto se reparte entre los demás que cumplan.'
+                : 'Invita a tu grupo: sus pasos cuentan desde que se suman.'}
+            </Text>
+          </View>
+        </Reveal>
+      </ScrollView>
+
+      <Reveal tl={tl} delay={1000} dy={24} style={{ alignSelf: 'stretch', marginTop: 16, gap: 8 }}>
+        <MainButton label="Invitar al grupo" onPress={onInvite} icon={(c) => <UserPlus size={18} color={c} weight="bold" />} />
+        <Press accessibilityRole="button" haptic="light" onPress={onGoGroup} style={{ alignSelf: 'stretch', borderRadius: 16, paddingVertical: 13, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, backgroundColor: p.dark ? 'rgba(255,255,255,0.06)' : 'rgba(91,49,163,0.06)', borderWidth: 1, borderColor: p.dark ? 'rgba(255,255,255,0.1)' : 'rgba(91,49,163,0.1)' }}>
+          <Users size={18} color={p.text} />
+          <Text style={{ color: p.text, fontWeight: '800', fontSize: 15 }}>Ir al grupo</Text>
+        </Press>
         <LinkButton label="Volver al inicio" onPress={onHome} color={p.muted} />
       </Reveal>
     </Stage>
