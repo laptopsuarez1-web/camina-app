@@ -519,3 +519,38 @@ export function OptionRow({ label, selected, onPress, isDark }: { label: string;
   );
 }
 
+
+// Descripción del local: se ven 3 líneas y "Ver más" la abre entera (un texto largo alargaba mucho la ficha).
+// Las líneas en blanco repetidas se juntan. Para saber si hace falta "Ver más" se mide una copia invisible del texto completo
+// (en la web, donde no se puede medir así, se calcula por largo y saltos de línea).
+const DESC_LINES = 3;
+export function BusinessDescription({ text }: { text: string }) {
+  const clean = text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  // Cerrada, los renglones en blanco no gastan una de las 3 líneas.
+  const compact = clean.replace(/\n{2,}/g, '\n');
+  const guess = Platform.OS === 'web' ? compact.length > 150 || compact.split('\n').length > DESC_LINES : null;
+  const [long, setLong] = useState<boolean | null>(guess);
+  const [open, setOpen] = useState(false);
+  const cls = 'text-[14px] leading-5 text-muted-light dark:text-muted-dark';
+  return (
+    <View className="mt-3">
+      {long === null ? (
+        <Text
+          className={cls}
+          style={{ position: 'absolute', opacity: 0, left: 0, right: 0 }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          onTextLayout={(e) => setLong(e.nativeEvent.lines.length > DESC_LINES)}
+        >
+          {compact}
+        </Text>
+      ) : null}
+      <Text className={cls} numberOfLines={open ? undefined : DESC_LINES}>{open ? clean : compact}</Text>
+      {long && (
+        <Press accessibilityRole="button" onPress={() => setOpen((o) => !o)} hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+          <Text className="text-[13.5px] font-bold text-aqua-ink dark:text-mint">{open ? 'Ver menos' : 'Ver más'}</Text>
+        </Press>
+      )}
+    </View>
+  );
+}

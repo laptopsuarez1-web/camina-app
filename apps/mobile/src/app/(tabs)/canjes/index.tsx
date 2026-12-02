@@ -10,7 +10,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
+import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import * as Clipboard from 'expo-clipboard';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import { Search, MapPin, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, Storefront } from '@/components/icons';
+import { Search, MapPin, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, ChevronLeft, ChevronRight, Storefront, ImageIcon, Books } from '@/components/icons';
 import { useBenefits, useApprovedBusinesses, useBenefitsRemainingToday, useBenefitsRemainingPeriod, useOnlineRedeemed, useMyRedemptions, useRedeemBenefit, useRedeemWithLocalCode, useRegenerateCode, useCancelExpiredRedemption, type BenefitWithBusiness } from '@/hooks/useBenefits';
 import { usePointsBalance } from '@/hooks/usePoints';
 import { useBranches, useBenefitBranchRules } from '@/hooks/useBranches';
@@ -71,7 +72,7 @@ import { useMapEvents } from '@/hooks/useMapEvents';
 import { useBoostPlaces } from '@/hooks/useBoosts';
 import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
-import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
 function discountTag(b: { type?: string | null; discount_percent?: number | string | null; discount_detail?: string | null; combo_price_bs?: number | string | null }): string | null {
@@ -780,6 +781,10 @@ export default function CanjesScreen() {
     return map;
   }, [profileGroup, profilePlaces, branchRules]);
   const [hoursOpen, setHoursOpen] = useState(false);
+  // Portada de la ficha: alta como en Pasito (casi 4:3.6 del ancho), con tope para tablets y pantallas bajas.
+  const { width: winW, height: winH } = useWindowDimensions();
+  const coverH = Math.round(Math.min(winW * 0.92, winH * 0.46, 420));
+  const LOGO = 96;
   const profileDistance =
     profileGroup && hasGps && mapRegion && profileGroup.business.lat != null && profileGroup.business.lng != null
       ? distanceMeters(mapRegion, profileGroup.business.lat, profileGroup.business.lng)
@@ -1883,7 +1888,9 @@ export default function CanjesScreen() {
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
             <ScrollView contentContainerClassName="pb-12" showsVerticalScrollIndicator={false}>
-              <View style={{ height: 232, backgroundColor: colors.purple }}>
+              {/* Portada grande (estilo Pasito, con los colores de Camina): ocupa el ancho, esquinas de abajo redondeadas,
+                  atrás y favorito arriba, y el horario abajo a la derecha. Tocarla abre la pantalla "Fotos". */}
+              <View style={{ height: coverH, backgroundColor: colors.authBg, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
                 {profileGroup.business.cover_url ? (
                   <Press
                     onPress={() => openViewer(null, 0)}
@@ -1895,58 +1902,74 @@ export default function CanjesScreen() {
                 ) : (
                   <View style={{ flex: 1, backgroundColor: colors.authBg }} />
                 )}
-                {galleryPhotos.length > 1 && (
-                  <View
-                    pointerEvents="none"
-                    className="absolute flex-row items-center rounded-full"
-                    style={{ right: 16, top: 58, gap: 5, backgroundColor: 'rgba(18,10,30,0.62)', paddingHorizontal: 11, paddingVertical: 6 }}
-                  >
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{galleryPhotos.length} fotos</Text>
-                  </View>
-                )}
+                {/* Velo oscuro arriba para que la hora del teléfono y los botones se lean sobre cualquier foto. */}
+                <LinearGradient pointerEvents="none" colors={['rgba(14,8,24,0.55)', 'rgba(14,8,24,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 120 }} />
                 <Press
                   accessibilityRole="button"
-                  accessibilityLabel="Cerrar"
+                  accessibilityLabel="Volver"
                   onPress={closeProfile}
-                  className="absolute bg-card-light rounded-full items-center justify-center"
-                  style={{ top: 54, left: 20, width: 40, height: 40 }}
+                  hitSlop={8}
+                  className="absolute rounded-full items-center justify-center"
+                  style={{ top: topInset + 10, left: 18, width: 44, height: 44, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
                 >
-                  <X size={18} color={colors.light.text} />
+                  <ChevronLeft size={20} color="#fff" />
                 </Press>
-              </View>
-
-              <View className="px-5" style={{ marginTop: -36 }}>
-                {businessIcon(profileGroup.business.name, 84, profileGroup.business.logo_url, profileGroup.business.category, isFeatured(profileGroup.business))}
-                {profileGroup.business.opening_hours ? (
-                  <>
-                    {/* El chip va dentro de la ficha (no en la portada) para quedar encima y poder tocarse: la ficha sube 36 px sobre la foto. A la derecha y corto para no tapar el logo. */}
-                    <HoursCoverChip openingHours={profileGroup.business.opening_hours} onPress={() => setHoursOpen(true)} style={{ position: 'absolute', right: 20, top: 0 }} />
-                    {hoursOpen ? (
-                      <HoursSheet
-                        openingHours={profileGroup.business.opening_hours}
-                        visible
-                        onClose={() => setHoursOpen(false)}
-                        places={profilePlaces.map((p) => ({ id: p.id, label: p.label, address: p.address, openingHours: p.opening_hours }))}
-                        initialPlaceId={profilePlaceId}
-                      />
-                    ) : null}
-                  </>
-                ) : null}
-                {profileDistance != null && profileDistance < MAX_SHOWN_DISTANCE_M ? (
-                  <Text className="absolute text-[14px] text-muted-light dark:text-muted-dark" style={{ right: 20, top: 52 }}>
-                    Estás a <Text className="font-extrabold text-text-light dark:text-text-dark">{formatDistance(profileDistance)}</Text>
-                  </Text>
-                ) : null}
-                <View className="flex-row items-center justify-between mt-3">
-                  <View className="flex-1 flex-row items-center" style={{ gap: 8 }}>
-                    <Text className="text-[24px] font-extrabold text-text-light dark:text-text-dark shrink" style={{ letterSpacing: -0.5 }}>
-                      {profileGroup.business.name}
-                    </Text>
-                    {isFeatured(profileGroup.business) && <GoldBadge size={24} />}
-                  </View>
-                  <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(profileGroup.business.id)} hitSlop={10} className="border rounded-full items-center justify-center" style={{ width: 40, height: 40, ...glassChip(isDark) }}>
-                    <Heart size={19} color={favorites.isFavorite(profileGroup.business.id) ? favorite : muted} fill={favorites.isFavorite(profileGroup.business.id) ? favorite : 'none'} />
+                <View className="absolute flex-row items-center" style={{ top: topInset + 10, right: 18, gap: 8 }}>
+                  {galleryPhotos.length > 1 ? (
+                    <Press
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ver las ${galleryPhotos.length} fotos`}
+                      onPress={() => openViewer(null, 0)}
+                      className="flex-row items-center rounded-full"
+                      style={{ height: 44, gap: 6, paddingHorizontal: 14, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                    >
+                      <ImageIcon size={16} color="#fff" />
+                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>{galleryPhotos.length}</Text>
+                    </Press>
+                  ) : null}
+                  <Press
+                    accessibilityRole="button"
+                    accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+                    onPress={() => favorites.toggle(profileGroup.business.id)}
+                    hitSlop={8}
+                    className="rounded-full items-center justify-center"
+                    style={{ width: 44, height: 44, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                  >
+                    <Heart size={20} color={favorites.isFavorite(profileGroup.business.id) ? favorite : '#fff'} fill={favorites.isFavorite(profileGroup.business.id) ? favorite : 'none'} />
                   </Press>
+                </View>
+              </View>
+              {profileGroup.business.opening_hours && hoursOpen ? (
+                <HoursSheet
+                  openingHours={profileGroup.business.opening_hours}
+                  visible
+                  onClose={() => setHoursOpen(false)}
+                  places={profilePlaces.map((p) => ({ id: p.id, label: p.label, address: p.address, openingHours: p.opening_hours }))}
+                  initialPlaceId={profilePlaceId}
+                />
+              ) : null}
+
+              <View className="px-5" style={{ marginTop: -LOGO / 2 - 6 }}>
+                {/* Logo grande que sube sobre la portada, con borde del fondo para que se despegue de la foto. */}
+                <View style={{ alignSelf: 'flex-start', padding: 4, borderRadius: (LOGO + 8) * 0.28, backgroundColor: isDark ? colors.dark.bg : colors.light.bg, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}>
+                  {businessIcon(profileGroup.business.name, LOGO, profileGroup.business.logo_url, profileGroup.business.category, isFeatured(profileGroup.business))}
+                </View>
+                {/* Horario y distancia justo debajo de la portada, a la derecha del logo (pedido de Marcos: no encima de la foto). */}
+                <View className="absolute items-end" style={{ right: 20, top: LOGO / 2 + 18, left: LOGO + 36, gap: 8 }}>
+                  {profileGroup.business.opening_hours ? (
+                    <HoursCoverChip openingHours={profileGroup.business.opening_hours} onPress={() => setHoursOpen(true)} style={{ backgroundColor: colors.authBg }} />
+                  ) : null}
+                  {profileDistance != null && profileDistance < MAX_SHOWN_DISTANCE_M ? (
+                    <Text className="text-[13.5px] text-muted-light dark:text-muted-dark" style={{ marginRight: 4 }}>
+                      Estás a <Text className="font-extrabold text-text-light dark:text-text-dark">{formatDistance(profileDistance)}</Text>
+                    </Text>
+                  ) : null}
+                </View>
+                <View className="flex-row items-center mt-4" style={{ gap: 8 }}>
+                  <Text className="text-[26px] font-extrabold text-text-light dark:text-text-dark shrink" style={{ letterSpacing: -0.5 }}>
+                    {profileGroup.business.name}
+                  </Text>
+                  {isFeatured(profileGroup.business) && <GoldBadge size={24} />}
                 </View>
 
                 <Text className="text-[13px] text-muted-light dark:text-muted-dark">{profileGroup.business.category}</Text>
@@ -1999,108 +2022,86 @@ export default function CanjesScreen() {
                 ) : null}
 
                 {profileGroup.business.description ? (
-                  <Text className="text-[14px] leading-5 text-muted-light dark:text-muted-dark mt-3">{profileGroup.business.description}</Text>
+                  <BusinessDescription key={profileGroup.business.id} text={profileGroup.business.description} />
                 ) : null}
 
 
-                <View className="flex-row flex-wrap mt-4" style={{ gap: 8 }}>
-                  {profileGroup.business.address ? (
-                    <Press
-                      accessibilityRole="link"
-                      onPress={() =>
-                        profileGroup.business.lat != null && profileGroup.business.lng != null
-                          ? openFullMap(profileGroup.business.lat, profileGroup.business.lng, profileGroup.business.name)
-                          : openLink(
-                              `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${profileGroup.business.name}, ${profileGroup.business.address}`)}`
-                            )
-                      }
-                      className="flex-row items-center bg-aqua-light-light dark:bg-aqua-light-dark rounded-full px-3.5 py-2"
-                      style={{ gap: 6 }}
-                    >
-                      <MapPin size={14} color={isDark ? colors.aqua : colors.aquaDeep} />
-                      <Text className="text-[12.5px] font-semibold text-aqua-ink dark:text-aqua">{profileGroup.business.address}</Text>
-                    </Press>
-                  ) : null}
-                  {!profileGroup.business.opening_hours ? (
+                {/* Dirección en una sola fila (toca y abre el mapa) y las redes como botones redondos de ícono:
+                    antes eran pastillas con texto que ocupaban dos o tres filas y cargaban la ficha. */}
+                {profileGroup.business.address ? (
+                  <Press
+                    accessibilityRole="link"
+                    accessibilityLabel={`${profileGroup.business.address}. Ver en el mapa`}
+                    onPress={() =>
+                      profileGroup.business.lat != null && profileGroup.business.lng != null
+                        ? openFullMap(profileGroup.business.lat, profileGroup.business.lng, profileGroup.business.name)
+                        : openLink(
+                            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${profileGroup.business.name}, ${profileGroup.business.address}`)}`
+                          )
+                    }
+                    className="flex-row items-center mt-5"
+                    style={{ gap: 12 }}
+                  >
+                    <View className="bg-aqua-light-light dark:bg-aqua-light-dark items-center justify-center" style={{ width: 40, height: 40, borderRadius: 14 }}>
+                      <MapPin size={19} color={isDark ? colors.mint : colors.aquaDeep} />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-[14.5px] font-bold text-text-light dark:text-text-dark" numberOfLines={1}>{profileGroup.business.address}</Text>
+                      <Text className="text-[12.5px] text-muted-light dark:text-muted-dark mt-0.5">Ver en el mapa</Text>
+                    </View>
+                    <ChevronRight size={16} color={muted} />
+                  </Press>
+                ) : null}
+                {!profileGroup.business.opening_hours && profileGroup.business.hours_text ? (
+                  <View className="flex-row mt-3">
                     <BusinessHours openingHours={null} hoursText={profileGroup.business.hours_text} />
-                  ) : null}
-                  {profileGroup.business.instagram ? (
-                    <Press
-                      accessibilityRole="link"
-                      accessibilityLabel={`Abrir el Instagram de ${profileGroup.business.name}`}
-                      onPress={() => openLink(socialUrl(profileGroup.business.instagram!, 'https://instagram.com/'))}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <Instagram size={14} color={isDark ? colors.dark.text : colors.light.text} />
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">Instagram</Text>
-                    </Press>
-                  ) : null}
-                  {profileGroup.business.facebook ? (
-                    <Press
-                      onPress={() => openLink(socialUrl(profileGroup.business.facebook!, 'https://facebook.com/'))}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <FacebookIcon size={14} color={isDark ? colors.dark.text : colors.light.text} />
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">Facebook</Text>
-                    </Press>
-                  ) : null}
-                  {profileGroup.business.tiktok ? (
-                    <Press
-                      onPress={() => openLink(socialUrl(profileGroup.business.tiktok!, 'https://tiktok.com/@'))}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <TiktokIcon size={14} color={isDark ? colors.dark.text : colors.light.text} />
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">TikTok</Text>
-                    </Press>
-                  ) : null}
-                  {profileGroup.business.phone && profileGroup.business.phone.replace(/\D/g, '').length >= 7 ? (
-                    <Press
-                      onPress={() => openWhatsapp(whatsappUrl(profileGroup.business.phone!), profileGroup.business.phone!)}
-                      accessibilityRole="link"
-                      accessibilityLabel={`Escribir por WhatsApp a ${profileGroup.business.name}`}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <WhatsappIcon size={14} color={isDark ? colors.dark.text : colors.light.text} />
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">WhatsApp</Text>
-                    </Press>
-                  ) : null}
-                  {profileGroup.business.catalog_url ? (
-                    <Press
-                      onPress={() => openLink(profileGroup.business.catalog_url!)}
-                      accessibilityRole="link"
-                      accessibilityLabel={`Ver el catálogo de ${profileGroup.business.name}`}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">📖 Ver catálogo</Text>
-                    </Press>
-                  ) : null}
-                  {profileGroup.business.website ? (
-                    <Press
-                      onPress={() => openLink(websiteUrl(profileGroup.business.website!))}
-                      accessibilityRole="link"
-                      accessibilityLabel={`Abrir la página web de ${profileGroup.business.name}`}
-                      className="flex-row items-center border rounded-full px-3.5 py-2"
-                      style={{ gap: 6, ...glassChip(isDark) }}
-                    >
-                      <GlobeIcon size={14} color={isDark ? colors.dark.text : colors.light.text} />
-                      <Text className="text-[12.5px] font-semibold text-text-light dark:text-text-dark">Sitio web</Text>
-                    </Press>
-                  ) : null}
-                </View>
+                  </View>
+                ) : null}
+                {(() => {
+                  const bz = profileGroup.business;
+                  const ink = isDark ? colors.dark.text : colors.light.text;
+                  const links: { key: string; label: string; icon: React.ReactNode; onPress: () => void }[] = [];
+                  if (bz.phone && bz.phone.replace(/\D/g, '').length >= 7) links.push({ key: 'wa', label: `Escribir por WhatsApp a ${bz.name}`, icon: <WhatsappIcon size={20} color={ink} />, onPress: () => openWhatsapp(whatsappUrl(bz.phone!), bz.phone!) });
+                  if (bz.instagram) links.push({ key: 'ig', label: `Abrir el Instagram de ${bz.name}`, icon: <Instagram size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.instagram!, 'https://instagram.com/')) });
+                  if (bz.facebook) links.push({ key: 'fb', label: `Abrir el Facebook de ${bz.name}`, icon: <FacebookIcon size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.facebook!, 'https://facebook.com/')) });
+                  if (bz.tiktok) links.push({ key: 'tt', label: `Abrir el TikTok de ${bz.name}`, icon: <TiktokIcon size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.tiktok!, 'https://tiktok.com/@')) });
+                  if (bz.website) links.push({ key: 'web', label: `Abrir la página web de ${bz.name}`, icon: <GlobeIcon size={20} color={ink} />, onPress: () => openLink(websiteUrl(bz.website!)) });
+                  if (!links.length && !bz.catalog_url) return null;
+                  return (
+                    <View className="flex-row flex-wrap items-center mt-4" style={{ gap: 10 }}>
+                      {links.map((l) => (
+                        <Press key={l.key} accessibilityRole="link" accessibilityLabel={l.label} onPress={l.onPress} className="border rounded-full items-center justify-center" style={{ width: 46, height: 46, ...glassChip(isDark) }}>
+                          {l.icon}
+                        </Press>
+                      ))}
+                      {bz.catalog_url ? (
+                        <Press
+                          accessibilityRole="link"
+                          accessibilityLabel={`Ver el catálogo de ${bz.name}`}
+                          onPress={() => openLink(bz.catalog_url!)}
+                          className="flex-row items-center border rounded-full"
+                          style={{ height: 46, gap: 7, paddingHorizontal: 16, ...glassChip(isDark) }}
+                        >
+                          <Books size={18} color={ink} />
+                          <Text className="text-[13px] font-bold text-text-light dark:text-text-dark">Catálogo</Text>
+                        </Press>
+                      ) : null}
+                    </View>
+                  );
+                })()}
 
                 {newPlaceBonus ? (
-                  <View className="mt-6 flex-row items-center rounded-2xl px-3.5 py-3 bg-aqua-light-light dark:bg-aqua-light-dark" style={{ gap: 10 }}>
-                    <Text style={{ fontSize: 20 }}>🎁</Text>
-                    <View className="flex-1">
-                      <Text className="text-aqua-ink dark:text-aqua font-extrabold text-[13.5px]">Primera vez aquí: +{newPlaceBonus} Puntos</Text>
-                      <Text className="text-muted-light dark:text-muted-dark text-[12px] mt-0.5">Se suman cuando el local confirme tu primer canje.</Text>
+                  <Glass className="mt-6 rounded-3xl flex-row items-center" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+                    <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: isDark ? 'rgba(98,240,182,0.16)' : 'rgba(98,240,182,0.30)' }}>
+                      <Gift size={22} color={isDark ? colors.mint : colors.aquaDeep} />
                     </View>
-                  </View>
+                    <View className="flex-1">
+                      <Text className="text-text-light dark:text-text-dark font-extrabold text-[14.5px]">
+                        Primera vez aquí <Text className="text-aqua-ink dark:text-mint font-extrabold">+{newPlaceBonus} Puntos</Text>
+                      </Text>
+                      <Text className="text-muted-light dark:text-muted-dark text-[12.5px] mt-0.5">Se suman cuando el local confirme tu primer canje.</Text>
+                    </View>
+                  </Glass>
                 ) : null}
 
                 <LevelCard businessId={profileGroup.business.id} name={profileGroup.business.name} logoUrl={profileGroup.business.logo_url} />
