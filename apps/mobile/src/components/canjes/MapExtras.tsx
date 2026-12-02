@@ -130,8 +130,6 @@ export function EventPreviewCard({ event, distance, bottomInset, onOpen, onClose
           Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start();
         }
       },
-      // Si otro gesto se queda con el dedo (la lista, el mapa, una llamada), la tarjeta vuelve a su lugar en vez de quedar a mitad.
-      onPanResponderTerminate: () => Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start(),
     })
   );
   const km = distance != null && distance < MAX_SHOWN_DISTANCE_M ? formatDistance(distance) : null;

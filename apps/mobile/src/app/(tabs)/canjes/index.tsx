@@ -18,7 +18,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import * as Clipboard from 'expo-clipboard';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import { Search, MapPin, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, Storefront } from '@/components/icons';
+import { Search, MapPin, ChevronRight, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, Storefront } from '@/components/icons';
 import { useBenefits, useApprovedBusinesses, useBenefitsRemainingToday, useBenefitsRemainingPeriod, useOnlineRedeemed, useMyRedemptions, useRedeemBenefit, useRedeemWithLocalCode, useRegenerateCode, useCancelExpiredRedemption, type BenefitWithBusiness } from '@/hooks/useBenefits';
 import { usePointsBalance } from '@/hooks/usePoints';
 import { useBranches, useBenefitBranchRules } from '@/hooks/useBranches';
@@ -1190,14 +1190,7 @@ export default function CanjesScreen() {
         className="flex-1"
         contentContainerStyle={{ paddingBottom: tabSpace }}
         showsVerticalScrollIndicator={false}
-        {...PULL_SCROLL}
-        // Lista sin fin: cuando falta poco para el final, se suman más locales solos (sin botón "Ver más").
-        onScroll={(e) => {
-          PULL_SCROLL.onScroll(e);
-          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-          if (shownGroups < groups.length && contentOffset.y + layoutMeasurement.height > contentSize.height - 900) setShownGroups((n) => (n === shownGroups ? n + PAGE : n));
-        }}
-        refreshControl={
+        {...PULL_SCROLL} refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={async () => {
@@ -1485,13 +1478,13 @@ export default function CanjesScreen() {
                     if (e.nativeEvent.actionName === 'favorite') favorites.toggle(g.business.id);
                   }}
                   onPress={() => setProfileBusinessId(g.business.id)}
-                  style={{ padding: 14, paddingBottom: hasBenefits ? 0 : 14 }}
+                  style={{ padding: 16, paddingBottom: hasBenefits ? 0 : 16 }}
                 >
-                  {/* La foto del local abre la tarjeta, pero en una franja baja (no 16:9) para que entren más locales en pantalla.
-                      La ficha del local sigue mostrando la portada completa. */}
+                  {/* La foto del local manda: si el comercio subió portada, la tarjeta abre con ella. Misma proporción 16:9 que el recorte del panel,
+                      así se ve completa y igual que en la vista del comercio. */}
                   {g.business.cover_url ? (
                     // La caja ocupa todo el ancho de la tarjeta (se salta el relleno) y la foto la llena sin franjas.
-                    <View style={{ aspectRatio: 3, marginTop: -14, marginHorizontal: -14, marginBottom: 12, overflow: 'hidden' }}>
+                    <View style={{ aspectRatio: 16 / 9, marginTop: -16, marginHorizontal: -16, marginBottom: 14, overflow: 'hidden' }}>
                       <CachedImage
                         source={{ uri: g.business.cover_url }}
                         cachePolicy="memory-disk"
@@ -1504,33 +1497,34 @@ export default function CanjesScreen() {
                       />
                     </View>
                   ) : null}
-                  <View className="flex-row items-center" style={{ gap: 12 }}>
-                    {businessIcon(g.business.name, 48, g.business.logo_url, g.business.category, featured)}
+                  <View className="flex-row items-start" style={{ gap: 14 }}>
+                    {businessIcon(g.business.name, 62, g.business.logo_url, g.business.category, featured)}
                     <View className="flex-1">
                       <View className="flex-row items-center" style={{ gap: 6 }}>
                         <Text className="text-[16px] font-bold text-text-light dark:text-text-dark shrink" numberOfLines={1}>{g.business.name}</Text>
                         {featured && <GoldBadge size={18} />}
                       </View>
-                      {/* Rubro y estado en una sola línea (antes eran dos): la tarjeta queda más baja sin perder nada. */}
-                      <Text className="text-[12.5px] text-muted-light dark:text-muted-dark mt-0.5" numberOfLines={1}>
+                      <Text className="text-[12.5px] text-muted-light dark:text-muted-dark mt-0.5">
                         {g.business.category}
                         {(placesByBiz.get(g.business.id)?.length ?? 0) > 1 ? ` · ${placesByBiz.get(g.business.id)!.length} sucursales` : ''}
-                        {' · '}
-                        <Text className={`text-[12.5px] font-semibold ${g.openNow && g.benefits.length > 0 ? 'text-aqua-ink dark:text-aqua' : 'text-muted-light dark:text-muted-dark'}`}>
-                          {g.benefits.length === 0 ? 'Todavía sin premios' : g.openNow ? 'Disponible ahora' : 'Fuera de horario'}
-                        </Text>
-                        {g.distance != null && g.distance < MAX_SHOWN_DISTANCE_M ? ` · ${formatDistance(g.distance)}` : ''}
                       </Text>
                       {g.business.address ? (
-                        <View className="flex-row items-center mt-1" style={{ gap: 5 }}>
+                        <View className="flex-row items-center mt-1.5" style={{ gap: 5 }}>
                           <MapPin size={12} color={isDark ? colors.aqua : colors.aquaDeep} />
                           <Text className="flex-1 text-[12px] text-aqua-ink dark:text-aqua" numberOfLines={1}>{g.business.address}</Text>
                         </View>
                       ) : null}
+                      <Text className={`text-[12px] font-semibold mt-1 ${g.openNow ? 'text-aqua-ink dark:text-aqua' : 'text-muted-light dark:text-muted-dark'}`}>
+                        {g.benefits.length === 0 ? 'Todavía sin premios' : g.openNow ? 'Disponible ahora' : 'Fuera de horario'}
+                        {g.distance != null && g.distance < MAX_SHOWN_DISTANCE_M ? ` · ${formatDistance(g.distance)}` : ''}
+                      </Text>
                     </View>
-                    <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(g.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(g.business.id)} hitSlop={12}>
-                      <Heart size={20} color={favorites.isFavorite(g.business.id) ? favorite : muted} fill={favorites.isFavorite(g.business.id) ? favorite : 'none'} />
-                    </Press>
+                    <View className="items-center" style={{ gap: 10 }}>
+                      <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(g.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(g.business.id)} hitSlop={10}>
+                        <Heart size={20} color={favorites.isFavorite(g.business.id) ? favorite : muted} fill={favorites.isFavorite(g.business.id) ? favorite : 'none'} />
+                      </Press>
+                      <ChevronRight size={18} color={muted} />
+                    </View>
                   </View>
                 </Press>
 
@@ -1541,8 +1535,8 @@ export default function CanjesScreen() {
                     horizontal
                     nestedScrollEnabled
                     showsHorizontalScrollIndicator={false}
-                    style={{ marginTop: 10 }}
-                    contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}
+                    style={{ marginTop: 12 }}
+                    contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}
                   >
                     {g.benefits.map((b) => (
                       <Press
@@ -1577,6 +1571,11 @@ export default function CanjesScreen() {
             );
           })}
 
+          {groups.length > shownGroups ? (
+            <Press accessibilityRole="button" onPress={() => setShownGroups((n) => n + PAGE)} className="rounded-2xl items-center border border-line-light dark:border-line-dark" style={{ paddingVertical: 13, marginTop: 4 }}>
+              <Text className="text-aqua-ink dark:text-mint" style={{ fontSize: 14, fontWeight: '800' }}>{`Ver más locales (${groups.length - shownGroups})`}</Text>
+            </Press>
+          ) : null}
 
           {!isLoading && !isError && groups.length === 0 && (
             <EmptyState

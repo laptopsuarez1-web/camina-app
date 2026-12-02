@@ -122,8 +122,6 @@ export function BenefitDetailOverlay({
         if (g.dy > 80 || g.vy > 0.8) dismissRef.current();
         else Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start();
       },
-      // Gesto cortado (la lista se quedó con el dedo): la hoja vuelve a su lugar en vez de quedar a mitad de camino.
-      onPanResponderTerminate: () => Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start(),
     })
   );
 

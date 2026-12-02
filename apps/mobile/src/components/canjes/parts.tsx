@@ -372,8 +372,6 @@ export function MapPreviewCard({
           Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start();
         }
       },
-      // Si otro gesto se queda con el dedo (la lista, el mapa, una llamada), la tarjeta vuelve a su lugar en vez de quedar a mitad.
-      onPanResponderTerminate: () => Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start(),
     })
   );
   const shown = benefits.slice(0, 3);

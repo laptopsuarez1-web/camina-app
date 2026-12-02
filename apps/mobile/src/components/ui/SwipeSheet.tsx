@@ -49,8 +49,6 @@ export function SwipeSheet({
         if (g.dy > 80 || g.vy > 0.8) dismissRef.current();
         else Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
       },
-      // Gesto cortado (otro control se quedó con el dedo): la hoja vuelve arriba en vez de quedar a mitad de camino.
-      onPanResponderTerminate: () => Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start(),
     })
   );
 
