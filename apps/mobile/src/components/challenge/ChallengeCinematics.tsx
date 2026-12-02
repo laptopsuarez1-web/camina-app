@@ -297,6 +297,9 @@ export function LinkButton({ label, onPress, color }: { label: string; onPress: 
 // 1) Crear: Baifo arranca el desafío
 // =====================================================================
 
+const WEEKDAY = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SÁ'];
+const dayLabel = (d: Date) => d.toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' });
+
 const RULE_ICON: Record<ChallengeRule, (p: IconProps) => React.ReactElement> = { steps: Footprints, days: Calendar, streak: Flame, ruta: MapPin };
 
 // Un dato del desafío dentro de la tarjeta: ficha con ícono, valor y qué es.
@@ -314,12 +317,12 @@ function RuleStat({ icon, value, label }: { icon: (p: IconProps) => React.ReactE
 }
 
 // Desafío creado, con el estilo de las hojas nuevas: Baifo sale caminando, "Desafío creado" con el nombre grande,
-// una tarjeta con la regla, la meta y la duración (y la pista de los días que se recorre de hoy al trofeo),
+// una tarjeta con la regla, la meta y la duración (y los días como calendario: hoy en verde, el último con el trofeo),
 // el grupo con sus caras y, abajo y siempre a mano, Invitar / Ir al grupo / Volver al inicio. Sin confeti ni brillos.
 export function ChallengeCreatedScene({
-  name, groupName, rule, goal, stake, startLabel, endLabel, days = 7, me, others = [], onInvite, onGoGroup, onHome,
+  name, groupName, rule, goal, stake, start, days = 7, me, others = [], onInvite, onGoGroup, onHome,
 }: {
-  name: string; groupName?: string; rule: ChallengeRule; goal: number; stake: number; startLabel: string; endLabel: string; days?: number;
+  name: string; groupName?: string; rule: ChallengeRule; goal: number; stake: number; start: Date; days?: number;
   me?: CinePerson | null; others?: CinePerson[];
   onInvite: () => void; onGoGroup: () => void; onHome: () => void;
 }) {
@@ -331,7 +334,7 @@ export function ChallengeCreatedScene({
   const pot = useCount(tl, 0, stake, 1500, 600);
   const people = [...(me ? [me] : []), ...others].slice(0, 5);
   const extra = Math.max(0, (me ? 1 : 0) + others.length - people.length);
-  const ticks = Math.max(2, Math.min(days, 10));
+  const dayList = Array.from({ length: Math.max(1, days) }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d; });
   const daysLabel = `${days} ${days === 1 ? 'día' : 'días'}`;
   const ruta = rule === 'ruta';
   const card = { borderRadius: 22, backgroundColor: p.dark ? 'rgba(255,255,255,0.05)' : '#F6F1FD', borderWidth: 1, borderColor: p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(91,49,163,0.08)' } as const;
@@ -346,13 +349,9 @@ export function ChallengeCreatedScene({
   // Baifo entra saltando desde abajo.
   const jump = useBeat(tl, 80, { spring: true });
   const jumpStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, jump.value * 2), transform: [{ translateY: (1 - jump.value) * 60 }, { scale: 0.6 + 0.4 * jump.value }] }));
-  // La pista se recorre de hoy al trofeo.
-  const run = useBeat(tl, 900, { duration: 900 });
-  const runStyle = useAnimatedStyle(() => ({ width: `${run.value * 100}%` }));
-  const walker = useAnimatedStyle(() => ({ left: `${run.value * 100}%`, opacity: run.value > 0 && run.value < 1 ? 1 : 0 }));
 
   return (
-    <Stage tl={tl} announce={`Desafío ${name} creado. Del ${startLabel} al ${endLabel}.`} align="top">
+    <Stage tl={tl} announce={`Desafío ${name} creado. Del ${dayLabel(dayList[0])} al ${dayLabel(dayList[dayList.length - 1])}.`} align="top">
       {/* Luz verde suave de arriba, como en el canje confirmado. */}
       <LinearGradient pointerEvents="none" colors={['rgba(98,240,182,0.14)', 'rgba(98,240,182,0)']} style={{ position: 'absolute', top: 0, left: -22, right: -22, height: 320 }} />
 
@@ -391,30 +390,26 @@ export function ChallengeCreatedScene({
 
             <View style={{ height: 1, backgroundColor: p.track, marginTop: 14, marginBottom: 12, marginHorizontal: 4 }} />
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
-              <View style={{ flex: 1 }}>
-                <View style={{ height: 20, justifyContent: 'center' }}>
-                  <View style={{ height: 4, borderRadius: 2, backgroundColor: p.track }} />
-                  <Animated.View style={[{ position: 'absolute', left: 0, height: 4, borderRadius: 2, backgroundColor: colors.mint }, runStyle]} />
-                  <View style={{ position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
-                    {Array.from({ length: ticks }).map((_, i) => (
-                      <Reveal key={i} tl={tl} delay={900 + (i / (ticks - 1)) * 850} pop from={0.3}>
-                        <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.mint }} />
-                      </Reveal>
-                    ))}
-                  </View>
-                  <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff', shadowColor: colors.mint, shadowOpacity: 0.9, shadowRadius: 6 }, walker]} />
-                </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: p.accent }}>Hoy · {startLabel}</Text>
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: p.muted, fontVariant: ['tabular-nums'] }}>{endLabel}</Text>
-                </View>
-              </View>
-              <Reveal tl={tl} delay={1750} pop from={0.3}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(226,179,60,0.16)', borderWidth: 1.5, borderColor: GOLD, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-                  <Trophy size={17} color={GOLD} />
-                </View>
-              </Reveal>
+            {/* Los días del desafío como un calendario: hoy en verde y el último con el trofeo. */}
+            <View accessible accessibilityLabel={`Del ${dayLabel(dayList[0])} al ${dayLabel(dayList[dayList.length - 1])}`} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 6 }}>
+              {dayList.map((d, i) => {
+                const first = i === 0;
+                const last = i === dayList.length - 1;
+                return (
+                  <Reveal key={i} tl={tl} delay={900 + i * Math.min(90, 900 / dayList.length)} pop from={0.4} style={{ width: `${100 / 7}%`, paddingHorizontal: 2.5 }}>
+                    <View style={{
+                      height: 50, borderRadius: 13, alignItems: 'center', justifyContent: 'center', gap: 2,
+                      backgroundColor: first ? colors.mint : last ? 'rgba(226,179,60,0.14)' : p.dark ? 'rgba(255,255,255,0.05)' : 'rgba(91,49,163,0.06)',
+                      borderWidth: last && !first ? 1.5 : 0, borderColor: GOLD,
+                    }}>
+                      {last && !first
+                        ? <Trophy size={12} color={GOLD} weight="fill" />
+                        : <Text style={{ fontSize: 10, fontWeight: '800', color: first ? colors.mintDark : p.muted }}>{first ? 'HOY' : WEEKDAY[d.getDay()]}</Text>}
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: first ? colors.mintDark : last ? p.gold : p.text, fontVariant: ['tabular-nums'] }}>{d.getDate()}</Text>
+                    </View>
+                  </Reveal>
+                );
+              })}
             </View>
 
             {stake > 0 && (

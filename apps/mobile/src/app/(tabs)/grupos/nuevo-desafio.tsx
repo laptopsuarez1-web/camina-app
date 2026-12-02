@@ -134,8 +134,7 @@ export default function NuevoDesafioScreen() {
           rule={rule}
           goal={goal}
           stake={stake}
-          startLabel={fmtShort(start)}
-          endLabel={fmtShort(end)}
+          start={start}
           days={days}
           me={meP}
           others={othersP}
