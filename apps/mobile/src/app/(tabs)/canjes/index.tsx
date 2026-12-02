@@ -781,6 +781,9 @@ export default function CanjesScreen() {
   }, [profileGroup, profilePlaces, branchRules]);
   const [hoursOpen, setHoursOpen] = useState(false);
   const LOGO = 96;
+  // La X y "N fotos" de la portada: justo debajo de la hora/isla del teléfono (área segura), los dos a la misma altura.
+  // Antes iban fijos a 54/58 px, el contador más bajo que la X.
+  const coverBtnTop = Math.max(12, topInset - 4);
   const profileDistance =
     profileGroup && hasGps && mapRegion && profileGroup.business.lat != null && profileGroup.business.lng != null
       ? distanceMeters(mapRegion, profileGroup.business.lat, profileGroup.business.lng)
@@ -1883,8 +1886,7 @@ export default function CanjesScreen() {
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
             <ScrollView contentContainerClassName="pb-12" showsVerticalScrollIndicator={false}>
-              {/* Portada un poco más alta que antes (232 -> 264), pedido de Marcos. Más alta recortaría los costados de las portadas 16:9. */}
-              <View style={{ height: 264, backgroundColor: colors.purple }}>
+              <View style={{ height: 232, backgroundColor: colors.purple }}>
                 {profileGroup.business.cover_url ? (
                   <Press
                     onPress={() => openViewer(null, 0)}
@@ -1900,7 +1902,7 @@ export default function CanjesScreen() {
                   <View
                     pointerEvents="none"
                     className="absolute flex-row items-center rounded-full"
-                    style={{ right: 16, top: 58, gap: 5, backgroundColor: 'rgba(18,10,30,0.62)', paddingHorizontal: 11, paddingVertical: 6 }}
+                    style={{ right: 16, top: coverBtnTop + 5, height: 30, gap: 5, backgroundColor: 'rgba(18,10,30,0.62)', paddingHorizontal: 12 }}
                   >
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{galleryPhotos.length} fotos</Text>
                   </View>
@@ -1910,7 +1912,7 @@ export default function CanjesScreen() {
                   accessibilityLabel="Cerrar"
                   onPress={closeProfile}
                   className="absolute bg-card-light rounded-full items-center justify-center"
-                  style={{ top: 54, left: 20, width: 40, height: 40 }}
+                  style={{ top: coverBtnTop, left: 16, width: 40, height: 40 }}
                 >
                   <X size={18} color={colors.light.text} />
                 </Press>
