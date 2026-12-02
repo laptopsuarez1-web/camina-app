@@ -163,12 +163,6 @@ export default function PerfilPage() {
       return false;
     }
     setResenaError(null);
-    if (descripcion.trim().length < 15) {
-      setDescripcionError('Este dato es obligatorio: cuenta en una o dos frases qué es tu local y qué ofrece (mínimo 15 letras).');
-      setPaso(1);
-      document.getElementById('campo-descripcion')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return false;
-    }
     setDescripcionError(null);
     let punto = esVirtual || !ubicacion.trim() ? null : parseUbicacion(ubicacion);
     if (!esVirtual && !punto && esLinkCorto(ubicacion)) {
@@ -292,10 +286,6 @@ export default function PerfilPage() {
     setPasoError(null);
     if (paso === 1) {
       if (!nombre.trim()) return setPasoError('Escribe el nombre de tu comercio.');
-      if (descripcion.trim().length < 15) {
-        setDescripcionError('Cuenta en una o dos frases qué es tu local y qué ofrece (mínimo 15 letras).');
-        return setPasoError('Falta la descripción: cuenta en una o dos frases qué es tu local.');
-      }
       setDescripcionError(null);
     }
     if (paso === 2 && !esVirtual && ubicacion.trim()) {
@@ -386,7 +376,7 @@ export default function PerfilPage() {
               className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
             />
           </Field>
-          <Field label="Descripción del local *">
+          <Field label="Descripción del local (opcional)">
             <textarea
               id="campo-descripcion"
               value={descripcion}
@@ -401,7 +391,7 @@ export default function PerfilPage() {
             />
             {descripcionError && <p className="text-warn text-[12px] mt-1.5">{descripcionError}</p>}
             <p className="text-[11.5px] text-muted mt-1.5 leading-4">
-              Obligatoria. Es lo primero que lee un cliente en tu ficha de la app: qué ofreces, qué te hace especial.
+              Opcional. Es lo primero que lee un cliente en tu ficha de la app: qué ofreces, qué te hace especial.
             </p>
           </Field>
           <div>
