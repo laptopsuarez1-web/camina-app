@@ -604,7 +604,7 @@ export default function PerfilPage() {
           {paso === 4 && (
             <div className="flex flex-col gap-3.5">
 
-          <Field label="Horario de atención" icon={<Clock size={13} color="#7C6A9C" />}>
+          <Field grupo label="Horario de atención" icon={<Clock size={13} color="#7C6A9C" />}>
             <HorarioEditor semana={semana} setSemana={setSemana} />
           </Field>
             </div>
@@ -754,14 +754,16 @@ export default function PerfilPage() {
   );
 }
 
-function Field({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function Field({ label, icon, children, grupo }: { label: string; icon?: React.ReactNode; children: React.ReactNode; grupo?: boolean }) {
+  // `grupo`: un bloque con varios botones y casillas adentro (el horario) NO puede ser <label>: en Safari un toque en un botón se reenvía a la primera casilla.
+  const Caja = grupo ? 'div' : 'label';
   return (
-    <label className="block">
+    <Caja className="block">
       <span className="flex items-center gap-1.5 text-[12.5px] font-semibold mb-1.5">
         {icon} {label}
       </span>
       {children}
-    </label>
+    </Caja>
   );
 }
 

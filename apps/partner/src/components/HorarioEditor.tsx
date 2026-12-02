@@ -50,7 +50,10 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
                     <button
                       type="button"
                       className="text-[12px] text-muted underline whitespace-nowrap"
-                      onClick={() => setSemana((w) => ({ ...w, [String(i)]: { from: d.from, to: d.to } }))}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSemana((w) => ({ ...w, [String(i)]: { from: d.from, to: d.to } }));
+                      }}
                     >
                       Quitar
                     </button>
@@ -59,7 +62,13 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
                   <button
                     type="button"
                     className="text-[12px] text-purple font-semibold"
-                    onClick={() => set({ from2: '14:00', to2: '19:00' })}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      // Horario partido de ejemplo: 09:00–13:00 y 15:00–19:00 (el primer tramo se acorta si pisaba al segundo).
+                      if (d.to > '14:00') set({ to: d.to > '13:00' ? '13:00' : d.to, from2: '15:00', to2: d.to > '15:00' ? d.to : '19:00' });
+                      else set({ from2: '15:00', to2: '19:00' });
+                    }}
                   >
                     + Agregar segundo horario
                   </button>
