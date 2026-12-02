@@ -10,8 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
@@ -19,7 +18,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import * as Clipboard from 'expo-clipboard';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import { Search, MapPin, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, ChevronLeft, ChevronRight, Storefront, ImageIcon, Books } from '@/components/icons';
+import { Search, MapPin, X, Gift, Ticket, Instagram, FacebookIcon, TiktokIcon, WhatsappIcon, GlobeIcon, Locate, Navigation, MapIcon, Heart, Star, ChevronDown, ChevronRight, Storefront, Books } from '@/components/icons';
 import { useBenefits, useApprovedBusinesses, useBenefitsRemainingToday, useBenefitsRemainingPeriod, useOnlineRedeemed, useMyRedemptions, useRedeemBenefit, useRedeemWithLocalCode, useRegenerateCode, useCancelExpiredRedemption, type BenefitWithBusiness } from '@/hooks/useBenefits';
 import { usePointsBalance } from '@/hooks/usePoints';
 import { useBranches, useBenefitBranchRules } from '@/hooks/useBranches';
@@ -781,9 +780,6 @@ export default function CanjesScreen() {
     return map;
   }, [profileGroup, profilePlaces, branchRules]);
   const [hoursOpen, setHoursOpen] = useState(false);
-  // Portada de la ficha: alta como en Pasito (casi 4:3.6 del ancho), con tope para tablets y pantallas bajas.
-  const { width: winW, height: winH } = useWindowDimensions();
-  const coverH = Math.round(Math.min(winW * 0.92, winH * 0.46, 420));
   const LOGO = 96;
   const profileDistance =
     profileGroup && hasGps && mapRegion && profileGroup.business.lat != null && profileGroup.business.lng != null
@@ -1887,9 +1883,7 @@ export default function CanjesScreen() {
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
             <ScrollView contentContainerClassName="pb-12" showsVerticalScrollIndicator={false}>
-              {/* Portada grande (estilo Pasito, con los colores de Camina): ocupa el ancho, esquinas de abajo redondeadas,
-                  atrás y favorito arriba, y el horario abajo a la derecha. Tocarla abre la pantalla "Fotos". */}
-              <View style={{ height: coverH, backgroundColor: colors.authBg, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
+              <View style={{ height: 232, backgroundColor: colors.purple }}>
                 {profileGroup.business.cover_url ? (
                   <Press
                     onPress={() => openViewer(null, 0)}
@@ -1901,42 +1895,24 @@ export default function CanjesScreen() {
                 ) : (
                   <View style={{ flex: 1, backgroundColor: colors.authBg }} />
                 )}
-                {/* Velo oscuro arriba para que la hora del teléfono y los botones se lean sobre cualquier foto. */}
-                <LinearGradient pointerEvents="none" colors={['rgba(14,8,24,0.55)', 'rgba(14,8,24,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 120 }} />
+                {galleryPhotos.length > 1 && (
+                  <View
+                    pointerEvents="none"
+                    className="absolute flex-row items-center rounded-full"
+                    style={{ right: 16, top: 58, gap: 5, backgroundColor: 'rgba(18,10,30,0.62)', paddingHorizontal: 11, paddingVertical: 6 }}
+                  >
+                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{galleryPhotos.length} fotos</Text>
+                  </View>
+                )}
                 <Press
                   accessibilityRole="button"
-                  accessibilityLabel="Volver"
+                  accessibilityLabel="Cerrar"
                   onPress={closeProfile}
-                  hitSlop={8}
-                  className="absolute rounded-full items-center justify-center"
-                  style={{ top: topInset + 10, left: 18, width: 44, height: 44, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                  className="absolute bg-card-light rounded-full items-center justify-center"
+                  style={{ top: 54, left: 20, width: 40, height: 40 }}
                 >
-                  <ChevronLeft size={20} color="#fff" />
+                  <X size={18} color={colors.light.text} />
                 </Press>
-                <View className="absolute flex-row items-center" style={{ top: topInset + 10, right: 18, gap: 8 }}>
-                  {galleryPhotos.length > 1 ? (
-                    <Press
-                      accessibilityRole="button"
-                      accessibilityLabel={`Ver las ${galleryPhotos.length} fotos`}
-                      onPress={() => openViewer(null, 0)}
-                      className="flex-row items-center rounded-full"
-                      style={{ height: 44, gap: 6, paddingHorizontal: 14, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
-                    >
-                      <ImageIcon size={16} color="#fff" />
-                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>{galleryPhotos.length}</Text>
-                    </Press>
-                  ) : null}
-                  <Press
-                    accessibilityRole="button"
-                    accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-                    onPress={() => favorites.toggle(profileGroup.business.id)}
-                    hitSlop={8}
-                    className="rounded-full items-center justify-center"
-                    style={{ width: 44, height: 44, backgroundColor: 'rgba(22,16,31,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
-                  >
-                    <Heart size={20} color={favorites.isFavorite(profileGroup.business.id) ? favorite : '#fff'} fill={favorites.isFavorite(profileGroup.business.id) ? favorite : 'none'} />
-                  </Press>
-                </View>
               </View>
               {profileGroup.business.opening_hours && hoursOpen ? (
                 <HoursSheet
@@ -1964,11 +1940,16 @@ export default function CanjesScreen() {
                     </Text>
                   ) : null}
                 </View>
-                <View className="flex-row items-center mt-4" style={{ gap: 8 }}>
-                  <Text className="text-[26px] font-extrabold text-text-light dark:text-text-dark shrink" style={{ letterSpacing: -0.5 }}>
-                    {profileGroup.business.name}
-                  </Text>
-                  {isFeatured(profileGroup.business) && <GoldBadge size={24} />}
+                <View className="flex-row items-center justify-between mt-4">
+                  <View className="flex-1 flex-row items-center" style={{ gap: 8 }}>
+                    <Text className="text-[26px] font-extrabold text-text-light dark:text-text-dark shrink" style={{ letterSpacing: -0.5 }}>
+                      {profileGroup.business.name}
+                    </Text>
+                    {isFeatured(profileGroup.business) && <GoldBadge size={24} />}
+                  </View>
+                  <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(profileGroup.business.id)} hitSlop={10} className="border rounded-full items-center justify-center" style={{ width: 40, height: 40, ...glassChip(isDark) }}>
+                    <Heart size={19} color={favorites.isFavorite(profileGroup.business.id) ? favorite : muted} fill={favorites.isFavorite(profileGroup.business.id) ? favorite : 'none'} />
+                  </Press>
                 </View>
 
                 <Text className="text-[13px] text-muted-light dark:text-muted-dark">{profileGroup.business.category}</Text>
