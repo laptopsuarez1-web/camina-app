@@ -1883,7 +1883,8 @@ export default function CanjesScreen() {
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
             <ScrollView contentContainerClassName="pb-12" showsVerticalScrollIndicator={false}>
-              <View style={{ height: 232, backgroundColor: colors.purple }}>
+              {/* Portada un poco más alta que antes (232 -> 264), pedido de Marcos. Más alta recortaría los costados de las portadas 16:9. */}
+              <View style={{ height: 264, backgroundColor: colors.purple }}>
                 {profileGroup.business.cover_url ? (
                   <Press
                     onPress={() => openViewer(null, 0)}
@@ -2026,7 +2027,7 @@ export default function CanjesScreen() {
                       <MapPin size={19} color={isDark ? colors.mint : colors.aquaDeep} />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-[14.5px] font-bold text-text-light dark:text-text-dark" numberOfLines={1}>{profileGroup.business.address}</Text>
+                      <Text className="text-[14.5px] font-bold text-text-light dark:text-text-dark" numberOfLines={2}>{profileGroup.business.address}</Text>
                       <Text className="text-[12.5px] text-muted-light dark:text-muted-dark mt-0.5">Ver en el mapa</Text>
                     </View>
                     <ChevronRight size={16} color={muted} />
