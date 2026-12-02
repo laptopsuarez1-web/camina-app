@@ -152,7 +152,6 @@ export function CargarLocal({ partner, lead }: { partner: Partner; lead: Partner
   };
 
   const faltan = [
-    descripcion.trim().length < 15 && 'la descripción (mínimo 15 letras)',
     !categoria && 'la categoría',
     !direccion.trim() && 'la dirección',
     !pos && 'la ubicación en el mapa',
@@ -289,9 +288,9 @@ export function CargarLocal({ partner, lead }: { partner: Partner; lead: Partner
           <div className={ETIQ}>Categoría
             <CategoryPicker value={categoria} onChange={setCategoria} actual={lead?.category} className="bg-card" />
           </div>
-          <label className={ETIQ}>Descripción
+          <label className={ETIQ}>Descripción (opcional)
             <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value.slice(0, 500))} rows={3} placeholder="Qué ofrece y qué lo hace especial (2 frases bastan)" className={CAMPO} />
-            <span className="text-muted text-[12px] font-normal">{descripcion.trim().length}/500 · mínimo 15</span>
+            <span className="text-muted text-[12px] font-normal">{descripcion.trim().length}/500</span>
           </label>
           <label className={ETIQ}>Dirección
             <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Calle y número, o entre qué calles" className={CAMPO} />

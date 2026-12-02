@@ -5,7 +5,7 @@ import type { Business } from '@/lib/supabase';
 // Un premio activo NO es requisito: el comercio se puede aprobar sin premios y aparece en Canjes
 // y en el mapa recién cuando carga el primero (ver sugerenciaBeneficio).
 export interface Requisito {
-  id: 'logo' | 'portada' | 'descripcion' | 'ubicacion';
+  id: 'logo' | 'portada' | 'ubicacion';
   texto: string;
   href: string;
 }
@@ -16,13 +16,12 @@ export function faltantesParaPublicar(
   const out: Requisito[] = [];
   if (!b.logo_url) out.push({ id: 'logo', texto: 'el logo', href: '/perfil' });
   if (!b.cover_url) out.push({ id: 'portada', texto: 'una foto de portada', href: '/perfil' });
-  if ((b.description ?? '').trim().length < 15) out.push({ id: 'descripcion', texto: 'la descripción del local', href: '/perfil' });
   if (b.account_kind === 'events_only') return out;
   if (!b.is_virtual && (b.lat == null || b.lng == null)) out.push({ id: 'ubicacion', texto: 'la ubicación en el mapa', href: '/perfil' });
   return out;
 }
 
-// Lo que sí hace falta para elegir plan: las fotos son opcionales (sin logo, la app muestra el ícono de su categoría).
+// Lo que sí hace falta para elegir plan: las fotos y la descripción son opcionales (sin logo, la app muestra el ícono de su categoría).
 export function faltantesObligatorios(b: Parameters<typeof faltantesParaPublicar>[0]): Requisito[] {
   return faltantesParaPublicar(b).filter((r) => r.id !== 'logo' && r.id !== 'portada');
 }

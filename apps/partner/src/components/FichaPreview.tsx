@@ -80,11 +80,7 @@ export function FichaPreview({ business, benefits, oscuro, enMarco = true }: { b
           </span>
         </div>
         <p className="text-muted text-[13px]">{business.category}</p>
-        {business.description ? (
-          <p className="text-[14px] text-muted leading-5 mt-3">{business.description}</p>
-        ) : (
-          <p className="text-[12.5px] text-warn mt-3">Falta la descripción del local.</p>
-        )}
+        {business.description && <p className="text-[14px] text-muted leading-5 mt-3">{business.description}</p>}
         <div className="mt-4 flex items-center gap-3.5 rounded-3xl border border-line bg-card px-4 py-4">
           <span className="w-[58px] h-[58px] rounded-full bg-purple-light ring-4 ring-[#8b4fd1]/30 overflow-hidden flex items-center justify-center shrink-0">
             {business.logo_url && (
