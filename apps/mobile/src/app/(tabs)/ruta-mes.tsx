@@ -143,7 +143,7 @@ export default function RutaMesScreen() {
   const { m, foco } = useLocalSearchParams<{ m?: string; foco?: string }>();
   const userId = useAuthStore((s) => s.session?.user.id);
   const qc = useQueryClient();
-  const { data: route, isLoading } = useMyRoute(m);
+  const { data: route, isLoading, refetch, isRefetching } = useMyRoute(m);
   const card = useRef<View>(null);
   const [sharing, setSharing] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
@@ -184,7 +184,11 @@ export default function RutaMesScreen() {
       <View style={{ flex: 1, backgroundColor: BG, alignItems: 'center', justifyContent: 'center' }}>
         {isLoading ? <Spinner color={MINT} /> : (
           <>
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>No encontramos esta ruta.</Text>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>No pudimos cargar tu ruta.</Text>
+            <Press accessibilityRole="button" onPress={() => refetch()} disabled={isRefetching}
+              style={{ marginTop: 14, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, backgroundColor: MINT }}>
+              {isRefetching ? <Spinner color="#14093a" /> : <Text style={{ color: '#14093a', fontWeight: '800' }}>Reintentar</Text>}
+            </Press>
             <Press accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/insignias'))}
               style={{ marginTop: 14, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.1)' }}>
               <Text style={{ color: '#fff', fontWeight: '800' }}>Volver</Text>
@@ -268,10 +272,10 @@ export default function RutaMesScreen() {
         </Animated.View>
       </ScrollView>
 
-      {(route.completed_at || photos > 0) && (
-        <View style={{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 16 }}>
-          <Press accessibilityRole="button" onPress={share} disabled={sharing} haptic="light" style={{ borderRadius: 16, paddingVertical: 15, alignItems: 'center', backgroundColor: MINT }}>
-            {sharing ? <Spinner color="#14093a" /> : <Text style={{ color: '#14093a', fontWeight: '800', fontSize: 15 }}>Compartir mi álbum en historias</Text>}
+      {(route.completed_at || photos > 0 || done > 0) && (
+        <View style={{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 16, flexDirection: 'row', gap: 10 }}>
+          <Press accessibilityRole="button" onPress={share} disabled={sharing} haptic="light" style={{ flex: 1, borderRadius: 16, paddingVertical: 15, alignItems: 'center', backgroundColor: MINT }}>
+            {sharing ? <Spinner color="#14093a" /> : <Text style={{ color: '#14093a', fontWeight: '800', fontSize: 15 }}>Compartir mi ruta y mis fotos</Text>}
           </Press>
         </View>
       )}

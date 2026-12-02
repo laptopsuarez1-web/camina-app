@@ -162,7 +162,9 @@ export function useMyRoute(month?: string | null) {
     queryKey: ['mi-ruta', userId, month],
     enabled: !!userId && !!month,
     // Los enlaces firmados duran una hora: no se piden de nuevo a cada rato (cada enlace nuevo obligaba a bajar la foto otra vez).
-    staleTime: 45 * 60_000,
+    // Si todavía no hay ruta (null) no se guarda: se vuelve a pedir al abrir.
+    staleTime: (q) => (q.state.data ? 45 * 60_000 : 0),
+    retry: 2,
     queryFn: async (): Promise<MyRoute | null> => {
       const { data, error } = await supabase.rpc('my_route', { p_month: month });
       if (error) throw error;
