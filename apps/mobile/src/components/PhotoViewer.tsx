@@ -89,10 +89,12 @@ export function PhotoViewer({ photos, index, onIndex, onClose }: { photos: strin
   const { width, height } = useWindowDimensions();
   const [zoomed, setZoomed] = useState(false);
   const ref = useRef<FlatList<string>>(null);
-  const alto = height - 130;
-  // Deslizar hacia abajo para salir: la foto sigue al dedo y el fondo se desvanece. Solo funciona sin zoom, y no estorba
-  // al deslizar de lado entre fotos (un movimiento horizontal cancela este gesto).
+  const alto = height - 140;
+  // Deslizar hacia abajo para salir: solo la foto sigue al dedo. La X y el contador quedan quietos arriba y se apagan,
+  // y el fondo sigue casi opaco (la ficha de atrás apenas se adivina). Solo funciona sin zoom y no estorba al deslizar
+  // de lado entre fotos (un movimiento horizontal cancela este gesto).
   const dy = useSharedValue(0);
+  const closing = useSharedValue(0);
   const cerrar = Gesture.Pan()
     .enabled(!zoomed)
     .activeOffsetY(14)
@@ -102,27 +104,36 @@ export function PhotoViewer({ photos, index, onIndex, onClose }: { photos: strin
     })
     .onEnd((e) => {
       if (dy.value > 110 || e.velocityY > 900) {
+        closing.value = 1;
         dy.value = withTiming(height, { duration: 180 }, () => runOnJS(onClose)());
-      } else {
-        dy.value = withSpring(0, { damping: 20, stiffness: 220 });
       }
+    })
+    // Si el gesto se corta (la lista de fotos se queda con el dedo, llega una llamada, etc.) la foto vuelve a su lugar:
+    // antes quedaba a mitad de camino, con la X y el "1 de 1" corridos sobre la ficha.
+    .onFinalize(() => {
+      if (!closing.value) dy.value = withSpring(0, { damping: 20, stiffness: 220 });
     });
-  const fondo = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - dy.value / 420) }));
+  const fondo = useAnimatedStyle(() => ({ opacity: Math.max(0.55, 1 - dy.value / 700) }));
+  const barra = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - dy.value / 120) }));
   const contenido = useAnimatedStyle(() => ({ transform: [{ translateY: dy.value }, { scale: Math.max(0.85, 1 - dy.value / 2400) }] }));
   return (
     <GestureHandlerRootView style={[StyleSheet.absoluteFill, { zIndex: 10, elevation: 10 }]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#0B0B10' }, fondo]} />
-      <GestureDetector gesture={cerrar}>
-        <Animated.View style={[{ flex: 1 }, contenido]}>
-      <View className="flex-row items-center justify-between px-5" style={{ paddingTop: 58, paddingBottom: 12 }}>
+      <Animated.View style={[{ zIndex: 2 }, barra]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 58, paddingBottom: 12 }}>
         <Press onPress={onClose} className="rounded-full items-center justify-center" style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.16)' }} accessibilityLabel="Cerrar las fotos">
           <X size={18} color="#fff" />
         </Press>
-        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
-          {Math.min(index + 1, photos.length)} de {photos.length}
-        </Text>
+        {photos.length > 1 ? (
+          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
+            {Math.min(index + 1, photos.length)} de {photos.length}
+          </Text>
+        ) : null}
         <View style={{ width: 40 }} />
-      </View>
+        </View>
+      </Animated.View>
+      <GestureDetector gesture={cerrar}>
+        <Animated.View style={[{ flex: 1 }, contenido]}>
       <FlatList
         ref={ref}
         data={photos}
