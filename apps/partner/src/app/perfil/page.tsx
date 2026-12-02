@@ -516,12 +516,28 @@ export default function PerfilPage() {
             <div className="flex flex-col gap-3.5">
 
           <Field label="Contacto (WhatsApp, opcional)" icon={<Phone size={13} color="#7C6A9C" />}>
-            <input
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-              placeholder="+591 7XXXXXXX"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
-            />
+            {(() => {
+              // El +591 va solo, como al crear el local: se escribe el número y el prefijo se pone aparte (sin duplicarlo).
+              const otro = telefono.trim().startsWith('+') && !telefono.trim().startsWith('+591');
+              const numero = otro ? telefono : telefono.replace(/^\s*\+?591\s*/, '');
+              return (
+                <div className="flex items-stretch gap-2">
+                  {!otro && <span className="flex items-center bg-white border border-line rounded-[10px] px-3 text-[13.5px] font-semibold text-muted">+591</span>}
+                  <input
+                    value={numero}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.trim().startsWith('+') && !v.trim().startsWith('+591')) return setTelefono(v);
+                      const d = v.replace(/^\s*\+?591/, '').replace(/[^\d ]/g, '');
+                      setTelefono(d.trim() ? `+591${d.replace(/\s/g, '')}` : '');
+                    }}
+                    inputMode="tel"
+                    placeholder="7XXXXXXX"
+                    className="flex-1 min-w-0 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                  />
+                </div>
+              );
+            })()}
           </Field>
           <details className="bg-white border border-line rounded-[12px] px-3.5 py-3" open={!!(instagram || facebook || tiktok || website || resenaUrl)}>
             <summary className="cursor-pointer text-[13px] font-semibold">
