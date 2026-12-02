@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@/hooks/useLatest';
 import { Animated, Easing, PanResponder, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -112,20 +112,35 @@ export function BenefitDetailOverlay({
     ]).start(() => closeRef.current());
   };
   const dismissRef = useLatest(dismiss);
-  // eslint-disable-next-line react-hooks/refs -- la ref solo se lee al tocar o arrastrar, no al dibujar
-  const [pan] = useState(() =>
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderMove: (_e, g) => dy.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_e, g) => {
+  // Dónde está la lista: solo se puede jalar la hoja hacia abajo desde el contenido cuando la lista está arriba del todo.
+  const scrollY = useRef(0);
+  // eslint-disable-next-line react-hooks/refs -- las refs solo se leen al tocar o arrastrar, no al dibujar
+  const [pans] = useState(() => {
+    const drag = {
+      onPanResponderMove: (_e: unknown, g: { dy: number }) => dy.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_e: unknown, g: { dy: number; vy: number }) => {
         if (g.dy > 80 || g.vy > 0.8) dismissRef.current();
         else Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start();
       },
-      // Gesto cortado (la lista se quedó con el dedo): la hoja vuelve a su lugar en vez de quedar a mitad de camino.
+      // Gesto cortado: la hoja vuelve a su lugar en vez de quedar a mitad de camino.
       onPanResponderTerminate: () => Animated.spring(dy, { toValue: 0, useNativeDriver: true }).start(),
-    })
-  );
+      onPanResponderTerminationRequest: () => false,
+    };
+    return {
+      // Encabezado (barrita, foto y costo): siempre arrastra la hoja.
+      header: PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+        ...drag,
+      }),
+      // Contenido: primero desplaza la lista; solo si ya está arriba y el dedo baja, la hoja sigue al dedo (como Pasito).
+      body: PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponderCapture: (_e, g) => scrollY.current <= 0 && g.dy > 6 && g.dy > Math.abs(g.dx) * 1.2,
+        ...drag,
+      }),
+    };
+  });
 
   const phoneDigits = (business.phone ?? '').replace(/\D/g, '');
   const canWhatsapp = phoneDigits.length >= 7;
@@ -147,7 +162,7 @@ export function BenefitDetailOverlay({
       <Animated.View pointerEvents="box-none" style={{ maxHeight: '92%', paddingTop: PHOTO / 2, transform: [{ translateY: dy }] }}>
         <View style={{ flexShrink: 1, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden', backgroundColor: sheetBg }}>
           {/* Encabezado como Pasito: sin portada. La foto del premio sale por arriba del borde a la izquierda y el costo va a la derecha. */}
-          <View {...pan.panHandlers}>
+          <View {...pans.header.panHandlers}>
             <View className="w-9 h-1.5 rounded-full self-center bg-line-light dark:bg-line-dark" style={{ marginTop: 9 }} />
             <View className="flex-row items-center justify-end" style={{ paddingHorizontal: 20, minHeight: PHOTO / 2 + 6, paddingBottom: 4 }}>
               {cost === 0 ? (
@@ -159,12 +174,15 @@ export function BenefitDetailOverlay({
             </View>
           </View>
 
+          <View {...pans.body.panHandlers} style={{ flexShrink: 1 }}>
           <ScrollView
             style={{ flexShrink: 1 }}
             showsVerticalScrollIndicator={false}
-            bounces
+            // Sin rebote: arriba del todo jalar hacia abajo mueve la hoja, no estira la lista.
+            bounces={false}
+            overScrollMode="never"
             nestedScrollEnabled
-            onScrollEndDrag={(e) => { if (e.nativeEvent.contentOffset.y < -70) dismiss(); }}
+            onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
             scrollEventThrottle={16}
             contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 14, gap: 22 }}
           >
@@ -233,6 +251,7 @@ export function BenefitDetailOverlay({
             <PlaceBlock benefit={b} place={business} showAddress={false} />
             <HowToGetThere place={business} />
           </ScrollView>
+          </View>
 
           {/* Botón fijo: "Canjear por 35". Si ahora no se puede, dice por qué. */}
           <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 30, borderTopWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.06)' : 'rgba(91,49,163,0.08)' }}>
