@@ -160,6 +160,10 @@ export function RutaStopSheet({ stop, onClose, onMark, onShare, onPhoto, onAlbum
       } else {
         y.set(withSpring(0, { damping: 18, stiffness: 220 }));
       }
+    })
+    // Gesto cortado sin terminar (otro control se quedó con el dedo): la hoja vuelve arriba en vez de quedar a mitad.
+    .onFinalize((_e, success) => {
+      if (!success) y.set(withSpring(0, { damping: 18, stiffness: 220 }));
     });
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const shadeStyle = useAnimatedStyle(() => ({ opacity: shade.value * Math.max(0, 1 - y.value / (height * 0.9)) }));
