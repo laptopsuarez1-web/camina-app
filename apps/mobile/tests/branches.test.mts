@@ -1,7 +1,7 @@
 // lib/branches.ts: sucursales de un comercio (una ficha, varios lugares) y premios por sucursal.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placesOf, nearestPlace, atPlace, availabilityAt, MAIN_PLACE, type Branch } from '../src/lib/branches.ts';
+import { shortBranchLabel, placesOf, nearestPlace, atPlace, availabilityAt, MAIN_PLACE, type Branch } from '../src/lib/branches.ts';
 
 const hours = { '0': { from: '08:00', to: '20:00' } };
 const biz = { id: 'b1', name: 'Café Tarija', address: 'Plaza principal', lat: -21.5355, lng: -64.7296, opening_hours: hours, branch_label: 'Centro' };
@@ -93,4 +93,13 @@ test('cupos por sucursal: quedan los que no se usaron hoy, nunca negativo', () =
 test('regla de una sucursal borrada no rompe (se omite su nombre)', () => {
   const ps = placesOf(biz, []);
   assert.deepEqual(availabilityAt([{ branch_id: 'borrada', daily_quota: null }], MAIN_PLACE, ps), { kind: 'elsewhere', labels: [] });
+});
+
+test('nombre corto de la sucursal: no repite el nombre del comercio ni "sucursal"', () => {
+  const kava = { id: 'k', name: 'KÁVA ECO COFFEE', address: 'Av. Víctor Paz', lat: -21.5409, lng: -64.7278, opening_hours: null, branch_label: 'Kava sucursal Tematico' };
+  const ps = placesOf(kava, [{ id: 's', business_id: 'k', name: 'Barrio Senac', address: null, lat: -21.5391, lng: -64.7454, opening_hours: null }]);
+  assert.deepEqual(ps.map((p) => p.label), ['Tematico', 'Barrio Senac']);
+  // si solo repite el nombre, se deja como lo escribió el dueño
+  assert.equal(shortBranchLabel('Café Tarija', 'Café Tarija'), 'Café Tarija');
+  assert.equal(shortBranchLabel('Bloom', 'Bloom Centro'), 'Centro');
 });

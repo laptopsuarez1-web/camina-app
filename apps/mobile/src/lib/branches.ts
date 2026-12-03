@@ -42,6 +42,22 @@ export type Place = {
 
 export const MAIN_LABEL_FALLBACK = 'Principal';
 
+const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Nombre corto de la sucursal: sin repetir el nombre del comercio ni la palabra "sucursal" ("Kava sucursal Tematico" de KÁVA ECO COFFEE -> "Tematico").
+// Si al limpiar no queda nada, se deja tal cual lo escribió el dueño.
+export function shortBranchLabel(businessName: string, label: string): string {
+  const original = label.trim();
+  const skip = new Set(norm(businessName).split(' ').filter((w) => w.length > 1));
+  skip.add('sucursal');
+  skip.add('suc');
+  const kept = original.split(/\s+/).filter((w) => {
+    const n = norm(w);
+    return n && !skip.has(n);
+  });
+  return kept.length ? kept.join(' ') : original;
+}
+
 // Lugares del comercio: primero la principal (si tiene ubicación) y después sus sucursales.
 export function placesOf(business: PlaceBusiness, branches: readonly Branch[] | undefined): Place[] {
   const out: Place[] = [];
@@ -49,7 +65,7 @@ export function placesOf(business: PlaceBusiness, branches: readonly Branch[] | 
   if (isCoord(business.lat) && isCoord(business.lng)) {
     out.push({
       id: MAIN_PLACE,
-      label: business.branch_label?.trim() || MAIN_LABEL_FALLBACK,
+      label: business.branch_label?.trim() ? shortBranchLabel(business.name, business.branch_label) : MAIN_LABEL_FALLBACK,
       address: business.address,
       lat: business.lat,
       lng: business.lng,
@@ -60,7 +76,7 @@ export function placesOf(business: PlaceBusiness, branches: readonly Branch[] | 
     if (br.business_id !== business.id || !isCoord(br.lat) || !isCoord(br.lng)) continue;
     out.push({
       id: br.id,
-      label: br.name?.trim() || 'Sucursal',
+      label: br.name?.trim() ? shortBranchLabel(business.name, br.name) : 'Sucursal',
       address: br.address,
       lat: br.lat,
       lng: br.lng,
