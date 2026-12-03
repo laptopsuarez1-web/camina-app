@@ -701,11 +701,7 @@ export default function CanjesScreen() {
       if (!map.has(b.business.id)) map.set(b.business.id, { business: b.business, benefits: [] });
       map.get(b.business.id)!.benefits.push(b);
     }
-    for (const b of sinPremios) {
-      if (category !== 'Todos' && b.category !== category) continue;
-      if (q && !(b.name + ' ' + b.category + ' ' + (b.address ?? '') + ' ' + ((b as { keywords?: string[] | null }).keywords ?? []).join(' ') + ' ' + (branchSearch.get(b.id) ?? '')).toLowerCase().includes(q)) continue;
-      map.set(b.id, { business: b, benefits: [] });
-    }
+    // Los locales sin premios activos no salen en la lista de Premios (siguen en el mapa).
     let list = [...map.values()].map((g) => ({
       ...g,
       openNow: g.benefits.some(isBenefitAvailableNow),
@@ -723,7 +719,7 @@ export default function CanjesScreen() {
     if (sortBy === 'cerca') return rankLocales(list, (g) => g.distance, (g) => isFeatured(g.business), (g) => g.business.name);
     list.sort((a, b) => Number(isFeatured(b.business)) - Number(isFeatured(a.business)) || a.business.name.localeCompare(b.business.name));
     return list;
-  }, [benefits, sinPremios, category, search, onlyOpen, onlyFavs, onlyAfford, balance, sortBy, favIds, hasGps, mapRegion, branchSearch]);
+  }, [benefits, category, search, onlyOpen, onlyFavs, onlyAfford, balance, sortBy, favIds, hasGps, mapRegion, branchSearch]);
   // La vista previa no depende de los filtros de la lista (categoría, búsqueda): si el pin está en el mapa, la tarjeta tiene que abrirse.
   const previewGroup = useMemo(() => {
     if (!mapOpen || !previewBizId) return null;
