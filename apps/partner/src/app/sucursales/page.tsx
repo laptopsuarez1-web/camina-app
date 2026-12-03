@@ -269,9 +269,9 @@ export default function SucursalesPage() {
                       </button>
                       {borrando === s.id ? (
                         <span className="flex items-center gap-2 text-[12px]">
-                          <span className="font-semibold">¿Borrar esta sucursal?</span>
+                          <span className="font-semibold">¿Borrar «{s.name}»? Dejará de salir en el mapa y en la app.</span>
                           <button onClick={() => borrar(s.id)} className="font-semibold rounded-lg px-3 py-1.5 text-white" style={{ background: '#C0392B' }}>Sí, borrar</button>
-                          <button onClick={() => setBorrando(null)} className="font-semibold border border-line rounded-lg px-3 py-1.5 bg-white">No</button>
+                          <button onClick={() => setBorrando(null)} className="font-semibold border border-line rounded-lg px-3 py-1.5 bg-card">No, dejarla</button>
                         </span>
                       ) : (
                         <button onClick={() => setBorrando(s.id)} className="text-[12px] font-semibold border border-line rounded-lg px-3 py-1.5 bg-white flex items-center gap-1.5">
