@@ -76,9 +76,9 @@ export function BranchSheet({ visible, businessName, category, logoUrl, featured
                 <BusinessAvatar logoUrl={logoUrl} category={category} size={64} featured={featured} />
                 <View className="flex-1" style={{ gap: 3 }}>
                   <Text numberOfLines={1} style={{ color: text, fontSize: 16, fontWeight: '800' }}>
-                    {businessName} {place.label}
+                    {place.label}
                   </Text>
-                  {category ? <Text numberOfLines={1} style={{ color: muted, fontSize: 13 }}>{category}</Text> : null}
+                  <Text numberOfLines={1} style={{ color: muted, fontSize: 13 }}>{[businessName, category].filter(Boolean).join(' · ')}</Text>
                   {place.address ? (
                     <View className="flex-row items-center" style={{ gap: 5 }}>
                       <MapPin size={13} color={muted} />

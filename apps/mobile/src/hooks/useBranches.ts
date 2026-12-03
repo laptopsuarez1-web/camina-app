@@ -14,7 +14,7 @@ export function useBranches() {
   return useQuery({
     queryKey: ['business-branches', userId],
     enabled: !!userId,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
     queryFn: async (): Promise<ReadonlyMap<string, Branch[]>> => {
       try {
         const { data, error } = await supabase
