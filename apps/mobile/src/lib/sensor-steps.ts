@@ -29,11 +29,18 @@ export async function sensorStatus(): Promise<SensorStatus> {
   return perm?.granted ? 'active' : 'needs-permission';
 }
 
-// Pide el permiso de «Actividad física». Devuelve true si quedó dado.
-export async function requestSensorPermission(): Promise<boolean> {
-  if (!supported()) return false;
+// Pide el permiso de «Actividad física». 'granted' si quedó dado; 'blocked' si el teléfono ya no deja preguntar
+// (hay que activarlo en Ajustes); 'denied' si se negó ahora o la petición falló.
+export type SensorPermissionResult = 'granted' | 'blocked' | 'denied';
+export async function requestSensorPermission(): Promise<SensorPermissionResult> {
+  if (!supported()) return 'denied';
+  const before = await Pedometer.getPermissionsAsync().catch(() => null);
+  if (before?.granted) return 'granted';
+  // Android deja de mostrar el aviso tras negarlo dos veces: pedirlo otra vez no hace nada visible.
+  if (before && before.canAskAgain === false) return 'blocked';
   const perm = await Pedometer.requestPermissionsAsync().catch(() => null);
-  return !!perm?.granted;
+  if (perm?.granted) return 'granted';
+  return perm && perm.canAskAgain === false ? 'blocked' : 'denied';
 }
 
 // Programa la lectura periódica nativa (versiones de la app sin ella: no hace nada).
