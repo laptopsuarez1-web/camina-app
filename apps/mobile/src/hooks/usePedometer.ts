@@ -266,8 +266,10 @@ function useHealthConnectSteps(enabled: boolean) {
   // Botón del aviso de Inicio: pide el permiso y, si lo da, empieza a contar.
   const enableSensor = useCallback(async () => {
     const result = await requestSensorPermission();
-    setSensor(await sensorStatus());
-    return result;
+    const st = await sensorStatus();
+    setSensor(st);
+    // Manda lo que dice el teléfono ahora, no lo que devolvió la petición (en algunos Android devuelve «no» aunque se aceptó).
+    return st === 'active' ? 'granted' : result;
   }, []);
 
   return { steps, ready, status, errorDetail, errorKind, refresh, sensor, sensorSteps, enableSensor };
