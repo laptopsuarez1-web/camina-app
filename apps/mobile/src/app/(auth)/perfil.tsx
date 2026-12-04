@@ -16,10 +16,12 @@ import { useAuthStore, signOutUser } from '@/store/useAuthStore';
 import { colors } from '@/theme/tokens';
 import { PlacePicker } from '@/components/PlacePicker';
 import { friendlyError } from '@/lib/errors';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 // Único paso obligatorio después de crear la cuenta. Ciudad y zona son opcionales (Tarija por defecto);
 // los intereses se editan después desde Perfil.
 export default function CompletarPerfilScreen() {
+  const navPad = useNavBarPad();
   const [fullName, setFullName] = useState('');
   const [bDay, setBDay] = useState('');
   const [bMonth, setBMonth] = useState('');
@@ -89,7 +91,7 @@ export default function CompletarPerfilScreen() {
 
   return (
     <KeyboardSafe className="flex-1 bg-bg-light dark:bg-bg-dark">
-      <ScrollView contentContainerClassName="px-6 pt-20 pb-10 flex-grow justify-center" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerClassName="px-6 pt-20 pb-10 flex-grow justify-center" contentContainerStyle={{ paddingBottom: 40 + navPad }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text accessibilityRole="header" className="text-[26px] font-extrabold mb-1.5 text-text-light dark:text-text-dark">¿Cómo te llamas?</Text>
         <Text className="text-muted-light dark:text-muted-dark text-[14px] leading-5 mb-7">
           Con esto ya puedes empezar a caminar. Tu zona es opcional y el resto lo completas cuando quieras, desde Perfil.

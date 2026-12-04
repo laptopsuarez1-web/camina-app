@@ -9,6 +9,7 @@ import { ONBOARDING, ONBOARDING_SEEN_KEY } from '@/constants/onboarding';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/tokens';
 import { useColorScheme } from 'nativewind';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 // Cada ilustración es un teléfono con una captura real de la app (Inicio, Tus Puntos, Canjes y un grupo)
 // más un recorte agrandado de lo importante. Los locales y premios son los reales de la base.
@@ -28,6 +29,7 @@ const ART_DARK: Record<keyof typeof ART, number> = {
 };
 
 export default function OnboardingScreen() {
+  const navPad = useNavBarPad();
   const { width } = useWindowDimensions();
   // Sin sesión la app sigue el modo del teléfono: la presentación se ve clara u oscura igual que el resto.
   const dark = useColorScheme().colorScheme === 'dark';
@@ -54,7 +56,7 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: dark ? colors.dark.bg : '#FCFBFF', paddingTop: 52, paddingBottom: 28 }}>
+    <View style={{ flex: 1, backgroundColor: dark ? colors.dark.bg : '#FCFBFF', paddingTop: 52, paddingBottom: 28 + navPad }}>
       <AmbientBackground dark={dark} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 20, paddingRight: 16, height: 44 }}>
         <Image source={require('@/../assets/icon.png')} accessibilityLabel="Camina" style={{ width: 40, height: 40, borderRadius: 20 }} />

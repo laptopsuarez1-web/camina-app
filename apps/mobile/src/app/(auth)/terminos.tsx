@@ -12,12 +12,14 @@ import { friendlyError } from '@/lib/errors';
 import { LegalSections } from '@/components/LegalSections';
 import { colors } from '@/theme/tokens';
 import { useColorScheme } from 'nativewind';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 // Paso obligatorio antes de entrar a la app (ver app/index.tsx: si hay sesión
 // y perfil pero falta terms_accepted_at, se redirige aquí). Sin esto, Apple y
 // Google rechazan la app en review por no tener un consentimiento explícito
 // a Términos y Política de Privacidad.
 export default function TerminosScreen() {
+  const navPad = useNavBarPad();
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const isDark = useColorScheme().colorScheme === 'dark';
@@ -61,7 +63,7 @@ export default function TerminosScreen() {
         <LegalSections />
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-line-light dark:border-line-dark">
+      <View className="px-6 py-4 border-t border-line-light dark:border-line-dark" style={{ paddingBottom: 16 + navPad }}>
         <Press accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} aria-checked={accepted} hitSlop={{ top: 8, bottom: 8 }} onPress={() => setAccepted((v) => !v)} className="flex-row items-center gap-2.5 mb-4">
           <View
             className="w-5 h-5 rounded-md items-center justify-center"
