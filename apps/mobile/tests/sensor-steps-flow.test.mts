@@ -59,11 +59,11 @@ test('permiso negado: sigue en needs-permission sin romper nada', async () => {
 test('cuenta los pasos del día entre aperturas', async () => {
   sensorPerm.granted = true;
   counter.count = 40_000;
-  assert.equal(await atTime('2026-11-14T13:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 2000); // tope de bienvenida
+  assert.equal(await atTime('2026-11-14T13:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 0); // punto de partida
   counter.count = 43_500;
-  assert.equal(await atTime('2026-11-14T16:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 5500);
+  assert.equal(await atTime('2026-11-14T16:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 3500);
   counter.count = 45_000;
-  assert.equal(await atTime('2026-11-14T20:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 7000);
+  assert.equal(await atTime('2026-11-14T20:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 5000);
 });
 
 test('si el teléfono no responde a tiempo, devuelve lo último que tenía (no se traba ni se pierde)', async () => {
@@ -73,10 +73,10 @@ test('si el teléfono no responde a tiempo, devuelve lo último que tenía (no s
   counter.count = 41_000;
   await atTime('2026-11-14T14:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date()));
   counter.respond = false;
-  assert.equal(await atTime('2026-11-14T15:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 3000);
+  assert.equal(await atTime('2026-11-14T15:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 1000);
   counter.respond = true;
   counter.count = 42_000;
-  assert.equal(await atTime('2026-11-14T16:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 4000);
+  assert.equal(await atTime('2026-11-14T16:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 2000);
 });
 
 test('dos lecturas al mismo tiempo no cuentan los pasos dos veces', async () => {
@@ -85,8 +85,8 @@ test('dos lecturas al mismo tiempo no cuentan los pasos dos veces', async () => 
   await atTime('2026-11-14T13:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date()));
   counter.count = 42_000;
   const [a, b] = await atTime('2026-11-14T15:00:00Z', LA_PAZ, () => Promise.all([readSensorDaySteps(new Date()), readSensorDaySteps(new Date())]));
-  assert.equal(a, 4000);
-  assert.equal(b, 4000);
+  assert.equal(a, 2000);
+  assert.equal(b, 2000);
 });
 
 test('ayer queda con lo suyo cuando el rato cruza la medianoche', async () => {
@@ -97,5 +97,5 @@ test('ayer queda con lo suyo cuando el rato cruza la medianoche', async () => {
   const hoy = await atTime('2026-11-14T12:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())); // 08:00 del 14
   const ayer = await atTime('2026-11-14T12:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date(Date.now() - 86_400_000)));
   assert.equal(hoy, 2000);
-  assert.equal(ayer, 3000);
+  assert.equal(ayer, 1000);
 });

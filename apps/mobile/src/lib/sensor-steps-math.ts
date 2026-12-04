@@ -18,9 +18,6 @@ const MAX_STEPS_PER_MIN = 250;
 // Margen para lecturas muy seguidas.
 const RATE_SLACK = 300;
 const DAYS_KEPT = 4;
-// Primera lectura con el celular prendido desde antes de hoy: el contador no dice cuánto es de hoy. Se acredita como máximo
-// esto (pasos de bienvenida, una sola vez por instalación) y el resto queda como punto de partida.
-export const FIRST_READING_CAP = 2000;
 
 type DayFns = { dayOf: (ms: number) => string; startOfDay: (ms: number) => number };
 
@@ -68,15 +65,12 @@ export function applyReading(state: SensorState, reading: { count: number; bootM
     // Primera lectura y el celular se prendió hoy: lo que marca es de hoy.
     delta = count;
     from = bootMs;
-  } else if (!known) {
-    // Primera lectura con el celular prendido desde antes de hoy: se acredita un tope de bienvenida como pasos de hoy.
-    delta = Math.min(count, FIRST_READING_CAP);
-    from = fns.startOfDay(now);
   }
   // Tope por tiempo: en un rato no se pueden haber caminado más pasos que los posibles a paso de carrera.
   if (delta > MAX_DELTA) delta = 0; // dato raro del teléfono: no se suma
   const minutes = Math.max(0, (now - Math.min(from, now)) / 60_000);
   delta = Math.min(delta, Math.floor(minutes * MAX_STEPS_PER_MIN) + RATE_SLACK);
+  // Primera lectura con el celular prendido desde antes de hoy: solo se toma como punto de partida.
   const days = { ...state.days };
   if (delta > 0 && delta <= MAX_DELTA) {
     for (const [day, n] of Object.entries(splitByDay(delta, Math.min(from, now), now, fns))) days[day] = (days[day] ?? 0) + n;
