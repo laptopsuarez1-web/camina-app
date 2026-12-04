@@ -602,8 +602,17 @@ export default function HomeScreen() {
                     <Press
                       accessibilityRole="button"
                       onPress={() => {
-                        enableSensor().then((ok) => {
-                          if (!ok) Alert.alert('Falta el permiso', 'Para contar tus pasos, Camina necesita el permiso de actividad física. Puedes darlo en Ajustes > Apps > Camina > Permisos.');
+                        enableSensor().then((result) => {
+                          if (result === 'granted') return;
+                          // Sin permiso (o el teléfono ya no deja preguntar): se explica y se lleva directo a Ajustes.
+                          Alert.alert(
+                            'Falta el permiso',
+                            'Para contar tus pasos, Camina necesita el permiso de actividad física. Ve a Ajustes > Permisos > Actividad física y actívalo.',
+                            [
+                              { text: 'Ahora no', style: 'cancel' },
+                              { text: 'Abrir Ajustes', onPress: () => { void Linking.openSettings(); } },
+                            ],
+                          );
                         });
                       }}
                       className="flex-1 rounded-full py-2.5 items-center"

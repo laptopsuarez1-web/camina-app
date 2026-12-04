@@ -265,9 +265,9 @@ function useHealthConnectSteps(enabled: boolean) {
 
   // Botón del aviso de Inicio: pide el permiso y, si lo da, empieza a contar.
   const enableSensor = useCallback(async () => {
-    const ok = await requestSensorPermission();
+    const result = await requestSensorPermission();
     setSensor(await sensorStatus());
-    return ok;
+    return result;
   }, []);
 
   return { steps, ready, status, errorDetail, errorKind, refresh, sensor, sensorSteps, enableSensor };
