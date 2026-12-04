@@ -6,6 +6,7 @@ import { Coin } from '@/components/ui/Coin';
 import { IllArt } from '@/components/ui/IllustratedIcons';
 import { colors } from '@/theme/tokens';
 import { STREAK_MIN_STEPS, STREAK_BONUS_DAYS, STREAK_BONUS_POINTS } from '@/constants/business-rules';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 const fmt = (n: number) => n.toLocaleString('es-BO');
 const dias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`;
@@ -79,10 +80,11 @@ export function StreaksSheet({
     : racha > 0
       ? `Te faltan ${fmt(left)} pasos hoy para no cortarla.`
       : `Camina ${fmt(STREAK_MIN_STEPS)} pasos hoy y empieza tu racha.`;
+  const navPad = useNavBarPad();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Press accessible={false} feedback="none" className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.5)' }} onPress={onClose}>
-        <Press accessible={false} feedback="none" className="bg-card-light dark:bg-card-dark rounded-t-[28px] px-5 pt-3 pb-9" onPress={() => {}}>
+        <Press accessible={false} feedback="none" className="bg-card-light dark:bg-card-dark rounded-t-[28px] px-5 pt-3 pb-9" style={{ paddingBottom: 36 + navPad }} onPress={() => {}}>
           <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center mb-4" />
           <View className="items-center">
             <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: isDark ? 'rgba(98,240,182,0.14)' : colors.light.aquaLight, opacity: racha > 0 ? 1 : 0.6 }}>

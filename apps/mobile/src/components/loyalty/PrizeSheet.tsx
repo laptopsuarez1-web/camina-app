@@ -12,6 +12,7 @@ import { daysLeft } from '@/hooks/useCaminaCard';
 import { plural } from '@/lib/format';
 import type { CaminaCard, CaminaPrizeOption } from '@/lib/database.types';
 import type { OpeningHours } from '@/components/BusinessHours';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 const GOLD_TEXT = '#3D2A00';
 
@@ -106,6 +107,7 @@ function PrizeSheetBody({
   const option = view.name === 'detail' ? card.options.find((o) => o.benefit_id === view.id) ?? null : null;
   const isChosen = !!option && card.chosen_benefit_id === option.benefit_id;
 
+  const navPad = useNavBarPad();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Press accessible={false} feedback="none" className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.5)' }} onPress={onClose}>
@@ -139,7 +141,7 @@ function PrizeSheetBody({
                   </Press>
                 ))}
               </ScrollView>
-              <View style={{ paddingTop: 10, paddingBottom: 28 }}>
+              <View style={{ paddingTop: 10, paddingBottom: 28 + navPad }}>
                 <Press accessibilityRole="button" onPress={onClose} className="rounded-full items-center border border-line-light dark:border-line-dark" style={{ paddingVertical: 14 }}>
                   <Text className="text-[15px] font-bold text-text-light dark:text-text-dark">Elegir más tarde</Text>
                 </Press>
@@ -155,7 +157,7 @@ function PrizeSheetBody({
                 <Text className="text-[14px] font-semibold text-muted-light dark:text-muted-dark">{isChosen ? 'Cambiar de premio' : 'Todos los premios'}</Text>
               </Press>
               <PrizeDetail option={option} chosen={isChosen} days={days} />
-              <View style={{ paddingTop: 10, paddingBottom: 28, gap: 8 }}>
+              <View style={{ paddingTop: 10, paddingBottom: 28 + navPad, gap: 8 }}>
                 {isChosen ? (
                   <>
                     <Press accessibilityRole="button" onPress={() => { onClose(); onGoToBusiness?.(option.business.id); }} className="rounded-full items-center" style={{ backgroundColor: GOLD, paddingVertical: 15 }}>

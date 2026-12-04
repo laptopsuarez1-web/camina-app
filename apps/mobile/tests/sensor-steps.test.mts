@@ -7,10 +7,14 @@ import { boliviaDay, boliviaStartOfDay } from '../src/lib/bolivia.ts';
 const fns = { dayOf: (ms: number) => boliviaDay(new Date(ms)), startOfDay: (ms: number) => boliviaStartOfDay(new Date(ms)).getTime() };
 const t = (iso: string) => Date.parse(iso);
 const BOOT = t('2026-11-10T12:00:00Z'); // prendido hace días
+// Estado tras una primera lectura que solo fue punto de partida (sin pasos acreditados).
+const baseline = (count: number, at: number) => ({ ...EMPTY_SENSOR_STATE, boot: BOOT, last: count, at });
 
-test('primera lectura con el celular prendido desde antes: solo es el punto de partida', () => {
+test('primera lectura con el celular prendido desde antes: solo se acredita el tope de bienvenida', () => {
   const s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
-  assert.deepEqual(s.days, {});
+  assert.deepEqual(s.days, { '2026-11-14': 2000 });
+  const chico = applyReading(EMPTY_SENSOR_STATE, { count: 800, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
+  assert.deepEqual(chico.days, { '2026-11-14': 800 });
   assert.equal(s.last, 50_000);
 });
 
@@ -20,7 +24,7 @@ test('primera lectura con el celular prendido hoy: todo lo que marca es de hoy',
 });
 
 test('dos lecturas el mismo día: suma la diferencia', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 53_200, bootMs: BOOT + 3 }, t('2026-11-14T20:00:00Z'), fns);
   s = applyReading(s, { count: 54_000, bootMs: BOOT - 5 }, t('2026-11-14T22:00:00Z'), fns);
   assert.deepEqual(s.days, { '2026-11-14': 4000 });
@@ -28,20 +32,20 @@ test('dos lecturas el mismo día: suma la diferencia', () => {
 
 test('un rato que cruza la medianoche se reparte por tiempo entre ayer y hoy', () => {
   // 20:00 a 08:00 en La Paz (00:00 a 12:00 UTC): 4 horas ayer y 8 horas hoy.
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 10_000, bootMs: BOOT }, t('2026-11-14T00:00:00Z'), fns);
+  let s = baseline(10_000, t('2026-11-14T00:00:00Z'));
   s = applyReading(s, { count: 13_000, bootMs: BOOT }, t('2026-11-14T12:00:00Z'), fns);
   assert.deepEqual(s.days, { '2026-11-13': 1000, '2026-11-14': 2000 });
   assert.equal(Object.values(s.days).reduce((a, b) => a + b, 0), 3000);
 });
 
 test('si el celular se reinició, cuenta lo que marca desde el encendido nuevo', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 800, bootMs: t('2026-11-14T15:00:00Z') }, t('2026-11-14T16:00:00Z'), fns);
   assert.deepEqual(s.days, { '2026-11-14': 800 });
 });
 
 test('un salto imposible no se suma', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 1000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(1000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 500_000, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
   assert.deepEqual(s.days, {});
   assert.equal(s.last, 500_000);
@@ -60,7 +64,7 @@ test('splitByDay: todo dentro del mismo día', () => {
 });
 
 test('trampa: cambiar la hora del teléfono no hace contar los pasos dos veces', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 50_400, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
   // Adelanta el reloj 3 horas: la hora de encendido calculada se corre 3 horas, pero el contador sigue igual.
   s = applyReading(s, { count: 50_500, bootMs: BOOT + 3 * 3_600_000 }, t('2026-11-14T17:00:00Z'), fns);
@@ -68,21 +72,21 @@ test('trampa: cambiar la hora del teléfono no hace contar los pasos dos veces',
 });
 
 test('trampa: atrasar la hora no suma nada extra', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 51_000, bootMs: BOOT - 86_400_000 }, t('2026-11-13T13:00:00Z'), fns);
   // Con el reloj para atrás no hay tiempo transcurrido: se suma como mucho el margen, nunca de más.
   assert.ok(Object.values(s.days).reduce((a, b) => a + b, 0) <= 1000);
 });
 
 test('trampa: un salto de pasos imposible para el tiempo pasado se recorta', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 1000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(1000, t('2026-11-14T13:00:00Z'));
   // 30.000 pasos en 10 minutos no se puede: se recorta a 10 x 250 + 300.
   s = applyReading(s, { count: 31_000, bootMs: BOOT }, t('2026-11-14T13:10:00Z'), fns);
   assert.deepEqual(s.days, { '2026-11-14': 2800 });
 });
 
 test('trampa: la misma lectura repetida no suma', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 1000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(1000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 1500, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
   s = applyReading(s, { count: 1500, bootMs: BOOT }, t('2026-11-14T14:00:00Z'), fns);
   s = applyReading(s, { count: 1500, bootMs: BOOT }, t('2026-11-14T15:00:00Z'), fns);
@@ -91,7 +95,7 @@ test('trampa: la misma lectura repetida no suma', () => {
 
 test('lecturas anotadas con la app cerrada: la medianoche queda exacta y no se regalan pasos de más', () => {
   // Medianoche en La Paz = 04:00 UTC. Lecturas cada 15 min, ~100 pasos por rato.
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T03:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T03:00:00Z'));
   s = applyReading(s, { count: 50_300, bootMs: BOOT }, t('2026-11-14T03:45:00Z'), fns); // ayer
   s = applyReading(s, { count: 50_400, bootMs: BOOT }, t('2026-11-14T04:00:00Z'), fns); // justo medianoche: ayer
   s = applyReading(s, { count: 50_700, bootMs: BOOT }, t('2026-11-14T04:30:00Z'), fns); // hoy
@@ -99,7 +103,7 @@ test('lecturas anotadas con la app cerrada: la medianoche queda exacta y no se r
 });
 
 test('lectura tardía muy lejana: el tope por tiempo limita lo que se suma', () => {
-  let s = applyReading(EMPTY_SENSOR_STATE, { count: 50_000, bootMs: BOOT }, t('2026-11-14T13:00:00Z'), fns);
+  let s = baseline(50_000, t('2026-11-14T13:00:00Z'));
   s = applyReading(s, { count: 90_000, bootMs: BOOT }, t('2026-11-14T13:15:00Z'), fns); // 40.000 pasos en 15 min: imposible
   assert.ok((s.days['2026-11-14'] ?? 0) <= 15 * 250 + 300);
 });
