@@ -6,6 +6,7 @@ import { type OpeningHours } from '@/components/BusinessHours';
 import { Glass } from '@/components/ui/Glass';
 import { CheckCircle2, Clock, IconBubble, X } from '@/components/icons';
 import { BenefitPhoto, HowToGetThere, BenefitHeader, ChannelChip, BookingChip, Conditions, HowToRedeem, PlaceBlock, WhatIncludes, conditionsOf } from '@/components/BenefitInfo';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 // Detalle de un canje ya hecho (Inicio > Tus canjes): qué premio es, dónde, cuándo vale y en qué estado está.
 // Los datos salen de la misma consulta de useMyRedemptions (benefit:benefits(*), business:businesses(*)).
@@ -73,6 +74,7 @@ export function RedemptionDetailSheet({
   const st = r ? STATUS_STYLE[r.status] : null;
   const steps = ['Muéstrale el código al local.', 'El local lo confirma con su PIN.', '¡Disfruta tu premio!'];
 
+  const navPad = useNavBarPad();
   return (
     <Modal visible={!!r} transparent animationType="slide" onRequestClose={onClose}>
       <Press accessible={false} feedback="none" className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.5)' }} onPress={onClose}>
@@ -120,7 +122,7 @@ export function RedemptionDetailSheet({
                 {b ? <PlaceBlock benefit={b} place={biz} showAddress={false} /> : null}
                 {b && !b.online ? <HowToGetThere place={biz} /> : null}
               </ScrollView>
-              <View style={{ paddingTop: 10, paddingBottom: 28 }}>
+              <View style={{ paddingTop: 10, paddingBottom: 28 + navPad }}>
                 {biz?.id ? (
                   <Press accessibilityRole="button" onPress={() => { onClose(); onOpenBusiness(biz.id!); }} className="rounded-full items-center bg-aqua-deep" style={{ paddingVertical: 15 }}>
                     <Text className="text-white text-[15px] font-bold">Ver el local</Text>

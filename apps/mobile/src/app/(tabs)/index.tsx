@@ -577,7 +577,7 @@ export default function HomeScreen() {
               Toca aquí para abrir Salud. Ahí toca tu foto (arriba a la derecha) &gt; Apps &gt; Camina y activa Pasos.
             </Text>
           </Press>
-        ) : Platform.OS === 'android' && (healthConnectStatus === 'ok' ? deviceSteps === 0 && new Date().getHours() >= 9 : healthConnectStatus !== 'checking' && phoneCounter === 'needs-permission') ? (
+        ) : Platform.OS === 'android' && (healthConnectStatus === 'ok' ? deviceSteps === 0 && new Date().getHours() >= 9 : healthConnectStatus !== 'checking' && (phoneCounter === 'needs-permission' || (phoneCounter === 'active' && deviceSteps === 0))) ? (
           // Health Connect solo guarda los pasos que le escribe otra app (Google Fit, Samsung Health...). Si no hay ninguna,
           // lee 0 sin error: en Android viejos pasa siempre. Si esta versión trae el contador del teléfono, se ofrece eso
           // (un permiso y listo); si no, se explica cómo activar Google Fit.

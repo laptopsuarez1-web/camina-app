@@ -8,6 +8,7 @@ import { openHealthConnectSettings } from 'react-native-health-connect';
 import { colors } from '@/theme/tokens';
 import { probeAndroidSetup, requestStepsPermission } from '@/lib/android-steps-probe';
 import { GOOGLE_FIT_PACKAGE, HEALTH_CONNECT_PACKAGE, type AndroidStepsSetup } from '@/lib/android-steps-setup';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 function openStore(id: string) {
   Linking.openURL(`market://details?id=${id}`).catch(() =>
@@ -19,6 +20,7 @@ type Copy = { title: string; text: string; action?: string; onAction?: () => voi
 
 // Solo Android: Camina cuenta tus pasos desde Health Connect. La pantalla mira qué falta y pide solo eso.
 export default function SaludScreen() {
+  const navPad = useNavBarPad();
   const { group } = useLocalSearchParams<{ group?: string }>();
   const [setup, setSetup] = useState<AndroidStepsSetup>('checking');
   const [busy, setBusy] = useState(false);
@@ -94,7 +96,7 @@ export default function SaludScreen() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.authBg }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 72, paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 72, paddingBottom: 32 + navPad }}>
         <Image source={require('@/../assets/icon.png')} accessible={false} style={{ width: 60, height: 60, borderRadius: 30, marginBottom: 14 }} />
         <Text accessibilityRole="header" style={{ color: '#fff', fontSize: 24, fontWeight: '800', marginBottom: 8 }}>Activa el conteo de pasos</Text>
         <Text style={{ color: colors.authMuted, fontSize: 14, lineHeight: 21, marginBottom: 24 }}>

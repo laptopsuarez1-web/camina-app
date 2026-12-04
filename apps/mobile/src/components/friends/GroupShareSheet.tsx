@@ -9,6 +9,7 @@ import { Glass } from '@/components/ui/Glass';
 import { ChevronRight, Hash, IconBubble, LinkIcon, UserPlus } from '@/components/icons';
 import { groupInviteLink } from '@/constants/sharing';
 import { useThemeColors } from '@/theme/useThemeColors';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 // Hoja para invitar al grupo: compartir el link, ver (y copiar) el código, o elegir amigos de tu lista.
 export function GroupShareSheet({
@@ -39,10 +40,11 @@ export function GroupShareSheet({
     setTimeout(() => setCopied(false), 2000);
   }
 
+  const navPad = useNavBarPad();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <Press accessible={false} feedback="none" className="flex-1 justify-end" style={{ backgroundColor: 'rgba(18,10,30,0.5)' }} onPress={close}>
-        <Press accessible={false} feedback="none" className="bg-card-light dark:bg-card-dark rounded-t-[28px] px-5 pt-3 pb-9" onPress={() => {}}>
+        <Press accessible={false} feedback="none" className="bg-card-light dark:bg-card-dark rounded-t-[28px] px-5 pt-3 pb-9" style={{ paddingBottom: 36 + navPad }} onPress={() => {}}>
           <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center mb-4" />
           <Text accessibilityRole="header" className="text-[19px] font-extrabold text-text-light dark:text-text-dark mb-3.5">Invitar al grupo</Text>
 
