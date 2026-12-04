@@ -12,7 +12,6 @@ import { GlassTabBar } from '@/components/ui/GlassTabBar';
 import { CelebrationHost } from '@/components/CelebrationHost';
 import { TabsWarmup } from '@/components/TabsWarmup';
 import { LevelUpWatcher } from '@/components/badges/LevelUpWatcher';
-import { TabTour } from '@/components/TabTour';
 import { healOldPhotos } from '@/lib/avatar';
 import { BoostActivePill } from '@/components/boost/BoostActivePill';
 
@@ -123,7 +122,6 @@ export default function TabsLayout() {
     <CelebrationHost />
     <TabsWarmup />
     <LevelUpWatcher />
-    <TabTour />
     </View>
   );
 }

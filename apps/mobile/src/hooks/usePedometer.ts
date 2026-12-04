@@ -20,6 +20,7 @@ import { boliviaDay } from '@/lib/bolivia';
 import { STEP_COUNT_IDENTIFIER, startOfDay, readHealthKitSteps, readHealthConnectSteps } from '@/lib/health-steps';
 import { readSensorDaySteps, requestSensorPermission, sensorStatus, type SensorStatus } from '@/lib/sensor-steps';
 import { probeAndroidSetup } from '@/lib/android-steps-probe';
+import { oneAtATime } from '@/lib/permission-queue';
 
 // Fuente real de pasos: HealthKit en iOS (agrega TODAS las apps/wearables que
 // escriben ahí, no solo el sensor del teléfono) y Health Connect en Android
@@ -62,7 +63,7 @@ function useHealthKitSteps(enabled: boolean) {
           if (!cancelled) setReady(false);
           return;
         }
-        await requestHealthKitAuthorization({ toRead: [STEP_COUNT_IDENTIFIER] });
+        await oneAtATime(() => requestHealthKitAuthorization({ toRead: [STEP_COUNT_IDENTIFIER] }));
         if (cancelled) return;
         setReady(true);
         syncYesterdayOnOpen();
@@ -147,7 +148,7 @@ function useHealthConnectSteps(enabled: boolean) {
         if (kind === 'permission' && !permissionAsked) {
           permissionAsked = true;
           try {
-            await requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]);
+            await oneAtATime(() => requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]));
           } catch {
             // se sigue con el reintento de abajo
           }
@@ -182,7 +183,7 @@ function useHealthConnectSteps(enabled: boolean) {
           return;
         }
         paso = 'permiso';
-        const granted = await requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]);
+        const granted = await oneAtATime(() => requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]));
         if (!granted.some((p) => 'recordType' in p && p.recordType === 'Steps')) {
           if (!cancelled) { setReady(false); setStatus('denied'); }
           return;

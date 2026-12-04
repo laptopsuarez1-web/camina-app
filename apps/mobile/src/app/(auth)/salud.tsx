@@ -41,8 +41,9 @@ export default function SaludScreen() {
     return () => sub.remove();
   }, [refresh]);
 
+  // Sigue a la bienvenida (qué hay en la app y los permisos que faltan).
   function next() {
-    router.replace(group ? { pathname: '/(tabs)/grupos/[groupId]', params: { groupId: group } } : '/(tabs)');
+    router.replace({ pathname: '/(auth)/bienvenida', params: group ? { group } : {} });
   }
 
   // Como en iPhone: al llegar a esta pantalla el permiso se pide solo, una vez. Si ya está todo listo, se sigue de largo.

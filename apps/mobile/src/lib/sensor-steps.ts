@@ -4,6 +4,7 @@ import { Pedometer } from 'expo-sensors';
 import StepCounter from '../../modules/step-counter';
 import { boliviaDay, boliviaStartOfDay } from '@/lib/bolivia';
 import { applyReading, EMPTY_SENSOR_STATE, type SensorState } from '@/lib/sensor-steps-math';
+import { oneAtATime } from '@/lib/permission-queue';
 
 // Pasos con el contador del propio teléfono (solo Android). Sirve cuando Health Connect está vacío porque ninguna app
 // (Google Fit, Samsung Health...) le escribe pasos: el contador funciona siempre y nadie lo edita a mano.
@@ -38,7 +39,7 @@ export async function requestSensorPermission(): Promise<SensorPermissionResult>
   if (before?.granted) return 'granted';
   // Android deja de mostrar el aviso tras negarlo dos veces: pedirlo otra vez no hace nada visible.
   if (before && before.canAskAgain === false) return 'blocked';
-  const perm = await Pedometer.requestPermissionsAsync().catch(() => null);
+  const perm = await oneAtATime(() => Pedometer.requestPermissionsAsync()).catch(() => null);
   if (perm?.granted) return 'granted';
   return perm && perm.canAskAgain === false ? 'blocked' : 'denied';
 }
