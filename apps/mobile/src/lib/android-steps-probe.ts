@@ -6,6 +6,7 @@ import {
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
+import { oneAtATime } from '@/lib/permission-queue';
 import { resolveAndroidSetup, SOURCE_LOOKBACK_DAYS, type AndroidStepsSetup, type SetupProbe } from '@/lib/android-steps-setup';
 
 // Mira, sin pedir nada, en qué punto está la activación (solo Android).
@@ -37,6 +38,6 @@ export async function probeAndroidSetup(): Promise<AndroidStepsSetup> {
 // Abre la hoja de permisos de Health Connect. Devuelve true si Camina quedó con permiso de leer Pasos.
 export async function requestStepsPermission(): Promise<boolean> {
   await initialize();
-  const granted = await requestPermission([{ accessType: 'read', recordType: 'Steps' }]);
+  const granted = await oneAtATime(() => requestPermission([{ accessType: 'read', recordType: 'Steps' }]));
   return granted.some((p) => p.recordType === 'Steps');
 }

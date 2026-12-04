@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { routeForNotification } from '@/lib/notification-routes';
+import { oneAtATime } from '@/lib/permission-queue';
 
 // No hay push notifications reales en simulador/emulador (Apple y Google no
 // entregan tokens ahí) ni en Expo Go desde SDK 53 — hace falta development
@@ -78,11 +79,17 @@ export async function registerForPushNotificationsAsync(opts?: { userInitiated?:
   // Si ya dijo que no (y el sistema no deja volver a preguntar), no insistimos: se reactiva desde Perfil.
   if (status !== 'granted' && ((!opts?.userInitiated && askedThisSession) || (existing.status === 'denied' && !existing.canAskAgain))) return;
   if (status !== 'granted') {
-    askedThisSession = true;
-    const requested = await Notifications.requestPermissionsAsync({
-      ios: { allowAlert: true, allowBadge: true, allowSound: true },
-    });
-    status = requested.status;
+    // Espera su turno: si se pide junto con el permiso de pasos, Android descarta uno de los dos y no se ve nada.
+    try {
+      const requested = await oneAtATime(() =>
+        Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: true, allowSound: true } }),
+      );
+      askedThisSession = true;
+      status = requested.status;
+    } catch {
+      // Falló la petición (no la respuesta de la persona): se puede volver a preguntar más tarde.
+      return;
+    }
   }
   if (status !== 'granted') return;
 

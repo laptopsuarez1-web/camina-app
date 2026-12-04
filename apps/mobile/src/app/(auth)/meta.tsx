@@ -35,7 +35,7 @@ export default function MetaScreen() {
       router.replace({ pathname: '/(auth)/salud', params: group ? { group } : {} });
       return;
     }
-    router.replace(group ? { pathname: '/(tabs)/grupos/[groupId]', params: { groupId: group } } : '/(tabs)');
+    router.replace({ pathname: '/(auth)/bienvenida', params: group ? { group } : {} });
   }
 
   async function save() {
