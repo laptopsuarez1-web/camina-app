@@ -1194,7 +1194,16 @@ export default function CanjesScreen() {
         className="flex-1"
         contentContainerStyle={{ paddingBottom: tabSpace }}
         showsVerticalScrollIndicator={false}
-        {...PULL_SCROLL} refreshControl={
+        {...PULL_SCROLL}
+        onScroll={(e) => {
+          PULL_SCROLL.onScroll(e);
+          // Lista sin fin: al acercarte al final se cargan más locales.
+          const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+          if (contentOffset.y + layoutMeasurement.height > contentSize.height - 1200) {
+            setShownGroups((n) => (n < groups.length ? n + PAGE : n));
+          }
+        }}
+        refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={async () => {
@@ -1575,11 +1584,6 @@ export default function CanjesScreen() {
             );
           })}
 
-          {groups.length > shownGroups ? (
-            <Press accessibilityRole="button" onPress={() => setShownGroups((n) => n + PAGE)} className="rounded-2xl items-center border border-line-light dark:border-line-dark" style={{ paddingVertical: 13, marginTop: 4 }}>
-              <Text className="text-aqua-ink dark:text-mint" style={{ fontSize: 14, fontWeight: '800' }}>{`Ver más locales (${groups.length - shownGroups})`}</Text>
-            </Press>
-          ) : null}
 
           {!isLoading && !isError && groups.length === 0 && (
             <EmptyState
