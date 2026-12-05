@@ -5,6 +5,9 @@ import { useRef, useState } from 'react';
 import { LOCALES, type Local } from './data';
 import { Coin } from './ui';
 
+// Los comercios con premios publicados van primero; el resto sigue en el orden de la lista.
+const ORDENADOS = [...LOCALES.filter((l) => l.premios.length), ...LOCALES.filter((l) => !l.premios.length)];
+
 // Comercios participantes: logos cuadrados como los del mapa de la app. Al tocar uno se abren sus premios.
 export default function Comercios() {
   const dlg = useRef<HTMLDialogElement>(null);
@@ -19,7 +22,7 @@ export default function Comercios() {
   return (
     <>
       <ul className="hm-shops" data-stagger>
-        {LOCALES.map((l, i) => (
+        {ORDENADOS.map((l, i) => (
           <li key={l.id} style={{ ['--i' as string]: i }}>
             <button type="button" className="hm-shop" onClick={() => abrir(l)} aria-haspopup="dialog">
               <span className="hm-shop-logo">
@@ -69,7 +72,7 @@ export default function Comercios() {
             ) : (
               <p className="hm-shop-empty">Ya está en el mapa de Camina. Sus premios aparecen en la app apenas los publique.</p>
             )}
-            <p className="hm-shop-note">Premios tal como están en la app en noviembre de 2026. Los vigentes, siempre en la app.</p>
+            <p className="hm-shop-note">Premios tal como están en la app en diciembre de 2026. Los vigentes, siempre en la app.</p>
           </div>
         ) : null}
       </dialog>

@@ -102,14 +102,14 @@ export default function LogoScene({ logo = 'morado' }: { logo?: 'morado' | 'tran
   }, []);
 
   return (
-    <section className="hm-logoscene" ref={box} data-theme="dark" data-logo={logo} aria-label="Caminá tu ciudad">
+    <section className="hm-logoscene" ref={box} data-theme="dark" data-logo={logo} aria-label="Camina tu ciudad">
       <div className="hm-logoscene-stick">
         <div className="hm-logoscene-marca" ref={marca} aria-hidden="true" />
         <div className="hm-logoscene-vid" ref={vid}>
           <video ref={video} src="/web/vid/tarija-plaza.mp4" poster="/web/vid/tarija-plaza.jpg" muted loop playsInline preload="metadata" aria-hidden="true" />
         </div>
         <p className="hm-logoscene-a">
-          Caminá
+          Camina
           <span>tu ciudad.</span>
         </p>
         <div className="hm-logoscene-b">
