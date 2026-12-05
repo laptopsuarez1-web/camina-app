@@ -17,13 +17,15 @@ import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { Check } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { DAILY_POINTS_CAP, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
-import { registerForPushNotificationsAsync } from '@/lib/push-notifications';
+import { registerForPushNotificationsAsync, skipAutoPushPrompt } from '@/lib/push-notifications';
 import { oneAtATime } from '@/lib/permission-queue';
 import { probeAndroidSetup, requestStepsPermission } from '@/lib/android-steps-probe';
 import { requestSensorPermission, sensorStatus } from '@/lib/sensor-steps';
 import { useNotificationPrefs } from '@/store/useNotificationPrefs';
 import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
+import { SetupProgress } from '@/components/onboarding/SetupProgress';
+import { GOOGLE_FIT_PACKAGE, HEALTH_CONNECT_PACKAGE } from '@/lib/android-steps-setup';
 
 // Bienvenida de quien recién se crea la cuenta (después de elegir la meta): 3 pantallas que explican la app y una última
 // para activar los permisos, de a uno y con un botón. Reemplaza a los globitos que salían abajo, sobre la barra.
@@ -65,6 +67,10 @@ const PAGES: Page[] = [
 const TOTAL = PAGES.length + 1; // + permisos
 
 type Perm = 'granted' | 'ask' | 'settings' | 'checking';
+
+function openStore(id: string) {
+  Linking.openURL(`market://details?id=${id}`).catch(() => Linking.openURL(`https://play.google.com/store/apps/details?id=${id}`));
+}
 
 // ---------- Ilustraciones: piezas reales de la app (aro de Inicio, moneda de Puntos, íconos y el Baifo) ----------
 
@@ -277,6 +283,8 @@ export default function BienvenidaScreen() {
   }
 
   function enter() {
+    // Ya vio el botón de Avisos aquí: al entrar no le salta otra vez la ventana del sistema (la tarjeta de Inicio queda).
+    skipAutoPushPrompt();
     router.replace(group ? { pathname: '/(tabs)/grupos/[groupId]', params: { groupId: group } } : '/(tabs)');
   }
 
@@ -289,10 +297,14 @@ export default function BienvenidaScreen() {
         else Linking.openSettings();
       } else if (Platform.OS === 'android') {
         // Con el contador del teléfono alcanza el permiso de «Actividad física»; si el teléfono no lo tiene, Health Connect.
+        // (Antes había además una pantalla aparte de Health Connect que pedía otro permiso: ahora todo pasa por este botón.)
         if ((await sensorStatus()) === 'needs-permission') {
           if ((await requestSensorPermission()) === 'blocked') Linking.openSettings();
-        } else if (!(await requestStepsPermission().catch(() => false))) {
-          openHealthConnectSettings();
+        } else {
+          const setup = await probeAndroidSetup();
+          if (setup === 'needs-system') openStore(HEALTH_CONNECT_PACKAGE);
+          else if (setup === 'needs-source') openStore(GOOGLE_FIT_PACKAGE);
+          else if (!(await requestStepsPermission().catch(() => false))) openHealthConnectSettings();
         }
       }
     } catch {
@@ -324,13 +336,20 @@ export default function BienvenidaScreen() {
 
   return (
     <LinearGradient colors={colors.headerGradient} style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 12) + 14 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 20, paddingRight: 12, height: 44 }}>
-        <Image source={require('@/../assets/icon.png')} accessibilityLabel="Camina" style={{ width: 36, height: 36, borderRadius: 18 }} />
-        {!permsPage ? (
-          <Press onPress={() => goTo(TOTAL - 1)} accessibilityRole="button" accessibilityLabel="Saltar la explicación" hitSlop={10} style={{ padding: 10 }}>
-            <Text style={{ color: colors.authMuted, fontSize: 15, fontWeight: '600' }}>Saltar</Text>
-          </Press>
-        ) : null}
+      <View style={{ paddingLeft: 24, paddingRight: 12 }}>
+        <SetupProgress
+          step={2}
+          fill={(page + 1) / TOTAL}
+          right={
+            !permsPage ? (
+              <Press onPress={() => goTo(TOTAL - 1)} accessibilityRole="button" accessibilityLabel="Saltar la explicación" hitSlop={10} style={{ padding: 10 }}>
+                <Text style={{ color: colors.authMuted, fontSize: 15, fontWeight: '600' }}>Saltar</Text>
+              </Press>
+            ) : (
+              <View style={{ width: 12 }} />
+            )
+          }
+        />
       </View>
 
       <ScrollView
