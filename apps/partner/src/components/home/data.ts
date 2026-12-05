@@ -83,7 +83,7 @@ export const LOCALES: Local[] = [
   // Comercios nuevos (base de Camina, 27 de noviembre de 2026). Army Box y Káva todavía no subieron logo:
   // llevan el ícono de su rubro, igual que en el mapa de la app.
   { id: 'elite', nombre: 'Elite Team', categoria: 'Artes marciales', direccion: 'Ingavi esquina Carlos Lazcano', logo: L('elite-app'), portada: L('elite-cover'), premios: [{ nombre: 'Día de entrenamiento', detalle: 'Gratis', puntos: 75 }] },
-  { id: 'mush', nombre: 'Mush', categoria: 'Juguería', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
+  { id: 'mush', nombre: 'Mush', categoria: 'Juice bar', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
   { id: 'chacha', nombre: 'ChaCha', categoria: 'Café', direccion: 'Calle 15 de Abril', logo: L('chacha-app'), premios: [] },
   { id: 'armybox', nombre: 'Army Box Tarija', categoria: 'Gimnasio y deporte', direccion: 'Av. Jaime Paz Zamora antes de la Av. España', logo: L('armybox-app'), premios: [] },
   { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [] },
