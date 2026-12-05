@@ -111,10 +111,10 @@ export const SALIDA = 'Muy pronto en App Store y Google Play';
 export const RUTAS = { comercios: '/comercios', registro: '/registro', login: '/login', guia: '/guia', terminos: '/terminos', privacidad: '/privacidad', eliminar: '/eliminar-cuenta' };
 
 // Hasta que las tiendas aprueben la app, los botones de descarga se muestran como "Próximamente" (sin link).
-// Cuando haya link público de la tienda, poner la URL aquí y el botón pasa a ser un enlace real.
+// Cuando la app esté publicada, se cargan NEXT_PUBLIC_IOS_INSTALL_URL y NEXT_PUBLIC_ANDROID_INSTALL_URL en Vercel y el botón pasa a ser un enlace real.
 export const TIENDAS: { nombre: 'App Store' | 'Google Play'; url: string | null }[] = [
-  { nombre: 'App Store', url: null },
-  { nombre: 'Google Play', url: null },
+  { nombre: 'App Store', url: process.env.NEXT_PUBLIC_IOS_INSTALL_URL || null },
+  { nombre: 'Google Play', url: process.env.NEXT_PUBLIC_ANDROID_INSTALL_URL || null },
 ];
 
 export const EMAIL_AVISAME = `mailto:${CONTACTO.email}?subject=${encodeURIComponent('Avísenme cuando Camina esté disponible')}&body=${encodeURIComponent('Hola! Quiero que me avisen por correo cuando Camina esté disponible en la tienda de mi celular.')}`;
@@ -154,7 +154,7 @@ export const VID_TARJETA = { poster: '/web/app/tarjeta-app.jpg', src: '/web/app/
 export const ETAPAS = [
   {
     n: '01',
-    t: 'Caminás.',
+    t: 'Caminas.',
     d: 'Al trabajo, a clases, a la plaza. La app cuenta tus pasos sola.',
     dato: 'Sin gimnasio, sin equipo y sin pagar nada',
     img: CAP.actividad,
@@ -162,24 +162,24 @@ export const ETAPAS = [
   },
   {
     n: '02',
-    t: 'Sumás puntos.',
-    d: 'Cada 1.000 pasos, 1 Punto. Abrí la app cada día para que sumen.',
+    t: 'Sumas Puntos.',
+    d: 'Cada 1.000 pasos, 1 Punto. Abre la app cada día para que sumen.',
     dato: 'Hasta 20 Puntos por día; duran 90 días',
     img: CAP.puntos,
     alt: 'Pantalla Tus Puntos de Camina con el saldo y los movimientos',
   },
   {
     n: '03',
-    t: 'Descubrís beneficios.',
-    d: 'En el mapa ves los comercios cerca tuyo y lo que ofrece cada uno.',
+    t: 'Descubres beneficios.',
+    d: 'En el mapa ves los comercios cerca de ti y lo que ofrece cada uno.',
     dato: 'Comida, belleza, deporte y más',
     img: CAP.mapa,
     alt: 'Mapa de Camina con los comercios cercanos',
   },
   {
     n: '04',
-    t: 'Canjeás tus puntos.',
-    d: 'Elegís el premio, vas al local y escribís su código. Listo al instante.',
+    t: 'Canjeas tus Puntos.',
+    d: 'Eliges el premio, vas al local y escribes su código. Listo al instante.',
     dato: 'Puedes volver al mismo local cada 14 días',
     img: CAP.canjes,
     alt: 'Pantalla Premios de Camina con los comercios y sus premios',

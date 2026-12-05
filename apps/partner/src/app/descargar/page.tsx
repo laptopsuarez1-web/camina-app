@@ -41,7 +41,10 @@ export default function DescargarPage() {
               Descargar en App Store
             </a>
           ) : null}
-          {ANDROID_INSTALL_URL ? (
+          {os === 'ios' && !IOS_INSTALL_URL ? (
+            <p className="text-white text-[15px] font-semibold">Muy pronto en App Store</p>
+          ) : null}
+          {ANDROID_INSTALL_URL && !(os === 'ios' && !IOS_INSTALL_URL) ? (
             <a href={ANDROID_INSTALL_URL} className={`${btn} bg-white/10 text-white border border-white/20`}>
               Descargar en Google Play
             </a>

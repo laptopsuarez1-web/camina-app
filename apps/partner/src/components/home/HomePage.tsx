@@ -66,14 +66,14 @@ function Hero() {
         <div className="hm-hero-copy">
           <Title as="h1" id="hm-h1" text="Cada paso|cuenta." className="hm-h1" />
           <p className="hm-hero-sub" data-reveal>
-            Caminá, sumá puntos y disfrutá beneficios.
+            Camina, suma Puntos y disfruta beneficios.
           </p>
           <p className="hm-lead hm-hero-lead" data-reveal>
-            Convertí tus pasos diarios en puntos que podés canjear por descuentos y premios en comercios de tu ciudad.
+            Convierte tus pasos diarios en Puntos que puedes canjear por descuentos y premios en comercios de tu ciudad.
           </p>
           <div className="hm-cta" data-reveal>
             <a className="hm-btn" href="#premios" data-medir="inicio_conoce">
-              Conocé CAMINA
+              Conoce Camina
             </a>
             <a className="hm-btn hm-btn-ghost" href="#como-funciona" data-medir="inicio_como_funciona">
               Cómo funciona
@@ -138,7 +138,7 @@ function Actividad() {
               <b>90 días</b> dura cada Punto
             </li>
             <li>
-              <b>Abrí la app</b> cada día para que tus pasos sumen
+              <b>Abre la app</b> cada día para que tus pasos sumen
             </li>
           </ul>
         </div>
@@ -164,13 +164,13 @@ function Premios() {
 
         <div className="hm-shops-head" data-reveal>
           <h3>Comercios en Camina</h3>
-          <p>Tocá uno para ver sus premios.</p>
+          <p>Toca uno para ver sus premios.</p>
         </div>
         <Comercios />
 
 
         <p className="hm-note hm-prem-note">
-          Volvés a canjear en el mismo local cada 14 días. Y cada 10 canjes, tu Tarjeta de fidelidad te da un premio gratis.
+          Vuelves a canjear en el mismo local cada 14 días. Y cada 10 canjes, tu Tarjeta de fidelidad te da un premio gratis.
         </p>
 
       </div>
