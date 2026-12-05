@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, ScrollView, Image, Linking, Platform, AppState, useWindowDimensions } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { View, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Notifications from 'expo-notifications';
-import { Pedometer } from 'expo-sensors';
-import { isHealthDataAvailable, getRequestStatusForAuthorization, requestAuthorization as requestHealthKitAuthorization } from '@kingstinct/react-native-healthkit';
-import { openHealthConnectSettings } from 'react-native-health-connect';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { ProgressRing } from '@/components/ui/ProgressRing';
@@ -14,19 +11,12 @@ import { Coin } from '@/components/ui/Coin';
 import { IllArt, type IllKind } from '@/components/ui/IllustratedIcons';
 import { TabGlyph, type TabKind } from '@/components/ui/TabGlyph';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
-import { Check } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { DAILY_POINTS_CAP, POINTS_PER_STEP_UNIT } from '@/constants/business-rules';
-import { registerForPushNotificationsAsync } from '@/lib/push-notifications';
-import { oneAtATime } from '@/lib/permission-queue';
-import { probeAndroidSetup, requestStepsPermission } from '@/lib/android-steps-probe';
-import { requestSensorPermission, sensorStatus } from '@/lib/sensor-steps';
-import { useNotificationPrefs } from '@/store/useNotificationPrefs';
-import { useAuthStore } from '@/store/useAuthStore';
-import { supabase } from '@/lib/supabase';
+import { INTRO_SEEN_KEY } from '@/components/onboarding/SetupProgress';
 
-// Bienvenida de quien recién se crea la cuenta (después de elegir la meta): 3 pantallas que explican la app y una última
-// para activar los permisos, de a uno y con un botón. Reemplaza a los globitos que salían abajo, sobre la barra.
+// Bienvenida de quien recién se crea la cuenta (lo primero que ve): 3 pantallas que explican la app. Después sigue el alta
+// (Tu perfil → Tu meta → Permisos). Reemplaza a los globitos que salían abajo, sobre la barra.
 // Todo respeta el borde seguro: muesca arriba y, abajo, la barra de 3 botones o de gestos de Android y la del iPhone.
 
 const STEPS_UNIT = POINTS_PER_STEP_UNIT.toLocaleString('es-BO');
@@ -62,9 +52,7 @@ const PAGES: Page[] = [
     where: ['groups', 'events'],
   },
 ];
-const TOTAL = PAGES.length + 1; // + permisos
-
-type Perm = 'granted' | 'ask' | 'settings' | 'checking';
+const TOTAL = PAGES.length;
 
 // ---------- Ilustraciones: piezas reales de la app (aro de Inicio, moneda de Puntos, íconos y el Baifo) ----------
 
@@ -186,148 +174,31 @@ function WhereBar({ on }: { on: TabKind[] }) {
   );
 }
 
-// ---------- Permisos ----------
-
-async function stepsPerm(): Promise<Perm> {
-  if (Platform.OS === 'ios') {
-    if (!isHealthDataAvailable()) {
-      const p = await Pedometer.getPermissionsAsync();
-      return p.granted ? 'granted' : p.canAskAgain ? 'ask' : 'settings';
-    }
-    // iPhone no dice si se negó Salud; solo si ya se preguntó. Si ya se preguntó, se da por listo (se cambia en Salud).
-    const status = await getRequestStatusForAuthorization({ toRead: ['HKQuantityTypeIdentifierStepCount'] });
-    return status === 1 ? 'ask' : 'granted';
-  }
-  if (Platform.OS === 'android') {
-    const [setup, sensor] = await Promise.all([probeAndroidSetup(), sensorStatus()]);
-    if (setup === 'active' || sensor === 'active') return 'granted';
-    return 'ask';
-  }
-  return 'ask';
-}
-
-async function pushPerm(): Promise<Perm> {
-  if (Platform.OS === 'web') return 'ask';
-  const p = await Notifications.getPermissionsAsync();
-  if (p.status === 'granted') return 'granted';
-  return p.status === 'denied' && !p.canAskAgain ? 'settings' : 'ask';
-}
-
-function PermRow({ icon, title, text, state, onPress }: { icon: IllKind; title: string; text: string; state: Perm; onPress: () => void }) {
-  const done = state === 'granted';
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: done ? 'rgba(98,240,182,0.45)' : 'rgba(255,255,255,0.1)' }}>
-      <IllArt kind={icon} size={40} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{title}</Text>
-        <Text style={{ color: colors.authMuted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>{text}</Text>
-      </View>
-      {done ? (
-        <View accessible accessibilityLabel={`${title}: activado`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}>
-            <Check size={13} color={colors.mintDark} />
-          </View>
-          <Text style={{ color: colors.mint, fontSize: 13, fontWeight: '800' }}>Listo</Text>
-        </View>
-      ) : (
-        <Press
-          accessibilityRole="button"
-          accessibilityLabel={`Activar ${title}`}
-          disabled={state === 'checking'}
-          onPress={onPress}
-          hitSlop={8}
-          style={{ backgroundColor: colors.mint, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9, opacity: state === 'checking' ? 0.5 : 1 }}
-        >
-          <Text style={{ color: colors.mintDark, fontSize: 14, fontWeight: '800' }}>{state === 'settings' ? 'Ajustes' : 'Activar'}</Text>
-        </Press>
-      )}
-    </View>
-  );
-}
-
 export default function BienvenidaScreen() {
-  const { group } = useLocalSearchParams<{ group?: string }>();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [page, setPage] = useState(0);
   const [pageHeight, setPageHeight] = useState(0);
   const scroller = useRef<ScrollView>(null);
-  const [steps, setSteps] = useState<Perm>('checking');
-  const [push, setPush] = useState<Perm>('checking');
-  const permsPage = page === TOTAL - 1;
-
-  const refresh = useCallback(async () => {
-    setSteps(await stepsPerm().catch((): Perm => 'ask'));
-    setPush(await pushPerm().catch((): Perm => 'ask'));
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    refresh();
-    // Al volver de Ajustes o de Health Connect se vuelve a mirar.
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') refresh();
-    });
-    return () => sub.remove();
-  }, [refresh]);
+  const last = page === TOTAL - 1;
 
   function goTo(i: number) {
     scroller.current?.scrollTo({ x: i * width, animated: true });
     setPage(i);
   }
 
-  function enter() {
-    router.replace(group ? { pathname: '/(tabs)/grupos/[groupId]', params: { groupId: group } } : '/(tabs)');
-  }
-
-  async function activateSteps() {
-    setSteps('checking');
-    try {
-      if (Platform.OS === 'ios') {
-        if (isHealthDataAvailable()) await oneAtATime(() => requestHealthKitAuthorization({ toRead: ['HKQuantityTypeIdentifierStepCount'] }));
-        else if ((await Pedometer.getPermissionsAsync()).canAskAgain) await oneAtATime(() => Pedometer.requestPermissionsAsync());
-        else Linking.openSettings();
-      } else if (Platform.OS === 'android') {
-        // Con el contador del teléfono alcanza el permiso de «Actividad física»; si el teléfono no lo tiene, Health Connect.
-        if ((await sensorStatus()) === 'needs-permission') {
-          if ((await requestSensorPermission()) === 'blocked') Linking.openSettings();
-        } else if (!(await requestStepsPermission().catch(() => false))) {
-          openHealthConnectSettings();
-        }
-      }
-    } catch {
-      // Se vuelve a mirar abajo: el botón queda para intentar otra vez.
-    }
-    await refresh();
-  }
-
-  async function activatePush() {
-    if (push === 'settings') {
-      Linking.openSettings();
-      return;
-    }
-    setPush('checking');
-    try {
-      await registerForPushNotificationsAsync({ userInitiated: true });
-      if ((await Notifications.getPermissionsAsync()).status === 'granted') {
-        // Como en Perfil: al aceptar, los avisos arrancan activos (después cada uno se puede apagar).
-        useNotificationPrefs.getState().set('aliento', true);
-        useNotificationPrefs.getState().set('racha', true);
-        const id = useAuthStore.getState().profile?.id;
-        if (id) await supabase.from('profiles').update({ push_servicio: true }).eq('id', id);
-      }
-    } catch {
-      // se vuelve a mirar abajo
-    }
-    await refresh();
+  // Sigue al alta: Tu perfil → Tu meta → Permisos. La marca evita repetir esta bienvenida si la app se cierra a mitad.
+  function start() {
+    AsyncStorage.setItem(INTRO_SEEN_KEY, '1').catch(() => {});
+    router.replace('/(auth)/perfil');
   }
 
   return (
     <LinearGradient colors={colors.headerGradient} style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 12) + 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 20, paddingRight: 12, height: 44 }}>
         <Image source={require('@/../assets/icon.png')} accessibilityLabel="Camina" style={{ width: 36, height: 36, borderRadius: 18 }} />
-        {!permsPage ? (
-          <Press onPress={() => goTo(TOTAL - 1)} accessibilityRole="button" accessibilityLabel="Saltar la explicación" hitSlop={10} style={{ padding: 10 }}>
+        {!last ? (
+          <Press onPress={start} accessibilityRole="button" accessibilityLabel="Saltar la explicación" hitSlop={10} style={{ padding: 10 }}>
             <Text style={{ color: colors.authMuted, fontSize: 15, fontWeight: '600' }}>Saltar</Text>
           </Press>
         ) : null}
@@ -356,30 +227,6 @@ export default function BienvenidaScreen() {
             <WhereBar on={p.where} />
           </View>
         ))}
-
-        <View style={{ width, height: pageHeight || undefined, paddingHorizontal: 24 }}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 8 }}>
-            <View style={{ alignItems: 'center', marginBottom: height < 720 ? 10 : 18 }}>
-              <BaifoMascot pose="camina" height={height < 720 ? 76 : 120} />
-            </View>
-            <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={{ color: '#fff', fontSize: 28, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' }}>
-              Último paso
-            </Text>
-            <Text maxFontSizeMultiplier={1.3} style={{ color: colors.authMuted, fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, marginBottom: 22 }}>
-              Activa estos dos permisos para que Camina cuente tus pasos y te avise. Puedes cambiarlos cuando quieras en Perfil.
-            </Text>
-            <View style={{ gap: 10 }}>
-              <PermRow
-                icon="activity"
-                title="Tus pasos"
-                text={Platform.OS === 'ios' ? 'Camina lee tus pasos de Salud para darte Puntos.' : 'Permiso de actividad física para contar tus pasos.'}
-                state={steps}
-                onPress={activateSteps}
-              />
-              <PermRow icon="bell" title="Avisos" text="Tu racha, premios nuevos y tu grupo. Máximo 2 por día." state={push} onPress={activatePush} />
-            </View>
-          </ScrollView>
-        </View>
       </ScrollView>
 
       <View style={{ paddingHorizontal: 24, paddingTop: 16 }}>
@@ -390,11 +237,11 @@ export default function BienvenidaScreen() {
         </View>
         <Press
           accessibilityRole="button"
-          onPress={() => (permsPage ? enter() : goTo(page + 1))}
+          onPress={() => (last ? start() : goTo(page + 1))}
           style={{ backgroundColor: colors.mint, borderRadius: 16, paddingVertical: 16, alignItems: 'center' }}
         >
           <Text style={{ color: colors.mintDark, fontWeight: '800', fontSize: 16 }}>
-            {permsPage ? 'Entrar a Camina' : 'Continuar'}
+            {last ? 'Empezar' : 'Continuar'}
           </Text>
         </Press>
       </View>

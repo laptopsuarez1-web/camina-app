@@ -61,6 +61,12 @@ export async function unregisterPushToken(): Promise<void> {
   }
 }
 
+// La bienvenida ya mostró el botón de Avisos: si la persona no lo tocó, al entrar a la app no se le abre la ventana del
+// sistema por su cuenta (en esa sesión). La tarjeta de Inicio y Perfil siguen ofreciéndolo.
+export function skipAutoPushPrompt(): void {
+  askedThisSession = true;
+}
+
 // `userInitiated`: el pedido viene de un toque de la persona (botón Activar de Perfil o la tarjeta de Inicio), así que
 // se saltea la guarda de "ya preguntamos en esta sesión".
 export async function registerForPushNotificationsAsync(opts?: { userInitiated?: boolean }): Promise<void> {

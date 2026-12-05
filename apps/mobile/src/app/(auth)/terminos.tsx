@@ -11,18 +11,18 @@ import { consumePendingDeepLinks } from '@/lib/deep-links';
 import { friendlyError } from '@/lib/errors';
 import { LegalSections } from '@/components/LegalSections';
 import { colors } from '@/theme/tokens';
-import { useColorScheme } from 'nativewind';
-import { useNavBarPad } from '@/hooks/useNavBarPad';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// Solo para cuentas viejas que nunca aceptaron (las nuevas aceptan en Tu perfil, con una casilla).
 // Paso obligatorio antes de entrar a la app (ver app/index.tsx: si hay sesión
 // y perfil pero falta terms_accepted_at, se redirige aquí). Sin esto, Apple y
 // Google rechazan la app en review por no tener un consentimiento explícito
 // a Términos y Política de Privacidad.
 export default function TerminosScreen() {
-  const navPad = useNavBarPad();
+  const insets = useSafeAreaInsets();
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const isDark = useColorScheme().colorScheme === 'dark';
 
   async function accept() {
     // Usuario de la sesión guardada en el teléfono (getUser() llama al servidor y falla sin red).
@@ -51,29 +51,27 @@ export default function TerminosScreen() {
   }
 
   return (
-    <View className="flex-1 bg-bg-light dark:bg-bg-dark pt-14">
-      <Text className="text-xl font-bold px-6 mb-1 text-text-light dark:text-text-dark">
+    <LinearGradient colors={colors.headerGradient} style={{ flex: 1, paddingTop: insets.top + 16 }}>
+      <Text accessibilityRole="header" style={{ color: '#fff', fontSize: 24, fontWeight: '800', paddingHorizontal: 24, marginBottom: 4 }}>
         Términos y Privacidad
       </Text>
-      <Text className="text-muted-light dark:text-muted-dark text-[13px] px-6 mb-4">
-        Antes de seguir, necesitamos que leas y aceptes esto.
+      <Text style={{ color: colors.authMuted, fontSize: 13.5, paddingHorizontal: 24, marginBottom: 14 }}>
+        Actualizamos esto. Léelo y acéptalo para seguir.
       </Text>
 
-      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-6" contentContainerClassName="pb-4">
-        <LegalSections />
-      </ScrollView>
+      {/* La caja sigue el tema de la app porque el texto legal también (se lee igual en claro y oscuro). */}
+      <View className="bg-bg-light dark:bg-bg-dark" style={{ flex: 1, marginHorizontal: 16, borderRadius: 20, overflow: 'hidden' }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 18 }}>
+          <LegalSections />
+        </ScrollView>
+      </View>
 
-      <View className="px-6 py-4 border-t border-line-light dark:border-line-dark" style={{ paddingBottom: 16 + navPad }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: Math.max(insets.bottom, 12) + 14 }}>
         <Press accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} aria-checked={accepted} hitSlop={{ top: 8, bottom: 8 }} onPress={() => setAccepted((v) => !v)} className="flex-row items-center gap-2.5 mb-4">
-          <View
-            className="w-5 h-5 rounded-md items-center justify-center"
-            style={{ borderWidth: 1.5, borderColor: accepted ? colors.aquaDeep : isDark ? colors.dark.muted : colors.light.muted, backgroundColor: accepted ? colors.aquaDeep : 'transparent' }}
-          >
-            {accepted && <Check size={13} color="#fff" />}
+          <View style={{ width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: accepted ? colors.mint : colors.authMuted, backgroundColor: accepted ? colors.mint : 'transparent' }}>
+            {accepted && <Check size={14} color={colors.mintDark} />}
           </View>
-          <Text className="flex-1 text-[12.5px] text-text-light dark:text-text-dark">
-            Leí y acepto los Términos de uso y la Política de privacidad de Camina.
-          </Text>
+          <Text style={{ flex: 1, color: '#fff', fontSize: 13, lineHeight: 18 }}>Leí y acepto los Términos de uso y la Política de privacidad de Camina.</Text>
         </Press>
         <Press
           accessibilityRole="button"
@@ -81,18 +79,15 @@ export default function TerminosScreen() {
           accessibilityState={{ busy: loading }}
           onPress={accept}
           disabled={!accepted || loading}
-          className="rounded-2xl py-4 items-center"
-          style={{ backgroundColor: accepted ? colors.aquaDeep : isDark ? colors.dark.line : colors.light.line }}
+          style={{ borderRadius: 16, paddingVertical: 16, alignItems: 'center', backgroundColor: accepted ? colors.mint : 'rgba(255,255,255,0.1)' }}
         >
           {loading ? (
-            <Spinner color="#fff" />
+            <Spinner color={colors.mintDark} />
           ) : (
-            <Text className="font-bold text-[15px]" style={{ color: accepted ? '#fff' : isDark ? colors.dark.muted : colors.light.muted }}>
-              Aceptar y continuar
-            </Text>
+            <Text style={{ fontWeight: '800', fontSize: 16, color: accepted ? colors.mintDark : colors.authMuted }}>Aceptar y continuar</Text>
           )}
         </Press>
       </View>
-    </View>
+    </LinearGradient>
   );
 }
