@@ -64,7 +64,7 @@ export const LOCALES: Local[] = [
     portada: L('viviana-cover'),
     premios: [{ nombre: 'Lavado y planchado', detalle: 'Gratis', puntos: 150 }],
   },
-  { id: 'galera', nombre: 'Salteñería La Galera', categoria: 'Salteñas y empanadas', direccion: 'Avenida La Paz', logo: L('galera-app'), premios: [] },
+  { id: 'galera', nombre: 'Salteñería La Galera', categoria: 'Salteñas y empanadas', direccion: 'Avenida La Paz', logo: L('galera-app'), premios: [{ nombre: '2 salteñas', detalle: 'Gratis', puntos: 15 }, { nombre: 'Compra de 6 salteñas', detalle: '20% de descuento', puntos: 15 }] },
   { id: 'sabor', nombre: 'Sabor y Vida', categoria: 'Restaurante', direccion: 'Calle Suipacha', logo: L('sabor-app'), premios: [] },
   {
     id: 'luzdevida',
@@ -86,10 +86,13 @@ export const LOCALES: Local[] = [
   { id: 'mush', nombre: 'Mush', categoria: 'Juguería', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
   { id: 'chacha', nombre: 'ChaCha', categoria: 'Café', direccion: 'Calle 15 de Abril', logo: L('chacha-app'), premios: [] },
   { id: 'armybox', nombre: 'Army Box Tarija', categoria: 'Gimnasio y deporte', direccion: 'Av. Jaime Paz Zamora antes de la Av. España', logo: L('armybox-app'), premios: [] },
-  { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [] },
+  { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [{ nombre: 'Combo Camina', detalle: 'Combo a Bs 23', puntos: 58 }] },
   { id: 'ulu', nombre: 'Ulu', categoria: 'Café', direccion: 'Gral Pantoja #665', logo: L('ulu-app'), premios: [{ nombre: 'Macarons', detalle: 'Gratis', puntos: 16 }] },
   { id: 'billarmania', nombre: 'Billarmanía', categoria: 'Billar', direccion: 'Calle Ingavi, esquina Lazcano', logo: L('billarmania-app'), premios: [] },
-  { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
+  { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Bubble tea', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [{ nombre: 'Combo Camina', detalle: 'Combo a Bs 35', puntos: 18 }] },
+  // Nuevos (base de Camina, 4 de diciembre de 2026). Befit Gym todavía no subió logo: lleva el ícono de su rubro, igual que Army Box.
+  { id: 'befit', nombre: 'Befit Gym', categoria: 'Gimnasio y deporte', direccion: 'Av. La Paz casi esquina Circunvalación Las Torretas', logo: L('befit-app'), premios: [] },
+  { id: 'kavasenac', nombre: 'Káva Eco Coffee · Senac', categoria: 'Cafetería y brunch', direccion: 'Av. Los Ceibos y calle Mario Cossio', logo: L('kava-app'), premios: [{ nombre: 'Combo Camina', detalle: 'Gratis', puntos: 45 }] },
 ];
 
 export const CONTACTO = {
@@ -141,7 +144,7 @@ export const CAP = {
   rutaMapa: C('ruta-mapa-nov-dark'),
 };
 
-// Grabación de la app oficial: Ruta de noviembre, los 3 locales, el recorrido a pie y la ficha del local.
+// Grabación de la app oficial: Ruta del mes, los 3 locales, el recorrido a pie y la ficha del local.
 export const VID_RUTA = { poster: '/web/app/ruta-app.jpg', src: '/web/app/ruta-app.mp4' };
 // Grabación de la app oficial: la Tarjeta de fidelidad llenando sus sellos.
 export const VID_TARJETA = { poster: '/web/app/tarjeta-app.jpg', src: '/web/app/tarjeta-app.mp4' };

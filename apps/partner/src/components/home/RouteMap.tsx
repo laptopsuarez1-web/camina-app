@@ -59,7 +59,7 @@ export default function RouteMap() {
         <image href="/web/app/hero-ruta.webp" width="1180" height="860" mask="url(#hm-ruta-mask)" />
       </svg>
       <span className="hm-routemap-chip">
-        <b>Ruta de noviembre</b> 3 locales sorpresa
+        <b>Ruta de diciembre</b> 3 locales sorpresa
       </span>
     </div>
   );

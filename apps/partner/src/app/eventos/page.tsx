@@ -74,7 +74,7 @@ export default function EventosPage() {
   const [ticketContact, setTicketContact] = useState('');
   const [photoId] = useState(() => Math.random().toString(36).slice(2, 10));
   const [sending, setSending] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; wa?: string } | null>(null);
   const price = isAd ? 400 : 200;
 
   const load = useCallback(async () => {
@@ -145,9 +145,11 @@ export default function EventosPage() {
     const text = encodeURIComponent(
       `Hola! Soy ${business.name} y quiero publicar ${kind === 'desafio' ? 'un desafío' : kind === 'evento' ? 'un evento' : 'un banner'} en Camina: "${title}" (Bs ${price}). Te mando el comprobante de la transferencia.`
     );
+    // Ya no se abre WhatsApp solo: la persona toca el botón cuando quiera mandar el comprobante.
     setMsg({
       ok: true,
       text: `Recibimos tu solicitud. Para publicarla, haz la transferencia de Bs ${price} y mándanos el comprobante por WhatsApp.`,
+      wa: `https://wa.me/${WHATSAPP}?text=${text}`,
     });
     setTitle('');
     setDescription('');
@@ -156,7 +158,6 @@ export default function EventosPage() {
     setPhotos([]);
     setPlacePoint(null);
     load();
-    window.open(`https://wa.me/${WHATSAPP}?text=${text}`, '_blank', 'noopener');
   }
 
   const field = 'w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]';
@@ -394,6 +395,11 @@ export default function EventosPage() {
 
           {badLink && ctaUrl.trim() !== '' && <p className="text-warn text-[12.5px]">El link tiene que empezar con https://</p>}
           {msg && <p className={`text-[12.5px] ${msg.ok ? 'text-mint-dark' : 'text-warn'}`}>{msg.text}</p>}
+          {msg?.wa && (
+            <a href={msg.wa} target="_blank" rel="noopener noreferrer" className="block w-full rounded-xl py-3 text-center font-semibold text-[14px] border border-line bg-white">
+              Mandar el comprobante por WhatsApp
+            </a>
+          )}
           <button
             onClick={submit}
             disabled={sending || badDates || badGoal || needsPhoto || badLink || badTicket || badPlaceUrl || title.trim().length < 3 || description.trim().length < 5}

@@ -69,7 +69,7 @@ export default function Comercios() {
             ) : (
               <p className="hm-shop-empty">Ya está en el mapa de Camina. Sus premios aparecen en la app apenas los publique.</p>
             )}
-            <p className="hm-shop-note">Premios tal como están en la app en noviembre de 2026. Los vigentes, siempre en la app.</p>
+            <p className="hm-shop-note">Premios tal como están en la app en diciembre de 2026. Los vigentes, siempre en la app.</p>
           </div>
         ) : null}
       </dialog>
