@@ -92,6 +92,7 @@ export const LOCALES: Local[] = [
   { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Bubble tea', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [{ nombre: 'Combo Camina', detalle: 'Combo a Bs 35', puntos: 18 }] },
   // Nuevos (base de Camina, 4 de diciembre de 2026). Befit Gym todavía no subió logo: lleva el ícono de su rubro, igual que Army Box.
   { id: 'befit', nombre: 'Befit Gym', categoria: 'Gimnasio y deporte', direccion: 'Av. La Paz casi esquina Circunvalación Las Torretas', logo: L('befit-app'), premios: [] },
+  { id: 'bros', nombre: 'Bros FC', categoria: 'Fútbol', direccion: 'Deportivo Maracaná', logo: L('bros-app'), premios: [] },
   { id: 'kavasenac', nombre: 'Káva Eco Coffee · Senac', categoria: 'Cafetería y brunch', direccion: 'Av. Los Ceibos y calle Mario Cossio', logo: L('kava-app'), premios: [{ nombre: 'Combo Camina', detalle: 'Gratis', puntos: 45 }] },
 ];
 
