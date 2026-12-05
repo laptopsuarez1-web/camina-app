@@ -81,7 +81,7 @@ const CATEGORY_RULES: [RegExp, CategoryStyle][] = [
   [/fisio|kinesio|masaje|spa|sauna|terapia|psicolog|bienestar/, { icon: HandHeart, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
   [/odonto|dental|dentista/, { icon: Tooth, from: '#FF7A7E', to: '#E5484D', deep: '#B3262B' }],
   [/medic|consultorio|pediatr|ginecol|laboratorio|clinic|veterinar/, { icon: Stethoscope, from: '#FF7A7E', to: '#E5484D', deep: '#B3262B' }],
-  [/gimnas|crossfit|funcional|yoga|pilates|marcial|natacion|danza|baile|deporte/, { icon: Barbell, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
+  [/gimnas|futbol|cancha|crossfit|funcional|yoga|pilates|marcial|natacion|danza|baile|deporte/, { icon: Barbell, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
   [/bicicleta/, { icon: Bicycle, from: '#62F0B6', to: '#3FB7A0', deep: '#1F7A66' }],
   [/peluquer|barber|unas|pestana|ceja|maquillaje|depilacion|estetic|belleza|tatuaje|cosmetic|perfum/, { icon: Scissors, from: '#F27BA0', to: '#D4537E', deep: '#A52F5C' }],
   [/hotel|hospedaje|hostal/, { icon: Bed, from: '#86A6E6', to: '#5B7FC7', deep: '#3A57A0' }],
