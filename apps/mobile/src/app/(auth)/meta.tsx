@@ -32,9 +32,9 @@ export default function MetaScreen() {
     return 'Meta exigente: ve de a poco y cuídate.';
   }, [value]);
 
-  // Sigue a la bienvenida, que también pide los permisos (pasos y avisos), de a uno y con un botón.
+  // Sigue a Permisos (pasos y avisos), de a uno y con un botón.
   function next() {
-    router.replace({ pathname: '/(auth)/bienvenida', params: group ? { group } : {} });
+    router.replace({ pathname: '/(auth)/permisos', params: group ? { group } : {} });
   }
 
   async function save() {

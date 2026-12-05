@@ -2,9 +2,12 @@ import { View, Image } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/theme/tokens';
 
-// Cabecera de los 3 pasos del alta (Tu perfil, Tu meta, Bienvenida): el logo y una barrita que se va llenando,
-// así la persona sabe cuánto le falta. `fill` (0 a 1) llena de a poco el tramo actual (la bienvenida tiene varias páginas).
-export const SETUP_STEPS = ['Tu perfil', 'Tu meta', 'Bienvenida'] as const;
+// Cabecera de los 3 pasos del alta (después de la bienvenida): el logo y una barrita que se va llenando, así la persona
+// sabe cuánto le falta. `fill` (0 a 1) llena de a poco el tramo actual.
+export const SETUP_STEPS = ['Tu perfil', 'Tu meta', 'Permisos'] as const;
+
+// Ya vio la bienvenida de cuenta nueva: si cierra la app a mitad del alta, vuelve directo a Tu perfil.
+export const INTRO_SEEN_KEY = 'camina_intro_seen';
 
 export function SetupProgress({ step, fill = 1, right }: { step: number; fill?: number; right?: React.ReactNode }) {
   return (

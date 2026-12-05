@@ -18,6 +18,7 @@ import { consumePendingDeepLinks } from '@/lib/deep-links';
 import { colors } from '@/theme/tokens';
 import { usePlaces } from '@/hooks/usePlaces';
 import { friendlyError } from '@/lib/errors';
+import { BarrioPicker } from '@/components/BarrioPicker';
 import { SetupProgress } from '@/components/onboarding/SetupProgress';
 
 const PLACEHOLDER = '#8A7DB3';
@@ -37,7 +38,7 @@ function Label({ children }: { children: string }) {
 }
 
 // Paso 1 de 3 del alta, en la misma pantalla oscura que la bienvenida: nombre, foto (opcional), fecha de nacimiento,
-// ciudad y aceptar los Términos (antes era otra pantalla aparte con todo el texto legal). La zona se elige después en Perfil.
+// ciudad, zona (opcional) y aceptar los Términos (antes era otra pantalla aparte con todo el texto legal).
 export default function CompletarPerfilScreen() {
   const insets = useSafeAreaInsets();
   const { data: places } = usePlaces();
@@ -46,6 +47,7 @@ export default function CompletarPerfilScreen() {
   const [bMonth, setBMonth] = useState('');
   const [bYear, setBYear] = useState('');
   const [city, setCity] = useState(DEFAULT_CITY);
+  const [zone, setZone] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -92,9 +94,9 @@ export default function CompletarPerfilScreen() {
         terms_accepted_at: new Date().toISOString(),
         ...(photoUrl ? { photo_url: photoUrl } : {}),
       };
-      let { error } = await supabase.from('profiles').upsert({ ...base, birth_date: birth, city });
+      let { error } = await supabase.from('profiles').upsert({ ...base, birth_date: birth, city, zone });
       // Si la base todavía no tiene alguna de las columnas nuevas, se guarda igual sin ella.
-      if (error && /birth_date|city/i.test(error.message)) ({ error } = await supabase.from('profiles').upsert(base));
+      if (error && /birth_date|city/i.test(error.message)) ({ error } = await supabase.from('profiles').upsert({ ...base, zone }));
       if (error) throw error;
 
       await useAuthStore.getState().refreshProfile();
@@ -225,7 +227,10 @@ export default function CompletarPerfilScreen() {
                   key={c}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  onPress={() => setCity(c)}
+                  onPress={() => {
+                    if (c !== city) setZone(null);
+                    setCity(c);
+                  }}
                   style={{ minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, borderWidth: 1, borderColor: on ? colors.mint : 'rgba(255,255,255,0.16)', backgroundColor: on ? colors.mint : 'transparent' }}
                 >
                   <Text style={{ color: on ? colors.mintDark : '#fff', fontSize: 14, fontWeight: on ? '800' : '600' }}>{c}</Text>
@@ -233,9 +238,16 @@ export default function CompletarPerfilScreen() {
               );
             })}
           </View>
-          <Text style={{ color: colors.authMuted, fontSize: 12.5, lineHeight: 18, marginLeft: 2, opacity: 0.85 }}>
+          <Text style={{ color: colors.authMuted, fontSize: 12.5, lineHeight: 18, marginLeft: 2, marginBottom: 20, opacity: 0.85 }}>
             Te mostramos primero los locales de tu ciudad.
           </Text>
+
+          {places?.zones.some((z) => z.city === city) ? (
+            <>
+              <Label>Tu zona (opcional)</Label>
+              <BarrioPicker city={city} zone={zone} onChange={setZone} onDark />
+            </>
+          ) : null}
         </ScrollView>
 
         <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) + 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}>
