@@ -90,6 +90,8 @@ export const LOCALES: Local[] = [
   { id: 'ulu', nombre: 'Ulu', categoria: 'Café', direccion: 'Gral Pantoja #665', logo: L('ulu-app'), premios: [{ nombre: 'Macarons', detalle: 'Gratis', puntos: 16 }] },
   { id: 'billarmania', nombre: 'Billarmanía', categoria: 'Billar', direccion: 'Calle Ingavi, esquina Lazcano', logo: L('billarmania-app'), premios: [] },
   { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
+  { id: 'pitza', nombre: 'Pitza', categoria: 'Pizza', direccion: 'Calle 15 de Abril entre Sucre y Daniel Campos', logo: L('pitza-app'), premios: [] },
+  { id: 'burgershop', nombre: 'Burgershop', categoria: 'Burgers', direccion: 'Av. España entre Heriberto Trigo', logo: L('burgershop-app'), premios: [] },
 ];
 
 export const CONTACTO = {
