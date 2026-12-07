@@ -272,7 +272,7 @@ const arco2 = (g: Geo, r: number, x1: number, x2: number) => {
 };
 
 // los 8 comercios de Tarija, sobre dos arcos concéntricos con la cúpula
-const LOGOS = ['fripaps-logo', 'bloom-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
+const LOGOS = ['fripaps-logo', 'bloom-logo', 'viena-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
 const Comercios = ({ fr, g }: { fr: number; g: Geo }) => {
   const fila = (r: number, desde: number) =>
     [0, 1, 2, 3].map((i) => {

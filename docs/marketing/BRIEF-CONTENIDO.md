@@ -51,7 +51,7 @@ Lo que importa: caminar ya no es solo caminar, tiene premio. Mensajes: «tus pas
 - No digas cifras de uso: la app todavía no lanzó. Nunca inventes números de usuarios.
 - La única referencia externa permitida es Pasito (app argentina, mayo de 2026): +70 % de quienes canjean compran algo más (declarado por su fundador, Infobae 18/05/2026). Siempre con la fuente y aclarando que no tienen relación con Camina.
 - Para mayores de 18 (discos, bares): se aclara en la descripción del evento.
-- Los comercios reales que aparecen en pantallas de ejemplo son Bloom y Fripap's. Úsalos solo como ejemplos de la app.
+- Los comercios reales que aparecen en pantallas de ejemplo son Bloom, Viena y Fripap's. Úsalos solo como ejemplos de la app.
 
 ## 6. Identidad visual
 

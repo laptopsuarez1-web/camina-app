@@ -34,6 +34,7 @@ export const LOCALES: Local[] = [
       { nombre: 'Panchito', detalle: 'Gratis', puntos: 38 },
     ],
   },
+  { id: 'viena', nombre: 'Viena Wiener Bäckerei', categoria: 'Panadería', direccion: '', logo: L('viena-app'), premios: [] },
   {
     id: 'cancheritos',
     nombre: 'Cancheritos F.C',
