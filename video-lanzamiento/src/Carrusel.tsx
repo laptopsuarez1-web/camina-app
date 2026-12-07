@@ -221,7 +221,7 @@ const Semana = () => {
 };
 
 // ---------- 5 · comercios de la ciudad ----------
-const LOGOS = ['fripaps-logo', 'bloom-logo', 'coco-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
+const LOGOS = ['fripaps-logo', 'bloom-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
 const Logos = () => {
   const fila = (r: number, desde: number, paso: number) =>
     [0, 1, 2, 3].map((i) => {

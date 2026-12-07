@@ -35,18 +35,6 @@ export const LOCALES: Local[] = [
     ],
   },
   {
-    id: 'coco',
-    nombre: 'Coco Barber',
-    categoria: 'Barbería',
-    direccion: 'Ramón Rojas esquina La Madrid',
-    logo: L('coco-app'),
-    portada: L('coco-cover'),
-    premios: [
-      { nombre: 'Lavado de cabello', detalle: 'Gratis', puntos: 30 },
-      { nombre: 'Corte de cabello', detalle: '20% de descuento', puntos: 25 },
-    ],
-  },
-  {
     id: 'cancheritos',
     nombre: 'Cancheritos F.C',
     categoria: 'Gimnasio y deporte',
