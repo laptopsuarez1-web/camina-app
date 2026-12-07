@@ -60,6 +60,16 @@ export type ProfileBadge =
   | { kind: 'local'; key: string; local: LocalBadgeT };
 // Lo que se ve en el perfil: las elegidas (las que todavía existen) o, si no eligió ninguna, primero las 2 más recientes del
 // podio del mes, después las del podio semanal, las 2 rutas más recientes y los locales con más puntos, hasta 5.
+// Todas las insignias que tiene la persona, en el orden de siempre (mes, semanal, rutas, locales).
+export function allBadges(b: UserBadges | undefined): ProfileBadge[] {
+  if (!b) return [];
+  return [
+    ...(b.podium_month ?? []).map((p) => ({ kind: 'mes' as const, key: `mes:${p.month}`, podium: p })),
+    ...(b.podium ?? []).map((p) => ({ kind: 'podio' as const, key: `podio:${p.position}`, podium: p })),
+    ...(b.routes ?? []).map((r) => ({ kind: 'ruta' as const, key: `ruta:${r.month}`, month: r.month })),
+    ...(b.locals ?? []).map((l) => ({ kind: 'local' as const, key: `local:${l.business_id}`, local: l })),
+  ];
+}
 export function profileBadges(b: UserBadges | undefined): ProfileBadge[] {
   if (!b) return [];
   const all: ProfileBadge[] = [
