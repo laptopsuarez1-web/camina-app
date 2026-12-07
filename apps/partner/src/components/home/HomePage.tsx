@@ -163,7 +163,7 @@ function Premios() {
         <Carrusel />
 
         <div className="hm-shops-head" data-reveal>
-          <h3>Comercios en Camina</h3>
+          <h3>Comercios que confían en nosotros</h3>
           <p>Tocá uno para ver sus premios.</p>
         </div>
         <Comercios />
