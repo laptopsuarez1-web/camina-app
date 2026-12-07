@@ -9,7 +9,7 @@ import Steps from '../Steps';
 import RouteMap from '../RouteMap';
 import Video from '../Video';
 import { Phone, Title } from '../ui';
-import { CAP, CONTACTO, RUTAS, VID_RUTA } from '../data';
+import { CAP, CONTACTO, LOCALES, RUTAS, VID_RUTA } from '../data';
 import PanelLive from './PanelLive';
 import MapaLocal from './MapaLocal';
 import { PLANS, LANZAMIENTO, CUPO_FUNDADOR_ABIERTO, WHATSAPP_NUMBER } from '@/lib/plans';
@@ -159,6 +159,14 @@ function Hero() {
             <a className="hm-btn hm-btn-ghost" href="#beneficios" data-medir="comercios_hero_beneficios">
               Qué gana mi local
             </a>
+          </div>
+          <div data-reveal style={{ marginTop: 28 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, opacity: 0.8, marginBottom: 12 }}>Comercios que confían en nosotros</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, maxWidth: 440 }}>
+              {LOCALES.map((l) => (
+                <Image key={l.id} src={l.logo} alt={l.nombre} title={l.nombre} width={44} height={44} style={{ borderRadius: 12, objectFit: 'cover' }} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
