@@ -60,7 +60,7 @@ end = '''<section class="s end" style="justify-content:center"><div class="n">5/
 slides = [collage,
           slide('Caminar ahora<br>tiene premio', 'sumando pasos en Tarija', story('plaza.jpg', 'fripaps-logo.jpg', 'fripaps.tarija', '38% center'), 2),
           slide('1.000 pasos<br>= 1 Punto', 'tus pasos valen', story('bloom-b1.jpg', 'bloom-logo.jpg', 'bloom.tarija'), 3),
-          slide('Tu premio,<br>tu historia', 'etiqueta a @caminaapp', story('ciudad.jpg', 'coco-logo.jpg', 'cocobarber', '60% center'), 4),
+          slide('Tu premio,<br>tu historia', 'etiqueta a @caminaapp', story('ciudad.jpg', 'bloom-logo.jpg', 'bloom.tarija', '60% center'), 4),
           end]
 html = ('<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet"><style>'
         + CSS + '</style></head><body>' + ''.join(slides) + '</body></html>')

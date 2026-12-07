@@ -35,7 +35,7 @@ test('el usuario de Instagram se guarda sin @, sin espacios y en minúsculas', (
 
 test('igHandle: el Instagram del local como @usuario', () => {
   assert.equal(igHandle('https://www.instagram.com/fripaps.tarija/'), '@fripaps.tarija');
-  assert.equal(igHandle('@coco_barber'), '@coco_barber');
+  assert.equal(igHandle('@mi_local'), '@mi_local');
   assert.equal(igHandle('bloom'), '@bloom');
   assert.equal(igHandle(''), null);
   assert.equal(igHandle('no es un usuario!'), null);

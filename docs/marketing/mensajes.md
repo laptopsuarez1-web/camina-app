@@ -202,6 +202,6 @@ Les comparto el dossier para marcas 👇
 | 25–30 | El local ya con gente. El dueño sonríe y mira el panel: «31 personas te trajo Camina». | «Gente nueva en tu local, sin pagar publicidad.» |
 | 30–35 | Logo de Camina, Baifo caminando y «caminaapp.com/registro». | «Tu local en Camina en 5 minutos. Los primeros 20 entran gratis 3 meses.» |
 
-**Consejos:** filmar en un local aliado real (Fripap's o Coco Barber) y en la plaza; usar las pantallas reales de la app; subtítulos grandes porque la mayoría lo ve sin sonido; música sin derechos de autor.
+**Consejos:** filmar en un local aliado real (Fripap's) y en la plaza; usar las pantallas reales de la app; subtítulos grandes porque la mayoría lo ve sin sonido; música sin derechos de autor.
 
 **Versión para tiendas online:** el mismo arranque, pero el «local vacío» es un celular sin mensajes. Termina con el WhatsApp de la tienda llenándose de mensajes con el código de Camina.

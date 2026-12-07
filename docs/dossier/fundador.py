@@ -158,7 +158,6 @@ P.append(f'''<section class="pg alt">{TOP("04 · Tú eliges el premio")}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">{chips}</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px">
     <div style="position:relative;height:30mm;border-radius:16px;overflow:hidden;background:url(a/foto-bloom.jpg) center/cover"><span class="pill m" style="position:absolute;left:10px;bottom:10px;font-size:13px;padding:7px 12px">Bloom · Retirado de gel · 35 Puntos</span></div>
-    <div style="position:relative;height:30mm;border-radius:16px;overflow:hidden;background:url(a/foto-coco.jpg) center/cover"><span class="pill m" style="position:absolute;left:10px;bottom:10px;font-size:13px;padding:7px 12px">Coco Barber · Corte de cabello · 25 Puntos</span></div>
     <div style="position:relative;height:30mm;border-radius:16px;overflow:hidden;background:url(a/foto-fripaps.jpg) center/cover"><span class="pill m" style="position:absolute;left:10px;bottom:10px;font-size:13px;padding:7px 12px">Fripap's · Salchipapa clásica · 25 Puntos</span></div>
   </div>
   <div class="note" style="margin-top:6px">Algunos de nuestros primeros comercios aliados.</div>

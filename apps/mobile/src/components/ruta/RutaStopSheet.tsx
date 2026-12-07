@@ -38,7 +38,7 @@ function openDirections(s: RutaStop, address?: string | null) {
   (native ? Linking.openURL(native) : Promise.reject()).catch(() => Linking.openURL(web).catch(() => {}));
 }
 
-// "https://www.instagram.com/coco_barberpr?igsh=..." → "coco_barberpr". Sirve para Instagram, TikTok y Facebook.
+// "https://www.instagram.com/ejemplo_local?igsh=..." → "ejemplo_local". Sirve para Instagram, TikTok y Facebook.
 export function handleOf(v: string) {
   const t = v.trim();
   const m = t.match(/(?:instagram\.com|tiktok\.com|facebook\.com|fb\.com)\/(?:@)?([^/?#\s]+)/i);

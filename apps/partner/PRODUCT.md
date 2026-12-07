@@ -38,7 +38,7 @@ Una app boliviana, hecha en Tarija, que conecta a quien camina con los comercios
 ## Evidence on Hand
 
 - Capturas reales de la app: `public/web/cap/*-dark.jpg` (780×1688). Videos reales de la Ruta: `public/web/vid/`.
-- Comercios y premios reales (octubre 2026): Bloom, Coco Barber, Fripap's, Cancheritos F.C — `src/components/landing/locales.ts`.
+- Comercios y premios reales (octubre 2026): Bloom, Fripap's, Cancheritos F.C — `src/components/landing/locales.ts`.
 - Contacto: WhatsApp +591 627 14286, hola@caminaapp.com, Instagram @caminaapp.
 - **No existen**: cifras de usuarios, testimonios, alianzas ni prensa. No inventarlos.
 
