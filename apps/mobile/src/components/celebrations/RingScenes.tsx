@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { Share, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -13,6 +13,8 @@ import { buzz } from '@/lib/haptics';
 import { type CinePerson, type Timeline, Avatar, display, LinkButton, MainButton, Stage, useCount, useTimeline } from '@/components/challenge/ChallengeCinematics';
 import { CaminaRing, Enter, useRingTheme, useTween } from '@/components/celebrations/Ring';
 import { AvatarImage } from '@/components/ui/AvatarImage';
+import { shareCard } from '@/lib/share-image';
+import { RankingShareCard, RANKING_CARD } from '@/components/share/RankingShareCard';
 import { PodiumBadge, PODIUM_LOOK } from '@/components/badges/PodiumBadge';
 import type {
   GroupCreatedCinematic, GroupGoalCinematic, GroupJoinedCinematic, GroupWeekCinematic, RankingResultCinematic, StreakCinematic, StreakWeekCinematic,
@@ -216,8 +218,19 @@ export function RankingResultScene({ c, onDone }: { c: RankingResultCinematic; o
   const land = showPodium ? PODIUM_DONE : RING_AT + RING_MS;
   const tl = useTimeline(land + 800);
   useBuzzAt(tl, showPodium ? STEP_AT[c.position] + 480 : land);
-  const share = () => {
-    Share.share({ message: `Quedé ${c.position}.º en el ranking semanal global de Camina con ${n(c.steps)} pasos. ¿Me alcanzas?` }).catch(() => {});
+  // Se comparte la tarjeta como imagen (se arma en el teléfono); si no se puede, queda el texto de antes.
+  const card = useRef<View>(null);
+  const [sharing, setSharing] = useState(false);
+  const share = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      await shareCard(card, RANKING_CARD, `ranking-semanal-${c.position}`, 'Comparte tu puesto');
+    } catch {
+      Share.share({ message: `Quedé ${c.position}.º en el ranking semanal global de Camina con ${n(c.steps)} pasos. ¿Me alcanzas?` }).catch(() => {});
+    } finally {
+      setSharing(false);
+    }
   };
   const rows: Row[] = [...podium.map((q, i) => ({ rank: i + 1, person: q, steps: q.steps, me: q.id === c.me.id })), { rank: c.position, person: c.me, steps: c.steps, me: true }];
   // Lo de abajo entra apenas termina el podio (o mientras se dibuja el anillo): sin esperas.
@@ -263,6 +276,10 @@ export function RankingResultScene({ c, onDone }: { c: RankingResultCinematic; o
         <LinkButton label="Ver el ranking" onPress={() => { onDone(); c.onRanking?.(); }} color={t.mint} />
         <LinkButton label="Ir a inicio" onPress={() => { onDone(); router.replace('/(tabs)'); }} color={t.muted} />
       </Buttons>
+      {/* Tarjeta para compartir (fuera de pantalla): se "fotografía" al tocar Compartir. */}
+      <View style={{ position: 'absolute', left: -2000, top: 0 }} pointerEvents="none">
+        <RankingShareCard ref={card} position={c.position} steps={c.steps} weekLabel={c.weekLabel} me={c.me} />
+      </View>
     </Stage>
   );
 }

@@ -45,7 +45,7 @@ export function MonthPodiumScene({ c, onDone }: { c: MonthPodiumCinematic; onDon
   return (
     <Stage tl={tl} announce={`${title} ${sub}`} confetti={{ at, palette: [look.ring[0], look.ring[1], '#62F0B6', '#FFFFFF'] }}>
       <Reveal tl={tl} delay={0}>
-        <Eyebrow color={p.accent}>{`Ranking del mes · ${mes}`}</Eyebrow>
+        <Eyebrow color={p.accent}>{`Ranking mensual · ${mes}`}</Eyebrow>
       </Reveal>
       <View style={{ width: SIZE + 120, height: SIZE + 40, alignItems: 'center', justifyContent: 'center', marginTop: 18 }}>
         <Burst tl={tl} delay={at} palette={[look.ring[0], look.ring[1], '#62F0B6']} count={18} radius={120} style={{ left: '50%', top: '45%' }} />
