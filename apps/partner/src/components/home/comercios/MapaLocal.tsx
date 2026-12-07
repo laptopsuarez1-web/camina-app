@@ -65,6 +65,7 @@ const NUEVOS = [
   { id: 'ulu', lat: -21.531313, lng: -64.739312, dx: 9, dy: -17 },
   { id: 'billarmania', lat: -21.5375625, lng: -64.7193125, dx: -2, dy: -27 },
   { id: 'heybubble', lat: -21.534813, lng: -64.732812, dx: 3, dy: -12 },
+  { id: 'pitza', lat: -21.534563, lng: -64.733688, dx: -6, dy: 8 },
 ].map((c: { id: string; lat: number; lng: number; dx?: number; dy?: number }) => ({
   ...c,
   x: Math.min(91, Math.max(6, (c.dx ?? 0) + 48.64 + 4496.8 * (c.lng + 64.73) - 841.2 * (c.lat + 21.535))),
