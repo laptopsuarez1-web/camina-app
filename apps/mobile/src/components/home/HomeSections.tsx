@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Image as CachedImage } from 'expo-image';
 import { rankLocales } from '@/lib/rank-locales';
 import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/Text';
@@ -189,6 +190,82 @@ export function NearbyRow({
                 </Text>
                 <View style={{ marginTop: 10 }}>
                   <CoinPill value={p.minCost} prefix="desde" />
+                </View>
+              </Glass>
+            </Press>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Premios y descuentos: carrusel con los premios de los locales (foto, local, Puntos o % de descuento)
+// ---------------------------------------------------------------------------------------------
+
+export function PrizesRow({
+  benefits, pos,
+}: { benefits: BenefitWithBusiness[]; pos: { latitude: number; longitude: number } | null }) {
+  const items = useMemo(() => {
+    const ranked = rankLocales(
+      benefits.map((b) => ({ b, distance: distanceTo(pos, b.business) })),
+      (x) => x.distance, (x) => isFeatured(x.b.business), (x) => `${x.b.business.name} ${x.b.name}`,
+    );
+    // Máximo 2 premios por local para que se vean varios locales; los que tienen foto van primero dentro de lo cercano.
+    const perBiz = new Map<string, number>();
+    const out: typeof ranked = [];
+    for (const x of ranked) {
+      const n = perBiz.get(x.b.business_id) ?? 0;
+      if (n >= 2) continue;
+      perBiz.set(x.b.business_id, n + 1);
+      out.push(x);
+      if (out.length >= 12) break;
+    }
+    return out;
+  }, [benefits, pos]);
+
+  if (items.length === 0) return null;
+  const CARD_W = 220;
+  return (
+    <View style={{ marginTop: 6 }}>
+      <SectionHeader title="Premios y descuentos" actionLabel="Ver todos" onAction={() => router.push('/(tabs)/canjes?view=lista')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ROW_CONTENT} style={{ marginBottom: -10 }}>
+        {items.map(({ b }) => {
+          const featured = isFeatured(b.business);
+          const pct = b.discount_percent && b.discount_percent > 0 ? Math.round(b.discount_percent) : null;
+          return (
+            <Press
+              key={b.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${b.name}, ${b.business.name}${pct ? `, ${pct} por ciento de descuento` : ''}, ${b.cost_points} ${plural(b.cost_points, 'Punto', 'Puntos')}`}
+              onPress={() => router.push(`/(tabs)/canjes?negocio=${b.business_id}`)}
+              style={{ width: CARD_W }}
+            >
+              <Glass
+                className="rounded-3xl overflow-hidden"
+                style={[{ flex: 1 }, featured ? { borderWidth: 2, borderColor: GOLD } : null]}
+              >
+                <View style={{ height: 118, backgroundColor: 'rgba(124,92,255,0.18)' }}>
+                  {b.image_url ? (
+                    <CachedImage source={{ uri: b.image_url }} cachePolicy="memory-disk" accessibilityIgnoresInvertColors contentFit="cover" style={{ width: '100%', height: '100%' }} />
+                  ) : (
+                    <View className="flex-1 items-center justify-center">
+                      <BusinessAvatar logoUrl={b.business.logo_url} category={b.business.category} size={64} featured={featured} />
+                    </View>
+                  )}
+                  {pct ? (
+                    <View className="absolute rounded-full bg-aqua-deep" style={{ top: 10, left: 10, paddingHorizontal: 10, paddingVertical: 4 }}>
+                      <Text className="text-white text-[12.5px] font-extrabold">-{pct}%</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View style={{ padding: 14 }}>
+                  <Text className="text-[15px] font-bold text-text-light dark:text-text-dark" numberOfLines={2} style={{ minHeight: 38 }}>{b.name}</Text>
+                  <Text className="text-[12.5px] text-muted-light dark:text-muted-dark" numberOfLines={1} style={{ marginTop: 2 }}>{b.business.name}</Text>
+                  <View style={{ marginTop: 10 }}>
+                    <CoinPill value={b.cost_points} />
+                  </View>
                 </View>
               </Glass>
             </Press>
