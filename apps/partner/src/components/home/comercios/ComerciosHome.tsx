@@ -9,9 +9,10 @@ import Steps from '../Steps';
 import RouteMap from '../RouteMap';
 import Video from '../Video';
 import { Phone, Title } from '../ui';
-import { CAP, CONTACTO, LOCALES, RUTAS, VID_RUTA } from '../data';
+import { CAP, CONTACTO, RUTAS, VID_RUTA } from '../data';
 import PanelLive from './PanelLive';
 import MapaLocal from './MapaLocal';
+import Comercios from '../Comercios';
 import { PLANS, LANZAMIENTO, CUPO_FUNDADOR_ABIERTO, WHATSAPP_NUMBER } from '@/lib/plans';
 
 // /comercios con el mismo sistema visual que la portada. Precios, planes y condiciones salen de lib/plans.ts sin cambios.
@@ -102,6 +103,7 @@ export default function ComerciosHome() {
         <Ruta />
         <Panel />
         <Planes />
+        <Confian />
         <Dudas />
         <Cierre />
       </main>
@@ -160,15 +162,22 @@ function Hero() {
               Qué gana mi local
             </a>
           </div>
-          <div data-reveal style={{ marginTop: 28 }}>
-            <p style={{ fontWeight: 700, fontSize: 15, opacity: 0.8, marginBottom: 12 }}>Comercios que confían en nosotros</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, maxWidth: 440 }}>
-              {LOCALES.map((l) => (
-                <Image key={l.id} src={l.logo} alt={l.nombre} title={l.nombre} width={44} height={44} style={{ borderRadius: 12, objectFit: 'cover' }} />
-              ))}
-            </div>
-          </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// Comercios que ya están en Camina.
+function Confian() {
+  return (
+    <section className="hm-sec" id="comercios-camina" data-theme="light">
+      <div className="hm-wrap">
+        <div className="hm-shops-head" data-reveal>
+          <h3>Comercios que confían en nosotros</h3>
+          <p>Toca uno para ver sus premios.</p>
+        </div>
+        <Comercios />
       </div>
     </section>
   );
