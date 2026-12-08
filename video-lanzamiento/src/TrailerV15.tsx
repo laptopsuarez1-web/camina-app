@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import './marca';
 
-// CAMINA · Tráiler v15 (toma 2: muchos pies caminando, Mixkit 992, piernas con bolsas en un mercado). Antes: v13 (todos los locales sin Coco, cierre sin ciudad, trompetas desde Camina y gana). Antes: v12 (canje con La Galera, inicio con Tarija). Antes: Tráiler v11 (43 s, 1080x1920, 30 fps). Base: tráiler v8 (t11/v8.mp4).
+// CAMINA · Tráiler v15 (toma 2: muchos pies caminando, Mixkit 25890, muchas piernas caminando en la calle, desde 2 s). Antes: v13 (todos los locales sin Coco, cierre sin ciudad, trompetas desde Camina y gana). Antes: v12 (canje con La Galera, inicio con Tarija). Antes: Tráiler v11 (43 s, 1080x1920, 30 fps). Base: tráiler v8 (t11/v8.mp4).
 // Cambios: inicio con tomas luminosas reales (Mixkit 4K), premios 2 Salteñas La Galera + Macarons Ulu,
 // descuento Combo Hey Bubble!, y círculo con los locales actuales girando (antes: Tarija). El resto es v8 (+2 s).
 export const DUR_T15 = 1290;
