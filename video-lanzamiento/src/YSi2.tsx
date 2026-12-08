@@ -372,10 +372,13 @@ const Cierre = () => {
         <Entra en={26} style={{ marginTop: 18, fontFamily: 'Mona', fontWeight: 780, fontStretch: '112%', fontSize: 84, color: C.verde, letterSpacing: '0.01em' }}>
           Camina y gana
         </Entra>
-        <Entra en={50} style={{ marginTop: 96, fontFamily: 'Jakarta', fontWeight: 800, fontSize: 50, color: '#fff' }}>
+        <Entra en={50} style={{ marginTop: 80, fontFamily: 'Jakarta', fontWeight: 800, fontSize: 52, color: '#fff' }}>
           Descárgala gratis
         </Entra>
-        <div style={{ display: 'flex', gap: 24, marginTop: 30 }}>
+        <Entra en={54} style={{ marginTop: 6, fontFamily: 'Jakarta', fontWeight: 800, fontSize: 52, color: C.verde }}>
+          desde el 15 de diciembre
+        </Entra>
+        <div style={{ display: 'flex', gap: 24, marginTop: 34 }}>
           <Tienda en={58} icono={<IconoApple />} nombre="App Store" />
           <Tienda en={64} icono={<IconoPlay />} nombre="Google Play" />
         </div>
