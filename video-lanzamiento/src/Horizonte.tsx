@@ -35,8 +35,9 @@ const BANDA_Y = 1100; // franja nítida: de 1100 a 1920 (recortes de 1080 × 820
 
 // Acabado de la letra en cada toma (todas con borde de impresión; como en la referencia)
 type Acabado = 'nitida' | 'relieve' | 'calida' | 'tenue' | 'tela' | 'halo' | 'crema' | 'desenfoque' | 'desvanece' | 'fuerte' | 'tinta';
-type Toma = { src: string; d: number; acabado?: Acabado };
-const t = (src: string, d = 1, acabado: Acabado = 'nitida'): Toma => ({ src, d, acabado });
+// gk: qué círculo usa la toma (su tamaño y lugar). Va fijo para que cada toma conserve el círculo de la primera versión.
+type Toma = { src: string; d: number; acabado?: Acabado; gk?: number };
+const t = (src: string, d = 1, acabado: Acabado = 'nitida', gk?: number): Toma => ({ src, d, acabado, gk });
 
 // d = duración en pulsos. 'anillo' es la apertura dibujada; lo demás, franjas en public/hz.
 const TOMAS: Toma[] = [
@@ -57,20 +58,23 @@ const TOMAS: Toma[] = [
   t('app:mes', 1, 'nitida'),
   t('plaza-arboles.mp4', 1, 'tela'),
   t('chunchos', 1, 'calida'),
-  t('ladrillo.mp4', 1, 'fuerte'),
-  t('app:comercios', 1, 'nitida'),
-  t('catedral.mp4', 1, 'relieve'),
-  t('app:puntos', 1, 'nitida'),
-  t('trail.mp4', 1, 'tenue'),
-  t('lp-noche', 0.5, 'halo'),
-  t('sendero2.mp4', 0.5, 'tela'),
-  t('vinedos', 0.5, 'calida'),
-  t('titicaca', 0.5, 'relieve'),
-  t('plaza-lf', 0.5, 'nitida'),
-  t('mirador', 0.5, 'desenfoque'),
-  t('san-jacinto', 0.5, 'fuerte'),
-  t('uyuni', 0.5, 'tinta'),
+  t('app:comercios', 2, 'nitida', 18), // todos los locales: dos pulsos
+  t('catedral.mp4', 1, 'relieve', 19),
+  t('app:puntos', 1, 'nitida', 20),
+  t('trail.mp4', 1, 'tenue', 21),
+  t('lp-noche', 0.5, 'halo', 22),
+  t('sendero2.mp4', 0.5, 'tela', 23),
+  t('vinedos', 0.5, 'calida', 24),
+  t('titicaca', 0.5, 'relieve', 25),
+  t('plaza-lf', 0.5, 'nitida', 26),
+  t('mirador', 0.5, 'desenfoque', 27),
+  t('san-jacinto', 0.5, 'fuerte', 28),
+  t('uyuni', 0.5, 'tinta', 29),
 ];
+const GK = TOMAS.map((x, k) => x.gk ?? k);
+// Tomas propias de Tarija: sus grabaciones originales no están, se recuperan del primer video exportado (hz/<nombre>-rec.mp4,
+// franja 1080 × 820 ya puesta en su círculo; ver docs/horizonte-v2.md).
+const RECUPERADAS = new Set(['calle-tarija', 'plaza-palmeras', 'sendero-baranda', 'calle-iglesia', 'palomas', 'canon', 'parque', 'plaza-arboles', 'catedral', 'sendero2']);
 const bordes: number[] = [];
 TOMAS.reduce((u, x) => {
   bordes.push(p(u));
@@ -128,16 +132,28 @@ const geo = (k: number, f: number, dur: number): Geo => {
 const geoEn = (cuadro: number): Geo => {
   const k = tomaEn(cuadro);
   if (TOMAS[k].src === 'anillo') return { R, top: ARCO_Y, cx: 540, rot: 0, cy: CY };
-  return geo(k, cuadro - bordes[k], (bordes[k + 1] ?? CIERRE) - bordes[k]);
+  return geo(GK[k], cuadro - bordes[k], (bordes[k + 1] ?? CIERRE) - bordes[k]);
 };
 const nombre = (src: string) => src.replace('.mp4', '');
 
 const Franja = ({ t, k }: { t: Toma; k: number }) => {
   const fr = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const g = geo(k, fr, durationInFrames);
+  const g = geo(GK[k], fr, durationInFrames);
   const q = Math.min(1, fr / Math.max(1, durationInFrames));
   const n = nombre(t.src);
+  if (RECUPERADAS.has(n)) {
+    // ya viene con la escala y el giro de su círculo: solo se recorta con el mismo círculo
+    return (
+      <AbsoluteFill>
+        <Img src={staticFile(`hz/${n}-fondo.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+        <div style={{ position: 'absolute', left: 0, top: BANDA_Y, width: 1080, height: 820, overflow: 'hidden', clipPath: `circle(${g.R}px at ${g.cx}px ${g.cy - BANDA_Y}px)` }}>
+          <Video src={staticFile(`hz/${n}-rec.mp4`)} muted style={{ position: 'absolute', inset: 0, width: 1080, height: 820 }} />
+        </div>
+        <Borde g={g} />
+      </AbsoluteFill>
+    );
+  }
   const oy = g.cy - BANDA_Y; // centro del círculo, relativo a la franja
   const estilo: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.14)' };
   return (
@@ -162,7 +178,7 @@ const Borde = ({ g, sombra = '0 -2px 14px rgba(255,255,255,0.22), 0 -1px 2px rgb
 const AppMomento = ({ k }: { k: number }) => {
   const fr = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const g = geo(k, fr, durationInFrames);
+  const g = geo(GK[k], fr, durationInFrames);
   const cual = TOMAS[k].src.slice(4);
   return (
     <AbsoluteFill style={{ background: CIELO_APP, overflow: 'hidden' }}>
@@ -211,27 +227,30 @@ const Semana = ({ fr, g }: { fr: number; g: Geo }) => {
   );
 };
 
-// la tarjeta de fidelidad: los sellos se ponen uno por uno, sobre un arco concéntrico con la cúpula
+// la tarjeta de fidelidad (como en la app: 10 sellos en dos filas de 5): los sellos se ponen uno por uno,
+// sobre dos arcos concéntricos con la cúpula
 const Sellos = ({ fr, g }: { fr: number; g: Geo }) => {
-  const r = g.R - 170;
+  const LLENOS = 7;
   return (
     <>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const a = ((i - 2) * 172) / r;
+      {Array.from({ length: 10 }, (_, i) => {
+        const fila = Math.floor(i / 5);
+        const r = g.R - 140 - fila * 150;
+        const a = (((i % 5) - 2) * 150) / r;
         const x = g.cx + r * Math.sin(a);
         const y = g.cy - r * Math.cos(a);
-        const q = interpolate(fr, [i * 2.2, i * 2.2 + 7], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
-        return i < 4 ? (
-          <Img key={i} src={staticFile('marca/sello-oro.png')} style={{ position: 'absolute', left: x - 70, top: y - 70, width: 140, height: 140, transform: `scale(${q}) rotate(${(a * 180) / Math.PI}deg)`, opacity: Math.min(1, q * 2) }} />
+        const q = interpolate(fr, [i * 1.5, i * 1.5 + 7], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+        return i < LLENOS ? (
+          <Img key={i} src={staticFile('marca/sello-oro.png')} style={{ position: 'absolute', left: x - 62, top: y - 62, width: 124, height: 124, transform: `scale(${q}) rotate(${(a * 180) / Math.PI}deg)`, opacity: Math.min(1, q * 2) }} />
         ) : (
-          <div key={i} style={{ position: 'absolute', left: x - 62, top: y - 62, width: 124, height: 124, borderRadius: '50%', border: '5px dashed rgba(185,168,224,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b9a8e0', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 44, opacity: interpolate(fr, [8, 12], [0, 1], clamp) }}>
-            5
+          <div key={i} style={{ position: 'absolute', left: x - 54, top: y - 54, width: 108, height: 108, borderRadius: '50%', border: '4px dashed rgba(185,168,224,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b9a8e0', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 38, opacity: interpolate(fr, [6, 11], [0, 1], clamp), transform: `rotate(${(a * 180) / Math.PI}deg)` }}>
+            {i + 1}
           </div>
         );
       })}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 330, textAlign: 'center', color: '#fff', fontFamily: 'Jakarta', fontWeight: 800, fontSize: 52 }}>Tarjeta de fidelidad</div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 400, display: 'flex', justifyContent: 'center' }}>
-        <div style={{ padding: '8px 26px', borderRadius: 30, background: 'rgba(160,130,255,0.2)', color: '#c9b8ff', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 34 }}>4 de 5</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 390, textAlign: 'center', color: '#fff', fontFamily: 'Jakarta', fontWeight: 800, fontSize: 52 }}>Tarjeta de fidelidad</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 460, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ padding: '8px 26px', borderRadius: 30, background: 'rgba(160,130,255,0.2)', color: '#c9b8ff', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 34 }}>{LLENOS} de 10</div>
       </div>
     </>
   );
@@ -271,26 +290,40 @@ const arco2 = (g: Geo, r: number, x1: number, x2: number) => {
   return `M${P(x1)} A${r} ${r} 0 0 1 ${P(x2)}`;
 };
 
-// los 8 comercios de Tarija, sobre dos arcos concéntricos con la cúpula
-const LOGOS = ['fripaps-logo', 'bloom-logo', 'viena-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
+// Todos los locales de Camina con su logo real (los de la app; Army Box todavía no subió logo y va con su ícono de la app).
+// Tres arcos concéntricos con la cúpula: entran uno tras otro en el primer pulso, laten con el golpe del segundo y
+// las filas giran apenas en sentidos opuestos. Sin decir cuántos son (se suman más).
+const LOGOS = [
+  ['fripaps', 'galera', 'heybubble', 'ulu', 'burgershop', 'pitza', 'viena'],
+  ['mush', 'chacha', 'kava', 'sabor', 'bloom', 'viviana', 'luzdevida'],
+  ['cancheritos', 'brosfc', 'billarmania', 'elite', 'befit', 'armybox'],
+];
 const Comercios = ({ fr, g }: { fr: number; g: Geo }) => {
-  const fila = (r: number, desde: number) =>
-    [0, 1, 2, 3].map((i) => {
-      const a = ((i - 1.5) * 210) / r;
-      return { x: g.cx + r * Math.sin(a), y: g.cy - r * Math.cos(a), a, src: LOGOS[desde + i], k: desde + i };
+  const P = PULSOS[1]; // un pulso
+  const late = interpolate(fr, [P - 1, P + 2, P + 9], [0, 1, 0], clamp);
+  const lado = 124;
+  let n = 0;
+  const todos = LOGOS.flatMap((fila, j) => {
+    const r = g.R - 118 - j * 158;
+    const giro = (j % 2 === 0 ? 1 : -1) * interpolate(fr, [0, 2 * P], [-6, 6]);
+    return fila.map((src, i) => {
+      const a = ((i - (fila.length - 1) / 2) * 140 + giro) / r;
+      return { x: g.cx + r * Math.sin(a), y: g.cy - r * Math.cos(a), a, src, k: n++ };
     });
-  const todos = [...fila(g.R - 150, 0), ...fila(g.R - 345, 4)];
+  });
+  const texto = interpolate(fr, [12, 20], [0, 1], { ...clamp, easing: suaveP });
   return (
     <>
       {todos.map((l) => {
-        const q = interpolate(fr, [l.k * 1.3, l.k * 1.3 + 6], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+        const q = interpolate(fr, [l.k * 0.7, l.k * 0.7 + 7], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+        const s = q * (1 + 0.07 * late);
         return (
-          <div key={l.src} style={{ position: 'absolute', left: l.x - 76, top: l.y - 76, width: 152, height: 152, borderRadius: 36, overflow: 'hidden', background: '#fff', boxShadow: '0 0 0 4px rgba(98,240,182,0.85), 0 10px 30px rgba(0,0,0,0.45)', transform: `rotate(${(l.a * 180) / Math.PI}deg) scale(${q})`, opacity: Math.min(1, q * 2) }}>
-            <Img src={staticFile(`yasi/locales/${l.src}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <div key={l.src} style={{ position: 'absolute', left: l.x - lado / 2, top: l.y - lado / 2, width: lado, height: lado, borderRadius: 34, overflow: 'hidden', background: '#fff', boxShadow: `0 0 0 4px rgba(98,240,182,${0.75 + 0.25 * late}), 0 0 ${24 * late}px rgba(98,240,182,0.6), 0 10px 28px rgba(0,0,0,0.45)`, transform: `rotate(${(l.a * 180) / Math.PI}deg) scale(${s})`, opacity: Math.min(1, q * 2) }}>
+            <Img src={staticFile(`hz/locales/${l.src}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         );
       })}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 480, textAlign: 'center', color: '#b9a8e0', fontFamily: 'Jakarta', fontWeight: 500, fontSize: 36 }}>8 comercios de Tarija</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: g.top + 600, textAlign: 'center', color: '#d9ccf5', fontFamily: 'Jakarta', fontWeight: 600, fontSize: 38, opacity: texto, transform: `translateY(${(1 - texto) * 10}px)` }}>Canjea premios en locales de Tarija</div>
     </>
   );
 };
@@ -534,10 +567,10 @@ const Frase = ({ texto, desde, tam }: { texto: string; desde: number; tam: numbe
   const k0 = tomaEn(desde);
   const toma = TOMAS[k];
   const oscuro = !toma.src.startsWith('app:') && (LUZ[nombre(toma.src)] ?? 0.4) > 0.55;
-  const tamano = tam * Math.pow(1.045, k - k0); // en cada corte la frase crece un poco
+  const tamano = tam * Math.pow(1.045, GK[k] - GK[k0]); // en cada corte la frase crece un poco
   const e = estiloLetra(toma.acabado ?? 'nitida', oscuro);
   const g = geoEn(desde + fr); // la palabra se curva y se mueve con el círculo de la toma
-  const id = `hz-arco-${k}`;
+  const id = `hz-arco-${GK[k]}`;
   return (
     <AbsoluteFill style={{ filter: e.css || undefined, opacity: e.opacidad ?? 1 }}>
       <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
@@ -573,6 +606,7 @@ const Cierre = () => {
   const flash = interpolate(fr, [GOLPE - 1, GOLPE + 1, GOLPE + 9], [0, 0.55, 0], clamp);
   const logo = interpolate(fr, [GOLPE, GOLPE + 22], [0, 1], { ...clamp, easing: salida });
   const pronto = interpolate(fr, [GOLPE + 34, GOLPE + 50], [0, 1], { ...clamp, easing: suaveP });
+  const lema = interpolate(fr, [GOLPE + 16, GOLPE + 32], [0, 1], { ...clamp, easing: suaveP });
   const negro = interpolate(fr, [durationInFrames - 18, durationInFrames], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: CIELO_APP }}>
@@ -582,9 +616,10 @@ const Cierre = () => {
       <Anillos q1={q} q2={q2} brillo={brillo} />
       <Caminante x0={800} v={1.3} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: ARCO_Y - 250, height: 170, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, opacity: logo, transform: `scale(${1.22 - 0.22 * logo})`, filter: `blur(${(1 - logo) * 10}px) drop-shadow(0 0 ${30 * logo}px rgba(98,240,182,0.45))` }}>
-        <Img src={staticFile('marca/logo-solo-transparente.png')} style={{ width: 150, height: 150 }} />
+        <Img src={staticFile('marca/logo-solo-morado.png')} style={{ width: 150, height: 150, borderRadius: 36, boxShadow: '0 0 0 2px rgba(98,240,182,0.35)' }} />
         <Img src={staticFile('marca/nombre-camina-transparente.png')} style={{ height: 104, filter: 'brightness(0) invert(1)' }} />
       </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: ARCO_Y - 72, textAlign: 'center', color: '#7df5c4', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 40, letterSpacing: '0.01em', opacity: lema, transform: `translateY(${(1 - lema) * 10}px)` }}>Camina y gana</div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: ARCO_Y + 200, display: 'flex', justifyContent: 'center', gap: 24, opacity: pronto, transform: `translateY(${(1 - pronto) * 14}px) scale(1.12)` }}>
         <Tienda icono={<IconoApple />} nombre="App Store" />
         <Tienda icono={<IconoPlay />} nombre="Google Play" />
@@ -599,7 +634,7 @@ const Grano = () => {
   const fr = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: 0.14, mixBlendMode: 'overlay' }}>
+      <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: 0.07, mixBlendMode: 'overlay' }}>
         <filter id={`h${fr}`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed={fr % 24} stitchTiles="stitch" />
           <feColorMatrix type="saturate" values="0" />
