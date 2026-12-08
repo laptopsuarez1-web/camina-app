@@ -89,11 +89,11 @@ Deno.serve(async (req) => {
   const novedadesOff = new Set((prefRows ?? []).filter((p) => p.push_novedades === false).map((p) => p.id as string));
   const SERVICE_TYPES = new Set(['redemption', 'redemption_expiring', 'points_expiring']);
 
-  // Para no cansar: fuera de los avisos de servicio, máximo 1 push por persona por día, solo de 9:00 a 21:00 y solo lunes, miércoles, viernes y domingo (hora de Bolivia), para que con los avisos del teléfono nunca pasen de 2 al día.
+  // Para no cansar: fuera de los avisos de servicio, máximo 1 push por persona por día, solo de 9:00 a 21:00 y solo lunes, miércoles, viernes y domingo (hora de Bolivia), para que con los avisos del teléfono (hasta 3 al día) lo normal sean 2-3 y nunca pasen de 4.
   // El aviso que no sale como push igual queda en su bandeja. La racha ya la avisa el teléfono, por eso su push del servidor no sale.
   const nowBo = new Date(Date.now() - 4 * 3600_000);
   const hourBo = nowBo.getUTCHours();
-  // Lunes, miércoles, viernes y domingo son los días del servidor (locales y novedades); martes, jueves y sábado el teléfono avisa de caminar.
+  // Lunes, miércoles, viernes y domingo son los días del servidor (locales y novedades); los demás días solo avisa el teléfono.
   const inWindow = hourBo >= 9 && hourBo < 21 && [0, 1, 3, 5].includes(nowBo.getUTCDay());
   const dayStartIso = new Date(Date.UTC(nowBo.getUTCFullYear(), nowBo.getUTCMonth(), nowBo.getUTCDate(), 4)).toISOString();
   const { data: todayRows } = await supabase
