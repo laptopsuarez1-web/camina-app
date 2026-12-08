@@ -582,11 +582,13 @@ export default function GroupDetailScreen() {
           </View>
 
           <View className="flex-row items-end justify-center px-6" style={{ marginTop: 52, gap: 10 }}>
-            {podiumOrder.map((m) => {
+            {podiumOrder.map((m, slot) => {
               const rank = data.members.findIndex((x) => x.id === m.id);
               return (
-                // El podio sube al entrar: primero el 3.º, después el 2.º y al final el 1.º. Con "reducir movimiento" aparece quieto.
-                <Reanimated.View key={m.id} entering={FadeInDown.delay(120 + (2 - Math.min(rank, 2)) * 130).duration(460).easing(Easing.out(Easing.cubic))} className="items-center" style={{ width: 92 }}>
+                // Cada columna vive en un hueco fijo (View normal con clave por posición): si el ranking cambia mientras
+                // sube la animación, nadie se corre de sitio ni se encima con otro. La animación va adentro.
+                <View key={`slot-${slot}`} style={{ width: 92 }}>
+                <Reanimated.View entering={FadeInDown.delay(120 + (2 - Math.min(rank, 2)) * 130).duration(460).easing(Easing.out(Easing.cubic))} className="items-center" style={{ width: 92 }}>
                   {rank === 0 && <View importantForAccessibility="no" accessibilityElementsHidden style={{ marginBottom: 3 }}><CrownMark size={44} /></View>}
                   <AvatarImage
                     uri={m.photoUrl}
@@ -612,6 +614,7 @@ export default function GroupDetailScreen() {
                     <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>{rank + 1}</Text>
                   </View>
                 </Reanimated.View>
+                </View>
               );
             })}
           </View>
