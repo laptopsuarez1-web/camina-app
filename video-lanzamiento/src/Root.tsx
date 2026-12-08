@@ -1,5 +1,8 @@
 import { Composition } from 'remotion';
 import { Lanzamiento } from './Lanzamiento';
+import { DUR_T11, TrailerV11 } from './TrailerV11';
+import { DUR_T12, TrailerV12 } from './TrailerV12';
+import { DUR_T13, TrailerV13 } from './TrailerV13';
 import { DUR_YSI, YSi } from './YSi';
 import { DUR_HORIZONTE, Horizonte } from './Horizonte';
 import { Carrusel, LAMINAS } from './Carrusel';
@@ -30,6 +33,9 @@ import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
 export const RemotionRoot = () => {
   return (
     <>
+      <Composition id="TrailerV13" component={TrailerV13} durationInFrames={DUR_T13} fps={30} width={1080} height={1920} />
+      <Composition id="TrailerV12" component={TrailerV12} durationInFrames={DUR_T12} fps={30} width={1080} height={1920} />
+      <Composition id="TrailerV11" component={TrailerV11} durationInFrames={DUR_T11} fps={30} width={1080} height={1920} />
       <Composition id="Lanzamiento" component={Lanzamiento} durationInFrames={1050} fps={30} width={1080} height={1920} defaultProps={{ voz: false }} />
       <Composition id="YSiCadaPaso" component={YSi} durationInFrames={DUR_YSI} fps={30} width={1080} height={1920} />
       <Composition id="HorizonteCamina" component={Horizonte} durationInFrames={DUR_HORIZONTE} fps={30} width={1080} height={1920} />
