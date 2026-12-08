@@ -15,3 +15,8 @@ public/yasi/v/
 # audio con derechos de terceros: no se sube
 public/audio/fuente/
 public/hz/
+
+# Y si cada paso v2: fotos y clips pesados (copia en project-files fuente-y-si-v2)
+public/ysi2/f/
+public/ysi2/v/
+public/ysi2/app/*.mp4

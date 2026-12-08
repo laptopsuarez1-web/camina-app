@@ -1,6 +1,7 @@
 import { Composition } from 'remotion';
 import { Lanzamiento } from './Lanzamiento';
 import { DUR_YSI, YSi } from './YSi';
+import { DUR_YSI2, YSi2 } from './YSi2';
 import { DUR_HORIZONTE, Horizonte } from './Horizonte';
 import { Carrusel, LAMINAS } from './Carrusel';
 import { Carrusel2, LAMINAS2 } from './Carrusel2';
@@ -16,6 +17,7 @@ import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
 // Videos de Camina, vertical 1080 × 1920 a 30 fps (Reels, TikTok, Facebook).
 // Lanzamiento: 35 s; `voz`: false = versión A (música y efectos), true = versión B (con locución).
 // YSiCadaPaso: pieza de marca «¿Y si cada paso…?», sin voz, 35 s.
+// YSiCadaPaso2: v2 (8 dic) con textos nuevos que se escriben letra por letra, imagen limpia y la app al día.
 // Carrusel-1 … Carrusel-9: carrusel de Instagram con el horizonte curvo (imágenes fijas 1080 × 1350).
 // Carrusel3-1 … Carrusel3-10: carrusel de Instagram v3 (sobrio: un color, un titular, un teléfono; sin nombrar locales).
 // Carrusel4-1 … Carrusel4-11: carrusel de Instagram v4 (teléfonos 3D, lupas y camino de luz).
@@ -32,6 +34,7 @@ export const RemotionRoot = () => {
     <>
       <Composition id="Lanzamiento" component={Lanzamiento} durationInFrames={1050} fps={30} width={1080} height={1920} defaultProps={{ voz: false }} />
       <Composition id="YSiCadaPaso" component={YSi} durationInFrames={DUR_YSI} fps={30} width={1080} height={1920} />
+      <Composition id="YSiCadaPaso2" component={YSi2} durationInFrames={DUR_YSI2} fps={30} width={1080} height={1920} />
       <Composition id="HorizonteCamina" component={Horizonte} durationInFrames={DUR_HORIZONTE} fps={30} width={1080} height={1920} />
       {Array.from({ length: LAMINAS }, (_, i) => (
         <Composition key={i} id={`Carrusel-${i + 1}`} component={Carrusel} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{ n: i + 1 }} />
