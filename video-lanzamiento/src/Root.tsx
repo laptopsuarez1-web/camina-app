@@ -4,6 +4,7 @@ import { DUR_T11, TrailerV11 } from './TrailerV11';
 import { DUR_T12, TrailerV12 } from './TrailerV12';
 import { DUR_T13, TrailerV13 } from './TrailerV13';
 import { DUR_T14, TrailerV14 } from './TrailerV14';
+import { DUR_T15, TrailerV15 } from './TrailerV15';
 import { DUR_YSI, YSi } from './YSi';
 import { DUR_HORIZONTE, Horizonte } from './Horizonte';
 import { Carrusel, LAMINAS } from './Carrusel';
@@ -34,6 +35,7 @@ import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
 export const RemotionRoot = () => {
   return (
     <>
+      <Composition id="TrailerV15" component={TrailerV15} durationInFrames={DUR_T15} fps={30} width={1080} height={1920} />
       <Composition id="TrailerV14" component={TrailerV14} durationInFrames={DUR_T14} fps={30} width={1080} height={1920} />
       <Composition id="TrailerV13" component={TrailerV13} durationInFrames={DUR_T13} fps={30} width={1080} height={1920} />
       <Composition id="TrailerV12" component={TrailerV12} durationInFrames={DUR_T12} fps={30} width={1080} height={1920} />
