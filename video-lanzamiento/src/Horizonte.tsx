@@ -318,7 +318,7 @@ const Comercios = ({ fr, g }: { fr: number; g: Geo }) => {
         const q = interpolate(fr, [l.k * 0.7, l.k * 0.7 + 7], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
         const s = q * (1 + 0.07 * late);
         return (
-          <div key={l.src} style={{ position: 'absolute', left: l.x - lado / 2, top: l.y - lado / 2, width: lado, height: lado, borderRadius: 34, overflow: 'hidden', background: '#fff', boxShadow: `0 0 0 4px rgba(98,240,182,${0.75 + 0.25 * late}), 0 0 ${24 * late}px rgba(98,240,182,0.6), 0 10px 28px rgba(0,0,0,0.45)`, transform: `rotate(${(l.a * 180) / Math.PI}deg) scale(${s})`, opacity: Math.min(1, q * 2) }}>
+          <div key={l.src} style={{ position: 'absolute', left: l.x - lado / 2, top: l.y - lado / 2, width: lado, height: lado, borderRadius: '50%', overflow: 'hidden', background: '#fff', boxShadow: `0 0 0 4px rgba(98,240,182,${0.75 + 0.25 * late}), 0 0 ${24 * late}px rgba(98,240,182,0.6), 0 10px 28px rgba(0,0,0,0.45)`, transform: `rotate(${(l.a * 180) / Math.PI}deg) scale(${s})`, opacity: Math.min(1, q * 2) }}>
             <Img src={staticFile(`hz/locales/${l.src}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         );
@@ -616,7 +616,7 @@ const Cierre = () => {
       <Anillos q1={q} q2={q2} brillo={brillo} />
       <Caminante x0={800} v={1.3} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: ARCO_Y - 250, height: 170, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, opacity: logo, transform: `scale(${1.22 - 0.22 * logo})`, filter: `blur(${(1 - logo) * 10}px) drop-shadow(0 0 ${30 * logo}px rgba(98,240,182,0.45))` }}>
-        <Img src={staticFile('marca/logo-solo-morado.png')} style={{ width: 150, height: 150, borderRadius: 36, boxShadow: '0 0 0 2px rgba(98,240,182,0.35)' }} />
+        <Img src={staticFile('marca/logo-solo-morado.png')} style={{ width: 150, height: 150, borderRadius: '50%', boxShadow: '0 0 0 2px rgba(98,240,182,0.35)' }} />
         <Img src={staticFile('marca/nombre-camina-transparente.png')} style={{ height: 104, filter: 'brightness(0) invert(1)' }} />
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: ARCO_Y - 72, textAlign: 'center', color: '#7df5c4', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 40, letterSpacing: '0.01em', opacity: lema, transform: `translateY(${(1 - lema) * 10}px)` }}>Camina y gana</div>
