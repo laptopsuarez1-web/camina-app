@@ -376,7 +376,7 @@ export default function BienvenidaScreen() {
                 state={steps}
                 onPress={activateSteps}
               />
-              <PermRow icon="bell" title="Avisos" text="Tu racha, premios nuevos y tu grupo. Máximo 2 por día." state={push} onPress={activatePush} />
+              <PermRow icon="bell" title="Avisos" text="Tu racha, premios nuevos y tu grupo. Normalmente 2 o 3 por día, máximo 4." state={push} onPress={activatePush} />
             </View>
           </ScrollView>
         </View>

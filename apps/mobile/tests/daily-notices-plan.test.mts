@@ -1,22 +1,27 @@
-// lib/daily-notices-plan.ts: máximo 2 avisos al día (racha + entra), textos que rotan.
+// lib/daily-notices-plan.ts: hasta 3 avisos al día (entra + racha/avance + reenganche), textos que rotan.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planDailyNotices, usualHour, DAYS_AHEAD, DEFAULT_HOUR, ENTRA_DAYS } from '../src/lib/daily-notices-plan.ts';
 
 const morning = new Date(2026, 10, 30, 9, 0); // lunes
 
-test('nunca más de 2 avisos por día', () => {
+test('nunca más de 3 avisos por día', () => {
   const plan = planDailyNotices(morning, { streak: 3, stepsToday: 0, goal: 6000, hour: 17 });
   const perDay = new Map<number, number>();
   for (const p of plan) perDay.set(p.date.getDate(), (perDay.get(p.date.getDate()) ?? 0) + 1);
-  assert.ok([...perDay.values()].every((n) => n <= 2));
+  assert.ok([...perDay.values()].every((n) => n <= 3));
   assert.equal(new Set(plan.map((p) => p.id)).size, plan.length);
 });
 
-test('el aviso de entrar solo sale martes, jueves y sábado', () => {
+test('el aviso de entrar sale todos los días y el de reenganche solo desde el 2.º día, lejos del de entrar', () => {
   const plan = planDailyNotices(morning, { streak: 0, stepsToday: 0, goal: 6000, hour: 17 });
-  assert.ok(plan.length > 0);
-  assert.ok(plan.every((p) => ENTRA_DAYS.includes(p.date.getDay())));
+  const vuelta = plan.filter((p) => p.id.endsWith('-vuelta'));
+  assert.equal(plan.filter((p) => p.id.endsWith('-entra')).length, DAYS_AHEAD + 1);
+  assert.equal(vuelta.length, DAYS_AHEAD - 1);
+  assert.ok(vuelta.every((p) => p.date.getHours() === 12 && p.title.length > 0));
+  assert.ok(vuelta.some((p) => p.title.includes('Yo no te olvidé')) || vuelta.length < 4);
+  const temprano = planDailyNotices(morning, { streak: 0, stepsToday: 0, goal: 6000, hour: 10 });
+  assert.ok(temprano.filter((p) => p.id.endsWith('-vuelta')).every((p) => p.date.getHours() === 16 && p.date.getMinutes() === 30));
 });
 
 test('la racha sale todos los días con racha viva y a las 20:00', () => {

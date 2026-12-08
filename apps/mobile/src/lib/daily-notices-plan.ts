@@ -1,5 +1,6 @@
-// Avisos del teléfono, máximo 2 por día: racha (20:00) y "entra a caminar" (a la hora en que la persona suele entrar, entre 10:00 y 18:00).
-// Reemplaza los tres avisos de antes (racha de día, racha de noche y aliento 18:30) para no cansar. Con los avisos de locales del servidor nunca pasan de 2 al día.
+// Avisos del teléfono, máximo 3 por día: "entra a caminar" (a la hora en que la persona suele entrar, entre 10:00 y 18:00), racha o avance (20:00)
+// y, solo si lleva 2 días o más sin abrir la app, el de reenganche ("Yo no te olvidé"), a las 12:00 o 16:30 según la hora usual.
+// Con el aviso de locales del servidor (1 por día, lunes, miércoles, viernes y domingo) lo normal son 2-3 al día y el tope 4.
 // Sin dependencias de la app para poder probarlo solo. Los textos rotan según el día, así no se repiten dos días seguidos.
 export const DEFAULT_HOUR = 18;
 export const MIN_HOUR = 10;
@@ -34,6 +35,14 @@ const ANIMO: Copy[] = [
   { title: 'Hoy es buen día para caminar', body: 'Cumple tu meta y suma Puntos.' },
 ];
 
+// Reenganche: solo salen si la persona lleva 2 días o más sin abrir la app (al abrirla se reprograman y estos se borran).
+const VUELTA: Copy[] = [
+  { title: 'Yo no te olvidé 👣', body: 'Una vuelta a la manzana y retomamos donde dejamos.' },
+  { title: 'Aquí sigo esperándote', body: 'Camina un ratito y tus pasos vuelven a contar.' },
+  { title: 'Te extrañamos por acá', body: 'Unos pasos hoy y retomas tu ritmo.' },
+  { title: 'Tus Puntos te esperan', body: 'Sal a caminar y sigue sumando.' },
+];
+
 // Hoy, con los pasos que faltan.
 const FALTAN = (x: number): Copy[] => [
   { title: 'Todavía puedes sumar', body: `Te faltan ${nf(x)} pasos para tu meta de hoy. Abre Camina para que cuenten.` },
@@ -50,10 +59,19 @@ const RACHA = (n: number, x: number | null): Copy[] => [
   { title: 'Racha en peligro 🔥', body: 'Sal a caminar antes de que acabe el día.' },
 ];
 
-// Dos avisos al día como máximo: uno de racha (20:00) y otro de "entra a caminar" (a la hora usual).
-// El segundo solo sale martes, jueves y sábado; los demás días (lunes, miércoles, viernes y domingo) ese lugar es de los avisos de locales del servidor.
-export const ENTRA_DAYS = [2, 4, 6]; // getDay(): 2 = martes, 4 = jueves, 6 = sábado
+// "Entra a caminar" sale todos los días a la hora usual; racha o avance a las 20:00; reenganche desde el 2.º día sin abrir la app.
+export const ENTRA_DAYS = [0, 1, 2, 3, 4, 5, 6];
 export const RACHA_HOUR = 20;
+export const VUELTA_FROM_DAY = 2;
+
+export function vueltaCopy(day: Date): Copy {
+  return VUELTA[dayNumber(day) % VUELTA.length];
+}
+
+// Hora del reenganche: lejos del aviso de entrar (mínimo 2 horas y media) y del de las 20:00.
+export function vueltaTime(hour: number): { h: number; m: number } {
+  return hour <= 14 ? { h: 16, m: 30 } : { h: 12, m: 0 };
+}
 
 export function rachaCopy(day: Date, streak: number, remaining: number | null): Copy {
   const pool = RACHA(streak, remaining);
@@ -101,6 +119,11 @@ export function planDailyNotices(
         : new Date(base.getFullYear(), base.getMonth(), base.getDate(), o.hour, 0, 0);
       const copy = faltan ? faltanCopy(base, remaining as number) : entraCopy(base);
       if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-entra`, date, ...copy });
+    }
+    if (aliento && i >= VUELTA_FROM_DAY) {
+      const t = vueltaTime(o.hour);
+      const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), t.h, t.m, 0);
+      if (date.getTime() > now.getTime() + 60_000) out.push({ id: `camina-aviso-${key}-vuelta`, date, ...vueltaCopy(base) });
     }
     if (conRacha) {
       const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), RACHA_HOUR, 0, 0);

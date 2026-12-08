@@ -47,8 +47,8 @@ export function NotificationPrefs() {
       <Text accessibilityRole="header" className="text-[12px] font-bold text-muted-light dark:text-muted-dark mt-3">Notificaciones de servicio</Text>
       <PrefRow title="Premios y Puntos por vencer" text="Códigos de canje activos y Puntos que están por vencerse." value={profile?.push_servicio ?? true} onChange={setServicio} last />
       <Text accessibilityRole="header" className="text-[12px] font-bold text-muted-light dark:text-muted-dark mt-2">Cómo funciona</Text>
-      <Text className="text-[12.5px] leading-[18px] text-muted-light dark:text-muted-dark mt-1">Máximo 2 avisos al día, nunca de noche.</Text>
-      <PrefRow title="Ánimos del día" text="Martes, jueves y sábado, a la hora en que sueles entrar, te invitamos a caminar." value={prefs.aliento} onChange={(v) => prefs.set('aliento', v)} />
+      <Text className="text-[12.5px] leading-[18px] text-muted-light dark:text-muted-dark mt-1">Normalmente 2 o 3 avisos al día y nunca más de 4, nunca de madrugada.</Text>
+      <PrefRow title="Ánimos del día" text="Cada día, a la hora en que sueles entrar, te invitamos a caminar. Si pasas un par de días sin entrar, te recordamos que Camina te espera." value={prefs.aliento} onChange={(v) => prefs.set('aliento', v)} />
       <PrefRow title="Racha" text="Te recordamos tu racha para que no la cortes." value={prefs.racha} onChange={(v) => prefs.set('racha', v)} />
       <PrefRow title="Locales y novedades" text="Cuando se suma un local nuevo y otras novedades. Un aviso cada tanto." value={profile?.push_novedades ?? true} onChange={setNovedades} last />
     </View>
