@@ -12,6 +12,7 @@ import { LAMINAS_PRES, Presentacion } from './Presentacion';
 import { Regresiva3, Regresiva7, RegresivaHoy, SaludComer, SaludOms, SaludPasos } from './Campana';
 import { PORTADAS, PortadaCampana, type Portada } from './PortadaCampana';
 import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
+import { DiaDeCanjes, DUR_DIA } from './DiaCanjes';
 
 // Videos de Camina, vertical 1080 × 1920 a 30 fps (Reels, TikTok, Facebook).
 // Lanzamiento: 35 s; `voz`: false = versión A (música y efectos), true = versión B (con locución).
@@ -26,12 +27,14 @@ import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
 // BienvenidaA / BienvenidaB: pantalla de bienvenida de la app (9:16, 3 s, 100 % gráfica).
 // PortadaCampana-*: portada de campaña «Cada paso cuenta.» (imagen fija 1080 × 1350).
 // Carrusel2-1 … Carrusel2-11: carrusel de Instagram, identidad «Paso a paso» (negro, blanco, morado y menta; huellas que cruzan las láminas).
+// DiaDeCanjes: «Un día de canjes», 30 s, golpe y lluvia de monedas en cada canje.
 // HorizonteCamina: teaser «Siempre hay más por caminar», sin voz, ≈ 20 s.
 export const RemotionRoot = () => {
   return (
     <>
       <Composition id="Lanzamiento" component={Lanzamiento} durationInFrames={1050} fps={30} width={1080} height={1920} defaultProps={{ voz: false }} />
       <Composition id="YSiCadaPaso" component={YSi} durationInFrames={DUR_YSI} fps={30} width={1080} height={1920} />
+      <Composition id="DiaDeCanjes" component={DiaDeCanjes} durationInFrames={DUR_DIA} fps={30} width={1080} height={1920} defaultProps={{ musica: false }} />
       <Composition id="HorizonteCamina" component={Horizonte} durationInFrames={DUR_HORIZONTE} fps={30} width={1080} height={1920} />
       {Array.from({ length: LAMINAS }, (_, i) => (
         <Composition key={i} id={`Carrusel-${i + 1}`} component={Carrusel} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{ n: i + 1 }} />
