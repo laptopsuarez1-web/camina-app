@@ -12,6 +12,7 @@ import { Phone, Title } from '../ui';
 import { CAP, CONTACTO, RUTAS, VID_RUTA } from '../data';
 import PanelLive from './PanelLive';
 import MapaLocal from './MapaLocal';
+import Comercios from '../Comercios';
 import { PLANS, LANZAMIENTO, CUPO_FUNDADOR_ABIERTO, WHATSAPP_NUMBER } from '@/lib/plans';
 
 // /comercios con el mismo sistema visual que la portada. Precios, planes y condiciones salen de lib/plans.ts sin cambios.
@@ -102,6 +103,7 @@ export default function ComerciosHome() {
         <Ruta />
         <Panel />
         <Planes />
+        <Confian />
         <Dudas />
         <Cierre />
       </main>
@@ -161,6 +163,21 @@ function Hero() {
             </a>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// Comercios que ya están en Camina.
+function Confian() {
+  return (
+    <section className="hm-sec" id="comercios-camina" data-theme="light">
+      <div className="hm-wrap">
+        <div className="hm-shops-head" data-reveal>
+          <h3>Comercios que confían en nosotros</h3>
+          <p>Toca uno para ver sus premios.</p>
+        </div>
+        <Comercios />
       </div>
     </section>
   );

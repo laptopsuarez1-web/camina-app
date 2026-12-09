@@ -5,6 +5,7 @@ import { PullBaifo } from '@/components/ui/PullBaifo';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Alert, ScrollView, View } from 'react-native';
 import { BadgeSheet } from '@/components/badges/BadgeSheet';
+import { BadgeOrderSheet } from '@/components/badges/BadgeOrderSheet';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
@@ -43,6 +44,7 @@ export default function InsigniasScreen() {
   const podium = data?.podium;
   const podiumMonth = data?.podium_month;
   const [sheet, setSheet] = useState<LocalBadgeT | null>(null);
+  const [ordering, setOrdering] = useState(false);
 
   // Elegidas para el perfil, en orden (hasta 5). Mantener presionada pone o saca una.
   const chosen = chosenKeys(data?.featured);
@@ -72,9 +74,17 @@ export default function InsigniasScreen() {
       </View>
 
       {own && (
-        <Text className="text-[13px] text-muted-light dark:text-muted-dark mb-4 leading-5 text-center">
-          Toca una insignia para ver cómo vas. Mantenla presionada para mostrarla en tu perfil (hasta {MAX_PROFILE_BADGES}). Si no eliges ninguna, se muestran las más recientes.
-        </Text>
+        <>
+          <Text className="text-[13px] text-muted-light dark:text-muted-dark mb-3 leading-5 text-center">
+            Toca una insignia para ver cómo vas. Elige cuáles salen en tu perfil y en qué orden (hasta {MAX_PROFILE_BADGES}).
+          </Text>
+          {data ? (
+            <Press accessibilityRole="button" onPress={() => setOrdering(true)} haptic="light" className="self-center rounded-full mb-5"
+              style={{ paddingHorizontal: 20, paddingVertical: 10, backgroundColor: '#1F7A66' }}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>Elegir y ordenar</Text>
+            </Press>
+          ) : null}
+        </>
       )}
 
       <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Rutas del mes</Text>
@@ -186,7 +196,7 @@ export default function InsigniasScreen() {
 
       {podiumMonth && podiumMonth.length > 0 ? (
         <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-2">Ranking del mes</Text>
+          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-2">Ranking mensual</Text>
           <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
             {podiumMonth.map((p) => {
               const key = `mes:${p.month}`;
@@ -204,6 +214,7 @@ export default function InsigniasScreen() {
         </>
       ) : null}
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}
+      {ordering && data ? <BadgeOrderSheet badges={data} onClose={() => setOrdering(false)} /> : null}
     </ScrollView>
   );
 }

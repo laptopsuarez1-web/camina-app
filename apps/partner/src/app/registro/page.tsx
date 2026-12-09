@@ -5,7 +5,6 @@ import { ImagePlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { savePendingBusiness } from '@/lib/pending-business';
 import { fileToSmallDataUrl, uploadLogoFromDataUrl } from '@/lib/logo';
 import { CATEGORIAS } from '@/lib/categories';
 import CategoryPicker from '@/components/CategoryPicker';
@@ -125,32 +124,23 @@ export default function RegistroPage() {
         return;
       }
       if ((alta as { exists?: boolean } | null)?.exists) {
-        // Ese correo ya tiene cuenta (por ejemplo, la de la app): se le manda un correo para elegir la contraseña del panel
-        // y al entrar el local se carga solo.
-        savePendingBusiness({
-          email: email.trim(),
-          name: nombre.trim(),
-          category: kind === 'events_only' ? 'Eventos' : categoria,
-          address: direccion.trim(),
-          phone: telefonoCompleto,
-          isVirtual: esVirtual || kind === 'events_only',
-          accountKind: kind,
-          city: ciudad,
-          logoDataUrl: logo,
-          requestedPlan: kind === 'commerce' ? plan : null,
-        });
-        await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/actualizar-clave` });
-        setLoading(false);
-        setError(`Te mandamos un correo a ${email.trim()} para confirmar tu cuenta del panel y elegir tu contraseña. Ábrelo y entras directo a tu comercio.`);
-        return;
-      }
+        // Ese correo ya tiene cuenta (por ejemplo, la de la app): si la contraseña que escribió es la de esa cuenta, entra directo.
+        const { data: previa, error: previaError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (previaError || !previa.session) {
+          setLoading(false);
+          setError('Ese correo ya tiene cuenta en Camina. Escribe la misma contraseña que usas en la app para entrar directo al panel.');
+          return;
+        }
+        session = previa.session;
+      } else {
       const { data: entrada, error: entradaError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (entradaError) {
         setLoading(false);
         setError(mensajeError(entradaError));
         return;
       }
-      session = entrada.session;
+        session = entrada.session;
+      }
     }
     if (!session) {
       setLoading(false);

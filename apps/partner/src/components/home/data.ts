@@ -34,18 +34,7 @@ export const LOCALES: Local[] = [
       { nombre: 'Panchito', detalle: 'Gratis', puntos: 38 },
     ],
   },
-  {
-    id: 'coco',
-    nombre: 'Coco Barber',
-    categoria: 'Barbería',
-    direccion: 'Ramón Rojas esquina La Madrid',
-    logo: L('coco-app'),
-    portada: L('coco-cover'),
-    premios: [
-      { nombre: 'Lavado de cabello', detalle: 'Gratis', puntos: 30 },
-      { nombre: 'Corte de cabello', detalle: '20% de descuento', puntos: 25 },
-    ],
-  },
+  { id: 'viena', nombre: 'Viena Wiener Bäckerei', categoria: 'Panadería', direccion: '', logo: L('viena-app'), premios: [] },
   {
     id: 'cancheritos',
     nombre: 'Cancheritos F.C',
@@ -83,13 +72,15 @@ export const LOCALES: Local[] = [
   // Comercios nuevos (base de Camina, 27 de noviembre de 2026). Army Box y Káva todavía no subieron logo:
   // llevan el ícono de su rubro, igual que en el mapa de la app.
   { id: 'elite', nombre: 'Elite Team', categoria: 'Artes marciales', direccion: 'Ingavi esquina Carlos Lazcano', logo: L('elite-app'), portada: L('elite-cover'), premios: [{ nombre: 'Día de entrenamiento', detalle: 'Gratis', puntos: 75 }] },
-  { id: 'mush', nombre: 'Mush', categoria: 'Juguería', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
+  { id: 'mush', nombre: 'Mush', categoria: 'Juice bar', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
   { id: 'chacha', nombre: 'ChaCha', categoria: 'Café', direccion: 'Calle 15 de Abril', logo: L('chacha-app'), premios: [] },
   { id: 'armybox', nombre: 'Army Box Tarija', categoria: 'Gimnasio y deporte', direccion: 'Av. Jaime Paz Zamora antes de la Av. España', logo: L('armybox-app'), premios: [] },
   { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [] },
   { id: 'ulu', nombre: 'Ulu', categoria: 'Café', direccion: 'Gral Pantoja #665', logo: L('ulu-app'), premios: [{ nombre: 'Macarons', detalle: 'Gratis', puntos: 16 }] },
   { id: 'billarmania', nombre: 'Billarmanía', categoria: 'Billar', direccion: 'Calle Ingavi, esquina Lazcano', logo: L('billarmania-app'), premios: [] },
   { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
+  { id: 'pitza', nombre: 'Pitza', categoria: 'Pizza', direccion: 'Calle 15 de Abril entre Sucre y Daniel Campos', logo: L('pitza-app'), premios: [] },
+  { id: 'burgershop', nombre: 'Burgershop', categoria: 'Burgers', direccion: 'Av. España entre Heriberto Trigo', logo: L('burgershop-app'), premios: [] },
 ];
 
 export const CONTACTO = {

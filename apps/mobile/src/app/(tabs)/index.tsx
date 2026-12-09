@@ -51,7 +51,7 @@ import { HomeAdBanner, HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
 import { useRuta } from '@/hooks/useRuta';
-import { NearbyRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
+import { NearbyRow, PrizesRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
 import { Glass } from '@/components/ui/Glass';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { WORDMARK_FAMILY, brandFontsReady } from '@/theme/fonts';
@@ -701,6 +701,7 @@ export default function HomeScreen() {
         ) : null}
         <HomeAdBanner />
         <NearbyRow benefits={benefits ?? []} pos={pos} loading={benefitsLoading} />
+        <PrizesRow benefits={benefits ?? []} pos={pos} />
         <HomePromoSections />
 
         {/* Tu semana: lo que tienes en marcha, con el dato a la vista. Amigos solo aparece si hay solicitudes (su lugar es Comunidad). */}

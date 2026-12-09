@@ -47,7 +47,7 @@ export default function Comercios() {
               <div>
                 <h2 id="hm-shop-t">{sel.nombre}</h2>
                 <p>
-                  {sel.categoria} · {sel.direccion}, Tarija
+                  {sel.categoria}{sel.direccion ? ` · ${sel.direccion}, Tarija` : ' · Tarija'}
                 </p>
               </div>
             </div>

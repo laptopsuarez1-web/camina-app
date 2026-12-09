@@ -5,7 +5,7 @@ import { recordOpenAndGetHour } from '@/lib/usual-hour';
 
 const ID_PREFIXES = ['camina-racha-', 'camina-aliento-', 'camina-aviso-'];
 
-// Avisos locales (los programa el propio teléfono, no hace falta servidor ni llaves APNs/FCM): UNO por día, a la hora en que la persona suele entrar,
+// Avisos locales (los programa el propio teléfono, no hace falta servidor ni llaves APNs/FCM): hasta 3 por día (entra a caminar a la hora usual, racha o avance a las 20:00 y reenganche tras 2 días sin abrir),
 // para hoy (solo si todavía no cumplió la meta) y los próximos días. Cada vez que cambian los pasos se
 // reemplazan por completo, así nunca se acumulan ni avisan de una meta que ya está cumplida. No pide permiso: solo se
 // programa si ya está concedido (se pide desde Perfil o al abrir la app).

@@ -276,7 +276,7 @@ const Leyenda = ({ texto, abajo }: { texto: string; abajo: boolean }) => {
 };
 
 // ---------- Tarjeta: «Cada paso que damos, [local] mueve a Tarija» (los 8 comercios de Camina) ----------
-const LOGOS = ['fripaps-logo', 'bloom-logo', 'coco-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
+const LOGOS = ['fripaps-logo', 'bloom-logo', 'viena-logo', 'cancheritos-logo', 'galera-logo', 'viviana-logo', 'sabor-logo', 'luzdevida-app'];
 const Tarjeta = () => {
   const fr = useCurrentFrame();
   const l1 = interpolate(fr, [0, 10], [0, 1], clamp);
