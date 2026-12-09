@@ -9,7 +9,7 @@ import { crystal } from '@/components/ui/glassMath';
 
 // Fondo de toda la app: degradé de base casi blanco y, anclado abajo, tres olas suaves (Olas).
 // Con el vidrio en el tramo Cristal las olas se avivan apenas, para que se note el vidrio sin cambiar el fondo.
-// `dark` fija el modo (el onboarding va siempre en claro); sin él sigue el modo de la app.
+// `dark` fija el modo; sin él sigue el modo de la app.
 export function AmbientBackground({ dark: forced }: { dark?: boolean } = {}) {
   const scheme = useColorScheme().colorScheme === 'dark';
   const dark = forced ?? scheme;

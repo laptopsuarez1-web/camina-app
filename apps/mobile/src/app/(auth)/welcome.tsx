@@ -195,9 +195,9 @@ export default function WelcomeScreen() {
       return;
     }
     if (!profile?.full_name?.trim()) {
-      // El signup nuevo termina en /perfil, que consume las invitaciones
-      // pendientes recién al final (ahí ya hay full_name).
-      router.replace('/(auth)/perfil');
+      // Cuenta nueva: primero la bienvenida, después Tu perfil (que consume las invitaciones pendientes al final,
+      // cuando ya hay full_name). La raíz decide si la bienvenida ya se vio.
+      router.replace('/');
       return;
     }
     if (!profile.terms_accepted_at) {

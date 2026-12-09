@@ -1,4 +1,4 @@
-// constants/business-rules.ts + onboarding.ts + sharing.ts + catalog.ts.
+// constants/business-rules.ts + sharing.ts + catalog.ts.
 // Las constantes de la app son un REFLEJO de reglas que de verdad aplica el servidor: acá se comprueba que
 // coinciden con las migraciones SQL (si alguien cambia una sola punta, esta prueba falla).
 import test from 'node:test';
@@ -7,7 +7,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/constants/business-rules.ts';
-import { ONBOARDING } from '../src/constants/onboarding.ts';
 import { referralLink, groupInviteLink, PENDING_REFERRAL_KEY, PENDING_GROUP_JOIN_KEY } from '../src/constants/sharing.ts';
 import { CATEGORIES, INTERESTS_OPTIONS } from '../src/constants/catalog.ts';
 
@@ -75,25 +74,6 @@ test('contrato con SQL: la plausibilidad de pasos de 0038 (300 por minuto, marge
 test('contrato con SQL: el ranking global de la app (1.000 usuarios) no lo decide el servidor', () => {
   // No hay constante SQL equivalente: app_user_count() solo devuelve el número y la app decide.
   assert.match(sql('0039_goal_history_user_count.sql'), /create or replace function app_user_count\(\) returns integer/);
-});
-
-test('onboarding: 4 pantallas, y los números del texto salen de las constantes', () => {
-  assert.equal(ONBOARDING.length, 4);
-  assert.deepEqual(ONBOARDING.map((s) => s.art), ['ring', 'points', 'reward', 'group']);
-  for (const s of ONBOARDING) {
-    assert.ok(s.title.length > 0 && s.desc.length > 0);
-  }
-  const puntos = ONBOARDING[1].desc;
-  assert.ok(puntos.includes(`${R.POINTS_PER_STEP_UNIT.toLocaleString('es-BO')} pasos ganas 1 Punto`), puntos);
-  assert.ok(puntos.includes(`duran ${R.POINTS_TTL_DAYS} días`), puntos);
-  assert.ok(puntos.includes(`hasta ${R.DAILY_POINTS_CAP} por día`), puntos);
-});
-
-test('onboarding: sin textos que ya se descartaron ("faltan N pasos", "Promedio por día", "Premios que te copan")', () => {
-  const todo = ONBOARDING.map((s) => `${s.title} ${s.desc}`).join(' ').toLowerCase();
-  assert.ok(!todo.includes('faltan'));
-  assert.ok(!todo.includes('promedio por día'));
-  assert.ok(!todo.includes('te copan'));
 });
 
 test('sharing: links de invitación y claves de almacenamiento', () => {
