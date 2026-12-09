@@ -110,11 +110,22 @@ export function BadgeSheet({ badge, own, onClose }: { badge: LocalBadgeT | null;
                     ))
                   )}
                 </View>
-                <Text style={{ color: '#8E82AE', fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 12 }}>
-                  Canje o visita de la Ruta +2 · Calificar el local +1 · Historia aprobada +1
-                </Text>
               </>
             ) : null}
+
+            <Text style={{ color: '#62F0B6', fontSize: 11.5, fontWeight: '800', letterSpacing: 1.2, marginTop: 22, marginBottom: 8 }}>CÓMO SUMAR PUNTOS</Text>
+            <View style={{ borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 14 }}>
+              {[
+                ['Canje o visita de la Ruta confirmada', '+2'],
+                ['Calificar el local después del canje', '+1'],
+                ['Historia aprobada de tu canje', '+1'],
+              ].map(([t, p], i) => (
+                <View key={t} className="flex-row items-center" style={{ paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: 'rgba(255,255,255,0.08)' }}>
+                  <Text style={{ color: '#fff', fontSize: 13.5, flex: 1 }}>{t}</Text>
+                  <Text style={{ color: '#62F0B6', fontSize: 16, fontWeight: '900' }}>{p}</Text>
+                </View>
+              ))}
+            </View>
 
             <Press accessibilityRole="button" onPress={() => { const id = badge.business_id; onClose(); setTimeout(() => router.push({ pathname: '/(tabs)/canjes', params: { negocio: id } }), 250); }} className="rounded-2xl items-center" style={{ marginTop: 18, paddingVertical: 14, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Ver perfil del local</Text>
