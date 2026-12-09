@@ -149,22 +149,6 @@ export default function InsigniasScreen() {
         </View>
       )}
 
-      <Glass className="rounded-3xl p-4 mt-5">
-        <Text className="text-[15px] font-bold text-center text-text-light dark:text-text-dark mb-2">Cómo subes de nivel en un local</Text>
-        {[
-          ['Canje o visita de la Ruta confirmada', '+2'],
-          ['Calificar el local después del canje', '+1'],
-          ['Historia aprobada de tu canje', '+1'],
-        ].map(([t, p], i) => (
-          <View key={t} className={`flex-row justify-between items-center py-2.5 ${i ? 'border-t border-line-light dark:border-line-dark' : ''}`}>
-            <Text className="text-[13px] text-text-light dark:text-text-dark flex-1">{t}</Text>
-            <Text className="text-[15px] font-extrabold text-aqua-ink dark:text-aqua">{p}</Text>
-          </View>
-        ))}
-        <Text className="text-[12px] text-muted-light dark:text-muted-dark text-center mt-2">
-          {LEVELS.map((l) => `${l.label}: ${l.from === 1 ? 'primer canje' : `${l.from} puntos de nivel`}`.replace(/ /g, '\u00A0')).join(' · ')}
-        </Text>
-      </Glass>
       {/* Ranking, al final y aparte: cada sección solo aparece cuando ya ganó al menos una insignia de ese tipo. Sin ninguna, en tu perfil queda solo el título con un aviso. */}
       {own && data && !podium?.length && !podiumMonth?.length ? (
         <>
