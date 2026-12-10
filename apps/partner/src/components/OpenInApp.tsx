@@ -58,6 +58,10 @@ export function OpenInApp({ path, id, title, text }: { path: string; id: string;
               <a href={installUrl} className={`${btn} bg-white/10 text-white border border-white/20 mx-auto mt-2`}>
                 {os === 'ios' ? 'Descargar para iOS' : 'Descargar para Android'}
               </a>
+            ) : os === 'ios' ? (
+              <p className="text-auth-muted text-[12.5px] leading-[18px]">
+                Camina llega muy pronto a la App Store. Vuelve a tocar este link cuando esté disponible.
+              </p>
             ) : (
               <p className="text-auth-muted text-[12.5px] leading-[18px]">
                 Camina está en prueba. Escríbenos a{' '}
