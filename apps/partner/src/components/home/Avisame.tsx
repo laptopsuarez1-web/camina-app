@@ -72,7 +72,7 @@ export default function Avisame() {
             </span>
             <h2 id="hm-avisame-t">Listo, quedaste anotado.</h2>
             <p>
-              Te avisamos {canal === 'whatsapp' ? 'por WhatsApp al' : 'a'} <b>{contacto}</b> apenas Camina esté en App Store y Google Play.
+              Te avisamos {canal === 'whatsapp' ? 'por WhatsApp al' : 'a'} <b>{contacto}</b> apenas Camina esté en App Store.
             </p>
             <button type="button" className="hm-btn" onClick={cerrar}>
               Cerrar

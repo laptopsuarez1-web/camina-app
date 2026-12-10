@@ -92,7 +92,7 @@ export const CONTACTO = {
 };
 
 // Estado de salida en las tiendas. La fecha no está confirmada: no se publica ninguna.
-export const SALIDA = 'Muy pronto en App Store y Google Play';
+export const SALIDA = 'Ya en Google Play · Muy pronto en App Store';
 
 // Enlaces externos de la portada: siempre a destinos que existen.
 export const RUTAS = { comercios: '/comercios', registro: '/registro', login: '/login', guia: '/guia', terminos: '/terminos', privacidad: '/privacidad', eliminar: '/eliminar-cuenta' };
@@ -101,7 +101,7 @@ export const RUTAS = { comercios: '/comercios', registro: '/registro', login: '/
 // Cuando haya link público de la tienda, poner la URL aquí y el botón pasa a ser un enlace real.
 export const TIENDAS: { nombre: 'App Store' | 'Google Play'; url: string | null }[] = [
   { nombre: 'App Store', url: null },
-  { nombre: 'Google Play', url: null },
+  { nombre: 'Google Play', url: 'https://play.google.com/store/apps/details?id=bo.camina.app' },
 ];
 
 export const EMAIL_AVISAME = `mailto:${CONTACTO.email}?subject=${encodeURIComponent('Avísenme cuando Camina esté disponible')}&body=${encodeURIComponent('Hola! Quiero que me avisen por correo cuando Camina esté disponible en la tienda de mi celular.')}`;

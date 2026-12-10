@@ -51,7 +51,7 @@ export default function Footer({ base = '' }: { base?: string }) {
         </div>
         <div className="hm-footer-bottom">
           <span>© {new Date().getFullYear()} Camina. Hecha en Tarija, Bolivia.</span>
-          <span>Pronto en App Store y Google Play</span>
+          <span>Ya en Google Play · Pronto en App Store</span>
         </div>
       </div>
     </footer>
