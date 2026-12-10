@@ -14,6 +14,9 @@ import { PORTADAS, PortadaCampana, type Portada } from './PortadaCampana';
 import { BienvenidaA, BienvenidaB, DUR_BIENVENIDA } from './Bienvenida';
 import { PortadaT15, Trailer15 } from './Trailer15';
 import { DUR_T15 } from './t15datos';
+import { DUR_SEMAFORO, Semaforo15 } from './Semaforo15';
+import { Calculadora15, DUR_CALCULADORA } from './Calculadora15';
+import { DUR_JUEGO, Juego15 } from './Juego15';
 
 // Videos de Camina, vertical 1080 × 1920 a 30 fps (Reels, TikTok, Facebook).
 // Lanzamiento: 35 s; `voz`: false = versión A (música y efectos), true = versión B (con locución).
@@ -53,6 +56,9 @@ export const RemotionRoot = () => {
         <Composition key={`p${i}`} id={`Presentacion-${i + 1}`} component={Presentacion} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{ n: i + 1 }} />
       ))}
       <Composition id="Trailer15" component={Trailer15} durationInFrames={DUR_T15} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
+      <Composition id="Semaforo15" component={Semaforo15} durationInFrames={DUR_SEMAFORO} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
+      <Composition id="Calculadora15" component={Calculadora15} durationInFrames={DUR_CALCULADORA} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
+      <Composition id="Juego15" component={Juego15} durationInFrames={DUR_JUEGO} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="PortadaT15" component={PortadaT15} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="BienvenidaA" component={BienvenidaA} durationInFrames={DUR_BIENVENIDA} fps={30} width={1080} height={1920} />
       <Composition id="BienvenidaB" component={BienvenidaB} durationInFrames={DUR_BIENVENIDA} fps={30} width={1080} height={1920} />

@@ -29,3 +29,4 @@ apps/mobile/modules/**/android/build/
 # Caché de Python de las skills
 __pycache__/
 video-lanzamiento/public/t15/mezcla.wav
+video-lanzamiento/public/t15/mezcla-*.wav
