@@ -246,6 +246,118 @@ if VIDEO == 'contador':
     sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
     sfx('2908', F(GOLPE), -6, pre=0.05)
 
+if VIDEO == 'tour':
+    B = lambda k: round(16.02 * k)
+    PARADA, FIN, GOLPE = [B(4), B(8), B(12), B(16), B(20)], B(22), B(27)
+    musica('8', 0.58, F(GOLPE) - 0.01)
+    sfx('1490', F(4), -17, pre=0.35)                          # se dibuja la línea
+    for i in range(5):
+        sfx('3005', F(8 + i * 5) + 0.03, -21, rate=0.9 + 0.07 * i)  # aparecen las paradas
+    sfx('1492', F(B(3)), -16, pre=0.05)                       # entra el teléfono
+    for i, t in enumerate(PARADA):
+        for k in range(3):
+            sfx('216', F(t - 24 + k * 8), -22, rate=0.95 + 0.05 * (k % 2), pan=-0.5 + 0.25 * i)  # Baifo camina
+        sfx('111', F(t), -13, length=1.3, fade=0.4)           # ding de parada
+        if i:
+            sfx('1490', F(t) - 0.05, -18, pre=0.35, rate=1.15)  # cambia la pantalla
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'ruta':
+    K = lambda k: round(120 + 18.11 * k)
+    ABRE, DROP, OK, VUELVE, SELLOS, GANAS, FIN, GOLPE = K(-4), 120, K(3), K(5), [K(6), K(7), K(8)], K(9), K(12), K(17)
+    musica('32', 34.59, F(GOLPE) - 0.01)
+    sfx('1492', F(2), -16, pre=0.3)                           # entra el pasaporte
+    sfx('1108', F(ABRE), -12, rate=0.9)                       # se abre la tapa
+    for i in range(3):
+        sfx('3005', F(ABRE + 16 + i * 9) + 0.03, -18, rate=0.9 + 0.08 * i)  # casillas
+    sfx('1490', F(DROP - 4), -14, pre=0.35)                   # sale el pasaporte
+    sfx('2902', F(DROP), -10, pre=0.06, length=1.2)           # golpe: el mapa de la ruta
+    for k in range(1, 3):
+        sfx('216', F(K(k)), -22, rate=0.95, pan=0.3 * (-1) ** k)
+    sfx('2358', F(OK) + 0.05, -13)                            # ¡Visita confirmada!
+    sfx('1490', F(VUELVE - 6), -15, pre=0.35)                 # vuelve el pasaporte
+    for i, t in enumerate(SELLOS):
+        sfx('1365', F(t), -12, rate=0.6, length=0.25)         # sello
+        sfx('216', F(t), -10, rate=0.5)
+        sfx('3005', F(t) + 0.06, -17, rate=1 + 0.08 * i)
+    sfx('3062', F(SELLOS[2]) + 0.1, -16)
+    for i in range(3):
+        sfx('2357', F(GANAS + 6 + i * 6), -16, rate=1 + 0.07 * i, pan=-0.3 + 0.3 * i)  # insignia, día doble, boleto
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'vitrina':
+    K = lambda k: round(120 + 15.325 * k)
+    PAUSA, CAEN, APP, PERFIL, FIN, GOLPE = 74, [K(0), K(2), K(4)], K(6), K(10), K(14), K(19)
+    musica('849', 7.35, F(GOLPE) - 0.01)
+    sfx('1492', F(2), -16, pre=0.3)                           # entra la vitrina
+    sfx('2357', F(30), -17)                                   # Que se note.
+    for k, fr in enumerate([PAUSA, PAUSA + 4, PAUSA + 8]):
+        sfx('1117', F(fr), -14 - k * 2, rate=1.0)             # se prende la luz
+    for i, t in enumerate(CAEN):
+        sfx('1492', F(t - 10), -20, rate=1.3, pre=0.05)       # cae la insignia
+        sfx('2834', F(t), -9 - i, rate=1 + 0.06 * i, pan=-0.35 + 0.35 * i)  # tintinea en el vidrio
+        sfx('216', F(t), -15, rate=0.7)
+    sfx('3062', F(CAEN[2]) + 0.05, -13)                       # Fan
+    sfx('2358', F(CAEN[2]) + 0.1, -16)
+    sfx('1490', F(APP - 4), -14, pre=0.35)                    # entra el teléfono
+    sfx('1490', F(PERFIL) - 0.05, -17, pre=0.35, rate=1.15)   # cambia a perfil
+    sfx('3005', F(PERFIL + 6), -18)
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'chat':
+    B = lambda k: round(11.84 * k)
+    MSJ, APP, META, INVITA, FIN, GOLPE = [B(2), B(4), B(6), B(8), B(10)], B(13), B(19), B(25), B(31), B(37)
+    musica('953', 0.44, F(GOLPE) - 0.01)
+    sfx('2357', F(2), -18)                                    # titular
+    for i, t in enumerate(MSJ):
+        sfx('933', F(t), -12 - (i % 2), rate=1 + 0.04 * i, pan=0.35 if i == 4 else -0.25)  # llega el mensaje
+    for fr in range(MSJ[4] - 9, MSJ[4], 3):
+        sfx('1119', F(fr), -30, rate=1.4)                     # escribiendo...
+    sfx('2358', F(MSJ[4]) + 0.08, -18)                        # Baifo festeja
+    sfx('1490', F(APP - 4), -14, pre=0.35)                    # entra el teléfono
+    sfx('1492', F(APP + 4), -18, pre=0.05)
+    for t in [META, INVITA]:
+        sfx('1490', F(t) - 0.05, -17, pre=0.35, rate=1.15)    # cambia la pantalla
+        sfx('3005', F(t + 6), -18)
+    sfx('1999', F(INVITA + 8), -14)                           # +5 Puntos
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'tarjeta':
+    B = lambda k: round(18.11 * k)
+    PERFORA, APP, SUMA, DIEZ, FIN, GOLPE = [B(k) for k in range(2, 9)], B(9), B(13), B(16), B(19), B(24)
+    musica('6', 1.53, F(GOLPE) - 0.01)
+    sfx('1492', F(2), -16, pre=0.3)                           # entra la tarjeta
+    for i, t in enumerate(PERFORA):
+        sfx('1111', F(t), -9 - (i % 2), rate=1 + 0.03 * i, pan=-0.4 + 0.12 * i)  # perfora
+        sfx('216', F(t), -16, rate=0.6)
+    sfx('1490', F(APP - 6), -14, pre=0.35)                    # sale el cartón
+    sfx('2183', F(APP), -13)                                  # Ahora viven en Camina
+    sfx('1492', F(APP + 3), -18, pre=0.05)
+    sfx('3005', F(SUMA), -16)
+    sfx('2357', F(DIEZ), -15)
+    sfx('3062', F(DIEZ) + 0.05, -17)
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
 pk = np.abs(mix).max()
 if pk > 0.98:
     mix *= 0.98 / pk

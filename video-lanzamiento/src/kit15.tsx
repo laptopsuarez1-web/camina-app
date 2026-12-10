@@ -144,3 +144,65 @@ export const Display = ({ texto, alto, color, celdas, apagado }: { texto: string
     </div>
   );
 };
+
+// ---------- teléfono con pantallas reales (reels 08-12) ----------
+// Pantallas en public/t15/app: capturas reales de 1290x2796 bajadas a 860 de ancho (aspecto 0,461)
+// y capturas de Google Play recortadas a 574x1408 (aspecto 0,408).
+export const ASPECTO: Record<string, number> = {
+  'mapa.jpg': 1408 / 574,
+  'perfil.jpg': 1408 / 574,
+};
+export const altoPantalla = (src: string) => ASPECTO[src] ?? 2796 / 1290;
+
+export type Capa = { src: string; en: number; scroll?: [number, number, number, number]; de?: 'derecha' | 'abajo' };
+
+// Teléfono negro (sin isla, para no tapar la parte de arriba de las capturas); dentro, capas de pantallas que entran deslizando (como cambiar de pestaña).
+export const Telefono = ({ f, cx, top, ancho, capas, style }: { f: number; cx: number; top: number; ancho: number; capas: Capa[]; style?: CSSProperties }) => {
+  const borde = Math.round(ancho * 0.035);
+  const sw = ancho - borde * 2;
+  const sh = sw * (2796 / 1290);
+  const radio = ancho * 0.13;
+  return (
+    <div style={{ position: 'absolute', left: cx - ancho / 2, top, width: ancho, height: sh + borde * 2, borderRadius: radio, background: '#07050B', boxShadow: '0 60px 120px rgba(0,0,0,0.6), inset 0 0 0 3px #2E2838, 0 0 0 2px rgba(255,255,255,0.06)', ...style }}>
+      <div style={{ position: 'absolute', left: borde, top: borde, width: sw, height: sh, borderRadius: radio - borde, overflow: 'hidden', background: '#16101F' }}>
+        {capas.map((c, i) => {
+          if (f < c.en - 1) return null;
+          const sig = capas[i + 1];
+          if (sig && f > sig.en + 14) return null;
+          const p = i === 0 ? 1 : tw(f, c.en, c.en + 12, 0, 1, E_IO);
+          const h = sw * altoPantalla(c.src);
+          const s = c.scroll ? tw(f, c.scroll[0], c.scroll[1], c.scroll[2], c.scroll[3], E_IO) : 0;
+          const t = c.de === 'abajo' ? `translateY(${(1 - p) * sh}px)` : `translateX(${(1 - p) * sw}px)`;
+          return (
+            <div key={i} style={{ position: 'absolute', inset: 0, transform: t, boxShadow: i ? '-20px 0 40px rgba(0,0,0,0.5)' : undefined }}>
+              <Img src={S(`app/${c.src}`)} style={{ position: 'absolute', left: 0, top: -s * (h - sh), width: sw, height: h }} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// Cierre común: logo morado, «Cada paso cuenta», «Camina y gana», tiendas y Baifo festejando.
+export const Cierre = ({ f, fin, golpe, bt }: { f: number; fin: number; golpe: number; bt: number }) => {
+  if (f < fin + 4) return null;
+  const logo = sp(f - (fin + 6), 11, 0.6);
+  const g = f >= golpe ? Math.exp(-(f - golpe) / 8) : 0;
+  return (
+    <>
+      <div style={{ position: 'absolute', left: 540 - 130, top: 330, width: 260, height: 260, borderRadius: 999, overflow: 'hidden', transform: `scale(${logo * (1 + g * 0.08)})`, boxShadow: '0 0 0 2px rgba(255,255,255,0.1), 0 30px 70px rgba(0,0,0,0.5)' }}>
+        <Img src={S('logo-solo-morado.png')} style={{ width: '100%', height: '100%' }} />
+      </div>
+      <Titular f={f} en={fin + 10} top={650} size={96}>
+        Cada paso cuenta
+      </Titular>
+      <Titular f={f} en={fin + 16} top={760} size={84} color={MENTA}>
+        Camina y gana
+      </Titular>
+      <Tiendas f={f} en={fin + 24} top={920} />
+      <Baifo pose="3d-festeja.png" cx={540} base={1520} alto={interpolate(sp(f - (fin + 20), 10, 0.5), [0, 1], [0, 420], cl)} style={{ transform: `translateY(${-Math.abs(Math.sin(((f - fin) / bt) * Math.PI)) * 40}px)` }} />
+      {g > 0 && <div style={{ position: 'absolute', inset: 0, background: `rgba(98,240,182,${g * 0.15})` }} />}
+    </>
+  );
+};
