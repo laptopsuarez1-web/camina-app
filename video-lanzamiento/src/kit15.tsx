@@ -22,6 +22,7 @@ export const BAIFO: Record<string, number> = {
   '3d-festeja.png': 524 / 805,
   '3d-saluda.png': 588 / 844,
   '3d-confundido.png': 581 / 851,
+  '3d-triste.png': 577 / 765,
 };
 
 export const Baifo = ({ pose, cx, base, alto, style }: { pose: string; cx: number; base: number; alto: number; style?: CSSProperties }) => {

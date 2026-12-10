@@ -149,6 +149,103 @@ if VIDEO == 'juego':
     sfx('2357', F(META + 36), -19, pan=-0.3)
     sfx('2357', F(META + 41), -19, rate=1.1, pan=0.3)
 
+if VIDEO == 'almanaque':
+    b = lambda k: round(6.3 + 18.11 * k)
+    SELLO = [b(3), b(5), b(7), b(9), b(11), b(13), b(16)]
+    ARRANCA = [b(4), b(6), b(8), b(10), b(12), b(14)]
+    CUENTA = [b(2)] + [t + 3 for t in ARRANCA[:5]] + [ARRANCA[5] + 4]
+    PREMIO, FIN, GOLPE = b(17), b(19), b(23)
+    musica('853', 0.0, F(GOLPE) - 0.01)
+    sfx('1492', F(2), -16, pre=0.3)                           # entra el almanaque
+    sfx('216', F(14), -14, rate=0.6)                          # Baifo se sienta
+    for i in range(7):
+        z = SELLO[i] - 2
+        paso = 3 if i < 6 else 4
+        for k, fr in enumerate(range(CUENTA[i], z, paso)):
+            sfx('1119', F(fr), -30 + min(k, 8) * 0.5, rate=1.25 + 0.02 * k)  # cuentan los pasos
+        if i < 6:
+            sfx('1365', F(SELLO[i]), -15, rate=0.7, length=0.2)   # sello
+            sfx('216', F(SELLO[i]), -11, rate=0.55)
+            sfx('3005', F(SELLO[i]) + 0.05, -19, rate=1 + 0.05 * i)  # se llena el día
+    for i, t in enumerate(ARRANCA):
+        sfx('2368', F(t), -13, rate=1.05 + 0.04 * (i % 2), pan=0.25 * (1 if i % 2 == 0 else -1))  # se arranca la hoja
+        sfx('1108', F(t) + 0.1, -19, rate=1.15)
+    sfx('2357', F(ARRANCA[5] + 4), -17)                       # ¿Domingo?
+    sfx('2902', F(SELLO[6]), -9, pre=0.06, length=1.4)        # sello del domingo
+    sfx('1365', F(SELLO[6]), -13, rate=0.55, length=0.25)
+    sfx('3062', F(SELLO[6]) + 0.05, -15)
+    sfx('502', F(SELLO[6]) + 0.1, -21, pre=0.0, length=1.6, fade=0.5)  # festejo
+    sfx('1999', F(PREMIO), -9)                                # +5 Puntos
+    sfx('1131', F(PREMIO) + 0.08, -17)
+    sfx('3062', F(PREMIO) + 0.1, -16)
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'podio':
+    B = lambda k: round(1.35 + 13.93 * k)
+    AH, SW1, SW2, GRUPO, META_G, FIN, GOLPE = B(8), B(12), B(16), B(20), B(24), B(25), B(30)
+    musica('983', 0.0, F(GOLPE) - 0.01)
+    for i, fr in enumerate([2, 6, 10]):
+        sfx('2902', F(fr + 6), -20 + i * 2, pre=0.06, length=0.5, rate=1.3 - 0.1 * i)  # suben los bloques
+    for k, fr in enumerate([14, 19, 24]):
+        sfx('3005', F(fr + 3), -16, rate=1 + 0.08 * k)        # aparecen J, S y Baifo
+    sfx('3062', F(28), -20)                                   # corona
+    sfx('2357', F(40), -16)                                   # «Yo camino más»
+    sfx('2357', F(AH), -14)                                   # ¿Ah, sí?
+    for k in range(9, 16):
+        sfx('216', F(B(k)), -20, rate=0.9 + 0.05 * (k % 2), pan=0.25 * (1 if k % 2 else -1))  # pasos de Baifo
+    for fr in range(B(9), SW2 - 2, 3):
+        sfx('1119', F(fr), -31, rate=1.3)                     # cuenta de pasos
+    for t in [SW1, SW2]:
+        sfx('1492', F(t - 8), -15, rate=1.2, pre=0.05)        # salto
+        sfx('216', F(t + 4), -11, rate=0.6)                   # cae en el bloque
+    sfx('3005', F(SW1 + 4), -15)
+    sfx('2183', F(SW2 + 4), -10)                              # gana el 1.º
+    sfx('3062', F(SW2 + 4), -14)                              # corona en la cabeza
+    sfx('476', F(SW2 + 4), -19, pre=0.0, length=1.8, fade=0.6)  # festejo de la gente
+    sfx('1490', F(GRUPO - 6), -15, pre=0.4)                   # pasa al grupo
+    for k in range(6):
+        sfx('3005', F(GRUPO + 4 + k * 4) + 0.03, -18, rate=0.95 + 0.06 * k, pan=-0.4 + 0.16 * k)  # amigos al aro
+    for fr in range(GRUPO + 12, META_G - 2, 3):
+        sfx('1119', F(fr), -32, rate=1.2 + (fr - GRUPO) * 0.006)  # se llena el aro
+    sfx('2183', F(META_G), -12)                               # ¡Lo lograron juntos!
+    sfx('2358', F(META_G) + 0.05, -15)
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
+if VIDEO == 'contador':
+    BC = 15.325
+    K = lambda k: round(120 + BC * k)
+    CLICS = [round(0.3 + BC * k) for k in [1, 2, 3, 4, 4.5, 5, 5.5, 6, 6.25, 6.5, 6.75, 7, 7.25, 7.5]]
+    QUEJA, DROP, CAMBIO, SOLO, FIN, GOLPE = CLICS[7] - 2, 120, K(8), K(12), K(14), K(19)
+    musica('1140', 2.78, F(GOLPE) - 0.01)
+    sfx('1492', F(2), -17, pre=0.3)                           # entra el contador
+    for i, c in enumerate(CLICS):
+        sfx('216', F(c), -10 + min(i, 6) * -0.3, rate=1.15 + 0.01 * i, pan=0.1)  # clic del contador
+        sfx('1117', F(c) + 0.01, -19, rate=1.1)
+    sfx('3005', F(QUEJA + 2), -16, rate=0.7)                  # te faltan...
+    sfx('216', F(QUEJA + 4), -15, rate=0.5)                   # Baifo se sienta
+    sfx('1490', F(DROP), -12, pre=0.35)                       # sale volando
+    sfx('2902', F(DROP), -9, pre=0.06, length=1.4)            # golpe de la música
+    sfx('1492', F(DROP + 4), -17, pre=0.05)                   # entra la pantalla
+    sfx('2183', F(K(3)), -15)                                 # Camina los cuenta por ti
+    for k in range(1, 14):
+        sfx('216', F(K(k)), -24, rate=0.9 + 0.05 * (k % 2), pan=-0.6 + 0.09 * k)  # pasos de Baifo cruzando
+    sfx('1490', F(CAMBIO - 6), -15, pre=0.35)                 # cambia a Actividad
+    sfx('3005', F(CAMBIO + 2), -16)
+    sfx('2358', F(SOLO), -15)                                 # Tú solo camina
+    sfx('1490', F(FIN), -15, pre=0.4)                         # cierre
+    sfx('2183', F(FIN + 10), -15)
+    sfx('2357', F(FIN + 24), -19, pan=-0.3)
+    sfx('2357', F(FIN + 29), -19, rate=1.1, pan=0.3)
+    sfx('2908', F(GOLPE), -6, pre=0.05)
+
 pk = np.abs(mix).max()
 if pk > 0.98:
     mix *= 0.98 / pk
