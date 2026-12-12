@@ -66,7 +66,7 @@ const ETAPAS_LOCAL = [
 // Textos de esta página para tres puntos de los planes (los mismos de antes). Precios, planes y reglas no cambian.
 const TEXTO_PLAN: Record<string, [string, string]> = {
   'Mínimo 3 cupones por día': ['Mínimo 3 cupos por día', 'Cupos disponibles, no clientes garantizados.'],
-  '1 premio gratis y, con él, 1 más': ['1 premio gratis y 1 descuento', 'Primero el gratis, después el descuento. Máximo 2.'],
+  '1 premio gratis y, con él, hasta 2 más': ['1 premio gratis y hasta 2 descuentos', 'Primero el gratis, después los descuentos. Máximo 3.'],
   'Tarjeta de fidelidad Camina: tu premio entre las opciones de todos los clientes': ['Tarjeta de fidelidad Camina', 'Tu premio entre las opciones de todos los clientes.'],
 };
 
