@@ -88,8 +88,8 @@ export const CONTACTO = {
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
   whatsappTexto: '+591 627 14286',
   email: 'hola@caminaapp.com',
-  instagram: 'https://www.instagram.com/caminaapp',
-  instagramTexto: '@caminaapp',
+  instagram: 'https://www.instagram.com/camina_app',
+  instagramTexto: '@camina_app',
 };
 
 // Estado de salida en las tiendas. La fecha no está confirmada: no se publica ninguna.
