@@ -116,8 +116,9 @@ begin
     format($q$insert into benefits (business_id, name, type, cost_points, daily_quota, discount_detail) values (%L, 'Desc', 'descuento', 10, 1, '10 %%')$q$, bid), 'mínimo de 3 cupones');
   insert into benefits (business_id, name, type, cost_points, daily_quota, discount_detail) values (bid, 'Desc', 'descuento', 10, 5, '10 %') returning id into d;
   perform tt.t_true('con un gratis activo se puede un descuento', d is not null);
-  perform tt.t_raises('un segundo descuento no se puede',
-    format($q$insert into benefits (business_id, name, type, cost_points, daily_quota, discount_detail) values (%L, 'Desc 2', 'descuento', 10, 5, '10 %%')$q$, bid), 'un solo descuento');
+  insert into benefits (business_id, name, type, cost_points, daily_quota, discount_detail) values (bid, 'Desc 2', 'descuento', 10, 5, '10 %');
+  perform tt.t_raises('un tercer descuento no se puede',
+    format($q$insert into benefits (business_id, name, type, cost_points, daily_quota, discount_detail) values (%L, 'Desc 3', 'descuento', 10, 5, '10 %%')$q$, bid), 'hasta dos más');
 end $$;
 
 rollback;
