@@ -81,6 +81,7 @@ export const LOCALES: Local[] = [
   { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
   { id: 'pitza', nombre: 'Pitza', categoria: 'Pizza', direccion: 'Calle 15 de Abril entre Sucre y Daniel Campos', logo: L('pitza-app'), premios: [] },
   { id: 'burgershop', nombre: 'Burgershop', categoria: 'Burgers', direccion: 'Av. España entre Heriberto Trigo', logo: L('burgershop-app'), premios: [] },
+  { id: 'rouss', nombre: 'Rouss Cafe', categoria: 'Café', direccion: 'Av. German Busch', logo: L('rouss-app'), portada: L('rouss-cover'), premios: [{ nombre: 'Frappuccino', detalle: '30% de descuento', puntos: 40 }, { nombre: 'Cuñape', detalle: 'Gratis', puntos: 20 }] },
 ];
 
 export const CONTACTO = {
