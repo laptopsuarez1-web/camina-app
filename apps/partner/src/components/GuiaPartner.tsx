@@ -112,7 +112,7 @@ const VISTAS: { img: string; titulo: string; texto: string }[] = [
   { img: 'canjes-dark', titulo: '1. Aparece en Premios', texto: 'Su local sale en la lista y en el mapa de la app, con su portada, su logo y el premio. Así lo encuentran las personas cerca.' },
   { img: 'mapa-dark', titulo: '2. En el mapa, con sus premios', texto: 'Su logo aparece como pin en el mapa. La persona lo toca y ve sus premios con el botón Ver local y premios.' },
   { img: 'canje-calificar-v3-dark', titulo: '3. Después del canje', texto: 'Cuando canjea, la app invita a dejar una reseña en Google Maps. Eso le trae más visibilidad al local.' },
-  { img: 'canje-historia-v3-dark', titulo: '4. Historia en Instagram', texto: 'La persona puede subir una historia etiquetando a @caminaapp. Eso muestra el local a más gente.' },
+  { img: 'canje-historia-v3-dark', titulo: '4. Historia en Instagram', texto: 'La persona puede subir una historia etiquetando a @camina_app. Eso muestra el local a más gente.' },
 ];
 
 // Local de ejemplo para mostrar cómo se ve en la app, a pantalla completa y deslizando.

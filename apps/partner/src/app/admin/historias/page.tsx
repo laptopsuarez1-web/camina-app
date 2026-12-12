@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { AdminShell } from '@/components/AdminShell';
 
 // Historias de Instagram por un canje (migración 0055). La persona avisa desde la app que subió la historia
-// etiquetando a @caminaapp; aquí el equipo la busca en Instagram y la aprueba (acredita 5 Puntos) o la rechaza.
+// etiquetando a @camina_app; aquí el equipo la busca en Instagram y la aprueba (acredita 5 Puntos) o la rechaza.
 
 type Status = 'pending' | 'approved' | 'rejected';
 
@@ -79,7 +79,7 @@ export default function AdminHistoriasPage() {
     <AdminShell>
       <h1 className="text-[22px] font-bold text-text mb-1">Historias de Instagram</h1>
       <p className="text-muted text-[13.5px] mb-5 max-w-[640px]">
-        Personas que avisan que subieron una historia con lo que canjearon. Busca la mención de <strong>@caminaapp</strong> en
+        Personas que avisan que subieron una historia con lo que canjearon. Busca la mención de <strong>@camina_app</strong> en
         Instagram (o abre su perfil) y aprobala: le acreditamos 5 Puntos y le llega un aviso. Las historias duran 24 horas:
         revisa esta lista todos los días.
       </p>
