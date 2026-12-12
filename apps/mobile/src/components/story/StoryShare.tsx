@@ -16,7 +16,7 @@ import { StorySticker, type StickerVariant } from '@/components/story/StoryStick
 // Historias de Instagram por un canje: la persona sube una foto de lo que canjeó, etiqueta a Camina
 // y, cuando el equipo la ve, se le acreditan STORY_REWARD Puntos. La acreditación es manual (panel).
 export const STORY_REWARD = 5;
-export const CAMINA_INSTAGRAM = '@caminaapp';
+export const CAMINA_INSTAGRAM = '@camina_app';
 
 
 
