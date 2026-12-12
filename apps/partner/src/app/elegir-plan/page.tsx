@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
 import { supabase, type BusinessPlan } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
-import { PLANS, PLAN_EXPLICA, PAYMENT_QR, LANZAMIENTO, fundadorLink } from '@/lib/plans';
+import { PLANS, PLAN_EXPLICA, PAYMENT_QR, LANZAMIENTO } from '@/lib/plans';
 import { PaymentModal } from '@/components/PaymentModal';
 
 // Pantalla que ve un comercio nuevo antes de entrar al panel: elige empezar gratis o un plan de pago.
@@ -124,33 +124,11 @@ export default function ElegirPlanPage() {
         {/* El plan gratis, aparte y más chico. */}
         <div className="rounded-[14px] px-4 py-3 mb-5 flex flex-col sm:flex-row sm:items-center gap-2.5" style={{ background: 'var(--c-card)', border: '1px solid var(--c-line)' }}>
           <p className="flex-1 text-[12.5px] leading-relaxed" style={{ color: 'var(--c-muted)' }}>
-            <b style={{ color: 'var(--c-text)' }}>Primer Paso (gratis):</b> apareces en el mapa con un premio gratis y otro a elección, mínimo 3 cupones por día y sin estadísticas.
+            <b style={{ color: 'var(--c-text)' }}>Primer Paso (gratis):</b> apareces en el mapa con un premio gratis y hasta dos más a elección, mínimo 3 cupones por día y sin estadísticas.
           </p>
           <button onClick={() => finish()} disabled={saving} className="py-2 px-4 rounded-[10px] font-semibold text-[12.5px] disabled:opacity-60" style={{ background: 'var(--c-purple-light)', color: 'var(--c-text)' }}>
             {saving ? 'Entrando…' : 'Seguir con el plan gratis'}
           </button>
-        </div>
-
-        <div
-          className="rounded-[18px] p-5 mb-5 flex flex-col md:flex-row md:items-center gap-3"
-          style={{ background: 'var(--c-card)', border: '1.5px dashed #E0B43A' }}
-        >
-          <div className="flex-1">
-            <p className="text-[15px] font-bold" style={{ color: 'var(--c-text)' }}>Cupo fundador: 3 meses gratis de Paso Firme, desde que salga la app</p>
-            <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--c-muted)' }}>
-              Para los primeros 20 comercios. Escríbenos por WhatsApp y te habilitamos en la app y en el panel. Mientras tanto ya puedes crear tu perfil.
-            </p>
-          </div>
-          <a
-            href={fundadorLink(business.name)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => finish()}
-            className="text-center py-2.5 px-5 rounded-[10px] font-semibold text-[13px]"
-            style={{ background: '#E0B43A', color: '#241748' }}
-          >
-            Pedir cupo fundador por WhatsApp
-          </a>
         </div>
 
         {error && <p className="text-[13px] mb-3" style={{ color: 'var(--c-danger-text)' }}>{error}</p>}

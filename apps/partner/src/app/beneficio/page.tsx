@@ -134,10 +134,11 @@ export default function BeneficioPage() {
   }
 
   // Plan gratis: primero 1 premio Gratis de verdad (sin compra); con ese activo se habilita 1 premio más de cualquier
-  // otro tipo (regalo con compra, descuento, 2x1 o combo). Máximo 2. La base lo controla igual (0119).
+  // otro tipo (regalo con compra, descuento, 2x1 o combo). Máximo 3 (1 + 2). La base lo controla igual (0151).
   const activeBenefits = benefits.filter((b) => b.active);
   const hasGratis = activeBenefits.some(esGratisPuro);
-  const hasDescuento = activeBenefits.some((b) => !esGratisPuro(b));
+  const numOtros = activeBenefits.filter((b) => !esGratisPuro(b)).length;
+  const hasDescuento = numOtros >= 2;
   const atFreeLimit = isFree && hasGratis && hasDescuento;
 
   return (
@@ -148,12 +149,12 @@ export default function BeneficioPage() {
         <div className="flex items-start gap-3 bg-purple-light rounded-2xl px-4 py-3.5 mb-5">
           <Star size={16} color="#8B4FD1" className="mt-0.5 shrink-0" />
           <p className="text-[13px] leading-snug text-text">
-            <strong>Plan gratis: 1 premio gratis y, con él, 1 más.</strong>{' '}
+            <strong>Plan gratis: 1 premio gratis y, con él, hasta 2 más.</strong>{' '}
             {hasGratis
               ? hasDescuento
                 ? 'Ya los tienes. Pasa a un plan de pago para sumar más.'
-                : 'Ya puedes sumar tu segundo premio: regalo con compra, descuento, 2x1 o combo.'
-              : 'Empieza con un premio gratis (sin compra): después se habilita el segundo.'}
+                : (numOtros === 1 ? 'Puedes sumar un tercer premio: regalo con compra, descuento, 2x1 o combo.' : 'Ya puedes sumar hasta 2 premios más: regalo con compra, descuento, 2x1 o combo.')
+              : 'Empieza con un premio gratis (sin compra): después se habilitan los otros dos.'}
           </p>
         </div>
       )}
@@ -161,7 +162,7 @@ export default function BeneficioPage() {
       <button
         onClick={() => !atFreeLimit && setEditingId('new')}
         disabled={atFreeLimit}
-        title={atFreeLimit ? 'Con el plan Primer Paso tienes 1 premio gratis y 1 más' : ''}
+        title={atFreeLimit ? 'Con el plan Primer Paso tienes 1 premio gratis y 2 más' : ''}
         className="flex items-center gap-2 rounded-full px-5 py-3 font-bold text-[14px] mb-5 disabled:opacity-50 disabled:cursor-not-allowed"
         style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
       >
@@ -264,7 +265,7 @@ function BeneficioForm({
   const otherActive = otherBenefits.filter((b) => b.active);
   // Plan gratis: "gratis" es el premio Gratis sin compra; todo lo demás (regalo, descuento, 2x1, combo) es "el segundo".
   const freeHasGratis = otherActive.some(esGratisPuro);
-  const freeHasDescuento = otherActive.some((b) => !esGratisPuro(b));
+  const freeHasDescuento = otherActive.filter((b) => !esGratisPuro(b)).length >= 2;
   const descuentoLocked = isFree && (!freeHasGratis || freeHasDescuento);
   const gratisLocked = isFree && freeHasGratis;
   const [tipo, setTipo] = useState<'gratis' | 'descuento'>(benefit?.type ?? (isFree && freeHasGratis ? 'descuento' : 'gratis'));
@@ -582,8 +583,8 @@ function BeneficioForm({
           <Star size={15} color="#8B4FD1" />
           <p className="text-[12.5px] text-text">
             {freeHasGratis
-              ? '🔓 Ya tienes tu premio gratis: este puede ser tu segundo premio (regalo con compra, descuento, 2x1 o combo).'
-              : '🔒 Empieza con un premio gratis (sin compra): así se habilita el segundo.'}
+              ? '🔓 Ya tienes tu premio gratis: este puede ser uno de tus otros 2 premios (regalo con compra, descuento, 2x1 o combo).'
+              : '🔒 Empieza con un premio gratis (sin compra): así se habilitan los otros dos.'}
           </p>
         </div>
       )}
@@ -607,7 +608,7 @@ function BeneficioForm({
                 key={o.id}
                 type="button"
                 disabled={o.locked}
-                title={o.locked ? (o.id === 'gratis' ? 'Ya tienes tu premio gratis: este puede ser el segundo' : freeHasDescuento ? 'Con Primer Paso tienes un premio gratis y uno más' : 'Empieza con un premio gratis (sin compra)') : ''}
+                title={o.locked ? (o.id === 'gratis' ? 'Ya tienes tu premio gratis: este puede ser uno de los otros 2' : freeHasDescuento ? 'Con Primer Paso tienes un premio gratis y dos más' : 'Empieza con un premio gratis (sin compra)') : ''}
                 onClick={() => elegirModo(o.id)}
                 className="rounded-xl border px-2 py-2.5 text-center disabled:cursor-not-allowed"
                 style={choiceStyle(modo === o.id, o.tone, o.locked)}

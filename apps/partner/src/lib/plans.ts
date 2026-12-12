@@ -16,8 +16,8 @@ export const LANZAMIENTO = 'Precio de lanzamiento';
 
 // Cupo fundador (primeros 20 comercios: 3 meses gratis de Paso Firme). Mientras esté abierto, al registrarse el local
 // puede pedirlo: entra con el plan gratis y el equipo de Camina se lo confirma al aprobarlo. Cuando se llenen los 20,
-// poner false: el registro pide elegir y pagar el plan ahí mismo.
-export const CUPO_FUNDADOR_ABIERTO = true;
+// poner false: el registro pide elegir y pagar el plan ahí mismo. Cerrado el 12 dic: al crear un local ya no se ofrece.
+export const CUPO_FUNDADOR_ABIERTO = false;
 
 // Lo que puede pedir un comercio al registrarse (se guarda en businesses.requested_plan).
 export type PlanPedido = 'fundador' | 'primer_paso' | 'paso_firme' | 'paso_adelante';
@@ -49,7 +49,7 @@ export const PLANS: {
     blurb: 'Empieza a recibir clientes sin costo fijo.',
     features: [
       'Apareces en el mapa y tu categoría',
-      '1 premio gratis y, con él, 1 más',
+      '1 premio gratis y, con él, hasta 2 más',
       'Mínimo 3 cupones por día',
       'Sin estadísticas',
     ],
@@ -91,7 +91,7 @@ export const PLANS: {
 // Qué significa cada beneficio del plan, en una línea simple (se muestra debajo de cada uno en la web y en el panel).
 export const PLAN_EXPLICA: Record<string, string> = {
   'Apareces en el mapa y tu categoría': 'Te encuentran en el mapa de la app.',
-  '1 premio gratis y, con él, 1 más': 'Un premio gratis y otro a elección: regalo, descuento, 2x1 o combo.',
+  '1 premio gratis y, con él, hasta 2 más': 'Un premio gratis y hasta dos más a elección: regalo, descuento, 2x1 o combo.',
   'Mínimo 3 cupones por día': 'Al menos 3 canjes por día.',
   'Sin estadísticas': 'No ves números en el panel.',
   'Todo lo de Primer Paso': 'Mapa, premio y descuento.',
