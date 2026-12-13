@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Image, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, Polygon, Stop } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinear, Path, Rect, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 
@@ -16,32 +17,41 @@ export const PIONEER_LOOK = {
 };
 export const PIONEER_TAG = 'Pionero';
 
-// Puntas del sello: 24 picos suaves alrededor (con esquinas redondeadas parece un sello oficial).
-function sealPoints(cx: number, cy: number, rOut: number, rIn: number, n = 24) {
-  const pts: string[] = [];
-  for (let i = 0; i < n * 2; i++) {
-    const a = (Math.PI * i) / n - Math.PI / 2;
-    const r = i % 2 === 0 ? rOut : rIn;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return pts.join(' ');
-}
-const SEAL = sealPoints(50, 50, 49, 44.5);
+// Escudo (las del ranking son círculo y hexágono): borde de afuera y el de adentro, un poco más chico.
+const SHIELD_OUT = 'M50,3 C62,9 76,12 90,12 C92,12 93,13 93,15 L93,46 C93,72 74,88 50,97 C26,88 7,72 7,46 L7,15 C7,13 8,12 10,12 C24,12 38,9 50,3 Z';
+const SHIELD_IN = 'M50,12.5 C60,17.5 72,20 84,20.5 L84,46 C84,66 69,79 50,87 C31,79 16,66 16,46 L16,20.5 C28,20 40,17.5 50,12.5 Z';
 
-// Insignia «Pionero» (0152): para quienes tenían Camina antes del lanzamiento oficial (15 dic 2026). Forma de sello
-// (las del ranking son círculo y hexágono), los pies del logo adentro con el año, y la misma etiqueta abajo que las demás.
-export function PioneerBadge({ size = 62, label = true, glow = true }: { size?: number; label?: boolean; glow?: boolean }) {
+// Banderín con corte en V abajo y su varilla arriba.
+const FLAG_OUT = 'M15,9 L85,9 L85,94 L50,76 L15,94 Z';
+const FLAG_IN = 'M23,16 L77,16 L77,81 L50,67 L23,81 Z';
+
+// Hojas de laurel a los dos costados del círculo (de abajo hacia arriba).
+const LEAVES = [30, 52, 74, 96, 118, 140].flatMap((deg) => [-1, 1].map((side) => {
+  const a = (deg * Math.PI) / 180;
+  const r = 41;
+  const x = 50 + side * r * Math.sin(a);
+  const y = 52 + r * Math.cos(a);
+  // Hacia dónde sigue la rama (de abajo hacia arriba), un poco abierta hacia afuera.
+  const tangent = (Math.atan2(-Math.sin(a), side * Math.cos(a)) * 180) / Math.PI;
+  return { x, y, rot: tangent - side * 28, key: `${side}-${deg}` };
+}));
+// Las dos ramas (tallo fino) por debajo de las hojas.
+const STEMS = [-1, 1].map((side) => {
+  const p = (deg: number) => { const a = (deg * Math.PI) / 180; return `${(50 + side * 38 * Math.sin(a)).toFixed(1)},${(52 + 38 * Math.cos(a)).toFixed(1)}`; };
+  return `M${p(18)} A38,38 0 0,${side === 1 ? 0 : 1} ${p(146)}`;
+});
+
+export type PioneerShape = 'escudo' | 'laurel' | 'banderin';
+
+// Insignia «Pionero» (0152): para quienes tenían Camina antes del lanzamiento oficial (15 dic 2026). Escudo menta que
+// pasa al morado, los pies del logo adentro con el año, y la misma etiqueta abajo que las demás insignias.
+export function PioneerBadge({ size = 62, label = true, glow = true, shape = 'escudo' }: { size?: number; label?: boolean; glow?: boolean; shape?: PioneerShape }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const font = Math.max(9.5, Math.round(size * 0.16 * 10) / 10);
-  // La cinta usa su propia letra, un poco más chica en tamaños chicos para que «PIONERO» quepa entre las puntas.
-  const rf = Math.max(7.5, size * 0.15);
   return (
     <View accessible accessibilityLabel="Insignia Pionero: estuvo en Camina desde antes del lanzamiento"
-      style={{ width: size, height: size + (label ? font * 1.1 : 0), alignItems: 'center' }}>
-      <View style={{
-        width: size, height: size, borderRadius: size / 2,
-        shadowColor: PIONEER_LOOK.glow, shadowOpacity: glow ? 0.7 : 0, shadowRadius: size / 4.5, shadowOffset: { width: 0, height: 0 }, elevation: glow ? 8 : 0,
-      }}>
+      style={{ width: size, height: size + (label ? font * 0.9 : 0), alignItems: 'center' }}>
+      <View style={{ width: size, height: size }}>
         <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
           <Defs>
             <SvgLinear id={`${id}r`} x1="0" y1="0" x2="1" y2="1">
@@ -54,36 +64,46 @@ export function PioneerBadge({ size = 62, label = true, glow = true }: { size?: 
               <Stop offset="1" stopColor="#200A52" />
             </SvgLinear>
           </Defs>
-          <Polygon points={SEAL} fill={`url(#${id}r)`} stroke={`url(#${id}r)`} strokeWidth={3} strokeLinejoin="round" />
-          <Circle cx={50} cy={50} r={37} fill={`url(#${id}i)`} stroke="#200A52" strokeWidth={2} />
-          {/* Aro fino de puntos: detalle de sello. */}
-          <Circle cx={50} cy={50} r={32.5} fill="none" stroke="#62F0B6" strokeOpacity={0.35} strokeWidth={1.2} strokeDasharray="0.1 3.4" strokeLinecap="round" />
+          {shape === 'escudo' ? (
+            <>
+              {glow ? <Path d={SHIELD_OUT} fill="none" stroke={PIONEER_LOOK.glow} strokeOpacity={0.25} strokeWidth={7} strokeLinejoin="round" /> : null}
+              <Path d={SHIELD_OUT} fill={`url(#${id}r)`} stroke={`url(#${id}r)`} strokeWidth={2} strokeLinejoin="round" />
+              <Path d={SHIELD_IN} fill={`url(#${id}i)`} stroke="#200A52" strokeWidth={2} strokeLinejoin="round" />
+            </>
+          ) : shape === 'banderin' ? (
+            <>
+              {glow ? <Path d={FLAG_OUT} fill="none" stroke={PIONEER_LOOK.glow} strokeOpacity={0.25} strokeWidth={7} strokeLinejoin="round" /> : null}
+              <Path d={FLAG_OUT} fill={`url(#${id}r)`} stroke={`url(#${id}r)`} strokeWidth={2} strokeLinejoin="round" />
+              <Path d={FLAG_IN} fill={`url(#${id}i)`} stroke="#200A52" strokeWidth={2} strokeLinejoin="round" />
+              <Rect x={8} y={3} width={84} height={8} rx={4} fill="#E2B33C" stroke="#1d1729" strokeWidth={1.5} />
+              <Circle cx={8} cy={7} r={5} fill="#FFE7A3" stroke="#1d1729" strokeWidth={1.5} />
+              <Circle cx={92} cy={7} r={5} fill="#FFE7A3" stroke="#1d1729" strokeWidth={1.5} />
+            </>
+          ) : (
+            <>
+              {STEMS.map((d) => <Path key={d} d={d} fill="none" stroke="#3FD69B" strokeWidth={1.6} strokeLinecap="round" />)}
+              {LEAVES.map((l) => (
+                <Ellipse key={l.key} cx={l.x} cy={l.y} rx={8} ry={3.4} transform={`rotate(${l.rot.toFixed(1)} ${l.x.toFixed(1)} ${l.y.toFixed(1)})`}
+                  fill={`url(#${id}r)`} stroke="#1d1729" strokeWidth={0.8} />
+              ))}
+              {glow ? <Circle cx={50} cy={50} r={33} fill="none" stroke={PIONEER_LOOK.glow} strokeOpacity={0.3} strokeWidth={6} /> : null}
+              <Circle cx={50} cy={50} r={33} fill={`url(#${id}r)`} />
+              <Circle cx={50} cy={50} r={28} fill={`url(#${id}i)`} stroke="#200A52" strokeWidth={2} />
+            </>
+          )}
         </Svg>
-        <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={PIES} style={{ width: size * 0.5, height: size * 0.5, marginTop: -size * 0.05, tintColor: '#62F0B6' }} />
-          <Text allowFontScaling={false} style={{ ...heavy(), fontSize: size * 0.11, lineHeight: size * 0.13, color: '#B6FFE2', letterSpacing: 1, marginTop: -size * 0.06 }}>2026</Text>
+        <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: size * (shape === 'banderin' ? 0.14 : shape === 'laurel' ? 0 : 0.04) }}>
+          <Image source={PIES} style={{ width: size * (shape === 'laurel' ? 0.4 : 0.46), height: size * (shape === 'laurel' ? 0.4 : 0.46), marginTop: -size * 0.04, tintColor: '#62F0B6' }} />
+          <Text allowFontScaling={false} style={{ ...heavy(), fontSize: size * 0.105, lineHeight: size * 0.13, color: '#B6FFE2', letterSpacing: 1, marginTop: -size * 0.07 }}>2026</Text>
         </View>
       </View>
       {label && (
-        // Cinta de sello (no la etiqueta redonda de las otras): banda menta con las puntas cortadas que se doblan atrás.
-        <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, width: size * 1.36, height: font * 2.05, alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={size * 1.36} height={font * 2.05} viewBox="0 0 130 30" preserveAspectRatio="none" style={{ position: 'absolute' }}>
-            <Defs>
-              <SvgLinear id={`${id}c`} x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor={PIONEER_LOOK.pill[0]} />
-                <Stop offset="1" stopColor={PIONEER_LOOK.pill[1]} />
-              </SvgLinear>
-            </Defs>
-            {/* Puntas de atrás (más oscuras) con el corte en V. */}
-            <Polygon points="1,11 24,11 24,29 1,29 8,20" fill="#1F7A66" stroke="#1d1729" strokeWidth={1.2} strokeLinejoin="round" />
-            <Polygon points="129,11 106,11 106,29 129,29 122,20" fill="#1F7A66" stroke="#1d1729" strokeWidth={1.2} strokeLinejoin="round" />
-            {/* Doblez: la sombra donde la banda pasa por delante de las puntas. */}
-            <Polygon points="16,23 24,23 24,29" fill="#0E3326" />
-            <Polygon points="114,23 106,23 106,29" fill="#0E3326" />
-            {/* Banda de adelante, apenas curvada como una cinta. */}
-            <Path d="M16,5 Q65,0 114,5 L114,23 Q65,18 16,23 Z" fill={`url(#${id}c)`} stroke="#1d1729" strokeWidth={1.4} strokeLinejoin="round" />
-          </Svg>
-          <Text allowFontScaling={false} numberOfLines={1} style={{ color: PIONEER_LOOK.ink, fontWeight: '900', fontSize: rf, letterSpacing: rf * 0.1, marginTop: -font * 0.32 }}>{PIONEER_TAG.toUpperCase()}</Text>
+        // Igual que la etiqueta de las otras insignias: nunca se parte en dos líneas.
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: -size, right: -size, alignItems: 'center' }}>
+          <LinearGradient colors={PIONEER_LOOK.pill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+            style={{ paddingHorizontal: font * 0.75, paddingVertical: font * 0.18, borderRadius: 999, borderWidth: 1.5, borderColor: '#1d1729' }}>
+            <Text allowFontScaling={false} numberOfLines={1} style={{ color: PIONEER_LOOK.ink, fontWeight: '800', fontSize: font, letterSpacing: 0.2 }}>{PIONEER_TAG}</Text>
+          </LinearGradient>
         </View>
       )}
     </View>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { PULL_SCROLL } from '@/store/useRefreshStore';
 import { PullBaifo } from '@/components/ui/PullBaifo';
@@ -69,6 +69,90 @@ export default function InsigniasScreen() {
   const posOf = (key: string) => chosen.indexOf(key) + 1;
   const longHint = own ? 'Mantén presionado para mostrarla en tu perfil' : undefined;
 
+  // Secciones de insignias: las que ya tienen alguna van arriba y las vacías abajo; Especial (Pionero) siempre al final.
+  const sections: { key: string; has: boolean; node: React.ReactNode }[] = [
+    { key: 'ranking', has: rankingCount > 0, node: (
+    podium || podiumMonth ? (
+    <Section title="Ranking" count={rankingCount}
+      empty={rankingCount === 0 ? (own ? 'Sube al podio de la semana o del mes para ganar una.' : 'Todavía no tiene insignias del ranking.') : null}>
+      {(podiumMonth ?? []).map((p) => {
+        const key = `mes:${p.month}`;
+        return (
+          <Item key={key} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+            label={`${p.position}.º del mes`} sub={`${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`} capSub>
+            <MonthPodiumBadge position={p.position} month={p.month} size={60} />
+          </Item>
+        );
+      })}
+      {(podium ?? []).map((p) => {
+        const key = `podio:${p.position}`;
+        return (
+          <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
+            onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+            label={`${p.position}.º semanal`} sub={p.times > 1 ? `${p.times} veces` : podiumWeekLabel(p.last_week)}>
+            <PodiumBadge position={p.position} times={p.times} size={60} />
+          </Item>
+        );
+      })}
+    </Section>
+  ) : null
+    ) },
+    { key: 'rutas', has: routes.length > 0 || !!current, node: (
+    <Section title="Rutas del mes" count={routes.length}
+    empty={routes.length === 0 && !current ? (own ? 'Completa una Ruta del mes para ganar tu primera insignia.' : 'Todavía no completó ninguna Ruta.') : null}>
+    {current ? (
+      <Item onPress={() => router.push({ pathname: '/(tabs)/ruta-mes', params: { m: current.month } })} own={own}
+        label="En curso" sub={`${rutaDone(current)} de 3 locales`} accent>
+        <RutaRing size={64} done={rutaDone(current)} month={rutaMonthShort(current.month)} glow={false} />
+      </Item>
+    ) : null}
+    {routes.map((r) => {
+      const key = `ruta:${r.month}`;
+      return (
+        <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
+          onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+          label={rutaMonthName(r.month)} sub={r.month.slice(0, 4)} capLabel>
+          <RutaRing size={64} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
+        </Item>
+      );
+    })}
+  </Section>
+    ) },
+    { key: 'locales', has: locals.length > 0, node: (
+    <Section title="Locales" count={locals.length}
+    empty={locals.length === 0 ? (own ? 'Canjea en un local para ganar tu primera insignia de Visitante.' : 'Todavía no tiene insignias de locales.') : null}>
+    {locals.map((l) => {
+      const key = `local:${l.business_id}`;
+      const next = nextLevel(l.points);
+      return (
+        <Item key={key} onPress={() => setSheet(l)} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+          label={l.name} sub={next ? `${l.points} de ${next.target}` : levelLabel(l.level)}>
+          <LocalBadge logoUrl={l.logo_url} name={l.name} level={l.level} size={60} />
+        </Item>
+      );
+    })}
+  </Section>
+    ) },
+  ];
+  const ordered = [...sections.filter((x) => x.has), ...sections.filter((x) => !x.has)];
+  const especial = (
+    data?.pioneer ? (
+    <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}>
+      <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(98,240,182,0.4)', borderWidth: 1.5 }}>
+        <View>
+          <PioneerBadge size={64} />
+          {posOf('pionero') > 0 ? <ProfileNum n={posOf('pionero')} own={own} /> : null}
+        </View>
+        <View className="flex-1">
+          <Text className="text-[11px] font-extrabold" style={{ color: '#2FB98A', letterSpacing: 1.2 }}>ESPECIAL</Text>
+          <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">Pionero de Camina</Text>
+          <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-[18px]">Desde antes del lanzamiento oficial. Ya no se puede ganar.</Text>
+        </View>
+      </Glass>
+    </Press>
+  ) : null
+  );
+
   return (
     <ScrollView {...PULL_SCROLL} refreshControl={pull} className="flex-1" style={{ flex: 1 }} showsVerticalScrollIndicator={false} alwaysBounceVertical contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: tabSpace + 16 }}>
       <PullBaifo refreshing={pull.props.refreshing} />
@@ -94,84 +178,8 @@ export default function InsigniasScreen() {
         </Text>
       ) : <View style={{ height: 12 }} />}
 
-      {/* 1) Especial: Pionero (0152). Solo quien la tiene. */}
-      {data?.pioneer ? (
-        <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}>
-          <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(98,240,182,0.4)', borderWidth: 1.5 }}>
-            <View>
-              <PioneerBadge size={64} />
-              {posOf('pionero') > 0 ? <ProfileNum n={posOf('pionero')} own={own} /> : null}
-            </View>
-            <View className="flex-1">
-              <Text className="text-[11px] font-extrabold" style={{ color: '#2FB98A', letterSpacing: 1.2 }}>ESPECIAL</Text>
-              <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">Pionero de Camina</Text>
-              <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-[18px]">Desde antes del lanzamiento oficial. Ya no se puede ganar.</Text>
-            </View>
-          </Glass>
-        </Press>
-      ) : null}
-
-      {/* 2) Ranking: semanal y mensual juntos. */}
-      {podium || podiumMonth ? (
-        <Section title="Ranking" count={rankingCount}
-          empty={rankingCount === 0 ? (own ? 'Sube al podio de la semana o del mes para ganar una.' : 'Todavía no tiene insignias del ranking.') : null}>
-          {(podiumMonth ?? []).map((p) => {
-            const key = `mes:${p.month}`;
-            return (
-              <Item key={key} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
-                label={`${p.position}.º del mes`} sub={`${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`} capSub>
-                <MonthPodiumBadge position={p.position} month={p.month} size={60} />
-              </Item>
-            );
-          })}
-          {(podium ?? []).map((p) => {
-            const key = `podio:${p.position}`;
-            return (
-              <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
-                onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
-                label={`${p.position}.º semanal`} sub={p.times > 1 ? `${p.times} veces` : podiumWeekLabel(p.last_week)}>
-                <PodiumBadge position={p.position} times={p.times} size={60} />
-              </Item>
-            );
-          })}
-        </Section>
-      ) : null}
-
-      {/* 3) Rutas del mes: la de este mes (en curso) primero. */}
-      <Section title="Rutas del mes" count={routes.length}
-        empty={routes.length === 0 && !current ? (own ? 'Completa una Ruta del mes para ganar tu primera insignia.' : 'Todavía no completó ninguna Ruta.') : null}>
-        {current ? (
-          <Item onPress={() => router.push({ pathname: '/(tabs)/ruta-mes', params: { m: current.month } })} own={own}
-            label="En curso" sub={`${rutaDone(current)} de 3 locales`} accent>
-            <RutaRing size={64} done={rutaDone(current)} month={rutaMonthShort(current.month)} glow={false} />
-          </Item>
-        ) : null}
-        {routes.map((r) => {
-          const key = `ruta:${r.month}`;
-          return (
-            <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
-              onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
-              label={rutaMonthName(r.month)} sub={r.month.slice(0, 4)} capLabel>
-              <RutaRing size={64} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
-            </Item>
-          );
-        })}
-      </Section>
-
-      {/* 4) Locales: de más a menos puntos de nivel. */}
-      <Section title="Locales" count={locals.length}
-        empty={locals.length === 0 ? (own ? 'Canjea en un local para ganar tu primera insignia de Visitante.' : 'Todavía no tiene insignias de locales.') : null}>
-        {locals.map((l) => {
-          const key = `local:${l.business_id}`;
-          const next = nextLevel(l.points);
-          return (
-            <Item key={key} onPress={() => setSheet(l)} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
-              label={l.name} sub={next ? `${l.points} de ${next.target}` : levelLabel(l.level)}>
-              <LocalBadge logoUrl={l.logo_url} name={l.name} level={l.level} size={60} />
-            </Item>
-          );
-        })}
-      </Section>
+      {ordered.map((x) => <Fragment key={x.key}>{x.node}</Fragment>)}
+      {especial}
 
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}
       {ordering && data ? <BadgeOrderSheet badges={data} onClose={() => setOrdering(false)} /> : null}
