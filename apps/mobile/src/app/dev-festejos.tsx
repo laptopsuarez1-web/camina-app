@@ -8,9 +8,6 @@ import { TabGlyph, type TabKind } from '@/components/ui/TabGlyph';
 import { Bell, Calendar, Flame, Gift, IconBubble, MapPin, Search, Share2, Target, Trophy, Users } from '@/components/icons';
 import { MonthPodiumScene } from '@/components/celebrations/MonthPodiumScene';
 import { PioneerScene } from '@/components/celebrations/PioneerScene';
-import { PioneerBadge, type PioneerShape } from '@/components/badges/PioneerBadge';
-import { PodiumBadge } from '@/components/badges/PodiumBadge';
-import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
 import { GroupCreatedScene, GroupGoalScene, GroupJoinedScene, GroupWeekScene, RankingResultScene, StreakScene, StreakWeekScene } from '@/components/celebrations/RingScenes';
 
 // Solo en desarrollo: muestra cada festejo con datos de ejemplo para revisarlo (y grabarlo) sin tener que provocarlo de verdad.
@@ -32,30 +29,6 @@ const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
   'racha-semana': (d) => <StreakWeekScene onDone={d} c={{ kind: 'streak-week', weeks: 3, points: 5 }} />,
   'grupo-crear': (d) => <GroupCreatedScene onDone={d} c={{ kind: 'group-created', name: 'Los del Molino', me: yo, code: 'K7Q2M', target: 150000, onInvite: () => {} }} />,
 };
-
-// Bocetos de la insignia Pionero: cada forma en grande y en la fila del perfil junto a las otras insignias.
-function PioneroBocetos() {
-  const shapes: { k: PioneerShape; n: string }[] = [{ k: 'aurora', n: 'A · Aurora' }, { k: 'oro', n: 'B · Oro' }, { k: 'paso', n: 'C · Primer paso' }, { k: 'icono', n: 'D · Ícono' }, { k: 'baifo', n: 'E · Baifo' }, { k: 'rombo', n: 'F · Rombo' }];
-  return (
-    <View style={{ flex: 1, backgroundColor: '#14101f' }}>
-      <ScrollView contentContainerStyle={{ padding: 14, paddingTop: 24, gap: 10 }}>
-        {shapes.map((x) => (
-          <View key={x.k} style={{ borderRadius: 24, padding: 12, backgroundColor: 'rgba(42,31,64,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <PioneerBadge size={92} shape={x.k} />
-            <View style={{ flex: 1, gap: 12 }}>
-              <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>{x.n}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <PioneerBadge size={44} shape={x.k} glow={false} />
-                <MonthPodiumBadge position={3} month="2026-11-01" size={44} />
-                <PodiumBadge position={2} size={44} />
-              </View>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 
 const TABS: TabKind[] = ['home', 'activity', 'groups', 'events', 'canjes'];
 
@@ -94,7 +67,6 @@ export default function DevFestejos() {
   const { e } = useLocalSearchParams<{ e?: string }>();
   const [vuelta, setVuelta] = useState(0);
   if (!__DEV__) return <Redirect href="/" />;
-  if (e === 'pionero-bocetos') return <PioneroBocetos />;
   if (e === 'iconos') return <Iconos />;
   const escena = e ? ESCENAS[e] : undefined;
   if (escena) return <View key={vuelta} style={{ flex: 1 }}>{escena(() => setVuelta((v) => v + 1))}</View>;
