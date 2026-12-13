@@ -7,10 +7,11 @@ import { AmbientBackground } from '@/components/ui/AmbientBackground';
 import { TabGlyph, type TabKind } from '@/components/ui/TabGlyph';
 import { Bell, Calendar, Flame, Gift, IconBubble, MapPin, Search, Share2, Target, Trophy, Users } from '@/components/icons';
 import { MonthPodiumScene } from '@/components/celebrations/MonthPodiumScene';
+import { PioneerScene } from '@/components/celebrations/PioneerScene';
 import { GroupCreatedScene, GroupGoalScene, GroupJoinedScene, GroupWeekScene, RankingResultScene, StreakScene, StreakWeekScene } from '@/components/celebrations/RingScenes';
 
 // Solo en desarrollo: muestra cada festejo con datos de ejemplo para revisarlo (y grabarlo) sin tener que provocarlo de verdad.
-// /dev-festejos?e=ranking-podio | podio-mes | ranking-top10 | grupo-semana | grupo-meta | grupo-unirse | grupo-crear | iconos
+// /dev-festejos?e=pionero | ranking-podio | podio-mes | ranking-top10 | grupo-semana | grupo-meta | grupo-unirse | grupo-crear | iconos
 
 const P = (id: string, name: string) => ({ id, name, photoUrl: null });
 const yo = P('yo', 'Valentina');
@@ -18,6 +19,7 @@ const gente = [P('a', 'Ana Rojas'), P('j', 'Joaquín Vargas'), P('l', 'Lucía Ma
 
 const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
   'ranking-podio': (d) => <RankingResultScene onDone={d} c={{ kind: 'ranking-result', position: 2, steps: 64820, weekLabel: '17 al 23 de nov', me: yo, podium: [{ ...gente[1], steps: 71230 }, { ...yo, steps: 64820 }, { ...gente[0], steps: 58410 }] }} />,
+  pionero: (d) => <PioneerScene onDone={d} c={{ kind: 'pioneer', points: 5 }} />,
   'podio-mes': (d) => <MonthPodiumScene onDone={d} c={{ kind: 'month-podium', position: 1, month: '2026-11-01' }} />,
   'ranking-top10': (d) => <RankingResultScene onDone={d} c={{ kind: 'ranking-result', position: 7, steps: 48930, weekLabel: '17 al 23 de nov', me: yo, podium: [{ ...gente[1], steps: 71230 }, { ...gente[2], steps: 66010 }, { ...gente[0], steps: 58410 }] }} />,
   'grupo-semana': (d) => <GroupWeekScene onDone={d} c={{ kind: 'group-week', name: 'Caminantes del centro', weekLabel: '17 al 23 de nov', podium: [{ ...gente[4], steps: 66160 }, { ...yo, steps: 63530 }, { ...gente[3], steps: 54870 }], meId: 'yo', myRank: 2, mySteps: 63530, members: 7, total: 426850, onOpen: () => {} }} />,

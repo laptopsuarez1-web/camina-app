@@ -15,6 +15,7 @@ import { BurstFx, ConfettiCannons } from '@/components/celebrations/Effects';
 import { RutaDoneScene, RutaStopDoneScene } from '@/components/ruta/RutaDoneScene';
 import { LevelUpScene } from '@/components/celebrations/LevelUpScene';
 import { MonthPodiumScene } from '@/components/celebrations/MonthPodiumScene';
+import { PioneerScene } from '@/components/celebrations/PioneerScene';
 import { EventJoinedScene, FriendMadeScene, TicketBoughtScene } from '@/components/celebrations/MomentScenes';
 import { GroupCreatedScene, GroupGoalScene, GroupJoinedScene, GroupWeekScene, RankingResultScene, StreakScene, StreakWeekScene } from '@/components/celebrations/RingScenes';
 
@@ -284,6 +285,7 @@ export function CelebrationHost() {
       {current.kind === 'ruta-stop' && <RutaStopDoneScene key={current.id} c={current} onDone={dismiss} />}
       {current.kind === 'level-up' && <LevelUpScene key={current.id} c={current} onDone={dismiss} />}
       {current.kind === 'month-podium' && <MonthPodiumScene key={current.id} c={current} onDone={dismiss} />}
+      {current.kind === 'pioneer' && <PioneerScene key={current.id} c={current} onDone={dismiss} />}
     </View>
   );
 }

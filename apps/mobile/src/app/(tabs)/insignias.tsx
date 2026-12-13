@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { PULL_SCROLL } from '@/store/useRefreshStore';
 import { PullBaifo } from '@/components/ui/PullBaifo';
@@ -17,8 +17,9 @@ import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { LocalBadge } from '@/components/badges/LocalBadge';
 import { PodiumBadge } from '@/components/badges/PodiumBadge';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
+import { PioneerBadge } from '@/components/badges/PioneerBadge';
 import { useAuthStore } from '@/store/useAuthStore';
-import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, LEVELS, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
+import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
 import { rutaDone, rutaMonthName, rutaMonthShort, useRuta } from '@/hooks/useRuta';
 import { friendlyServerError } from '@/lib/errors';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -62,152 +63,175 @@ export default function InsigniasScreen() {
     }
   }
 
+  const total = (data?.pioneer ? 1 : 0) + (podium?.length ?? 0) + (podiumMonth?.length ?? 0) + routes.length + locals.length;
+  const rankingCount = (podium?.length ?? 0) + (podiumMonth?.length ?? 0);
+  // Número de la insignia en la fila del perfil (0 = no sale).
+  const posOf = (key: string) => chosen.indexOf(key) + 1;
+  const longHint = own ? 'Mantén presionado para mostrarla en tu perfil' : undefined;
+
+  // Secciones de insignias: las que ya tienen alguna van arriba y las vacías abajo; Especial (Pionero) siempre al final.
+  const sections: { key: string; has: boolean; node: React.ReactNode }[] = [
+    { key: 'ranking', has: rankingCount > 0, node: (
+    podium || podiumMonth ? (
+    <Section title="Ranking" count={rankingCount}
+      empty={rankingCount === 0 ? (own ? 'Sube al podio de la semana o del mes para ganar una.' : 'Todavía no tiene insignias del ranking.') : null}>
+      {(podiumMonth ?? []).map((p) => {
+        const key = `mes:${p.month}`;
+        return (
+          <Item key={key} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+            label={`${p.position}.º del mes`} sub={`${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`} capSub>
+            <MonthPodiumBadge position={p.position} month={p.month} size={60} />
+          </Item>
+        );
+      })}
+      {(podium ?? []).map((p) => {
+        const key = `podio:${p.position}`;
+        return (
+          <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
+            onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+            label={`${p.position}.º semanal`} sub={p.times > 1 ? `${p.times} veces` : podiumWeekLabel(p.last_week)}>
+            <PodiumBadge position={p.position} times={p.times} size={60} />
+          </Item>
+        );
+      })}
+    </Section>
+  ) : null
+    ) },
+    { key: 'rutas', has: routes.length > 0 || !!current, node: (
+    <Section title="Rutas del mes" count={routes.length}
+    empty={routes.length === 0 && !current ? (own ? 'Completa una Ruta del mes para ganar tu primera insignia.' : 'Todavía no completó ninguna Ruta.') : null}>
+    {current ? (
+      <Item onPress={() => router.push({ pathname: '/(tabs)/ruta-mes', params: { m: current.month } })} own={own}
+        label="En curso" sub={`${rutaDone(current)} de 3 locales`} accent>
+        <RutaRing size={64} done={rutaDone(current)} month={rutaMonthShort(current.month)} glow={false} />
+      </Item>
+    ) : null}
+    {routes.map((r) => {
+      const key = `ruta:${r.month}`;
+      return (
+        <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
+          onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+          label={rutaMonthName(r.month)} sub={r.month.slice(0, 4)} capLabel>
+          <RutaRing size={64} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
+        </Item>
+      );
+    })}
+  </Section>
+    ) },
+    { key: 'locales', has: locals.length > 0, node: (
+    <Section title="Locales" count={locals.length}
+    empty={locals.length === 0 ? (own ? 'Canjea en un local para ganar tu primera insignia de Visitante.' : 'Todavía no tiene insignias de locales.') : null}>
+    {locals.map((l) => {
+      const key = `local:${l.business_id}`;
+      const next = nextLevel(l.points);
+      return (
+        <Item key={key} onPress={() => setSheet(l)} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+          label={l.name} sub={next ? `${l.points} de ${next.target}` : levelLabel(l.level)}>
+          <LocalBadge logoUrl={l.logo_url} name={l.name} level={l.level} size={60} />
+        </Item>
+      );
+    })}
+  </Section>
+    ) },
+  ];
+  const ordered = [...sections.filter((x) => x.has), ...sections.filter((x) => !x.has)];
+  const especial = (
+    data?.pioneer ? (
+    <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}>
+      <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(98,240,182,0.4)', borderWidth: 1.5 }}>
+        <View>
+          <PioneerBadge size={64} />
+          {posOf('pionero') > 0 ? <ProfileNum n={posOf('pionero')} own={own} /> : null}
+        </View>
+        <View className="flex-1">
+          <Text className="text-[11px] font-extrabold" style={{ color: '#2FB98A', letterSpacing: 1.2 }}>ESPECIAL</Text>
+          <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">Pionero de Camina</Text>
+          <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-[18px]">Desde antes del lanzamiento oficial. Ya no se puede ganar.</Text>
+        </View>
+      </Glass>
+    </Press>
+  ) : null
+  );
+
   return (
     <ScrollView {...PULL_SCROLL} refreshControl={pull} className="flex-1" style={{ flex: 1 }} showsVerticalScrollIndicator={false} alwaysBounceVertical contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: tabSpace + 16 }}>
       <PullBaifo refreshing={pull.props.refreshing} />
-      <View className="flex-row items-center mb-4" style={{ gap: 12 }}>
+      <View className="flex-row items-center mb-2" style={{ gap: 12 }}>
         <Press accessibilityRole="button" accessibilityLabel="Volver" hitSlop={10} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/perfil'))}
           className="w-10 h-10 rounded-full items-center justify-center bg-purple-light dark:bg-card-dark">
           <ChevronLeft size={20} color={theme.text} />
         </Press>
-        <Text className="text-[24px] font-extrabold text-text-light dark:text-text-dark">{own ? 'Mis insignias' : 'Insignias'}</Text>
+        <View className="flex-1">
+          <Text className="text-[24px] font-extrabold text-text-light dark:text-text-dark">{own ? 'Mis insignias' : 'Insignias'}</Text>
+          {data ? <Text className="text-[12.5px] text-muted-light dark:text-muted-dark">{total === 1 ? '1 insignia' : `${total} insignias`}</Text> : null}
+        </View>
+        {own && data ? (
+          <Press accessibilityRole="button" onPress={() => setOrdering(true)} haptic="light" className="rounded-full"
+            style={{ paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#1F7A66' }}>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Elegir y ordenar</Text>
+          </Press>
+        ) : null}
       </View>
+      {own ? (
+        <Text className="text-[12.5px] text-muted-light dark:text-muted-dark mb-4 leading-5">
+          Toca una para ver más. Las que tienen número salen en tu perfil (hasta {MAX_PROFILE_BADGES}).
+        </Text>
+      ) : <View style={{ height: 12 }} />}
 
-      {own && (
-        <>
-          <Text className="text-[13px] text-muted-light dark:text-muted-dark mb-3 leading-5 text-center">
-            Toca una insignia para ver cómo vas. Elige cuáles salen en tu perfil y en qué orden (hasta {MAX_PROFILE_BADGES}).
-          </Text>
-          {data ? (
-            <Press accessibilityRole="button" onPress={() => setOrdering(true)} haptic="light" className="self-center rounded-full mb-5"
-              style={{ paddingHorizontal: 20, paddingVertical: 10, backgroundColor: '#1F7A66' }}>
-              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>Elegir y ordenar</Text>
-            </Press>
-          ) : null}
-        </>
-      )}
+      {ordered.map((x) => <Fragment key={x.key}>{x.node}</Fragment>)}
+      {especial}
 
-      <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Rutas del mes</Text>
-      {current ? (
-        <Press accessibilityRole="button" accessibilityLabel={`Tu Ruta de ${rutaMonthName(current.month)}: ver tu álbum`} onPress={() => router.push({ pathname: '/(tabs)/ruta-mes', params: { m: current.month } })}>
-          <Glass className="rounded-3xl p-4 mb-4 flex-row items-center" style={{ gap: 14, borderColor: 'rgba(98,240,182,0.45)', borderWidth: 1.5 }}>
-            <RutaRing size={70} done={rutaDone(current)} month={rutaMonthShort(current.month)} />
-            <View className="flex-1">
-              <Text className="text-[11px] font-extrabold" style={{ color: '#2FB98A', letterSpacing: 1.2 }}>EN CURSO</Text>
-              <Text className="text-[16px] font-extrabold text-text-light dark:text-text-dark">Ruta de {rutaMonthName(current.month)}</Text>
-              <Text className="text-[12.5px] text-muted-light dark:text-muted-dark">{rutaDone(current)} de 3 locales · toca para ver tu álbum de fotos</Text>
-            </View>
-          </Glass>
-        </Press>
-      ) : null}
-      {routes.length === 0 ? (current ? null : (
-        <Glass className="rounded-3xl p-4 mb-5 items-center">
-          <RutaRing size={64} done={0} glow={false} />
-          <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mt-2">Tu primera insignia está a una Ruta de distancia. Complétala y llévatela: cada mes hay una nueva.</Text>
-        </Glass>
-      )) : (
-        <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-          {routes.map((r) => {
-            const key = `ruta:${r.month}`;
-            const pos = chosen.indexOf(key) + 1;
-            return (
-              <Press key={r.month} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
-                onLongPress={() => feature(key)} className="items-center">
-                <RutaRing size={78} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} />
-                <Text className="text-[12px] font-bold mt-1.5 text-text-light dark:text-text-dark" style={{ textTransform: 'capitalize' }}>{rutaMonthName(r.month)}</Text>
-                {pos > 0 && <OnProfile pos={pos} own={own} />}
-              </Press>
-            );
-          })}
-        </View>
-      )}
-
-      <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Locales</Text>
-      {locals.length === 0 ? (
-        <Glass className="rounded-3xl p-4 mb-5">
-          <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center">Canjea en un local para ganar tu primera insignia de Visitante.</Text>
-        </Glass>
-      ) : (
-        <View className="flex-row flex-wrap justify-center" style={{ gap: 10 }}>
-          {locals.map((l) => {
-            const key = `local:${l.business_id}`;
-            const next = nextLevel(l.points);
-            const pos = chosen.indexOf(key) + 1;
-            return (
-              <Press key={l.business_id} accessibilityRole="button" accessibilityHint={own ? 'Toca para ver cómo sumaste; mantén presionado para mostrarla en tu perfil' : undefined} onPress={() => setSheet(l)} onLongPress={() => feature(key)} style={{ width: '47.5%' }}>
-                <Glass className="rounded-3xl items-center" style={{ paddingVertical: 16, paddingHorizontal: 10, borderWidth: pos > 0 ? 1.5 : 0, borderColor: '#62F0B6' }}>
-                  <LocalBadge logoUrl={l.logo_url} name={l.name} level={l.level} size={60} />
-                  <Text className="text-[14px] font-bold mt-3 text-text-light dark:text-text-dark" numberOfLines={1}>{l.name}</Text>
-                  <Text className="text-[11.5px] text-muted-light dark:text-muted-dark text-center" numberOfLines={2}>
-                    {next ? `${l.points} de ${next.target} para ${next.label}` : `${levelLabel(l.level)} · ${l.points} puntos de nivel`}
-                  </Text>
-                  {pos > 0 && <OnProfile pos={pos} own={own} />}
-                </Glass>
-              </Press>
-            );
-          })}
-        </View>
-      )}
-
-      {/* Ranking, al final y aparte: cada sección solo aparece cuando ya ganó al menos una insignia de ese tipo. Sin ninguna, en tu perfil queda solo el título con un aviso. */}
-      {own && data && !podium?.length && !podiumMonth?.length ? (
-        <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-2 mt-7">Ranking</Text>
-          <Text className="text-[13px] text-muted-light dark:text-muted-dark text-center mb-5">Aquí aparecerán tus insignias del ranking.</Text>
-        </>
-      ) : null}
-      {podium && podium.length > 0 ? (
-        <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-7">Ranking semanal</Text>
-          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-            {podium.map((p) => {
-              const key = `podio:${p.position}`;
-              const pos = chosen.indexOf(key) + 1;
-              return (
-                <Press key={key} accessibilityRole="button" onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
-                  onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                  <PodiumBadge position={p.position} times={p.times} size={72} />
-                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º lugar</Text>
-                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" numberOfLines={1}>{podiumWeekLabel(p.last_week)}</Text>
-                  {p.times > 1 && <Text className="text-[11px] font-bold text-aqua-ink dark:text-aqua">{p.times} veces</Text>}
-                  {pos > 0 && <OnProfile pos={pos} own={own} />}
-                </Press>
-              );
-            })}
-          </View>
-        </>
-      ) : null}
-
-      {podiumMonth && podiumMonth.length > 0 ? (
-        <>
-          <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3 mt-2">Ranking mensual</Text>
-          <View className="flex-row flex-wrap justify-center mb-5" style={{ gap: 18 }}>
-            {podiumMonth.map((p) => {
-              const key = `mes:${p.month}`;
-              const pos = chosen.indexOf(key) + 1;
-              return (
-                <Press key={key} accessibilityRole="button" onLongPress={() => feature(key)} className="items-center" style={{ width: 96 }}>
-                  <MonthPodiumBadge position={p.position} month={p.month} size={72} />
-                  <Text className="text-[12px] font-bold mt-2 text-text-light dark:text-text-dark">{p.position}.º del mes</Text>
-                  <Text className="text-[11px] text-muted-light dark:text-muted-dark text-center" style={{ textTransform: 'capitalize' }} numberOfLines={1}>{rutaMonthName(p.month)} {p.month.slice(0, 4)}</Text>
-                  {pos > 0 && <OnProfile pos={pos} own={own} />}
-                </Press>
-              );
-            })}
-          </View>
-        </>
-      ) : null}
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}
       {ordering && data ? <BadgeOrderSheet badges={data} onClose={() => setOrdering(false)} /> : null}
     </ScrollView>
   );
 }
 
-// Marca "En tu perfil · 1": en qué lugar sale en la fila del perfil.
-function OnProfile({ pos, own }: { pos: number; own: boolean }) {
+// Una sección: tarjeta con el título y cuántas tiene, y las insignias en UNA fila que se desliza de costado (así la
+// pantalla entera queda corta y cada tipo en su lugar).
+function Section({ title, count, empty, children }: { title: string; count: number; empty?: string | null; children?: React.ReactNode }) {
   return (
-    <View style={{ marginTop: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(98,240,182,0.16)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
-      <Text allowFontScaling={false} className="text-[10.5px] font-bold text-aqua-ink dark:text-aqua">{own ? `En tu perfil · ${pos}` : 'En su perfil'}</Text>
+    <Glass className="rounded-3xl mb-3" style={{ paddingTop: 14, paddingBottom: empty ? 14 : 10 }}>
+      <View className="flex-row items-center justify-between" style={{ paddingHorizontal: 16, marginBottom: empty ? 4 : 10 }}>
+        <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">{title}</Text>
+        {count > 0 ? <Text className="text-[12.5px] font-bold text-muted-light dark:text-muted-dark">{count}</Text> : null}
+      </View>
+      {empty ? (
+        <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-5" style={{ paddingHorizontal: 16 }}>{empty}</Text>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, gap: 4 }}>
+          {children}
+        </ScrollView>
+      )}
+    </Glass>
+  );
+}
+
+// Una insignia de la fila: el dibujo, el nombre y una línea chica. Si sale en el perfil, lleva su número arriba.
+function Item({ children, label, sub, onPress, onLongPress, hint, pos = 0, own, capLabel, capSub, accent }: {
+  children: React.ReactNode; label: string; sub?: string; onPress?: () => void; onLongPress?: () => void; hint?: string;
+  pos?: number; own: boolean; capLabel?: boolean; capSub?: boolean; accent?: boolean;
+}) {
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={`${label}${sub ? `, ${sub}` : ''}${pos > 0 ? `, ${own ? 'en tu perfil' : 'en su perfil'}` : ''}`} accessibilityHint={hint}
+      onPress={onPress} onLongPress={onLongPress} className="items-center" style={{ width: 92, paddingVertical: 4 }}>
+      <View>
+        {children}
+        {pos > 0 ? <ProfileNum n={pos} own={own} /> : null}
+      </View>
+      <Text numberOfLines={1} className="text-[12.5px] font-bold mt-2 text-text-light dark:text-text-dark" style={capLabel ? { textTransform: 'capitalize' } : undefined}>{label}</Text>
+      {sub ? (
+        <Text numberOfLines={1} className="text-[11px] text-muted-light dark:text-muted-dark" style={accent ? { color: '#2FB98A', fontWeight: '700' } : capSub ? { textTransform: 'capitalize' } : undefined}>{sub}</Text>
+      ) : null}
+    </Press>
+  );
+}
+
+// Número chico arriba a la izquierda (a la derecha va el ×2 del podio): en qué lugar sale en la fila del perfil.
+function ProfileNum({ n, own }: { n: number; own: boolean }) {
+  return (
+    <View style={{ position: 'absolute', top: -4, left: -8, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#62F0B6', borderWidth: 2, borderColor: '#1d1729' }}>
+      <Text allowFontScaling={false} style={{ color: '#0E3326', fontWeight: '900', fontSize: 11 }}>{own ? n : '✓'}</Text>
     </View>
   );
 }

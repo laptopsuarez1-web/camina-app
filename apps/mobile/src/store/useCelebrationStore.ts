@@ -6,6 +6,7 @@ import type {
 import type { RutaDoneCinematic, RutaStopDoneCinematic } from '@/components/ruta/RutaDoneScene';
 import type { LevelUpCinematic } from '@/components/celebrations/LevelUpScene';
 import type { MonthPodiumCinematic } from '@/components/celebrations/MonthPodiumScene';
+import type { PioneerCinematic } from '@/components/celebrations/PioneerScene';
 
 // Celebraciones y avisos de logros. Hay tres tamaños, de menor a mayor:
 //  - toast: aviso corto arriba (o abajo, con at: 'bottom') que se va solo (racha, "se unió un amigo");
@@ -33,7 +34,8 @@ export type Celebration =
   | RutaDoneCinematic
   | RutaStopDoneCinematic
   | LevelUpCinematic
-  | MonthPodiumCinematic;
+  | MonthPodiumCinematic
+  | PioneerCinematic;
 
 interface CelebrationState {
   queue: (Celebration & { id: number })[];
