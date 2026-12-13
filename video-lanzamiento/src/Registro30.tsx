@@ -6,27 +6,27 @@ import './marca';
 
 // «Así empiezas en Camina» (30 s): descargar, crear la cuenta (pantallas reales del alta actual: entrar → Bienvenida →
 // Tu perfil → Tu meta → Permisos) y cómo Camina lee los pasos (Salud en iPhone; Actividad física o Health Connect en
-// Android; 1.000 pasos = 1 Punto, hasta 20 por día, solo los de hoy). Cortes al pulso de «Just Keep Walking» (Mixkit 963,
-// 109,72 BPM: un pulso = 16,405 cuadros). Pantallas grabadas de apps/mobile en la web con datos de ejemplo (Valentina).
+// Android; 1.000 pasos = 1 Punto, hasta 20 por día, solo los de hoy). Cortes al pulso de «Motivating Mornings» (Mixkit 33,
+// llevada a 120 BPM como en el tráiler: un pulso = 15 cuadros; las trompetas entran con el cierre). Pantallas grabadas de apps/mobile en la web con datos de ejemplo (Valentina).
 
 export const DUR_REGISTRO = 900;
-const PULSO = 16.405;
+const PULSO = 15;
 export const B = (k: number) => Math.round(k * PULSO);
 const R = (k: string) => staticFile(`registro/${k}`);
 const n4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
 
 // Tiempos (cuadros)
 export const T = {
-  paso1: B(6), // 98
-  paso2: B(14), // 230
-  bienvenida: B(18), // 295
-  perfil: B(20), // 328
-  meta: B(25), // 410
-  permisos: B(28), // 459
-  paso3: B(32), // 525
-  aro: B(36), // 591
-  cruces: [B(37), B(38), B(39), B(40), B(41)], // cada 1.000 pasos, un Punto, al pulso
-  cierre: B(44), // 722
+  paso1: B(8), // 120
+  paso2: B(16), // 240 (la canción arranca de verdad)
+  bienvenida: B(20), // 300
+  perfil: B(22), // 330
+  meta: B(28), // 420
+  permisos: B(31), // 465
+  paso3: B(35), // 525
+  aro: B(39), // 585
+  cruces: [B(40), B(41), B(42), B(43), B(44)], // cada 1.000 pasos, un Punto, al pulso
+  cierre: B(48), // 720 (entran las trompetas)
 };
 
 // ---------- fondo ----------
@@ -40,32 +40,21 @@ const Fondo = ({ f }: { f: number }) => {
   );
 };
 
-// ---------- huella (zapatilla vista desde abajo) ----------
-const Huella = ({ x, y, alto, rot, espejo = false, children }: { x: number; y: number; alto: number; rot: number; espejo?: boolean; children?: ReactNode }) => {
-  const ancho = (alto * 540) / 1122;
-  return (
-    <div style={{ position: 'absolute', left: x - ancho / 2, top: y - alto / 2, width: ancho, height: alto, transform: `rotate(${rot}deg)` }}>
-      <Img src={R('pie-izquierdo.png')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: espejo ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 0 22px rgba(98,240,182,0.5))' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: alto * 0.12, textAlign: 'center', fontFamily: 'Mona', fontWeight: 900, fontSize: alto * 0.3, color: '#12281F', transform: `rotate(${-rot}deg)` }}>{children}</div>
-    </div>
-  );
-};
-
 // ---------- cabecera de los 3 pasos (como la barra «Paso X de 3» del alta) ----------
 const PASOS = ['Descarga', 'Regístrate', 'Camina'];
 const Cabecera = ({ f }: { f: number }) => {
-  if (f < T.paso1 || f > T.cierre + 8) return null;
-  const e = sp(f - T.paso1, 14, 0.6);
+  if (f < T.paso1 - 10 || f > T.cierre + 8) return null;
+  const e = tw(f, T.paso1 - 10, T.paso1, 0, 1, E_IO);
   const s = tw(f, T.cierre - 6, T.cierre + 6, 0, 1, E_IN);
   const tramos = [T.paso1, T.paso2, T.paso3, T.cierre];
   const actual = f < T.paso2 ? 0 : f < T.paso3 ? 1 : 2;
   return (
-    <div style={{ position: 'absolute', left: 70, right: 70, top: 92, opacity: Math.min(1, e * 1.4) * (1 - s), transform: `translateY(${(1 - e) * -40}px)` }}>
+    <div style={{ position: 'absolute', left: 70, right: 70, top: 92, opacity: 1 - s }}>
       <div style={{ display: 'flex', gap: 16 }}>
         {PASOS.map((_, i) => {
           const w = i < actual ? 1 : i === actual ? tw(f, tramos[i] + 4, tramos[i + 1] - 4, 0.12, 1, (t) => t) : 0;
           return (
-            <div key={i} style={{ flex: 1, height: 12, borderRadius: 6, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
+            <div key={i} style={{ flex: 1, height: 12, borderRadius: 6, background: 'rgba(255,255,255,0.14)', overflow: 'hidden', transform: `scaleX(${e})`, transformOrigin: '0 50%' }}>
               <div style={{ width: `${w * 100}%`, height: '100%', borderRadius: 6, background: MENTA, boxShadow: '0 0 16px rgba(98,240,182,0.6)' }} />
             </div>
           );
@@ -73,8 +62,8 @@ const Cabecera = ({ f }: { f: number }) => {
       </div>
       <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
         {PASOS.map((p, i) => (
-          <div key={p} style={{ flex: 1, fontFamily: 'Jakarta', fontWeight: 800, fontSize: 30, color: i === actual ? MENTA : i < actual ? 'rgba(240,235,250,0.75)' : 'rgba(240,235,250,0.35)' }}>
-            {i + 1}. {p}
+          <div key={p} style={{ flex: 1, fontFamily: 'Jakarta', fontWeight: 800, fontSize: 30, opacity: f < T.paso1 ? 0 : 1, color: i === actual ? MENTA : i < actual ? 'rgba(240,235,250,0.75)' : 'rgba(240,235,250,0.35)' }}>
+            {p}
           </div>
         ))}
       </div>
@@ -152,44 +141,54 @@ const Telefono = ({ f, top, pantallas, style }: { f: number; top: number; pantal
   );
 };
 
-// ---------- 0 · gancho ----------
-const Gancho = ({ f }: { f: number }) => {
-  if (f > T.paso1 + 8) return null;
-  const s = tw(f, T.paso1 - 6, T.paso1 + 4, 0, 1, E_IN);
-  const huellas = [
-    { en: B(2), x: 420, y: 1020, rot: -10, n: '1', espejo: false },
-    { en: B(3), x: 650, y: 800, rot: 10, n: '2', espejo: true },
-    { en: B(4), x: 430, y: 560, rot: -10, n: '3', espejo: false },
-  ];
+// ---------- 0 · apertura: logo, título y los 3 pasos, que suben a ser la barra de arriba ----------
+const LISTA_Y = 1030;
+const Apertura = ({ f }: { f: number }) => {
+  if (f > T.paso1 + 2) return null;
+  const sube = tw(f, T.paso1 - 13, T.paso1, 0, 1, E_IO);
+  const logo = sp(f - 2, 14, 0.7);
+  const aro = tw(f, 4, 26, 0, 1, E_IO);
+  const arriba = tw(f, B(3), B(3) + 14, 0, 1, E_IO); // logo y título se acomodan arriba cuando aparece la lista
+  const fuera = tw(f, T.paso1 - 22, T.paso1 - 12, 0, 1, E_IN);
+  const anchoTramo = (1080 - 140 - 32) / 3;
   return (
-    <AbsoluteFill style={{ opacity: 1 - s, filter: `blur(${s * 12}px)`, transform: `scale(${1 + s * 0.06})` }}>
-      <Titular f={f} en={2} top={190} size={96}>
-        ¿Cómo empiezo?
-      </Titular>
-      {huellas.map((h) => {
-        if (f < h.en) return null;
-        const e = sp(f - h.en, 9, 0.5);
+    <AbsoluteFill>
+      <div style={{ opacity: 1 - fuera, filter: `blur(${fuera * 10}px)`, position: 'absolute', inset: 0, transform: `translateY(${-arriba * 110}px)` }}>
+        <div style={{ position: 'absolute', left: 540 - 110, top: 520, width: 220, height: 220, transform: `scale(${0.7 + 0.3 * logo})`, opacity: Math.min(1, logo * 1.5) }}>
+          <Img src={staticFile('t15/logo-solo-morado.png')} style={{ width: '100%', height: '100%', borderRadius: 999 }} />
+          <svg viewBox="0 0 220 220" style={{ position: 'absolute', inset: -14, width: 248, height: 248, overflow: 'visible' }}>
+            <circle cx={110} cy={110} r={118} fill="none" stroke={MENTA} strokeWidth={4} strokeLinecap="round" pathLength={100} strokeDasharray={`${aro * 100} 100`} transform="rotate(-90 110 110)" opacity={0.85 * (1 - tw(f, 28, 44, 0, 1))} />
+          </svg>
+        </div>
+        <Titular f={f} en={B(1) + 4} top={800} size={84}>
+          Así empiezas en <span style={{ color: MENTA }}>Camina</span>
+        </Titular>
+      </div>
+      {PASOS.map((p, i) => {
+        const en = B(4 + i);
+        if (f < en) return null;
+        const e = sp(f - en, 13, 0.55);
+        // de la lista al centro → a la etiqueta de la barra de arriba
+        const x0 = 330;
+        const y0 = LISTA_Y + i * 140;
+        const x1 = 70 + i * (anchoTramo + 16);
+        const y1 = 118;
+        const x = x0 + (x1 - x0) * sube;
+        const y = y0 + (y1 - y0) * sube;
+        const k = 1 - sube * (1 - 30 / 64);
         return (
-          <div key={h.n} style={{ opacity: Math.min(1, e * 2), transform: `scale(${1.6 - 0.6 * e})`, transformOrigin: `${h.x}px ${h.y}px`, position: 'absolute', inset: 0 }}>
-            <Huella x={h.x} y={h.y} alto={250} rot={h.rot} espejo={h.espejo}>
-              {h.n}
-            </Huella>
+          <div key={p} style={{ position: 'absolute', left: x, top: y, display: 'flex', alignItems: 'center', gap: 26 * k, transformOrigin: '0 0', opacity: Math.min(1, e * 1.6) * (1 - tw(f, T.paso1 - 2, T.paso1 + 2, 0, 1)), transform: `translateX(${(1 - e) * 60}px)` }}>
+            <div style={{ width: 96 * k, height: 96 * k, borderRadius: 999, background: MENTA, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Mona', fontWeight: 900, fontSize: 54 * k, color: '#12281F', opacity: 1 - sube }}>{i + 1}</div>
+            <div style={{ fontFamily: 'Jakarta', fontWeight: 800, fontSize: 64 * k, color: sube > 0.6 ? (i === 0 ? MENTA : 'rgba(240,235,250,0.4)') : '#fff', marginLeft: -122 * k * sube }}>{p}</div>
           </div>
         );
       })}
-      <Titular f={f} en={B(4) + 4} top={1290} size={110}>
-        3 pasos.
-      </Titular>
-      <Titular f={f} en={B(5) + 2} top={1430} size={52} color={MENTA} peso={700}>
-        Y después, todos los que quieras.
-      </Titular>
-      {f > 8 && <Baifo pose="3d-saluda.png" cx={880} base={1840 + (1 - sp(f - 8, 12, 0.6)) * 400} alto={330} />}
     </AbsoluteFill>
   );
 };
 
 // ---------- 1 · descarga ----------
-const Lupa = () => (
+export const Lupa = () => (
   <svg viewBox="0 0 24 24" width={44} height={44} fill="none" stroke="rgba(240,235,250,0.7)" strokeWidth={2.4} strokeLinecap="round">
     <circle cx={10.5} cy={10.5} r={6.5} />
     <path d="M15.5 15.5 21 21" />
@@ -316,7 +315,7 @@ const Registro = ({ f }: { f: number }) => {
 };
 
 // ---------- 3 · cómo contamos tus pasos ----------
-const IconoAndroid = () => (
+export const IconoAndroid = () => (
   <svg viewBox="0 0 24 24" width={54} height={54} fill="#fff" aria-hidden="true">
     <path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.69-.4l-1.87 3.23a11.5 11.5 0 0 0-9.76 0L5.25 5.9a.4.4 0 0 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" />
   </svg>
@@ -424,7 +423,7 @@ export const Registro30 = ({ audio = true }: { audio?: boolean }) => {
   return (
     <AbsoluteFill style={{ background: '#120a1e', overflow: 'hidden' }}>
       <Fondo f={f} />
-      <Gancho f={f} />
+      <Apertura f={f} />
       <Cabecera f={f} />
       <TituloPaso f={f} en={T.paso1} sale={T.paso2 - 6} n={1} titulo="Descarga Camina" />
       <TituloPaso f={f} en={T.paso2} sale={T.paso3 - 6} n={2} titulo="Crea tu cuenta" />

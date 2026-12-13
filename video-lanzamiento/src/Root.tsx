@@ -1,5 +1,6 @@
 import { Composition } from 'remotion';
 import { DUR_REGISTRO, PortadaRegistro, Registro30 } from './Registro30';
+import { CarruselRegistro, LAMINAS_REGISTRO } from './CarruselRegistro';
 import { Lanzamiento } from './Lanzamiento';
 import { DUR_YSI, YSi } from './YSi';
 import { DUR_HORIZONTE, Horizonte } from './Horizonte';
@@ -77,6 +78,9 @@ export const RemotionRoot = () => {
       <Composition id="Tarjeta15" component={Tarjeta15} durationInFrames={DUR_TARJETA} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="Juego15" component={Juego15} durationInFrames={DUR_JUEGO} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="Registro30" component={Registro30} durationInFrames={DUR_REGISTRO} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
+      {Array.from({ length: LAMINAS_REGISTRO }, (_, i) => (
+        <Composition key={`r${i}`} id={`CarruselRegistro-${i + 1}`} component={CarruselRegistro} durationInFrames={1} fps={30} width={1080} height={1350} defaultProps={{ n: i + 1 }} />
+      ))}
       <Composition id="PortadaRegistro" component={PortadaRegistro} durationInFrames={DUR_REGISTRO} fps={30} width={1080} height={1920} />
       <Composition id="PortadaT15" component={PortadaT15} durationInFrames={1} fps={30} width={1080} height={1920} />
       <Composition id="BienvenidaA" component={BienvenidaA} durationInFrames={DUR_BIENVENIDA} fps={30} width={1080} height={1920} />
