@@ -41,7 +41,7 @@ export function PioneerScene({ c, onDone }: { c: PioneerCinematic; onDone: () =>
 
       <View style={{ width: SIZE + 140, height: SIZE + 50, alignItems: 'center', justifyContent: 'center', marginTop: 18 }}>
         <Burst tl={tl} delay={stampAt + 120} palette={SPARKS} count={20} radius={130} style={{ left: '50%', top: '44%' }} />
-        <Stamp tl={tl} delay={stampAt} rotate={-6}>
+        <Stamp tl={tl} delay={stampAt}>
           <PioneerBadge size={SIZE} />
         </Stamp>
         <Reveal tl={tl} delay={stampAt + 320} pop from={0.4} style={{ position: 'absolute', right: -4, bottom: -12, width: 66 }}>
