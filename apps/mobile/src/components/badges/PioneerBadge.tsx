@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { Image, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, LinearGradient as SvgLinear, Polygon, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, Polygon, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 
@@ -34,9 +33,11 @@ const SEAL = sealPoints(50, 50, 49, 44.5);
 export function PioneerBadge({ size = 62, label = true, glow = true }: { size?: number; label?: boolean; glow?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const font = Math.max(9.5, Math.round(size * 0.16 * 10) / 10);
+  // La cinta usa su propia letra, un poco más chica en tamaños chicos para que «PIONERO» quepa entre las puntas.
+  const rf = Math.max(7.5, size * 0.15);
   return (
     <View accessible accessibilityLabel="Insignia Pionero: estuvo en Camina desde antes del lanzamiento"
-      style={{ width: size, height: size + (label ? font * 0.9 : 0), alignItems: 'center' }}>
+      style={{ width: size, height: size + (label ? font * 1.1 : 0), alignItems: 'center' }}>
       <View style={{
         width: size, height: size, borderRadius: size / 2,
         shadowColor: PIONEER_LOOK.glow, shadowOpacity: glow ? 0.7 : 0, shadowRadius: size / 4.5, shadowOffset: { width: 0, height: 0 }, elevation: glow ? 8 : 0,
@@ -64,12 +65,25 @@ export function PioneerBadge({ size = 62, label = true, glow = true }: { size?: 
         </View>
       </View>
       {label && (
-        // Igual que la etiqueta de las otras insignias: nunca se parte en dos líneas.
-        <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: -size, right: -size, alignItems: 'center' }}>
-          <LinearGradient colors={PIONEER_LOOK.pill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-            style={{ paddingHorizontal: font * 0.75, paddingVertical: font * 0.18, borderRadius: 999, borderWidth: 1.5, borderColor: '#1d1729' }}>
-            <Text allowFontScaling={false} numberOfLines={1} style={{ color: PIONEER_LOOK.ink, fontWeight: '800', fontSize: font, letterSpacing: 0.2 }}>{PIONEER_TAG}</Text>
-          </LinearGradient>
+        // Cinta de sello (no la etiqueta redonda de las otras): banda menta con las puntas cortadas que se doblan atrás.
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, width: size * 1.36, height: font * 2.05, alignItems: 'center', justifyContent: 'center' }}>
+          <Svg width={size * 1.36} height={font * 2.05} viewBox="0 0 130 30" preserveAspectRatio="none" style={{ position: 'absolute' }}>
+            <Defs>
+              <SvgLinear id={`${id}c`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={PIONEER_LOOK.pill[0]} />
+                <Stop offset="1" stopColor={PIONEER_LOOK.pill[1]} />
+              </SvgLinear>
+            </Defs>
+            {/* Puntas de atrás (más oscuras) con el corte en V. */}
+            <Polygon points="1,11 24,11 24,29 1,29 8,20" fill="#1F7A66" stroke="#1d1729" strokeWidth={1.2} strokeLinejoin="round" />
+            <Polygon points="129,11 106,11 106,29 129,29 122,20" fill="#1F7A66" stroke="#1d1729" strokeWidth={1.2} strokeLinejoin="round" />
+            {/* Doblez: la sombra donde la banda pasa por delante de las puntas. */}
+            <Polygon points="16,23 24,23 24,29" fill="#0E3326" />
+            <Polygon points="114,23 106,23 106,29" fill="#0E3326" />
+            {/* Banda de adelante, apenas curvada como una cinta. */}
+            <Path d="M16,5 Q65,0 114,5 L114,23 Q65,18 16,23 Z" fill={`url(#${id}c)`} stroke="#1d1729" strokeWidth={1.4} strokeLinejoin="round" />
+          </Svg>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ color: PIONEER_LOOK.ink, fontWeight: '900', fontSize: rf, letterSpacing: rf * 0.1, marginTop: -font * 0.32 }}>{PIONEER_TAG.toUpperCase()}</Text>
         </View>
       )}
     </View>
