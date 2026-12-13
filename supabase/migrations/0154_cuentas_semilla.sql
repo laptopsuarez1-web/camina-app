@@ -13,7 +13,7 @@ declare
 begin
   for r in
     select * from (values
-      ('5eed0001-0000-4000-8000-000000000001'::uuid, 'Camila Rojas',        'Miraflores',       5000, 9),
+      ('5eed0001-0000-4000-8000-000000000001'::uuid, 'Camila Rojas',        'Miraflores',       3000, 9),
       ('5eed0001-0000-4000-8000-000000000002'::uuid, 'Diego Vaca',          'Centro',           8000, 14),
       ('5eed0001-0000-4000-8000-000000000003'::uuid, 'Valeria Flores',      'San Roque',        6000, 6),
       ('5eed0001-0000-4000-8000-000000000004'::uuid, 'Sebastián Lazcano',   'El Molino',       10000, 21),
@@ -41,6 +41,7 @@ begin
 end $$;
 
 -- ---------- 2) Pasos de hoy, distintos cada día ----------
+-- Pocos pasos a propósito (entre ~900 y ~5.000 al día) para que nunca lleguen al top del ranking.
 -- Total del día = promedio de la persona (según su id) x variación del día (según id+día); 1 de cada ~9 días descansa.
 -- Durante el día va subiendo (empieza 6:30, termina ~21:00 de Bolivia). Nunca baja.
 create or replace function public.seed_steps_tick() returns integer
@@ -54,7 +55,7 @@ declare
   v_prom numeric; v_var numeric; v_desc numeric; v_total numeric; v_pasos integer; n integer := 0;
 begin
   for r in select id, daily_goal from profiles where is_seed loop
-    v_prom := (array[5200, 6800, 8300, 10200])[1 + abs(hashtext(r.id::text)) % 4];
+    v_prom := (array[1600, 2200, 2900, 3600])[1 + abs(hashtext(r.id::text)) % 4];
     v_var  := 0.55 + 0.9 * ((abs(hashtext(r.id::text || v_dia::text)) % 10000) / 10000.0);
     v_desc := case when abs(hashtext('d' || r.id::text || v_dia::text)) % 9 = 0 then 0.4 else 1 end;
     v_total := v_prom * v_var * v_desc;
