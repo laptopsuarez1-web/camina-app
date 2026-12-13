@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
 
-const TITULO = 'Camina — Camina, suma puntos y gana premios';
-const DESC = 'Camina cuenta tus pasos y los convierte en Puntos para canjear descuentos y premios en comercios de Bolivia. Gratis para todos.';
-const OG = [{ url: '/web/og.jpg', width: 1200, height: 630, alt: 'Camina: camina, suma puntos y gana premios' }];
+const TITULO = 'Camina — Cada paso cuenta';
+const DESC = 'Sal a caminar, conoce tu ciudad y crea el hábito de moverte. Camina cuenta tus pasos y te premia con descuentos en comercios de Bolivia. Gratis.';
+const OG = [{ url: '/web/og.jpg', width: 1200, height: 630, alt: 'Camina: cada paso cuenta' }];
 
 export const metadata: Metadata = {
   title: TITULO,

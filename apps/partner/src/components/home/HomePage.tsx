@@ -23,11 +23,12 @@ export default function HomePage() {
       <main id="contenido" className="hm-main">
         <Hero />
         <LogoScene />
+        <SalirACaminar />
         <ComoFunciona />
         <Actividad />
-        <Premios />
         <ComunidadSec />
         <Ruta />
+        <Premios />
         <Origen />
         <Dudas />
         <Cierre />
@@ -66,14 +67,14 @@ function Hero() {
         <div className="hm-hero-copy">
           <Title as="h1" id="hm-h1" text="Cada paso|cuenta." className="hm-h1" />
           <p className="hm-hero-sub" data-reveal>
-            Camina, suma puntos y disfrutá beneficios.
+            Tu mejor hábito empieza con un paso.
           </p>
           <p className="hm-lead hm-hero-lead" data-reveal>
-            Convierte tus pasos diarios en puntos que puedes canjear por descuentos y premios en comercios de tu ciudad.
+            Puedes moverte más y cambiar tu rutina, un paso a la vez. Camina es el empujón para ponerte las zapatillas y salir; y como regalo, los comercios de tu ciudad te premian.
           </p>
           <div className="hm-cta" data-reveal>
-            <a className="hm-btn" href="#premios" data-medir="inicio_conoce">
-              Conocé CAMINA
+            <a className="hm-btn" href="#sal-a-caminar" data-medir="inicio_conoce">
+              Conoce Camina
             </a>
             <a className="hm-btn hm-btn-ghost" href="#como-funciona" data-medir="inicio_como_funciona">
               Cómo funciona
@@ -87,13 +88,44 @@ function Hero() {
 }
 
 // 2. Cómo funciona.
+// 1b. Mensaje de fondo: salir a caminar siempre es buena idea, con o sin Camina.
+function SalirACaminar() {
+  return (
+    <section className="hm-sec hm-soft" id="sal-a-caminar" data-theme="light">
+      <div className="hm-wrap">
+        <header className="hm-head">
+          <Title text="Sal a caminar.|Siempre es buena idea." />
+          <p className="hm-lead" data-reveal>
+            No necesitas una meta enorme: solo salir. Con Camina o sin Camina, ponerte las zapatillas y pisar la calle siempre vale la pena. Camina está para acompañarte, animarte cuando cuesta y celebrar cada paso que das.
+          </p>
+        </header>
+        <ul className="hm-rules4 hm-salir" data-reveal>
+          <li>
+            <b>Ponte las zapatillas</b> y sal, aunque sea un rato
+          </li>
+          <li>
+            <b>Conoce tu ciudad</b> y descubre lugares nuevos
+          </li>
+          <li>
+            <b>No te quedes encerrado</b>: muévete con tu gente
+          </li>
+          <li>
+            <b>Hazlo hábito</b>: cada paso cuenta
+          </li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// 2. Cómo funciona.
 function ComoFunciona() {
   return (
     <section className="hm-sec" id="como-funciona" data-theme="light">
       <div className="hm-wrap">
         <header className="hm-head">
           <Title text="Así de simple." />
-          <p className="hm-lead" data-reveal>Cuatro momentos, todos dentro de la app. Lo único que pones tú son los pasos.</p>
+          <p className="hm-lead" data-reveal>Cuatro momentos, todos dentro de la app. Lo único que pones tú son las ganas de salir.</p>
         </header>
         <Steps />
       </div>
@@ -109,7 +141,7 @@ function Actividad() {
         <div className="hm-act-copy">
           <Title text="Tus pasos|valen." />
           <p className="hm-lead" data-reveal>
-            Camina lee tus pasos desde Salud o Health Connect y te los muestra en Actividad: tu semana, tu mes y tu racha.
+            Cada día cuenta. Camina lee tus pasos desde Salud o Health Connect y te muestra tu semana, tu mes y tu racha para que sigas en movimiento.
           </p>
           <div className="hm-conv" data-conv aria-label="10.000 pasos son 10 Puntos">
             <div>
@@ -156,8 +188,8 @@ function Premios() {
     <section className="hm-sec" id="premios" data-theme="light">
       <div className="hm-wrap">
         <header className="hm-head hm-head-split">
-          <Title text="Premios reales,|en tu ciudad." />
-          <p className="hm-lead" data-reveal>Descuentos y premios gratis en comercios de Tarija. Cada local elige qué ofrece y cuántos Puntos cuesta.</p>
+          <Title text="Y por el camino,|un premio." />
+          <p className="hm-lead" data-reveal>Los comercios de Tarija te dan un empujón extra con descuentos y premios gratis. Cada local elige qué ofrece y cuántos Puntos cuesta.</p>
         </header>
 
         <Carrusel />
@@ -170,7 +202,7 @@ function Premios() {
 
 
         <p className="hm-note hm-prem-note">
-          Volvés a canjear en el mismo local cada 14 días. Y cada 10 canjes, tu Tarjeta de fidelidad te da un premio gratis.
+          Vuelves a canjear en el mismo local cada 14 días. Y cada 10 canjes, tu Tarjeta de fidelidad te da un premio gratis.
         </p>
 
       </div>
@@ -265,7 +297,7 @@ function Origen() {
           <div className="hm-origen-copy">
             <Title text="Hecha en Tarija,|para caminarla." />
             <p className="hm-lead" data-reveal>
-              Camina nace en Tarija con una idea simple: que moverte por tu ciudad tenga premio, y que ese premio esté en los comercios de tu zona. Empezamos en Tarija; después vienen Santa Cruz, La Paz y Cochabamba.
+              Camina nace en Tarija con una idea simple: que salir a caminar sea más fácil y más lindo, y que moverte por tu ciudad tenga su recompensa en los comercios de tu zona. Empezamos en Tarija; después vienen Santa Cruz, La Paz y Cochabamba.
             </p>
           </div>
         </div>

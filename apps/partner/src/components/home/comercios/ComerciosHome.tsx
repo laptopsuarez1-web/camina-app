@@ -152,7 +152,7 @@ function Hero() {
           </p>
           <Title as="h1" id="cx-h1" text="Tus próximos clientes|ya están caminando." className="cx-h1" />
           <p className="hm-lead hm-hero-lead" data-reveal>
-            En Camina, la gente gana Puntos por caminar y los canjea en comercios de su ciudad. Pon tu local en su camino: sumarte es gratis.
+            En Camina, la gente sale a caminar cada día y recibe premios en los comercios de su ciudad. Pon tu local en su camino: sumarte es gratis.
           </p>
           <div className="hm-cta" data-reveal>
             <Link className="hm-btn" href={RUTAS.registro} data-medir="comercios_hero_sumar">
