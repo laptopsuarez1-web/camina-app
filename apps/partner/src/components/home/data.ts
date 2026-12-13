@@ -3,7 +3,7 @@
 // No agregar cifras, comercios, premios ni testimonios que no estén confirmados.
 import { WHATSAPP_NUMBER } from '@/lib/plans';
 
-// Comercios y premios tal como se ven en la app oficial (pantalla Canjes y fichas, 18 de noviembre de 2026).
+// Comercios y premios tal como se ven en la app oficial (pantalla Canjes y fichas, tomados de la base).
 // Si un dato no se ve en la app (por ejemplo, el detalle de un premio), no se pone.
 export type Premio = { nombre: string; detalle?: string; puntos: number };
 export type Local = { id: string; nombre: string; categoria: string; direccion: string; logo: string; portada?: string; premios: Premio[] };
@@ -17,9 +17,9 @@ export const LOCALES: Local[] = [
     logo: L('bloom-app'),
     portada: L('bloom-cover'),
     premios: [
+      { nombre: 'Diseño y perfilado de cejas', detalle: '25% de descuento', puntos: 25 },
       { nombre: 'Retirado de gel / acrílico', detalle: 'Gratis', puntos: 35 },
       { nombre: 'Manicura o pedicura tradicional', detalle: '20 Bs de descuento', puntos: 50 },
-      { nombre: 'Diseño y perfilado de cejas', detalle: '25% de descuento', puntos: 25 },
     ],
   },
   {
@@ -34,16 +34,18 @@ export const LOCALES: Local[] = [
       { nombre: 'Panchito', detalle: 'Gratis', puntos: 38 },
     ],
   },
-  { id: 'viena', nombre: 'Viena Wiener Bäckerei', categoria: 'Panadería', direccion: '', logo: L('viena-app'), premios: [] },
   {
-    id: 'cancheritos',
-    nombre: 'Cancheritos F.C',
-    categoria: 'Gimnasio y deporte',
-    direccion: 'Cancha García Agreda',
-    logo: L('cancheritos-app'),
-    portada: L('cancheritos-cover'),
-    premios: [{ nombre: 'Clase', detalle: 'Gratis', puntos: 10 }],
+    id: 'galera',
+    nombre: 'Salteñería La Galera',
+    categoria: 'Salteñas y empanadas',
+    direccion: 'Avenida La Paz',
+    logo: L('galera-app'),
+    premios: [
+      { nombre: 'Compra de 6 salteñas', detalle: '20% de descuento', puntos: 15 },
+      { nombre: '2 salteñas', detalle: 'Gratis', puntos: 15 },
+    ],
   },
+  { id: 'cancheritos', nombre: 'Cancheritos F.C', categoria: 'Gimnasio y deporte', direccion: 'Cancha García Agreda', logo: L('cancheritos-app'), portada: L('cancheritos-cover'), premios: [] },
   {
     id: 'viviana',
     nombre: 'Viviana',
@@ -53,7 +55,6 @@ export const LOCALES: Local[] = [
     portada: L('viviana-cover'),
     premios: [{ nombre: 'Lavado y planchado', detalle: 'Gratis', puntos: 150 }],
   },
-  { id: 'galera', nombre: 'Salteñería La Galera', categoria: 'Salteñas y empanadas', direccion: 'Avenida La Paz', logo: L('galera-app'), premios: [] },
   { id: 'sabor', nombre: 'Sabor y Vida', categoria: 'Restaurante', direccion: 'Calle Suipacha', logo: L('sabor-app'), premios: [] },
   {
     id: 'luzdevida',
@@ -69,19 +70,61 @@ export const LOCALES: Local[] = [
       { nombre: 'Plasma rico en plaquetas', detalle: '25% de descuento', puntos: 200 },
     ],
   },
-  // Comercios nuevos (base de Camina, 27 de noviembre de 2026). Army Box y Káva todavía no subieron logo:
-  // llevan el ícono de su rubro, igual que en el mapa de la app.
   { id: 'elite', nombre: 'Elite Team', categoria: 'Artes marciales', direccion: 'Ingavi esquina Carlos Lazcano', logo: L('elite-app'), portada: L('elite-cover'), premios: [{ nombre: 'Día de entrenamiento', detalle: 'Gratis', puntos: 75 }] },
-  { id: 'mush', nombre: 'Mush', categoria: 'Juice bar', direccion: 'Calle Suipacha esquina Virginio Lema', logo: L('mush-app'), premios: [] },
+  {
+    id: 'mush',
+    nombre: 'Mush',
+    categoria: 'Juice bar',
+    direccion: 'Calle Suipacha esquina Virginio Lema',
+    logo: L('mush-app'),
+    premios: [
+      { nombre: 'Frappé Müsh', detalle: '1 Bs de descuento', puntos: 6 },
+      { nombre: 'Jugo Müsh', detalle: '2 Bs de descuento', puntos: 8 },
+    ],
+  },
   { id: 'chacha', nombre: 'ChaCha', categoria: 'Café', direccion: 'Calle 15 de Abril', logo: L('chacha-app'), premios: [] },
+  // Army Box y BEFIT todavía no subieron logo: llevan el ícono de su rubro, igual que en el mapa de la app.
   { id: 'armybox', nombre: 'Army Box Tarija', categoria: 'Gimnasio y deporte', direccion: 'Av. Jaime Paz Zamora antes de la Av. España', logo: L('armybox-app'), premios: [] },
-  { id: 'kava', nombre: 'Káva Eco Coffee', categoria: 'Cafetería y brunch', direccion: 'Av. Víctor Paz frente al monumento', logo: L('kava-app'), premios: [] },
+  { id: 'befit', nombre: 'BEFIT Gym', categoria: 'Gimnasio y deporte', direccion: 'Av. La Paz casi esquina Circunvalación Las Torretas', logo: L('armybox-app'), premios: [] },
+  {
+    id: 'kava',
+    nombre: 'Káva Eco Coffee',
+    categoria: 'Cafetería y brunch',
+    direccion: 'Av. Víctor Paz frente al monumento (otra sucursal en Av. Los Ceibos y Mario Cossio)',
+    logo: L('kava-app'),
+    premios: [
+      { nombre: 'Combo Camina', detalle: 'Café americano y brownie de chocolate · Combo a Bs 23', puntos: 58 },
+      { nombre: 'Combo Camina (sucursal Senac)', detalle: 'Café americano o soda italiana · Gratis', puntos: 45 },
+    ],
+  },
   { id: 'ulu', nombre: 'Ulu', categoria: 'Café', direccion: 'Gral Pantoja #665', logo: L('ulu-app'), premios: [{ nombre: 'Macarons', detalle: 'Gratis', puntos: 16 }] },
-  { id: 'billarmania', nombre: 'Billarmanía', categoria: 'Billar', direccion: 'Calle Ingavi, esquina Lazcano', logo: L('billarmania-app'), premios: [] },
-  { id: 'heybubble', nombre: 'Hey Bubble', categoria: 'Café', direccion: 'Calle 15 de Abril entre Colón y Daniel Campos', logo: L('heybubble-app'), premios: [] },
+  {
+    id: 'billarmania',
+    nombre: 'Billarmanía',
+    categoria: 'Billar',
+    direccion: 'Calle Ingavi, esquina Lazcano',
+    logo: L('billarmania-app'),
+    premios: [
+      { nombre: 'Cerveza', detalle: '20% de descuento', puntos: 12 },
+      { nombre: 'Juego desde la 4.ª hora', detalle: '25% de descuento', puntos: 20 },
+      { nombre: '1 hora de juego', detalle: 'Gratis', puntos: 45 },
+      { nombre: '2 horas de juego', detalle: 'Gratis', puntos: 80 },
+      { nombre: '3 horas de juego', detalle: 'Gratis', puntos: 110 },
+    ],
+  },
+  {
+    id: 'heybubble',
+    nombre: 'Hey Bubble',
+    categoria: 'Bubble tea',
+    direccion: 'Calle 15 de Abril entre Colón y Daniel Campos',
+    logo: L('heybubble-app'),
+    premios: [{ nombre: 'Combo Camina', detalle: '2 limonadas que cambian de color + bobas · Combo a Bs 35', puntos: 18 }],
+  },
   { id: 'pitza', nombre: 'Pitza', categoria: 'Pizza', direccion: 'Calle 15 de Abril entre Sucre y Daniel Campos', logo: L('pitza-app'), premios: [] },
   { id: 'burgershop', nombre: 'Burgershop', categoria: 'Burgers', direccion: 'Av. España entre Heriberto Trigo', logo: L('burgershop-app'), premios: [] },
-  { id: 'rouss', nombre: 'Rouss Cafe', categoria: 'Café', direccion: 'Av. German Busch', logo: L('rouss-app'), portada: L('rouss-cover'), premios: [{ nombre: 'Frappuccino', detalle: '30% de descuento', puntos: 40 }, { nombre: 'Cuñape', detalle: 'Gratis', puntos: 20 }] },
+  { id: 'bros', nombre: 'Bros FC', categoria: 'Fútbol', direccion: 'Deportivo Maracaná', logo: L('bros-app'), premios: [] },
+  { id: 'sportline', nombre: 'SportLine', categoria: 'Calzado', direccion: 'Calle Colón pasando la Madrid', logo: L('sportline-app'), premios: [] },
+  { id: 'rouss', nombre: 'Rouss Cafe', categoria: 'Café', direccion: 'Av. German Busch', logo: L('rouss-app'), portada: L('rouss-cover'), premios: [{ nombre: 'Cuñape', detalle: 'Gratis', puntos: 20 }, { nombre: 'Frappuccino', detalle: '30% de descuento', puntos: 40 }] },
 ];
 
 export const CONTACTO = {
