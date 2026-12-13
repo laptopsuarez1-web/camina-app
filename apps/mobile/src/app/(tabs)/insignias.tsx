@@ -17,6 +17,7 @@ import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { LocalBadge } from '@/components/badges/LocalBadge';
 import { PodiumBadge } from '@/components/badges/PodiumBadge';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
+import { PioneerBadge } from '@/components/badges/PioneerBadge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, LEVELS, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
 import { rutaDone, rutaMonthName, rutaMonthShort, useRuta } from '@/hooks/useRuta';
@@ -86,6 +87,21 @@ export default function InsigniasScreen() {
           ) : null}
         </>
       )}
+
+      {/* Pionero (0152): solo quien la tiene. Va arriba de todo: es la más especial y no se puede ganar después. */}
+      {data?.pioneer ? (
+        <Press accessibilityRole="button" accessibilityHint={own ? 'Mantén presionado para mostrarla en tu perfil' : undefined} onLongPress={() => feature('pionero')}>
+          <Glass className="rounded-3xl p-4 mb-5 flex-row items-center" style={{ gap: 16, borderColor: 'rgba(98,240,182,0.45)', borderWidth: 1.5 }}>
+            <PioneerBadge size={74} />
+            <View className="flex-1">
+              <Text className="text-[11px] font-extrabold" style={{ color: '#2FB98A', letterSpacing: 1.2 }}>INSIGNIA OFICIAL</Text>
+              <Text className="text-[16px] font-extrabold text-text-light dark:text-text-dark">Pionero de Camina</Text>
+              <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-[18px]">{own ? 'Estuviste' : 'Estuvo'} desde antes del lanzamiento oficial. Esta insignia ya no se puede ganar.</Text>
+              {chosen.includes('pionero') && <View style={{ alignSelf: 'flex-start' }}><OnProfile pos={chosen.indexOf('pionero') + 1} own={own} /></View>}
+            </View>
+          </Glass>
+        </Press>
+      ) : null}
 
       <Text className="text-[16px] font-bold text-center text-text-light dark:text-text-dark mb-3">Rutas del mes</Text>
       {current ? (

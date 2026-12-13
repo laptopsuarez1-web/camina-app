@@ -9,6 +9,7 @@ import { RutaRing } from '@/components/ruta/RutaRing';
 import { LocalBadge } from './LocalBadge';
 import { PodiumBadge } from './PodiumBadge';
 import { MonthPodiumBadge } from './MonthPodiumBadge';
+import { PioneerBadge } from './PioneerBadge';
 import { allBadges, chosenKeys, MAX_PROFILE_BADGES, profileBadges, useSetFeaturedBadge, type ProfileBadge, type UserBadges } from '@/hooks/useBadges';
 import { rutaMonthName, rutaMonthShort } from '@/hooks/useRuta';
 import { friendlyServerError } from '@/lib/errors';
@@ -16,12 +17,14 @@ import { friendlyServerError } from '@/lib/errors';
 const MINT = '#62F0B6';
 
 function Thumb({ b }: { b: ProfileBadge }) {
+  if (b.kind === 'pionero') return <PioneerBadge size={40} label={false} glow={false} />;
   if (b.kind === 'mes') return <MonthPodiumBadge position={b.podium.position} month={b.podium.month} size={40} label={false} />;
   if (b.kind === 'podio') return <PodiumBadge position={b.podium.position} size={40} label={false} />;
   if (b.kind === 'ruta') return <RutaRing size={42} done={3} month={rutaMonthShort(b.month)} glow={false} themeMonth={b.month} />;
   return <LocalBadge logoUrl={b.local.logo_url} name={b.local.name} level={b.local.level} size={40} />;
 }
 function labelOf(b: ProfileBadge): string {
+  if (b.kind === 'pionero') return 'Pionero · desde antes del lanzamiento';
   if (b.kind === 'mes') return `Ranking mensual · ${b.podium.position}.º · ${rutaMonthName(b.podium.month)}`;
   if (b.kind === 'podio') return `Ranking semanal · ${b.podium.position}.º lugar`;
   if (b.kind === 'ruta') return `Ruta de ${rutaMonthName(b.month)}`;

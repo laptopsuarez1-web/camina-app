@@ -70,5 +70,16 @@ export function LevelUpWatcher() {
     }).catch(() => {});
   }, [uid, data]);
 
+  // Lanzamiento oficial (0152): quien ya tenía Camina recibe la insignia Pionero y +5 Puntos; el aviso sale una sola vez.
+  useEffect(() => {
+    if (!uid || !data?.pioneer) return;
+    const k = `camina_pioneer_v1:${uid}`;
+    AsyncStorage.getItem(k).then((seen) => {
+      if (seen) return;
+      AsyncStorage.setItem(k, '1').catch(() => {});
+      celebrate({ kind: 'pioneer', points: 5 });
+    }).catch(() => {});
+  }, [uid, data]);
+
   return null;
 }

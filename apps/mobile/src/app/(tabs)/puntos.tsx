@@ -71,6 +71,7 @@ function useMovimientos() {
       const kindOf = (reason: string, note: string | null, amount: number) => {
         if (reason === 'referral') return 'Invitación';
         if (reason === 'redemption') return amount < 0 ? 'Canje' : 'Devolución';
+        if (note === 'Regalo Pionero') return 'Regalo';
         if (note?.startsWith('Reto:')) return 'Desafío Camina';
         if (note?.startsWith('Pasos dobles:')) return 'Pasos dobles';
         if (note?.startsWith('Historia en Instagram')) return 'Historia';
@@ -81,7 +82,7 @@ function useMovimientos() {
         day: l.ref_day ?? boliviaDay(new Date(l.earned_at)),
         reason: l.reason as string,
         title: kindOf(l.reason, l.note, l.amount),
-        subtitle: (l.note ? l.note.replace(/^(Reto|Pasos dobles): /, '') : null) as string | null,
+        subtitle: (l.note === 'Regalo Pionero' ? 'Insignia Pionero: gracias por estar desde el principio' : l.note ? l.note.replace(/^(Reto|Pasos dobles): /, '') : null) as string | null,
         amount: l.amount,
       }));
 
