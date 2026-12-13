@@ -133,7 +133,7 @@ export const CAP = {
   rutaMapa: C('ruta-mapa-nov-dark'),
 };
 
-// Grabación de la app oficial: Ruta de noviembre, los 3 locales, el recorrido a pie y la ficha del local.
+// Grabación de la app oficial: Ruta del mes, los 3 locales, el recorrido a pie y la ficha del local.
 export const VID_RUTA = { poster: '/web/app/ruta-app.jpg', src: '/web/app/ruta-app.mp4' };
 // Grabación de la app oficial: la Tarjeta de fidelidad llenando sus sellos.
 export const VID_TARJETA = { poster: '/web/app/tarjeta-app.jpg', src: '/web/app/tarjeta-app.mp4' };
@@ -142,7 +142,7 @@ export const VID_TARJETA = { poster: '/web/app/tarjeta-app.jpg', src: '/web/app/
 export const ETAPAS = [
   {
     n: '01',
-    t: 'Caminás.',
+    t: 'Caminas.',
     d: 'Al trabajo, a clases, a la plaza. La app cuenta tus pasos sola.',
     dato: 'Sin gimnasio, sin equipo y sin pagar nada',
     img: CAP.actividad,
@@ -150,8 +150,8 @@ export const ETAPAS = [
   },
   {
     n: '02',
-    t: 'Sumás puntos.',
-    d: 'Cada 1.000 pasos, 1 Punto. Abrí la app cada día para que sumen.',
+    t: 'Sumas puntos.',
+    d: 'Cada 1.000 pasos, 1 Punto. Abre la app cada día para que sumen.',
     dato: 'Hasta 20 Puntos por día; duran 90 días',
     img: CAP.puntos,
     alt: 'Pantalla Tus Puntos de Camina con el saldo y los movimientos',
@@ -166,7 +166,7 @@ export const ETAPAS = [
   },
   {
     n: '04',
-    t: 'Canjeás tus puntos.',
+    t: 'Canjeas tus puntos.',
     d: 'Elegís el premio, vas al local y escribís su código. Listo al instante.',
     dato: 'Puedes volver al mismo local cada 14 días',
     img: CAP.canjes,
