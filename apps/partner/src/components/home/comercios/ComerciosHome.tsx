@@ -279,7 +279,7 @@ function Ruta() {
           </div>
           <div className="hm-ruta-phone" data-reveal>
             <Phone className="hm-phone-video">
-              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta de noviembre con sus 3 locales y el camino a pie" />
+              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta del mes con sus 3 locales y el camino a pie" />
             </Phone>
             <p className="hm-note">Grabación de la app real.</p>
           </div>
@@ -315,7 +315,7 @@ function Planes() {
           <h3>Qué te llevas con Camina</h3>
           <ul>
             <li><b>Gente nueva que llega caminando.</b> Te ven en el mapa y en Premios personas que todavía no son tus clientes.</li>
-            <li><b>Pagas solo cuando alguien canjea.</b> Empezar es gratis y sin contrato; tu único costo es el premio que tú eliges.</li>
+            <li><b>Empiezas gratis y sin contrato.</b> Tú eliges el premio que ofreces y puedes cambiar de plan o salir cuando quieras.</li>
             <li><b>Tú mandas.</b> Eliges el premio, los días, la hora y los cupos, y lo pausas cuando quieras.</li>
             <li><b>Ves lo que pasa.</b> Tus canjes y visitas quedan en el panel, para decidir con tus propios números.</li>
           </ul>

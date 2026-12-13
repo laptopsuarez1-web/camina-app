@@ -66,10 +66,10 @@ function Hero() {
         <div className="hm-hero-copy">
           <Title as="h1" id="hm-h1" text="Cada paso|cuenta." className="hm-h1" />
           <p className="hm-hero-sub" data-reveal>
-            Caminá, sumá puntos y disfrutá beneficios.
+            Camina, suma puntos y disfrutá beneficios.
           </p>
           <p className="hm-lead hm-hero-lead" data-reveal>
-            Convertí tus pasos diarios en puntos que podés canjear por descuentos y premios en comercios de tu ciudad.
+            Convierte tus pasos diarios en puntos que puedes canjear por descuentos y premios en comercios de tu ciudad.
           </p>
           <div className="hm-cta" data-reveal>
             <a className="hm-btn" href="#premios" data-medir="inicio_conoce">
@@ -138,7 +138,7 @@ function Actividad() {
               <b>90 días</b> dura cada Punto
             </li>
             <li>
-              <b>Abrí la app</b> cada día para que tus pasos sumen
+              <b>Abre la app</b> cada día para que tus pasos sumen
             </li>
           </ul>
         </div>
@@ -164,7 +164,7 @@ function Premios() {
 
         <div className="hm-shops-head" data-reveal>
           <h3>Comercios que confían en nosotros</h3>
-          <p>Tocá uno para ver sus premios.</p>
+          <p>Toca uno para ver sus premios.</p>
         </div>
         <Comercios />
 
