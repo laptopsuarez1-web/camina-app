@@ -35,13 +35,13 @@ const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
 
 // Bocetos de la insignia Pionero: cada forma en grande y en la fila del perfil junto a las otras insignias.
 function PioneroBocetos() {
-  const shapes: { k: PioneerShape; n: string }[] = [{ k: 'escudo', n: 'A · Escudo' }, { k: 'laurel', n: 'B · Laureles' }, { k: 'banderin', n: 'C · Banderín' }];
+  const shapes: { k: PioneerShape; n: string }[] = [{ k: 'aurora', n: 'A · Aurora' }, { k: 'oro', n: 'B · Oro' }, { k: 'paso', n: 'C · Primer paso' }, { k: 'icono', n: 'D · Ícono' }, { k: 'baifo', n: 'E · Baifo' }, { k: 'rombo', n: 'F · Rombo' }];
   return (
     <View style={{ flex: 1, backgroundColor: '#14101f' }}>
-      <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 40, gap: 14 }}>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingTop: 24, gap: 10 }}>
         {shapes.map((x) => (
-          <View key={x.k} style={{ borderRadius: 24, padding: 16, backgroundColor: 'rgba(42,31,64,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <PioneerBadge size={104} shape={x.k} />
+          <View key={x.k} style={{ borderRadius: 24, padding: 12, backgroundColor: 'rgba(42,31,64,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+            <PioneerBadge size={92} shape={x.k} />
             <View style={{ flex: 1, gap: 12 }}>
               <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>{x.n}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
