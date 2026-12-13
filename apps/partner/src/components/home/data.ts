@@ -142,15 +142,15 @@ export const VID_TARJETA = { poster: '/web/app/tarjeta-app.jpg', src: '/web/app/
 export const ETAPAS = [
   {
     n: '01',
-    t: 'Caminas.',
-    d: 'Al trabajo, a clases, a la plaza. La app cuenta tus pasos sola.',
+    t: 'Sal a caminar.',
+    d: 'Al trabajo, a clases, a la plaza. Camina cuenta tus pasos sola.',
     dato: 'Sin gimnasio, sin equipo y sin pagar nada',
     img: CAP.actividad,
     alt: 'Pantalla Actividad de Camina con los pasos de la semana',
   },
   {
     n: '02',
-    t: 'Sumas puntos.',
+    t: 'Tus pasos suman.',
     d: 'Cada 1.000 pasos, 1 Punto. Abre la app cada día para que sumen.',
     dato: 'Hasta 20 Puntos por día; duran 90 días',
     img: CAP.puntos,
@@ -158,16 +158,16 @@ export const ETAPAS = [
   },
   {
     n: '03',
-    t: 'Descubrís beneficios.',
-    d: 'En el mapa ves los comercios cerca tuyo y lo que ofrece cada uno.',
+    t: 'Conoce tu ciudad.',
+    d: 'En el mapa ves los lugares cerca de ti y lo que ofrece cada uno.',
     dato: 'Comida, belleza, deporte y más',
     img: CAP.mapa,
     alt: 'Mapa de Camina con los comercios cercanos',
   },
   {
     n: '04',
-    t: 'Canjeas tus puntos.',
-    d: 'Elegís el premio, vas al local y escribís su código. Listo al instante.',
+    t: 'Recibe tu premio.',
+    d: 'Es el empujón extra: eliges el premio, vas al local y escribes su código. Listo al instante.',
     dato: 'Puedes volver al mismo local cada 14 días',
     img: CAP.canjes,
     alt: 'Pantalla Premios de Camina con los comercios y sus premios',
@@ -217,6 +217,7 @@ export const RUTA_PREMIOS = [
 ] as const;
 
 export const DUDAS = [
+  ['¿Camina es solo para ganar premios?', 'No. Camina es una app para ponerte en movimiento: caminar cada día, conocer tu ciudad y mantener el hábito. Los premios de los comercios son el empujón extra. Y aunque no tengas Camina, salir a caminar siempre es buena idea.'],
   ['¿Tengo que pagar algo?', 'No. Camina es gratis para todos y no te pedimos datos de pago.'],
   ['¿Necesito ir al gimnasio?', 'No. Cuentan los pasos de tu día: al trabajo, a la tienda, a la plaza.'],
   [

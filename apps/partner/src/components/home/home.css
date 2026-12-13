@@ -3806,3 +3806,5 @@ html:not(.hm-js) .hm-pagewalk {
   font-size: 0.85rem;
   max-width: 28em;
 }
+
+.hm-salir b { color: #200a52; }

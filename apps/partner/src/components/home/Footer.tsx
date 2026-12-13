@@ -19,7 +19,7 @@ export default function Footer({ base = '' }: { base?: string }) {
               <Image src="/marca/logo-solo-transparente.png" alt="" width={32} height={32} />
               <span>CAMINA</span>
             </span>
-            <p>Caminas, sumas Puntos y canjeas premios en comercios de tu ciudad.</p>
+            <p>Sal a caminar, suma Puntos y recibe premios en comercios de tu ciudad. Cada paso cuenta.</p>
             <p className="hm-footer-quien">{operadorTexto()} Los canjes los atiende cada comercio y las dudas las respondemos nosotros por WhatsApp o correo.</p>
           </div>
           {cols.map(([t, links]) => (
