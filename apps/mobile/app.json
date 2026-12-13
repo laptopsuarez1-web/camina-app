@@ -158,11 +158,12 @@
             "minSdkVersion": 26,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keep class expo.modules.stepcounter.** { *; }\n-keep class io.sentry.** { *; }\n-keep class com.google.android.gms.maps.** { *; }\n-keep class com.google.android.libraries.maps.** { *; }\n-keep class com.google.android.gms.auth.** { *; }\n-dontwarn io.sentry.**\n-dontwarn com.google.android.gms.**"
+            "extraProguardRules": "-keep class expo.modules.stepcounter.** { *; }\n-keep class io.sentry.** { *; }\n-keep class com.google.android.gms.maps.** { *; }\n-keep class com.google.android.libraries.maps.** { *; }\n-keep class com.google.android.gms.auth.** { *; }\n-dontwarn io.sentry.**\n-dontwarn com.google.android.gms.**\n-keep class dev.matinzd.healthconnect.** { *; }\n-keep class androidx.health.connect.client.** { *; }\n-keep class com.margelo.nitro.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.swmansion.worklets.** { *; }\n-dontwarn androidx.health.**"
           }
         }
       ],
-      "./plugins/with-optional-screen-orientation"
+      "./plugins/with-optional-screen-orientation",
+      "./plugins/with-r8-optimize"
     ],
     "experiments": {
       "typedRoutes": true
