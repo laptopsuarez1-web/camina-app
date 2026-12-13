@@ -41,7 +41,7 @@ begin
 end $$;
 
 -- ---------- 2) Pasos de hoy, distintos cada día ----------
--- Pocos pasos a propósito (entre ~900 y ~5.000 al día) para que nunca lleguen al top del ranking.
+-- Pocos pasos a propósito (entre ~900 y ~5.000 al día). Además, el ranking global los esconde del top 30 (ver sección 4).
 -- Total del día = promedio de la persona (según su id) x variación del día (según id+día); 1 de cada ~9 días descansa.
 -- Durante el día va subiendo (empieza 6:30, termina ~21:00 de Bolivia). Nunca baja.
 create or replace function public.seed_steps_tick() returns integer
@@ -165,3 +165,48 @@ end;
 $f$;
 revoke execute on function public.award_monthly_podium() from public, anon, authenticated;
 grant execute on function public.award_monthly_podium() to service_role;
+
+-- ---------- 4) Ranking global: las cuentas semilla nunca quedan en el top 30 ----------
+-- Una cuenta semilla solo aparece si al menos 30 personas reales tienen más pasos que ella esta semana.
+-- Mi puesto (my_weekly_rank) no cuenta las cuentas semilla, así que no empujan a nadie hacia abajo.
+create or replace function global_weekly_ranking(p_limit integer default 20)
+returns table (user_id uuid, full_name text, photo_url text, total_steps bigint) as $$
+  with tot as (
+    select p.id, p.full_name, p.photo_url, p.is_seed, coalesce(sum(s.steps), 0)::bigint as total_steps
+    from profiles p
+    left join steps_daily s
+      on s.user_id = p.id
+      and s.day >= date_trunc('week', local_today())::date
+    where p.ranking_visible = true
+      and (p.id = auth.uid() or not users_blocked(auth.uid(), p.id))
+    group by p.id, p.full_name, p.photo_url, p.is_seed
+    having coalesce(sum(s.steps), 0) > 0
+  )
+  select t.id, t.full_name, t.photo_url, t.total_steps
+  from tot t
+  where not t.is_seed
+     or (select count(*) from tot r where not r.is_seed and r.total_steps > t.total_steps) >= 30
+  order by t.total_steps desc
+  limit greatest(1, least(p_limit, 100));
+$$ language sql stable security definer set search_path = public;
+
+create or replace function my_weekly_rank() returns table (rank_position bigint, total_steps bigint) as $$
+  with mine as (
+    select coalesce(sum(s.steps), 0)::bigint as total
+    from steps_daily s
+    where s.user_id = auth.uid() and s.day >= date_trunc('week', local_today())::date
+  )
+  select 1 + (
+           select count(*) from (
+             select s.user_id from steps_daily s
+             join profiles p on p.id = s.user_id
+             where p.ranking_visible = true and not p.is_seed and s.day >= date_trunc('week', local_today())::date
+             group by s.user_id having sum(s.steps) > (select total from mine)
+           ) above
+         ),
+         mine.total
+  from mine
+  where auth.uid() is not null
+    and mine.total > 0
+    and coalesce((select ranking_visible from profiles where id = auth.uid()), false);
+$$ language sql stable security definer set search_path = public;
