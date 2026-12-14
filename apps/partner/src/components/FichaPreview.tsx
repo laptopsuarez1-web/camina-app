@@ -124,8 +124,6 @@ export function FichaPreview({ business, benefits, oscuro, enMarco = true }: { b
           )}
         </div>
 
-        </div>
-
         {activos.length === 0 && (
           <p className="text-[14px] leading-5 text-muted mt-7">Este local todavía no tiene premios para canjear. Cuando los cargue, los vas a ver aquí.</p>
         )}
