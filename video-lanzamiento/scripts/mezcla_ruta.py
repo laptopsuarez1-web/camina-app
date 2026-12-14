@@ -49,16 +49,19 @@ def sfx(n, fr, g=-6, pre=None, length=None, rate=1.0, pan=0.0, fade=0.04):
     put(x, t - off / SR, g, pan)
 
 
-# Música: «Motivating Mornings» a 120 BPM desde el pulso 8: rompe en el cuadro 225 (caen los locales) y las
-# trompetas (pulso 55) entran con el cierre, cuadro 705.
-S0 = 0.4918 + 0.5 * 8
-m = S('33s')[int(S0 * SR): int((S0 + DUR) * SR)].copy()
+# Música: por defecto «Motivating Mornings» (33s) a 120 BPM desde el pulso 8: rompe en el cuadro 225 (caen los
+# locales) y las trompetas (pulso 55) entran con el cierre, cuadro 705.
+# Otra canción: python3 scripts/mezcla_ruta.py <wav> <salida> <id> <segundo-de-inicio> [dB-inicio-suave]
+MUS = sys.argv[3] if len(sys.argv) > 3 else '33s'
+S0 = float(sys.argv[4]) if len(sys.argv) > 4 else 0.4918 + 0.5 * 8
+INTRO_DB = float(sys.argv[5]) if len(sys.argv) > 5 else 2.5
+m = S(MUS)[int(S0 * SR): int((S0 + DUR) * SR)].copy()
 k0 = int(0.01 * SR)
 m[:k0] *= np.linspace(0, 1, k0)[:, None]
 k1 = int(1.2 * SR)
 m[-k1:] *= np.linspace(1, 0, k1)[:, None] ** 1.5
 g = np.ones(len(m))
-g[: int(7.5 * SR)] = 10 ** (2.5 / 20)
+g[: int(7.5 * SR)] = 10 ** (INTRO_DB / 20)
 g = np.convolve(g, np.ones(int(0.05 * SR)) / int(0.05 * SR), 'same')
 put(m * g[:, None], 0.0, -3.0)
 
