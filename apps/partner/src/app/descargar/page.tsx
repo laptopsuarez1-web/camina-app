@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { ANDROID_INSTALL_URL, IOS_INSTALL_URL } from '@/lib/app-links';
+import { esNavegadorInterno, linkTiendaInterno } from '@/lib/in-app';
+import StoreLink, { AyudaInterno } from '@/components/StoreLink';
 
 // caminaapp.com/descargar: el link del QR de los carteles, stickers y volantes.
 // Un solo QR para todos: en iPhone manda a la App Store y en Android a Google Play. En computadora (o si
@@ -9,12 +11,22 @@ import { ANDROID_INSTALL_URL, IOS_INSTALL_URL } from '@/lib/app-links';
 // NEXT_PUBLIC_ANDROID_INSTALL_URL, así que al salir la app solo se cambian esas variables y los QR impresos siguen sirviendo.
 export default function DescargarPage() {
   const [os, setOs] = useState<'ios' | 'android' | 'other' | null>(null);
+  const [interno, setInterno] = useState(false);
 
   useEffect(() => {
     const ua = navigator.userAgent;
     const detected = /iphone|ipad|ipod/i.test(ua) ? 'ios' : /android/i.test(ua) ? 'android' : 'other';
     const target = detected === 'ios' ? IOS_INSTALL_URL : detected === 'android' ? ANDROID_INSTALL_URL : '';
     if (target) {
+      if (esNavegadorInterno() && detected !== 'other') {
+        // Instagram/Facebook no abren el link https de la tienda: se prueba el esquema directo y, si no abre, se muestra el aviso.
+        window.location.href = linkTiendaInterno(detected, target);
+        const t = setTimeout(() => {
+          setInterno(true);
+          setOs(detected);
+        }, 1200);
+        return () => clearTimeout(t);
+      }
       window.location.replace(target);
       return;
     }
@@ -37,19 +49,20 @@ export default function DescargarPage() {
       ) : (
         <div className="flex flex-col gap-3 w-full items-center">
           {IOS_INSTALL_URL ? (
-            <a href={IOS_INSTALL_URL} className={`${btn} bg-mint text-mint-dark`}>
+            <StoreLink href={IOS_INSTALL_URL} className={`${btn} bg-mint text-mint-dark`}>
               Descargar en App Store
-            </a>
+            </StoreLink>
           ) : (
             <p className="text-white font-semibold text-[15px]">
               App Store
             </p>
           )}
           {ANDROID_INSTALL_URL && os !== 'ios' ? (
-            <a href={ANDROID_INSTALL_URL} className={`${btn} bg-white/10 text-white border border-white/20`}>
+            <StoreLink href={ANDROID_INSTALL_URL} className={`${btn} bg-white/10 text-white border border-white/20`}>
               Descargar en Google Play
-            </a>
+            </StoreLink>
           ) : null}
+          {interno && <AyudaInterno href={os === 'ios' ? IOS_INSTALL_URL : ANDROID_INSTALL_URL} />}
         </div>
       )}
     </div>

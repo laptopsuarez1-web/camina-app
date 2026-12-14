@@ -12,6 +12,7 @@ import Carrusel from './Carrusel';
 import HeroPhone from './HeroPhone';
 import LogoScene from './LogoScene';
 import ActividadCard from './ActividadCard';
+import StoreLink from '../StoreLink';
 import { Phone, Title, Icon, Coin } from './ui';
 import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, TIENDAS, VID_RUTA } from './data';
 
@@ -42,10 +43,10 @@ function Tiendas() {
     <div className="hm-stores">
       {TIENDAS.map((s) =>
         s.url ? (
-          <a key={s.nombre} className="hm-store" href={s.url} data-medir={`descargar_${s.nombre}`}>
+          <StoreLink key={s.nombre} className="hm-store" href={s.url} medir={`descargar_${s.nombre}`}>
             <small>Descárgala en</small>
             {s.nombre}
-          </a>
+          </StoreLink>
         ) : (
           <span key={s.nombre} className="hm-store is-soon" aria-disabled="true">
             <small>Próximamente en</small>
