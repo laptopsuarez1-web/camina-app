@@ -8,7 +8,6 @@ import Comunidad from './Comunidad';
 import RouteMap from './RouteMap';
 import Video from './Video';
 import Comercios from './Comercios';
-import Avisame from './Avisame';
 import Carrusel from './Carrusel';
 import HeroPhone from './HeroPhone';
 import LogoScene from './LogoScene';
@@ -34,7 +33,6 @@ export default function HomePage() {
         <Cierre />
       </main>
       <Footer />
-      <Avisame />
     </Shell>
   );
 }
