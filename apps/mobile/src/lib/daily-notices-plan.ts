@@ -24,7 +24,7 @@ function dayNumber(d: Date) {
 // Personales y con humor: no dependen de datos.
 const ANIMO: Copy[] = [
   { title: 'Una caminata corta ayuda mucho', body: 'Sueles entrar a esta hora. Un ratito afuera y listo.' },
-  { title: '¿El perro quiere salir? 🐶', body: 'Y si no tienes perro, sal a caminar igual.' },
+  { title: 'El perro quiere salir 🐶', body: 'Y si no tienes perro, sal a caminar igual.' },
   { title: 'Tus piernas te extrañan', body: 'Diez minutos y ya estás sumando.' },
   { title: 'Hora de moverse', body: 'Una vuelta a la manzana también cuenta.' },
   { title: 'El sofá te está ganando', body: 'Gana tú: calza las zapatillas.' },
