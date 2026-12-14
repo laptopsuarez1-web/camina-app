@@ -20,7 +20,7 @@ const OTRA: Enlace = ['Para comercios', '/comercios'];
 export default function Nav({
   links = LINKS,
   otra = OTRA,
-  cta = <CtaAvisame medir="nav_avisame" className="hm-btn-sm hm-nav-cta" label="Avísame" />,
+  cta = <CtaAvisame medir="nav_avisame" className="hm-btn-sm hm-nav-cta" label="Descargar" />,
   ctaMenu = <CtaAvisame medir="menu_avisame" />,
 }: { links?: Enlace[]; otra?: Enlace; cta?: ReactNode; ctaMenu?: ReactNode } = {}) {
   const [open, setOpen] = useState(false);

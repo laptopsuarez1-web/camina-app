@@ -8,12 +8,11 @@ import Comunidad from './Comunidad';
 import RouteMap from './RouteMap';
 import Video from './Video';
 import Comercios from './Comercios';
-import Avisame from './Avisame';
 import Carrusel from './Carrusel';
 import HeroPhone from './HeroPhone';
 import LogoScene from './LogoScene';
 import ActividadCard from './ActividadCard';
-import { Phone, Title, Icon, CtaAvisame, Coin } from './ui';
+import { Phone, Title, Icon, Coin } from './ui';
 import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, TIENDAS, VID_RUTA } from './data';
 
 export default function HomePage() {
@@ -34,7 +33,6 @@ export default function HomePage() {
         <Cierre />
       </main>
       <Footer />
-      <Avisame />
     </Shell>
   );
 }
@@ -355,11 +353,7 @@ function Cierre() {
           <Image src="/web/baifo/camina.webp" alt="Baifo, la cabrita de Camina, caminando" width={284} height={420} sizes="150px" />
         </div>
         <Title text="Tu próximo paso|ya puede sumar." className="hm-final-title" />
-        <p className="hm-lead" data-reveal>Camina es gratis para iPhone y Android. Déjanos tu WhatsApp o tu correo y te avisamos apenas esté en tu tienda.</p>
-        <div className="hm-cta hm-cta-center">
-          <CtaAvisame medir="descargar_avisame" />
-        </div>
-        <p className="hm-final-mail">Te avisamos por WhatsApp o por correo, como prefieras.</p>
+        <p className="hm-lead" data-reveal>Camina ya está disponible, gratis, en App Store y Google Play. Descárgala y sal a caminar.</p>
         <Tiendas />
       </div>
     </section>
