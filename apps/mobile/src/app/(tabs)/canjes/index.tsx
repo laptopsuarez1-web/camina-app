@@ -55,7 +55,6 @@ import { comboPrice, bs as bsLabel, BookingTag } from '@/components/BenefitInfo'
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
 import { GOLD, isFeatured, GoldBadge } from '@/components/ui/Featured';
 import { useRedeemCounts } from '@/hooks/useRedeemCounts';
-import { useNewPlaceBonus } from '@/hooks/useLoyalty';
 import { useCaminaCard } from '@/hooks/useCaminaCard';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { AvatarImage } from '@/components/ui/AvatarImage';
@@ -824,7 +823,6 @@ export default function CanjesScreen() {
     const fotos = profileGroup.benefits.map((x) => x.image_url).filter(Boolean) as string[];
     openViewer(fotos, fotos.indexOf(detailBenefit.image_url));
   }
-  const { data: newPlaceBonus } = useNewPlaceBonus(profileGroup?.business.id);
 
   // Portada primero y después las demás fotos del local.
   const galleryPhotos = profileGroup
@@ -2076,20 +2074,6 @@ export default function CanjesScreen() {
                     </View>
                   );
                 })()}
-
-                {newPlaceBonus ? (
-                  <Glass className="mt-6 rounded-3xl flex-row items-center" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
-                    <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: isDark ? 'rgba(98,240,182,0.16)' : 'rgba(98,240,182,0.30)' }}>
-                      <Gift size={22} color={isDark ? colors.mint : colors.aquaDeep} />
-                    </View>
-                    <View className="flex-1">
-                      <Text className="text-text-light dark:text-text-dark font-extrabold text-[14.5px]">
-                        Primera vez aquí <Text className="text-aqua-ink dark:text-mint font-extrabold">+{newPlaceBonus} Puntos</Text>
-                      </Text>
-                      <Text className="text-muted-light dark:text-muted-dark text-[12.5px] mt-0.5">Se suman cuando el local confirme tu primer canje.</Text>
-                    </View>
-                  </Glass>
-                ) : null}
 
                 <LevelCard businessId={profileGroup.business.id} name={profileGroup.business.name} logoUrl={profileGroup.business.logo_url} />
                 <CatalogSection businessId={profileGroup.business.id} onOpenImages={(list, i) => openViewer(list, i)} />

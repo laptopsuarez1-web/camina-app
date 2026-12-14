@@ -124,12 +124,6 @@ export function FichaPreview({ business, benefits, oscuro, enMarco = true }: { b
           )}
         </div>
 
-        <div className="mt-6 flex items-center gap-2.5 rounded-2xl px-3.5 py-3 bg-aqua-light">
-          <span className="text-[20px]">🎁</span>
-          <div>
-            <p className="text-[#2E9E7C] font-extrabold text-[13.5px]">Primera vez aquí: +Puntos</p>
-            <p className="text-muted text-[12px] mt-0.5">Se suman cuando el local confirme tu primer canje.</p>
-          </div>
         </div>
 
         {activos.length === 0 && (
