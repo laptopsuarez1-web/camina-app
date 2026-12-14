@@ -9,7 +9,7 @@ import { localDay } from '@/lib/format';
 import { boliviaToday } from '@/lib/bolivia';
 import { celebrate } from '@/store/useCelebrationStore';
 import type { PodiumPerson } from '@/components/celebrations/MomentScenes';
-import { STREAK_BONUS_DAYS, STREAK_BONUS_POINTS } from '@/constants/business-rules';
+import { STREAK_BONUS_DAYS } from '@/constants/business-rules';
 
 // 7 y 14 no van acá: cada semana completa tiene su propia escena (abajo).
 const STREAK_MILESTONES = [3, 30, 60, 100];
@@ -67,7 +67,7 @@ export function useHomeMoments(streak: number | undefined) {
     }).catch(() => {});
   }, [streak, userId]);
 
-  // Semana de racha completa (7, 14, 21… días seguidos): escena con las 7 casillas y los +5 Puntos, una vez por semana lograda.
+  // Semana de racha completa (7, 14, 21… días seguidos): escena con las 7 casillas (sin Puntos), una vez por semana lograda.
   useEffect(() => {
     if (!userId || !streak || streak % STREAK_BONUS_DAYS !== 0) return;
     const weeks = streak / STREAK_BONUS_DAYS;
@@ -75,7 +75,7 @@ export function useHomeMoments(streak: number | undefined) {
     AsyncStorage.getItem(key).then((saved) => {
       if (Number(saved ?? 0) >= weeks) return;
       AsyncStorage.setItem(key, String(weeks)).catch(() => {});
-      celebrate({ kind: 'streak-week', weeks, points: STREAK_BONUS_POINTS });
+      celebrate({ kind: 'streak-week', weeks, points: 0 });
     }).catch(() => {});
   }, [streak, userId]);
 

@@ -4,7 +4,7 @@
 export const POINTS_PER_STEP_UNIT = 1000; // 1 Punto cada 1000 pasos
 export const STREAK_BONUS_DAYS = 7; // días seguidos para el bono de racha
 export const STREAK_MIN_STEPS = 5000; // pasos mínimos por día para que cuente en la Racha
-export const STREAK_BONUS_POINTS = 5; // Puntos por cada semana de racha
+// La racha ya no da Puntos extra (dic 2026): solo cuenta días seguidos.
 export const DAILY_POINTS_CAP = 20; // tope de Puntos ganados por día
 export const POINTS_TTL_DAYS = 90; // vigencia de un lote de Puntos
 export const BUSINESS_REDEMPTION_COOLDOWN_DAYS = 14; // cooldown por comercio (una vez cada dos semanas)

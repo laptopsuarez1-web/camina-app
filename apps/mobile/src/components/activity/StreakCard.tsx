@@ -5,11 +5,11 @@ import { Glass } from '@/components/ui/Glass';
 import { Flame } from '@/components/icons';
 import { IllArt } from '@/components/ui/IllustratedIcons';
 import { colors } from '@/theme/tokens';
-import { STREAK_BONUS_POINTS, STREAK_BONUS_DAYS, STREAK_MIN_STEPS } from '@/constants/business-rules';
+import { STREAK_BONUS_DAYS, STREAK_MIN_STEPS } from '@/constants/business-rules';
 
 const DAYS = Array.from({ length: STREAK_BONUS_DAYS }, (_, i) => i);
 
-// Tarjeta de racha semanal: 7 casillas que se llenan de izquierda a derecha y, al cerrar la semana, +5 Puntos.
+// Tarjeta de racha semanal: 7 casillas que se llenan de izquierda a derecha (solo racha, sin Puntos extra).
 // Al entrar a la pantalla la llama se enciende y las casillas se llenan una tras otra (sin animación si el sistema pide menos movimiento).
 export function StreakCard({ streak, isDark }: { streak: number; isDark: boolean }) {
   const filled = streak <= 0 ? 0 : streak % STREAK_BONUS_DAYS === 0 ? STREAK_BONUS_DAYS : streak % STREAK_BONUS_DAYS;
@@ -64,10 +64,10 @@ export function StreakCard({ streak, isDark }: { streak: number; isDark: boolean
           </Text>
           <Text className="text-[12px] text-muted-light dark:text-muted-dark">
             {streak <= 0
-              ? `Camina al menos ${STREAK_MIN_STEPS.toLocaleString('es-BO')} pasos ${STREAK_BONUS_DAYS} días seguidos y ganas +${STREAK_BONUS_POINTS} Puntos`
+              ? `Camina al menos ${STREAK_MIN_STEPS.toLocaleString('es-BO')} pasos ${STREAK_BONUS_DAYS} días seguidos y arma tu racha`
               : filled === STREAK_BONUS_DAYS
-                ? `¡Semana completa! Sumaste +${STREAK_BONUS_POINTS} Puntos`
-                : `${left === 1 ? 'Falta 1 día' : `Faltan ${left} días`} para +${STREAK_BONUS_POINTS} Puntos (mín. ${STREAK_MIN_STEPS.toLocaleString('es-BO')} pasos al día)`}
+                ? '¡Semana completa! Sigue así'
+                : `${left === 1 ? 'Falta 1 día' : `Faltan ${left} días`} para la semana completa (mín. ${STREAK_MIN_STEPS.toLocaleString('es-BO')} pasos al día)`}
           </Text>
         </View>
       </View>
@@ -78,7 +78,6 @@ export function StreakCard({ streak, isDark }: { streak: number; isDark: boolean
         accessibilityLabel={`Racha semanal: ${filled} de ${STREAK_BONUS_DAYS} días`}
       >
         {DAYS.map((i) => {
-          const last = i === STREAK_BONUS_DAYS - 1;
           const scale = cells[i].interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1.18, 1] });
           return (
             <View key={i} className="flex-1 items-center">
@@ -94,11 +93,7 @@ export function StreakCard({ streak, isDark }: { streak: number; isDark: boolean
                     opacity: cells[i], transform: [{ scale }],
                   }}
                 />
-                {last ? (
-                  <Text className="text-[12px] font-extrabold" style={{ color: ink }}>{`+${STREAK_BONUS_POINTS}`}</Text>
-                ) : (
-                  i < filled ? <IllArt kind="flame" size={19} /> : <Flame size={14} color={isDark ? '#6F6590' : '#C7BEDB'} />
-                )}
+                {i < filled ? <IllArt kind="flame" size={19} /> : <Flame size={14} color={isDark ? '#6F6590' : '#C7BEDB'} />}
               </View>
               <Text className="text-[12px] mt-1 text-muted-light dark:text-muted-dark">{i + 1}</Text>
             </View>

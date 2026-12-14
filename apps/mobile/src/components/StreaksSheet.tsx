@@ -5,7 +5,7 @@ import { Check, Target } from '@/components/icons';
 import { Coin } from '@/components/ui/Coin';
 import { IllArt } from '@/components/ui/IllustratedIcons';
 import { colors } from '@/theme/tokens';
-import { STREAK_MIN_STEPS, STREAK_BONUS_DAYS, STREAK_BONUS_POINTS } from '@/constants/business-rules';
+import { STREAK_MIN_STEPS, STREAK_BONUS_DAYS } from '@/constants/business-rules';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 const fmt = (n: number) => n.toLocaleString('es-BO');
@@ -75,7 +75,7 @@ export function StreaksSheet({
   const toBonus = STREAK_BONUS_DAYS - lap;
   const line = doneToday
     ? racha > 0 && toBonus === 0
-      ? `¡Ganaste el bono de ${STREAK_BONUS_POINTS} Puntos! Vuelve mañana para seguir.`
+      ? '¡Semana completa! Vuelve mañana para seguir.'
       : 'Hoy ya sumaste. Vuelve mañana para seguir.'
     : racha > 0
       ? `Te faltan ${fmt(left)} pasos hoy para no cortarla.`
@@ -98,7 +98,7 @@ export function StreaksSheet({
           <View className="rounded-2xl flex-row items-center" style={{ marginTop: 18, paddingVertical: 11, paddingHorizontal: 14, gap: 10, backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(41,28,71,0.05)' }}>
             <Coin size={22} />
             <Text className="flex-1 text-[13px] text-text-light dark:text-text-dark" style={{ lineHeight: 18 }}>
-              {fmt(STREAK_MIN_STEPS)} pasos por día mantienen tu racha. Cada {STREAK_BONUS_DAYS} días seguidos ganas <Text className="font-bold">+{STREAK_BONUS_POINTS} Puntos</Text>
+              {fmt(STREAK_MIN_STEPS)} pasos por día mantienen tu racha. Cada {STREAK_BONUS_DAYS} días seguidos <Text className="font-bold">completas una semana</Text>
               {racha > 0 && toBonus > 0 ? ` (${toBonus === 1 ? 'falta 1 día' : `faltan ${toBonus} días`})` : ''}.
             </Text>
           </View>
