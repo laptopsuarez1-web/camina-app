@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { esNavegadorInterno } from '@/lib/in-app';
 
 // Director de movimiento de la portada. Un solo componente cliente que:
 // 1) revela titulares (por líneas) y bloques al entrar en pantalla,
@@ -15,6 +16,10 @@ export default function HomeMotion() {
     const html = document.documentElement;
     html.dataset.hmReady = '1';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Navegador interno de Instagram/Facebook: la barra del visor cambia de alto al hacer scroll y las animaciones
+    // atadas al scroll hacen que la página suba y baje de más. Ahí queda todo quieto y simple.
+    const interno = esNavegadorInterno();
+    if (interno) html.classList.add('hm-inapp');
     if (!reduce) html.classList.add('hm-js');
     const cleanups: (() => void)[] = [];
 
@@ -139,10 +144,11 @@ export default function HomeMotion() {
     // 4) Parallax moderado de los teléfonos (GSAP, cargado aparte).
     let killed = false;
     let ctx: { revert: () => void } | null = null;
-    if (!reduce) {
+    if (!reduce && !interno) {
       Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
         if (killed) return;
         gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
         const mm = gsap.matchMedia();
         ctx = mm;
         mm.add('(min-width: 0px)', () => {

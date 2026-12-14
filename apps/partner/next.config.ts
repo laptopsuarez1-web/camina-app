@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   // empiece con /r (por ejemplo /registro) y el comercio no podía registrarse; /alta no empieza con /r, así que abre en el navegador.
   async rewrites() {
     return [
+      // caminaapp.com/app: link corto para la bio de Instagram (detecta iPhone o Android y lleva a la tienda).
+      { source: "/app", destination: "/descargar" },
       { source: "/alta", destination: "/registro" },
       { source: "/comercios/registro", destination: "/registro" },
       // caminaapp.com/wallet/pase/<serie>?t=...: el archivo de la tarjeta de Apple Wallet. Lo arma la función "wallet" de Supabase,

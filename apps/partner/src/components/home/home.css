@@ -3808,3 +3808,31 @@ html:not(.hm-js) .hm-pagewalk {
 }
 
 .hm-salir b { color: #200a52; }
+
+/* Navegador interno (Instagram, Facebook...): sin barras fijas ni animaciones atadas al scroll, para que no se sacuda. */
+html.hm-inapp {
+  scroll-behavior: auto;
+}
+html.hm-inapp .hm-nav,
+html.hm-inapp .hm-burger {
+  position: absolute;
+  transition: none;
+}
+html.hm-inapp .hm-nav.is-open,
+html.hm-inapp .hm-nav.is-open .hm-burger {
+  position: fixed;
+}
+html.hm-inapp .hm-nav::before,
+html.hm-inapp .hm-burger {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.hm-inapp .hm-nav-in {
+  transition: none;
+}
+html.hm-inapp .hm-sec.hm-dark {
+  clip-path: none !important;
+}
+html.hm-inapp [data-parallax] {
+  transform: none !important;
+}
