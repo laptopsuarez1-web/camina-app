@@ -136,15 +136,14 @@ export const CONTACTO = {
 };
 
 // Estado de salida en las tiendas. La fecha no está confirmada: no se publica ninguna.
-export const SALIDA = 'Ya en Google Play · Muy pronto en App Store';
+export const SALIDA = 'Ya disponible en App Store y Google Play';
 
 // Enlaces externos de la portada: siempre a destinos que existen.
 export const RUTAS = { comercios: '/comercios', registro: '/registro', login: '/login', guia: '/guia', terminos: '/terminos', privacidad: '/privacidad', eliminar: '/eliminar-cuenta' };
 
-// Hasta que las tiendas aprueben la app, los botones de descarga se muestran como "Próximamente" (sin link).
-// Cuando haya link público de la tienda, poner la URL aquí y el botón pasa a ser un enlace real.
+// Links públicos de las tiendas (la app ya está disponible en las dos).
 export const TIENDAS: { nombre: 'App Store' | 'Google Play'; url: string | null }[] = [
-  { nombre: 'App Store', url: null },
+  { nombre: 'App Store', url: 'https://apps.apple.com/bo/app/id6826526102' },
   { nombre: 'Google Play', url: 'https://play.google.com/store/apps/details?id=bo.camina.app' },
 ];
 

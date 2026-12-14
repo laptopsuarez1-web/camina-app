@@ -43,10 +43,10 @@ export function Title({ text, as: Tag = 'h2', className = '', id }: { text: stri
   );
 }
 
-// Llamado a la acción principal: hasta que la app esté en las tiendas, pedir que te avisen.
-export function CtaAvisame({ medir, label = 'Avísame cuando salga', className = '' }: { medir: string; label?: string; className?: string }) {
+// Llamado a la acción principal: lleva a los botones de las tiendas.
+export function CtaAvisame({ medir, label = 'Descargar Camina', className = '' }: { medir: string; label?: string; className?: string }) {
   return (
-    <a className={`hm-btn ${className}`} href="#descargar" data-avisame data-medir={medir}>
+    <a className={`hm-btn ${className}`} href="#descargar" data-medir={medir}>
       {label}
     </a>
   );

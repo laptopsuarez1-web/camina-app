@@ -10,7 +10,7 @@ import { mensajeError } from '@/lib/errors';
 // Sirve para avisar a cada persona cuando la app esté en las tiendas: por WhatsApp o por correo, como eligió.
 type Fila = { id: string; canal: 'whatsapp' | 'email'; contacto: string; ciudad: string | null; origen: string; created_at: string; avisado_at: string | null };
 
-const MENSAJE = '¡Hola! Te escribimos de Camina: la app ya está disponible. Descárgala y empieza a sumar Puntos con tus pasos 👟';
+const MENSAJE = '¡Hola! Te escribimos de Camina: la app ya está disponible. Descárgala y empieza a sumar Puntos con tus pasos 👟 iPhone: https://apps.apple.com/bo/app/id6826526102 · Android: https://play.google.com/store/apps/details?id=bo.camina.app';
 
 export default function AvisamePage() {
   const [filas, setFilas] = useState<Fila[] | null>(null);

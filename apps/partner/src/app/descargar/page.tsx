@@ -42,7 +42,7 @@ export default function DescargarPage() {
             </a>
           ) : (
             <p className="text-white font-semibold text-[15px]">
-              {os === 'ios' ? 'Muy pronto en App Store' : 'App Store: muy pronto'}
+              App Store
             </p>
           )}
           {ANDROID_INSTALL_URL && os !== 'ios' ? (
