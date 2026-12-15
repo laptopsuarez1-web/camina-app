@@ -40,6 +40,8 @@ export interface BoostSession {
   steps: number;
   points: number;
   place_points?: number;
+  // Revisiones de ubicación de la sesión (la primera es al Empezar).
+  checks?: { at: string; inside: boolean }[];
 }
 
 // Misma tolerancia del GPS que el servidor (boost_gps_slack_m).

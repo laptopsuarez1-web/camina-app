@@ -51,6 +51,7 @@ import { ChevronRight, Users, UserPlus, Trophy, Target, Gift, Check, IconBubble,
 import { HomeAdBanner, HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
+import { BoostHomeSlot } from '@/components/boost/BoostSlots';
 import { useRuta } from '@/hooks/useRuta';
 import { NearbyRow, PrizesRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
 import { Glass } from '@/components/ui/Glass';
@@ -552,6 +553,8 @@ export default function HomeScreen() {
           </Press>
         ) : null}
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
+        {/* Pasos dobles: desde 2 días antes y el mismo día (y mientras está activo). */}
+        <BoostHomeSlot />
         {/* El evento del mes, siempre a mano en Inicio. */}
         {ruta && ruta.eligible_count >= 3 ? <RutaHomeCard state={ruta} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} /> : null}
         {expiring && expiring.amount > 0 && expiring.days <= 14 ? (
