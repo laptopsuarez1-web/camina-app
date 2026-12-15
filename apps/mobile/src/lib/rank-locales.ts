@@ -31,3 +31,8 @@ export function rankLocales<T>(items: T[], dist: (x: T) => number | null, featur
   }
   return out;
 }
+
+// Los locales sin premios van siempre al fondo de la lista, sin cambiar el orden entre ellos.
+export function sinPremiosAlFondo<T>(items: T[], tienePremios: (x: T) => boolean): T[] {
+  return [...items.filter(tienePremios), ...items.filter((x) => !tienePremios(x))];
+}
