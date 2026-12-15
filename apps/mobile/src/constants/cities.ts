@@ -8,7 +8,7 @@ export const NEXT_CITIES_LAUNCH = '2027-02-01T04:00:00Z';
 
 // Ciudades con fecha: ven «Camina llega pronto a …» con cuenta regresiva. Las demás ven solo «Muy pronto».
 // Clave = nombre en la base (tabla cities); valor = nombre corto para mostrar.
-export const COUNTDOWN_CITIES: Record<string, string> = { 'Santa Cruz de la Sierra': 'Santa Cruz', Cochabamba: 'Cochabamba' };
+export const COUNTDOWN_CITIES: Record<string, string> = { 'Santa Cruz de la Sierra': 'Santa Cruz', 'La Paz': 'La Paz', Cochabamba: 'Cochabamba' };
 
 // Orden al elegir ciudad en el registro: primero las grandes, después el resto de Bolivia.
 export const CITY_ORDER = ['Tarija', 'Santa Cruz de la Sierra', 'La Paz', 'Cochabamba'];
