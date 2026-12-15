@@ -21,7 +21,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 type Row = { id: string; name: string; photoUrl: string | null; steps: number; sub?: string; position: number; me: boolean };
 
 function RankingRow({ r, last }: { r: Row; last: boolean }) {
-  const { line, accentText, text, muted } = useThemeColors();
+  const { line, accentText, text, muted, dark } = useThemeColors();
   return (
     <Press
       accessibilityRole="button"
@@ -29,7 +29,11 @@ function RankingRow({ r, last }: { r: Row; last: boolean }) {
       onPress={() => router.push({ pathname: '/(tabs)/amigos/[userId]', params: { userId: r.id } })}
       feedback="row"
       className="flex-row items-center p-3.5"
-      style={{ gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: line }}
+      style={[
+        { gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: line },
+        // Mi fila: borde verde y fondo verde suave para ubicarme de un vistazo.
+        r.me && { marginHorizontal: 6, marginVertical: 3, borderWidth: 2, borderColor: dark ? colors.mint : colors.aquaDeep, borderBottomColor: dark ? colors.mint : colors.aquaDeep, borderRadius: 18, backgroundColor: dark ? 'rgba(124,224,196,0.10)' : 'rgba(31,122,102,0.08)' },
+      ]}
     >
       <Text className="w-6 text-center text-[13px] font-semibold" style={{ color: muted }}>{r.position}</Text>
       <PersonAvatar name={r.name} photoUrl={r.photoUrl} size={40} />
@@ -55,8 +59,8 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const view = picked && picked.from === initialView ? picked.view : initialView;
   const setView = (v: 'global' | 'amigos') => setPicked({ from: initialView, view: v });
   const [options, setOptions] = useState(false);
-  // De 15 en 15: así la lista no es un montón de gente de golpe.
-  const PAGE = 15;
+  // De 25 en 25: así la lista no es un montón de gente de golpe.
+  const PAGE = 25;
   const [shown, setShown] = useState(PAGE);
   const profile = useAuthStore((s) => s.profile);
   const userId = useAuthStore((s) => s.session?.user.id);
@@ -89,7 +93,7 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const myFriendRow = friendRows.find((r) => r.me);
   const myName = profile?.full_name?.trim() || 'Tú';
   // Hay más para mostrar si la lista llegó llena (global) o si quedan amigos sin mostrar.
-  const moreGlobal = (global?.length ?? 0) >= shown && shown < 100;
+  const moreGlobal = (global?.length ?? 0) >= shown && shown < 1000;
   const moreFriends = friendRows.length > shown;
   const myPosition = view === 'global' ? (myRank ? myRank.position : null) : myFriendRow ? myFriendRow.position : null;
   const myScope = view === 'global' ? 'de todo Camina' : `de ${friendRows.length} en tu círculo`;

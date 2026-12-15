@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 // las funciones security definer de supabase/migrations/0006_terms_global_ranking.sql (y 0056: abierto siempre)
 // porque steps_daily es select-own y el cliente no puede agregar pasos ajenos
 // directo. Solo entran quienes activaron "Aparecer en el ranking" en Perfil.
-// `limit`: cuántas personas traer (la pantalla pide de 15 en 15; el servidor topa en 100).
+// `limit`: cuántas personas traer (la pantalla pide de 25 en 25; el servidor topa en 1000 (0164)).
 export function useGlobalRanking(limit = 15) {
   return useQuery({
     queryKey: ['global-ranking', limit],
