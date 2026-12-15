@@ -25,3 +25,9 @@ test('sin ubicación: destacados primero', () => {
 test('dos destacados no se pisan', () => {
   assert.deepEqual(rank([...near, { n: 'S1', d: 200, f: true }, { n: 'S2', d: 300, f: true }]), ['S1', 'S2', 'a', 'b', 'c', 'e']);
 });
+
+test('sinPremiosAlFondo: los locales sin premio van al final, el resto conserva su orden', async () => {
+  const { sinPremiosAlFondo } = await import('../src/lib/rank-locales.ts');
+  const out = sinPremiosAlFondo([{ n: 'Burger Shop', p: 0 }, { n: 'Café', p: 2 }, { n: 'Pizza', p: 1 }, { n: 'Kiosko', p: 0 }], (x) => x.p > 0);
+  assert.deepEqual(out.map((x) => x.n), ['Café', 'Pizza', 'Burger Shop', 'Kiosko']);
+});
