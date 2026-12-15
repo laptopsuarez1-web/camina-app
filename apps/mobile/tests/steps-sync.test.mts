@@ -23,7 +23,7 @@ test('segundo plano: lee y manda solo hoy, nunca ayer', async () => {
   assert.equal(sent, true);
   assert.deepEqual(health.readLog, ['2026-10-26']);
   assert.equal(earns().length, 1);
-  assert.equal(db.rpcLog[0].name, 'register_device'); // el celular se registra antes de sumar
+  assert.equal(db.rpcLog[0].name, 'register_device_v2'); // el celular se registra antes de sumar
   assert.deepEqual(earns()[0], { name: 'earn_points_from_steps', args: { p_user_id: USER, p_day: '2026-10-26', p_steps: 7926 } });
 });
 

@@ -26,6 +26,8 @@ const REPLACED = {
   '@/lib/monitoring': 'monitoring.mts',
   'expo-secure-store': 'secure-store.mts',
   'expo-image': 'expo-image.mts',
+  'expo-file-system': 'expo-file-system.mts',
+  'expo-crypto': 'expo-crypto.mts',
   'expo-sensors': 'expo-sensors.mts',
   '../../modules/step-counter': 'step-counter.mts',
   'react-native-health-connect': 'health-connect.mts',

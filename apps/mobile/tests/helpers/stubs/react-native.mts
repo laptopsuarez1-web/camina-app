@@ -36,4 +36,6 @@ export const Linking = {
     opened.push(`intent:${action}`);
   },
 };
-export default { Platform, AppState, PermissionsAndroid, Linking };
+export const Dimensions = { get: () => ({ width: 360, height: 800 }) };
+export const PixelRatio = { get: () => 3 };
+export default { Platform, AppState, PermissionsAndroid, Linking, Dimensions, PixelRatio };

@@ -10,6 +10,16 @@ interface Device {
   names: string;
   last_seen: string;
 }
+interface Suspect {
+  user_a: string;
+  name_a: string;
+  user_b: string;
+  name_b: string;
+  score: number;
+  reasons: string;
+  model: string | null;
+  last_seen: string;
+}
 interface Ref {
   referrer_name: string;
   referred_name: string;
@@ -19,6 +29,7 @@ interface Ref {
 export default function AdminAlertasPage() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [refs, setRefs] = useState<Ref[]>([]);
+  const [suspects, setSuspects] = useState<Suspect[]>([]);
 
   async function release(deviceId: string) {
     if (!window.confirm('¿Liberar este celular? La cuenta dueña lo pierde y la primera que vuelva a entrar desde ahí se queda con él.')) return;
@@ -32,6 +43,7 @@ export default function AdminAlertasPage() {
 
   useEffect(() => {
     supabase.rpc('flagged_devices').then(({ data }) => setDevices((data as Device[]) ?? []));
+    supabase.rpc('admin_suspect_accounts').then(({ data }) => setSuspects((data as Suspect[]) ?? []));
     supabase.rpc('suspicious_referrals').then(({ data }) => setRefs((data as Ref[]) ?? []));
   }, []);
 
@@ -54,6 +66,23 @@ export default function AdminAlertasPage() {
                 <button type="button" onClick={() => release(d.device_id)} className="mt-1.5 text-[12px] font-semibold text-purple">
                   Liberar celular
                 </button>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 className="font-bold text-[15px] mb-2">Posibles cuentas dobles con la app «en dos» ({suspects.length})</h2>
+          <p className="text-muted text-[12.5px] mb-2">
+            Mismo aparato (modelo y huella del sistema) pero con otro identificador, como pasa con Dual Messenger o un segundo
+            espacio. Es solo para revisar: no se bloquea ni se borra a nadie desde acá.
+          </p>
+          <div className="bg-card border border-line rounded-xl overflow-hidden">
+            {suspects.length === 0 && <p className="text-muted text-[13px] p-4">Nada por ahora.</p>}
+            {suspects.map((x, i) => (
+              <div key={`${x.user_a}-${x.user_b}`} className={`p-3.5 text-[13px] ${i < suspects.length - 1 ? 'border-b border-line' : ''}`}>
+                <p className="font-semibold">{x.name_a} y {x.name_b} <span className="text-muted font-normal">· puntaje {x.score}</span></p>
+                <p className="text-muted text-[11.5px]">{x.model ? `${x.model} · ` : ''}{x.reasons}</p>
+                <p className="text-muted text-[11.5px]">Última vez: {new Date(x.last_seen).toLocaleDateString('es-BO')}</p>
               </div>
             ))}
           </div>
