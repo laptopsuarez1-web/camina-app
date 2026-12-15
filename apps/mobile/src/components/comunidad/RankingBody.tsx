@@ -21,7 +21,8 @@ import { useThemeColors } from '@/theme/useThemeColors';
 type Row = { id: string; name: string; photoUrl: string | null; steps: number; sub?: string; position: number; me: boolean };
 
 function RankingRow({ r, last }: { r: Row; last: boolean }) {
-  const { line, accentText, text, muted } = useThemeColors();
+  const { line, accentText, text, muted, dark } = useThemeColors();
+  const green = dark ? colors.mint : colors.aquaDeep;
   return (
     <Press
       accessibilityRole="button"
@@ -29,12 +30,26 @@ function RankingRow({ r, last }: { r: Row; last: boolean }) {
       onPress={() => router.push({ pathname: '/(tabs)/amigos/[userId]', params: { userId: r.id } })}
       feedback="row"
       className="flex-row items-center p-3.5"
-      style={{ gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: line }}
+      style={{ gap: 12, borderBottomWidth: last || r.me ? 0 : 1, borderBottomColor: line }}
     >
-      <Text className="w-6 text-center text-[13px] font-semibold" style={{ color: muted }}>{r.position}</Text>
+      {/* Mi fila: marco verde por dentro, sin mover nada de lugar (número, foto y pasos quedan alineados con el resto). */}
+      {r.me ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 4, bottom: 4, left: 6, right: 6, borderRadius: 16, borderWidth: 1.5, borderColor: green, backgroundColor: dark ? 'rgba(98,240,182,0.09)' : 'rgba(31,122,102,0.07)' }}
+        />
+      ) : null}
+      <Text className="w-6 text-center text-[13px]" style={{ color: r.me ? green : muted, fontWeight: r.me ? '800' : '600' }}>{r.position}</Text>
       <PersonAvatar name={r.name} photoUrl={r.photoUrl} size={40} />
       <View className="flex-1">
-        <Text className="text-[14.5px] font-semibold" style={{ color: text }} numberOfLines={1}>{r.me ? `${r.name} (tú)` : r.name}</Text>
+        <View className="flex-row items-center" style={{ gap: 8 }}>
+          <Text className="text-[14.5px] font-semibold" style={{ color: text, flexShrink: 1 }} numberOfLines={1}>{r.name}</Text>
+          {r.me ? (
+            <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: green }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: dark ? colors.mintDark : '#fff' }}>Tú</Text>
+            </View>
+          ) : null}
+        </View>
         {r.sub ? <Text className="text-[12.5px]" style={{ color: muted }} numberOfLines={1}>{r.sub}</Text> : null}
       </View>
       <View className="items-end">
@@ -55,8 +70,8 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const view = picked && picked.from === initialView ? picked.view : initialView;
   const setView = (v: 'global' | 'amigos') => setPicked({ from: initialView, view: v });
   const [options, setOptions] = useState(false);
-  // De 15 en 15: así la lista no es un montón de gente de golpe.
-  const PAGE = 15;
+  // De 25 en 25: así la lista no es un montón de gente de golpe.
+  const PAGE = 25;
   const [shown, setShown] = useState(PAGE);
   const profile = useAuthStore((s) => s.profile);
   const userId = useAuthStore((s) => s.session?.user.id);
@@ -89,7 +104,7 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const myFriendRow = friendRows.find((r) => r.me);
   const myName = profile?.full_name?.trim() || 'Tú';
   // Hay más para mostrar si la lista llegó llena (global) o si quedan amigos sin mostrar.
-  const moreGlobal = (global?.length ?? 0) >= shown && shown < 100;
+  const moreGlobal = (global?.length ?? 0) >= shown && shown < 1000;
   const moreFriends = friendRows.length > shown;
   const myPosition = view === 'global' ? (myRank ? myRank.position : null) : myFriendRow ? myFriendRow.position : null;
   const myScope = view === 'global' ? 'de todo Camina' : `de ${friendRows.length} en tu círculo`;
@@ -163,8 +178,16 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
             )}
             {globalRows.length > 0 && (
               <Glass className="rounded-3xl overflow-hidden">
-                {globalRows.map((r, i) => <RankingRow key={r.id} r={r} last={i === globalRows.length - 1 && !myExtra} />)}
-                {myExtra && <RankingRow r={myExtra} last />}
+                {globalRows.map((r, i) => <RankingRow key={r.id} r={r} last={(i === globalRows.length - 1 && !myExtra) || !!globalRows[i + 1]?.me} />)}
+                {myExtra && (
+                  <>
+                    {/* Si no estás entre los cargados, tu puesto queda fijo al final, separado por «···». */}
+                    <View className="items-center py-1.5" style={{ borderBottomWidth: 0 }}>
+                      <Text style={{ color: muted, fontSize: 16, fontWeight: '800', letterSpacing: 3 }}>···</Text>
+                    </View>
+                    <RankingRow r={myExtra} last />
+                  </>
+                )}
               </Glass>
             )}
             {moreGlobal ? verMas : null}
@@ -188,7 +211,7 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
             )}
             {friendRows.length > 1 && (
               <Glass className="rounded-3xl overflow-hidden">
-                {friendRows.slice(0, shown).map((r, i, arr) => <RankingRow key={r.id} r={r} last={i === arr.length - 1} />)}
+                {friendRows.slice(0, shown).map((r, i, arr) => <RankingRow key={r.id} r={r} last={i === arr.length - 1 || !!arr[i + 1]?.me} />)}
               </Glass>
             )}
             {friendRows.length > 1 && moreFriends ? verMas : null}
