@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DEFAULT_CITY } from '@/constants/cities';
+import { DEFAULT_CITY, CITY_ORDER, cityLabel } from '@/constants/cities';
 import { Spinner } from '@/components/ui/Spinner';
 import { View, Image, Alert, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -102,6 +102,12 @@ export default function CompletarPerfilScreen() {
       await useAuthStore.getState().refreshProfile();
       // Invitación a un grupo que trajo al usuario: se suma ahora (ya tiene nombre) y al final entra directo al grupo.
       const { joinedGroupId } = await consumePendingDeepLinks();
+      const params = joinedGroupId ? { group: joinedGroupId } : {};
+      // Ciudad donde Camina todavía no llegó: primero el aviso «llega pronto» (puede usar la app igual).
+      if (closedCity) {
+        router.replace({ pathname: '/(auth)/proximamente', params });
+        return;
+      }
       router.replace({ pathname: '/(auth)/meta', params: joinedGroupId ? { group: joinedGroupId } : {} });
     } catch (e) {
       Alert.alert('Algo salió mal', friendlyError(e, 'Intenta de nuevo.'));
@@ -115,7 +121,9 @@ export default function CompletarPerfilScreen() {
   const yearRef = useRef<TextInput>(null);
   const ready = fullName.trim().length > 0 && bDay.length > 0 && bMonth.length > 0 && bYear.length === 4 && accepted;
   const initial = (fullName.trim()[0] ?? '').toUpperCase();
-  const cities = places?.cities?.length ? places.cities : [DEFAULT_CITY];
+  const rank = (c: string) => (CITY_ORDER.indexOf(c) + 1 || 99);
+  const cities = places?.allCities?.length ? [...places.allCities].sort((a, b) => rank(a) - rank(b)) : [DEFAULT_CITY];
+  const closedCity = !!places && city !== DEFAULT_CITY && !places.cities.includes(city);
 
   return (
     <LinearGradient colors={colors.headerGradient} style={{ flex: 1, paddingTop: insets.top + 8 }}>
@@ -233,13 +241,13 @@ export default function CompletarPerfilScreen() {
                   }}
                   style={{ minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, borderWidth: 1, borderColor: on ? colors.mint : 'rgba(255,255,255,0.16)', backgroundColor: on ? colors.mint : 'transparent' }}
                 >
-                  <Text style={{ color: on ? colors.mintDark : '#fff', fontSize: 14, fontWeight: on ? '800' : '600' }}>{c}</Text>
+                  <Text style={{ color: on ? colors.mintDark : '#fff', fontSize: 14, fontWeight: on ? '800' : '600' }}>{cityLabel(c)}</Text>
                 </Press>
               );
             })}
           </View>
           <Text style={{ color: colors.authMuted, fontSize: 12.5, lineHeight: 18, marginLeft: 2, marginBottom: 20, opacity: 0.85 }}>
-            Te mostramos primero los locales de tu ciudad.
+            Te mostramos primero los locales de tu ciudad. Hoy Camina funciona en Tarija; las demás ciudades llegan pronto.
           </Text>
 
           {places?.zones.some((z) => z.city === city) ? (
