@@ -25,6 +25,7 @@ import { ChallengeCard, EventCard, PromoSheet, RetoCamina } from '@/components/p
 import { useLastRutaWinners, useRuta } from '@/hooks/useRuta';
 import { RutaPrizeCard } from '@/components/ruta/RutaPrizeCard';
 import { RutaEventCard } from '@/components/ruta/RutaEventCard';
+import { BoostEventSlot } from '@/components/boost/BoostSlots';
 
 const TABS = [{ key: 'eventos', label: 'Eventos' }, { key: 'desafios', label: 'Desafíos' }] as const;
 
@@ -121,11 +122,13 @@ export default function EventosScreen() {
       </Text>
       {tab === 'eventos' && (
         <View className="gap-4 mb-7 items-center">
+          <BoostEventSlot width={cardSize} when="live" />
           {showRuta && (
             <RutaEventCard state={ruta} width={cardSize} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} />
           )}
           {/* Ganadores del sorteo de la Ruta del mes pasado (cuando ya se sorteó). */}
           {lastWinners ? <View style={{ width: cardSize, marginTop: -12 }}><RutaPrizeCard prize={lastWinners} compact /></View> : null}
+          <BoostEventSlot width={cardSize} when="soon" />
           {events.map((p) => <EventCard key={p.id} p={p} size={cardSize} onPress={() => setOpen(p)} />)}
         </View>
       )}
