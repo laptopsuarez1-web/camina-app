@@ -8,6 +8,7 @@ import { useColorScheme } from 'nativewind';
 import { Search, Locate, X, Check } from '@/components/icons';
 import { usePlaces } from '@/hooks/usePlaces';
 import { colors } from '@/theme/tokens';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -29,7 +30,7 @@ export function BarrioPicker({ city, zone, onChange, onDark }: { city: string; z
   async function useMyLocation() {
     setLocating(true);
     try {
-      const perm = await Location.requestForegroundPermissionsAsync();
+      const perm = await requestLocationPermission();
       if (!perm.granted) {
         Alert.alert('Necesitamos tu ubicación', 'Activa el permiso de ubicación para Camina o busca tu zona escribiendo.', [
           { text: 'Ahora no', style: 'cancel' },

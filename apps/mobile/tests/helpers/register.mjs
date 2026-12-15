@@ -28,6 +28,7 @@ const REPLACED = {
   'expo-image': 'expo-image.mts',
   'expo-sensors': 'expo-sensors.mts',
   '../../modules/step-counter': 'step-counter.mts',
+  'react-native-health-connect': 'health-connect.mts',
 };
 
 registerHooks({

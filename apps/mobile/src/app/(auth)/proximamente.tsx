@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as Location from 'expo-location';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Spinner } from '@/components/ui/Spinner';
@@ -12,6 +11,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { shareCoarseLocation } from '@/lib/coarse-location';
 import { NEXT_CITIES_LAUNCH, COUNTDOWN_CITIES } from '@/constants/cities';
 import { colors } from '@/theme/tokens';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -53,7 +53,7 @@ export default function ProximamenteScreen() {
   async function withLocation() {
     setBusy(true);
     try {
-      const perm = await Location.requestForegroundPermissionsAsync();
+      const perm = await requestLocationPermission();
       if (perm.granted) await shareCoarseLocation(true);
     } catch {
       // sin permiso o sin señal: se sigue igual

@@ -37,6 +37,7 @@ import {
   type RutaStop,
 } from '@/hooks/useRuta';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 const MINT = '#62F0B6';
 const BG = '#16111f';
@@ -291,7 +292,7 @@ export default function RutaScreen() {
     let lat: number | null = null;
     let lng: number | null = null;
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await requestLocationPermission();
       if (status === 'granted') {
         const pos = (await Location.getLastKnownPositionAsync({ maxAge: 60_000 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
         lat = pos.coords.latitude;

@@ -24,7 +24,7 @@ test('iPhone o web: el contador no existe', async () => {
   assert.equal(await sensorStatus(), 'unavailable');
   assert.equal(await readSensorDaySteps(new Date()), null);
   assert.equal(await requestSensorPermission(), 'denied');
-  assert.equal(sensorPerm.requests, 0); // en iPhone nunca se pide este permiso
+  assert.equal(sensorPerm.requests + sensorPerm.rnRequests, 0); // en iPhone nunca se pide este permiso
 });
 
 test('versión de la app sin el módulo nativo (llegó por OTA): no falla y no pide nada', async () => {
@@ -32,7 +32,7 @@ test('versión de la app sin el módulo nativo (llegó por OTA): no falla y no p
   assert.equal(await sensorStatus(), 'unavailable');
   assert.equal(await readSensorDaySteps(new Date()), null);
   assert.equal(await requestSensorPermission(), 'denied');
-  assert.equal(sensorPerm.requests, 0);
+  assert.equal(sensorPerm.requests + sensorPerm.rnRequests, 0);
 });
 
 test('teléfono sin sensor de pasos: unavailable', async () => {
@@ -52,6 +52,7 @@ test('permiso negado: sigue en needs-permission sin romper nada', async () => {
   sensorPerm.grantOnRequest = false;
   assert.equal(await requestSensorPermission(), 'denied');
   assert.equal(await sensorStatus(), 'needs-permission');
+  sensorPerm.rnThrows = true;
   sensorPerm.failRequest = true;
   assert.equal(await requestSensorPermission(), 'denied');
 });

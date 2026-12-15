@@ -10,7 +10,7 @@ import { Press } from '@/components/ui/Press';
 import { router, useFocusEffect } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { isHealthDataAvailable, getRequestStatusForAuthorization, requestAuthorization as requestHealthKitAuthorization, queryStatisticsForQuantity } from '@kingstinct/react-native-healthkit';
-import { getGrantedPermissions, getSdkStatus, initialize as initializeHealthConnect, requestPermission as requestHealthConnectPermission, openHealthConnectSettings, SdkAvailabilityStatus } from 'react-native-health-connect';
+import { activateAndroidSteps, androidStepsState, runStepsAction, type AndroidStepsState } from '@/lib/android-steps-probe';
 import { LogOut, UserPlus, Pencil, Bell, Heartbeat, MapPin, ChevronRight, Target } from '@/components/icons';
 import { DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL } from '@/constants/business-rules';
 import { GoalSheet } from '@/components/GoalSheet';
@@ -38,6 +38,7 @@ import { ProfileBanner } from '@/components/profile/ProfileBanner';
 import { useMyBadges } from '@/hooks/useBadges';
 import { VerifyEmailCard } from '@/components/VerifyEmailCard';
 import { useEmailVerified } from '@/hooks/useEmailVerified';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 type Perm = 'granted' | 'denied' | 'unknown' | null;
 
@@ -116,6 +117,7 @@ export default function PerfilScreen() {
   const persistGlass = useGlassStore((s) => s.persist);
   const [pushStatus, setPushStatus] = useState<Perm>(null);
   const [stepsStatus, setStepsStatus] = useState<Perm>(null);
+  const [androidSteps, setAndroidSteps] = useState<AndroidStepsState | null>(null);
   const [locationStatus, setLocationStatus] = useState<Perm>(null);
   const [permsOpen, setPermsOpen] = useState(false);
   // Cambiar la meta diaria desde el perfil (la misma que se cambia en Inicio).
@@ -135,13 +137,11 @@ export default function PerfilScreen() {
     }
     if (Platform.OS === 'android') {
       try {
-        if ((await getSdkStatus()) !== SdkAvailabilityStatus.SDK_AVAILABLE) {
-          setStepsStatus('denied');
-        } else {
-          await initializeHealthConnect();
-          const granted = await getGrantedPermissions();
-          setStepsStatus(granted.some((g) => 'recordType' in g && g.recordType === 'Steps') ? 'granted' : 'denied');
-        }
+        // Cuenta si el contador del teléfono tiene su permiso o Health Connect tiene pasos (antes solo miraba Health
+        // Connect y decía «no funciona» a quien ya contaba con el teléfono).
+        const st = await androidStepsState();
+        setAndroidSteps(st);
+        setStepsStatus(st.step === 'done' ? 'granted' : 'denied');
       } catch {
         setStepsStatus('unknown');
       }
@@ -180,15 +180,11 @@ export default function PerfilScreen() {
   async function stepsAction() {
     if (Platform.OS === 'android') {
       if (stepsStatus === 'granted') {
-        openHealthConnectSettings();
+        // Ya cuenta: se abre donde se puede revisar o quitar (Health Connect si lo usa; si no, los permisos de Camina).
+        await runStepsAction(androidSteps?.setup === 'active' ? 'hc-settings' : 'app-settings');
         return;
       }
-      try {
-        await initializeHealthConnect();
-        await requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]);
-      } catch {
-        openHealthConnectSettings();
-      }
+      await activateAndroidSteps().catch(() => null);
       await loadPermissions();
       return;
     }
@@ -222,8 +218,7 @@ export default function PerfilScreen() {
       Linking.openSettings();
       return;
     }
-    const Location = await import('expo-location');
-    const r = await Location.requestForegroundPermissionsAsync();
+    const r = await requestLocationPermission();
     if (!r.granted && !r.canAskAgain) Linking.openSettings();
     await loadPermissions();
   }
@@ -367,10 +362,16 @@ export default function PerfilScreen() {
         {pushStatus === 'granted' && <NotificationPrefs />}
         <PermRow
           icon={Heartbeat}
-          title={Platform.OS === 'ios' ? 'Pasos (Salud)' : 'Pasos (Health Connect)'}
+          title={Platform.OS === 'ios' ? 'Pasos (Salud)' : 'Pasos'}
           text={
             stepsStatus === 'granted'
-              ? `Camina cuenta tus pasos desde ${Platform.OS === 'ios' ? 'Salud' : 'Health Connect'}.`
+              ? Platform.OS === 'ios'
+                ? 'Camina cuenta tus pasos desde Salud.'
+                : androidSteps?.counter === 'active' && androidSteps.setup === 'active'
+                  ? 'Camina cuenta tus pasos con tu teléfono y Health Connect.'
+                  : androidSteps?.counter === 'active'
+                    ? 'Camina cuenta tus pasos con el contador de tu teléfono.'
+                    : 'Camina cuenta tus pasos desde Health Connect.'
               : Platform.OS === 'ios' && stepsStatus === 'unknown'
                 ? 'Si no ves tus pasos, revisa en la app Salud que Camina pueda leer "Pasos".'
                 : 'Sin este permiso el podómetro no funciona y no sumas Puntos.'

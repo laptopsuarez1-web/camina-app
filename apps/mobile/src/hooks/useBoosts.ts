@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { readHealthKitSteps, readHealthConnectSteps } from '@/lib/health-steps';
 import { readSensorDaySteps } from '@/lib/sensor-steps';
 import { boliviaDay } from '@/lib/bolivia';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 export interface BoostPlace {
   id: string;
@@ -96,7 +97,7 @@ export function useOpenBoost() {
 export async function currentPosition(ask: boolean): Promise<{ latitude: number; longitude: number } | null> {
   try {
     let { status } = await Location.getForegroundPermissionsAsync();
-    if (status !== 'granted' && ask) status = (await Location.requestForegroundPermissionsAsync()).status;
+    if (status !== 'granted' && ask) status = (await requestLocationPermission()).status;
     if (status !== 'granted') return null;
     const pos = await Promise.race([
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),

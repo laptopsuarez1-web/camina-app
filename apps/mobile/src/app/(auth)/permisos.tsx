@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
 import { Pedometer } from 'expo-sensors';
 import { isHealthDataAvailable, getRequestStatusForAuthorization, requestAuthorization as requestHealthKitAuthorization } from '@kingstinct/react-native-healthkit';
-import { openHealthConnectSettings } from 'react-native-health-connect';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { IllArt, type IllKind } from '@/components/ui/IllustratedIcons';
@@ -15,22 +14,16 @@ import { Check } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { registerForPushNotificationsAsync, skipAutoPushPrompt } from '@/lib/push-notifications';
 import { oneAtATime } from '@/lib/permission-queue';
-import { probeAndroidSetup, requestStepsPermission } from '@/lib/android-steps-probe';
-import { requestSensorPermission, sensorStatus } from '@/lib/sensor-steps';
+import { activateAndroidSteps, androidStepsState } from '@/lib/android-steps-probe';
 import { useNotificationPrefs } from '@/store/useNotificationPrefs';
 import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
 import { SetupProgress } from '@/components/onboarding/SetupProgress';
-import { GOOGLE_FIT_PACKAGE, HEALTH_CONNECT_PACKAGE } from '@/lib/android-steps-setup';
 
 // Paso 3 de 3 del alta (después de Tu meta): los dos permisos, de a uno y con su botón. Antes era la última página de la
 // bienvenida; ahora la bienvenida va primero, apenas se crea la cuenta, y los permisos al final.
 
 type Perm = 'granted' | 'ask' | 'settings' | 'checking';
-
-function openStore(id: string) {
-  Linking.openURL(`market://details?id=${id}`).catch(() => Linking.openURL(`https://play.google.com/store/apps/details?id=${id}`));
-}
 
 // ---------- Permisos ----------
 
@@ -45,9 +38,10 @@ async function stepsPerm(): Promise<Perm> {
     return status === 1 ? 'ask' : 'granted';
   }
   if (Platform.OS === 'android') {
-    const [setup, sensor] = await Promise.all([probeAndroidSetup(), sensorStatus()]);
-    if (setup === 'active' || sensor === 'active') return 'granted';
-    return 'ask';
+    const { step } = await androidStepsState();
+    if (step === 'done') return 'granted';
+    // Bloqueado por el teléfono: el botón dice «Ajustes» y lleva directo ahí.
+    return step === 'app-settings' ? 'settings' : 'ask';
   }
   return 'ask';
 }
@@ -126,16 +120,9 @@ export default function PermisosScreen() {
         else if ((await Pedometer.getPermissionsAsync()).canAskAgain) await oneAtATime(() => Pedometer.requestPermissionsAsync());
         else Linking.openSettings();
       } else if (Platform.OS === 'android') {
-        // Con el contador del teléfono alcanza el permiso de «Actividad física»; si el teléfono no lo tiene, Health Connect.
-        // (Antes había además una pantalla aparte de Health Connect que pedía otro permiso: ahora todo pasa por este botón.)
-        if ((await sensorStatus()) === 'needs-permission') {
-          if ((await requestSensorPermission()) === 'blocked') Linking.openSettings();
-        } else {
-          const setup = await probeAndroidSetup();
-          if (setup === 'needs-system') openStore(HEALTH_CONNECT_PACKAGE);
-          else if (setup === 'needs-source') openStore(GOOGLE_FIT_PACKAGE);
-          else if (!(await requestStepsPermission().catch(() => false))) openHealthConnectSettings();
-        }
+        // Un solo botón para todo: primero el contador del teléfono («Actividad física», nada que instalar) y, si
+        // Health Connect está y falta su permiso, también ese. Nunca manda a instalar Google Fit.
+        await activateAndroidSteps();
       }
     } catch {
       // Se vuelve a mirar abajo: el botón queda para intentar otra vez.

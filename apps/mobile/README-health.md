@@ -33,6 +33,17 @@ eas build --profile development --platform ios      # o android
   el acceso realmente se habilite). Sin esta declaración, Google rechaza la build.
 - En un dispositivo real: la app Health Connect → Apps con acceso → Camina, para revisar/revocar.
 
+### Android: contador del teléfono + Health Connect (sin Google Fit)
+
+- Camina lee DIRECTO de Health Connect; nunca se conecta con Google Fit ni manda a instalarla.
+- En Android 14+ (sistema al día) Health Connect cuenta pasos solo apenas una app tiene el permiso de Pasos.
+  En Android 13 o menos solo guarda lo que le escribe otra app (Samsung Health, Fitbit...).
+- Por eso el primer paso es siempre el contador del propio teléfono (`modules/step-counter`, permiso «Actividad
+  física»): se muestra el mayor de los dos. La lógica de qué pedir está en `src/lib/android-steps-setup.ts`
+  (pura, con pruebas) y los botones en `src/lib/android-steps-probe.ts`.
+- Al abrir la app no se abre ninguna ventana de permisos: solo se miran. Todas las peticiones pasan por
+  `oneAtATime` con tope de tiempo, para que nada quede trabado.
+
 ## Qué pasa si el usuario no da permiso
 
 La app sigue funcionando: `useTodaySteps()` cae al Pedometer del teléfono (mismo comportamiento
