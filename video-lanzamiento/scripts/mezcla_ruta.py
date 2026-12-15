@@ -6,7 +6,7 @@ import sys, subprocess
 import numpy as np
 
 W, OUT = sys.argv[1], sys.argv[2]
-SR, FPS, DUR = 48000, 30, 27.0
+SR, FPS, DUR = 48000, 30, 877 / 30
 N = int(SR * DUR)
 mix = np.zeros((N, 2))
 cache = {}
@@ -38,7 +38,13 @@ def put(x, t, g_db, pan=0.0):
     mix[i: i + len(x)] += x * 10 ** (g_db / 20) * lr
 
 
-def sfx(n, fr, g=-6, pre=None, length=None, rate=1.0, pan=0.0, fade=0.04):
+# El video creció 67 cuadros con el premio (cuadros 150-245): todo lo que estaba desde el toque (178) se corre.
+CORRE = 67
+
+
+def sfx(n, fr, g=-6, pre=None, length=None, rate=1.0, pan=0.0, fade=0.04, nuevo=False):
+    if not nuevo and fr >= 178:
+        fr += CORRE
     t = fr / FPS
     x = resample(S(n), rate)
     if length:
@@ -55,13 +61,14 @@ def sfx(n, fr, g=-6, pre=None, length=None, rate=1.0, pan=0.0, fade=0.04):
 MUS = sys.argv[3] if len(sys.argv) > 3 else '33s'
 S0 = float(sys.argv[4]) if len(sys.argv) > 4 else 0.4918 + 0.5 * 8
 INTRO_DB = float(sys.argv[5]) if len(sys.argv) > 5 else 2.5
+INTRO_S = float(sys.argv[6]) if len(sys.argv) > 6 else 7.5
 m = S(MUS)[int(S0 * SR): int((S0 + DUR) * SR)].copy()
 k0 = int(0.01 * SR)
 m[:k0] *= np.linspace(0, 1, k0)[:, None]
 k1 = int(1.2 * SR)
 m[-k1:] *= np.linspace(1, 0, k1)[:, None] ** 1.5
 g = np.ones(len(m))
-g[: int(7.5 * SR)] = 10 ** (INTRO_DB / 20)
+g[: int(INTRO_S * SR)] = 10 ** (INTRO_DB / 20)
 g = np.convolve(g, np.ones(int(0.05 * SR)) / int(0.05 * SR), 'same')
 put(m * g[:, None], 0.0, -3.0)
 
@@ -78,6 +85,13 @@ sfx('1492', 186, -18, pre=0.3)
 for i, fr in enumerate([193, 223, 253]):
     sfx('2358', fr, -14, rate=1.0 + 0.06 * i, pan=(-0.25, 0.25, 0)[i])
 sfx('3062', 273, -18)
+# el premio y el local destacado (cuadros nuevos)
+sfx('2183', 150, -16, nuevo=True)
+sfx('3062', 156, -17, nuevo=True)
+sfx('2183', 200, -17, nuevo=True)
+sfx('2357', 206, -17, nuevo=True)
+sfx('3062', 411, -15, nuevo=True)
+sfx('2358', 414, -15, rate=1.15, nuevo=True)
 # el camino
 sfx('1490', 330, -15, pre=0.45)
 sfx('2183', 358, -16)

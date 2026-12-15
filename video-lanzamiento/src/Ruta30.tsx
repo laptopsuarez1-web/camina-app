@@ -5,24 +5,27 @@ import './marca';
 
 // «Ruta del mes» (30 s): 3 lugares nuevos, a pie, cada mes. Pantallas reales de apps/mobile grabadas en la web con datos
 // de ejemplo y locales reales (Ulu, Rouss Cafe, Hey Bubble!) en su ubicación real y con el camino a pie real (OSRM).
-// Sin meses ni fechas (en la grabación «diciembre» se cambió por «del mes»). Música: Mixkit 33 «Motivating Mornings»
+// Sin meses ni fechas (en la grabación «diciembre» se cambió por «del mes»). Muestra el premio y el local destacado (Rouss).
+// Música: Mixkit 836 «Let's Move» desde 7,587 s (rompe con los locales, cuadro 253). Antes: Mixkit 33 «Motivating Mornings»
 // a 120 BPM desde el pulso 8 (un pulso = 15 cuadros): la canción rompe cuando caen los locales y las trompetas entran con el cierre.
 
-export const DUR_RUTA30 = 810;
+export const DUR_RUTA30 = 877;
 const R = (k: string) => staticFile(`ruta/${k}`);
 const n4 = (n: number, max: number) => String(Math.max(0, Math.min(max, Math.round(n)))).padStart(4, '0');
 
 export const T = {
   evento: 75,
   detalle: 140,
-  toque: 178,
-  caen: 186,
-  camino: 330,
-  visita: 405,
-  confirmada: 495,
-  completa: 555,
-  album: 645,
-  cierre: 705,
+  premio: 150,
+  destacado: 200,
+  toque: 245,
+  caen: 253,
+  camino: 397,
+  visita: 472,
+  confirmada: 562,
+  completa: 622,
+  album: 712,
+  cierre: 772,
 };
 
 // ---------- fondo ----------
@@ -141,7 +144,7 @@ const Apertura = ({ f }: { f: number }) => {
 // ---------- 1 · la app: Eventos → Tu Ruta → caen los 3 locales ----------
 const PANT: Pantalla[] = [
   { en: T.evento, img: () => 'evento/0039.jpg' },
-  { en: T.detalle, img: () => 'participar/0020.jpg', toques: [{ en: T.toque, x: 215, y: 897 }] },
+  { en: T.detalle, img: (f) => `premio-ruta/${n4(10 + (f - T.premio) * 0.62, 42)}.jpg`, toques: [{ en: T.toque, x: 215, y: 897 }] },
   { en: T.caen, img: (f) => `participar/${n4(30 + (f - T.caen) * 2.05, 329)}.jpg` },
 ];
 const Llegada = ({ f }: { f: number }) => {
@@ -151,9 +154,29 @@ const Llegada = ({ f }: { f: number }) => {
   return (
     <AbsoluteFill>
       <Telefono f={f} top={470 + (1 - e) * 1300} pantallas={PANT} style={{ transform: `rotate(${(1 - e) * 6}deg) scale(${1 + s * 0.6})`, transformOrigin: '50% 30%', opacity: 1 - s }} />
-      <Titulo f={f} en={T.evento + 6} sale={T.caen - 6} a="Tu Ruta del mes" b="te espera." top={150} size={88} />
+      <Titulo f={f} en={T.evento + 6} sale={T.premio - 6} a="Tu Ruta del mes" b="te espera." top={150} size={88} />
+      <Titulo f={f} en={T.premio} sale={T.destacado - 6} a="Y hay premio:" b="lo regala Rouss Cafe." top={150} size={84} />
+      <Titulo f={f} en={T.destacado} sale={T.caen - 6} a="Local destacado" b="del mes." top={150} size={88} />
       <Titulo f={f} en={T.caen} sale={T.camino - 8} a="Te tocan 3 locales" b="sorpresa." top={150} size={88} />
     </AbsoluteFill>
+  );
+};
+
+// Rouss, local destacado: aro dorado sobre su pin del mapa (pin en 88,512 puntos de la app → 254,1476 px de la imagen).
+const ORO = '#E2B33C';
+const Destacado = ({ f, z }: { f: number; z: number }) => {
+  const en = T.camino + 14;
+  if (f < en) return null;
+  const e = sp(f - en, 12, 0.55);
+  const x = -100 + 372 + (254 - 372) * z;
+  const y = -300 + 1209 + (1476 - 1209) * z;
+  const pulso = ((f - en) % 30) / 30;
+  return (
+    <>
+      <div style={{ position: 'absolute', left: x - 95, top: y - 95, width: 190, height: 190, borderRadius: 999, border: `6px solid ${ORO}`, opacity: e, transform: `scale(${0.6 + 0.4 * e})`, boxShadow: `0 0 50px ${ORO}` }} />
+      <div style={{ position: 'absolute', left: x - 95, top: y - 95, width: 190, height: 190, borderRadius: 999, border: `4px solid ${ORO}`, opacity: e * (1 - pulso), transform: `scale(${1 + pulso * 0.6})` }} />
+      <div style={{ position: 'absolute', left: x + 120, top: y - 52, opacity: Math.min(1, e * 1.5), transform: `translateX(${(1 - e) * -40}px)`, padding: '14px 28px', borderRadius: 999, background: ORO, color: '#1a1206', fontFamily: 'Jakarta', fontWeight: 800, fontSize: 40, boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>★ Local destacado</div>
+    </>
   );
 };
 
@@ -172,6 +195,7 @@ const Camino = ({ f }: { f: number }) => {
       <Titulo f={f} en={T.camino + 4} sale={T.visita - 6} a="Llega" b="caminando." top={110} size={110} />
       <Apoyo f={f} en={T.camino + 18} sale={T.visita - 6} top={1560}>Tu excusa para moverte. Y el camino también suma:</Apoyo>
       <Pastilla f={f} en={T.camino + 28} sale={T.visita - 6} top={1700}>1.000 pasos = 1 Punto</Pastilla>
+      <Destacado f={f} z={z} />
     </AbsoluteFill>
   );
 };
@@ -192,7 +216,7 @@ const Visita = ({ f }: { f: number }) => {
       <Telefono f={f} top={470 + (1 - e) * 1300} pantallas={PANT2} style={{ transform: `scale(${1 - s * 0.06})` }} />
       <Titulo f={f} en={T.visita + 4} sale={T.confirmada - 6} a="Compra lo que quieras" b="y pide el código." top={150} size={82} />
       <Titulo f={f} en={T.confirmada} sale={T.completa - 6} a="Visita" b="confirmada." top={150} size={92} />
-      <Titulo f={f} en={T.completa} sale={T.album - 6} a="Completa los 3" b="y llévate un extra." top={150} size={84} />
+      <Titulo f={f} en={T.completa} sale={T.album - 6} a="Completa los 3" b="y entras al sorteo." top={150} size={84} />
       <Titulo f={f} en={T.album} sale={T.cierre - 6} a="Guarda cada lugar" b="en tu álbum." top={150} size={84} />
     </AbsoluteFill>
   );
