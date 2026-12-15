@@ -202,7 +202,7 @@ const Camino = ({ f }: { f: number }) => {
 
 // ---------- 3 · la visita, completar la ruta y el álbum ----------
 const PANT2: Pantalla[] = [
-  { en: T.visita, img: (f) => `visita/${n4(14 + (f - T.visita) * 0.74, 80)}.jpg`, toques: [{ en: T.visita + 8, x: 86, y: 824 }, { en: T.visita + 70, x: 215, y: 832 }] },
+  { en: T.visita, img: (f) => `visita/${n4(14 + (f - T.visita) * 0.714, 67)}.jpg`, toques: [{ en: T.visita + 8, x: 86, y: 824 }, { en: T.visita + 70, x: 215, y: 832 }] },
   { en: T.confirmada, img: (f) => `visita/${n4(125 + (f - T.confirmada) * 1.2, 260)}.jpg` },
   { en: T.completa, img: (f) => `completa/${n4(20 + (f - T.completa) * 2, 239)}.jpg` },
   { en: T.album, img: (f) => `album/${n4((f - T.album) * 1.5, 89)}.jpg` },
