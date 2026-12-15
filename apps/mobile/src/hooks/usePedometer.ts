@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { Pedometer } from 'expo-sensors';
 import {
   isHealthDataAvailable,
@@ -10,7 +10,6 @@ import {
 import {
   getSdkStatus,
   initialize as initializeHealthConnect,
-  requestPermission as requestHealthConnectPermission,
   aggregateGroupByPeriod,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
@@ -18,8 +17,9 @@ import { Sentry } from '@/lib/monitoring';
 import { syncYesterdayOnOpen } from '@/lib/steps-sync';
 import { boliviaDay } from '@/lib/bolivia';
 import { STEP_COUNT_IDENTIFIER, startOfDay, readHealthKitSteps, readHealthConnectSteps } from '@/lib/health-steps';
-import { readSensorDaySteps, requestSensorPermission, sensorStatus, type SensorStatus } from '@/lib/sensor-steps';
-import { probeAndroidSetup } from '@/lib/android-steps-probe';
+import { readSensorDaySteps, requestSensorPermission, sensorStatus } from '@/lib/sensor-steps';
+import { healthConnectGranted, healthConnectSdk, probeAndroidSetup, runStepsAction } from '@/lib/android-steps-probe';
+import type { CounterState, HcState, NoticeAction } from '@/lib/android-steps-setup';
 import { oneAtATime } from '@/lib/permission-queue';
 
 // Fuente real de pasos: HealthKit en iOS (agrega TODAS las apps/wearables que
@@ -84,7 +84,7 @@ function useHealthKitSteps(enabled: boolean) {
 }
 
 // ---------- Health Connect (Android) ----------
-export type HealthConnectStatus = 'checking' | 'unavailable' | 'denied' | 'error' | 'ok';
+export type HealthConnectStatus = HcState;
 
 // «permiso: Permission delegate not initialized», en una línea corta.
 function describeError(paso: string, e: unknown): string {
@@ -116,11 +116,13 @@ function useHealthConnectSteps(enabled: boolean) {
   // Cada vez que cambia, se vuelve a hacer todo el arranque (estado, permiso, lectura): el botón Reintentar lo usa.
   const [attempt, setAttempt] = useState(0);
   // Contador de pasos del teléfono: si existe en esta versión y si ya tiene el permiso de actividad física.
-  const [sensor, setSensor] = useState<SensorStatus>('unavailable');
+  // 'checking' mientras no se sabe: así el aviso de Inicio no muestra un paso equivocado por un instante.
+  const [sensor, setSensor] = useState<CounterState>(Platform.OS === 'android' ? 'checking' : 'unavailable');
   const readRef = useRef<() => Promise<void>>(async () => {});
   const errorRef = useRef(false);
   useEffect(() => {
-    errorRef.current = status === 'error';
+    // Cualquier estado que no sea «ok» se vuelve a revisar entero (por si la persona dio el permiso afuera).
+    errorRef.current = status !== 'ok' && status !== 'checking';
   }, [status]);
 
   useEffect(() => {
@@ -144,13 +146,12 @@ function useHealthConnectSteps(enabled: boolean) {
         fails += 1;
         Sentry.captureException(e, { tags: { flujo: 'health_connect_lectura', tipo: kind, intento: String(fails) } });
         if (cancelled) return;
-        // «Caller requires READ_STEPS»: se vuelve a pedir el permiso una vez antes de rendirse.
+        // «Caller requires READ_STEPS»: se mira (sin abrir ninguna ventana) si el permiso de verdad se quitó.
         if (kind === 'permission' && !permissionAsked) {
           permissionAsked = true;
-          try {
-            await oneAtATime(() => requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]));
-          } catch {
-            // se sigue con el reintento de abajo
+          if (!(await healthConnectGranted().catch(() => true))) {
+            if (!cancelled) { setSteps(null); setReady(false); setStatus('denied'); }
+            return;
           }
         }
         if (fails < READ_FAILS_BEFORE_ALERT) {
@@ -171,20 +172,17 @@ function useHealthConnectSteps(enabled: boolean) {
     (async () => {
       try {
         paso = 'estado';
-        const sdkStatus = await getSdkStatus();
-        if (sdkStatus !== SdkAvailabilityStatus.SDK_AVAILABLE) {
-          if (!cancelled) { setReady(false); setStatus('unavailable'); }
-          return;
-        }
-        paso = 'iniciar';
-        const initialized = await initializeHealthConnect();
-        if (!initialized) {
-          if (!cancelled) { setReady(false); setStatus('unavailable'); }
+        // Health Connect instalado pero viejo no es lo mismo que no tenerlo: antes las dos cosas decían «Instala».
+        const sdk = await healthConnectSdk();
+        if (sdk !== 'available') {
+          if (!cancelled) { setReady(false); setStatus(sdk === 'update-required' ? 'needs-update' : 'not-installed'); }
           return;
         }
         paso = 'permiso';
-        const granted = await oneAtATime(() => requestHealthConnectPermission([{ accessType: 'read', recordType: 'Steps' }]));
-        if (!granted.some((p) => 'recordType' in p && p.recordType === 'Steps')) {
+        // Al abrir la app solo se MIRA el permiso. Antes se abría la ventana de Health Connect en cada arranque: si la
+        // persona la cerraba, quedaba trabada la cola de permisos y el botón «Contar con mi teléfono» no respondía.
+        // La ventana se abre solo cuando la persona toca un botón (Permisos, Perfil o el aviso de Inicio).
+        if (!(await healthConnectGranted())) {
           if (!cancelled) { setReady(false); setStatus('denied'); }
           return;
         }
@@ -210,7 +208,7 @@ function useHealthConnectSteps(enabled: boolean) {
     };
   }, [enabled, attempt]);
 
-  // Con error, Reintentar repite todo el arranque (antes solo repetía la lectura, que falla igual si el arranque falló).
+  // Con error (o sin permiso), Reintentar repite todo el arranque (antes solo repetía la lectura, que falla igual).
   const refresh = useCallback(async () => {
     if (errorRef.current) setAttempt((a) => a + 1);
     else await readRef.current();
@@ -225,7 +223,14 @@ function useHealthConnectSteps(enabled: boolean) {
 
   useEffect(() => {
     if (!enabled || Platform.OS !== 'android') return;
-    sensorStatus().then(setSensor).catch(() => {});
+    sensorStatus().then(setSensor).catch(() => setSensor('unavailable'));
+    // Al volver de Ajustes, de Health Connect o de la Play Store se mira todo otra vez: el aviso se va solo.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      sensorStatus().then(setSensor).catch(() => {});
+      if (errorRef.current) setAttempt((a) => a + 1);
+    });
+    return () => sub.remove();
   }, [enabled]);
 
   useEffect(() => {
@@ -273,7 +278,19 @@ function useHealthConnectSteps(enabled: boolean) {
     return st === 'active' ? 'granted' : result;
   }, []);
 
-  return { steps, ready, status, errorDetail, errorKind, refresh, sensor, sensorSteps, enableSensor };
+  // Botones del aviso de Inicio: cada uno hace su paso y después se vuelve a mirar todo.
+  const runNoticeAction = useCallback(async (action: NoticeAction) => {
+    if (action === 'retry') {
+      setAttempt((a) => a + 1);
+      return 'ok' as const;
+    }
+    const r = await runStepsAction(action);
+    setSensor(await sensorStatus().catch((): CounterState => 'unavailable'));
+    if (action === 'hc-permission') setAttempt((a) => a + 1);
+    return r;
+  }, []);
+
+  return { steps, ready, status, errorDetail, errorKind, refresh, sensor, sensorSteps, enableSensor, runNoticeAction };
 }
 
 // ---------- Fallback iOS: sensor del teléfono (CoreMotion) ----------
@@ -387,7 +404,7 @@ export function useTodaySteps() {
 
   // `steps` es lo que se muestra (con el último valor conocido mientras carga);
   // `live` indica si viene de la fuente real — solo eso se manda al servidor.
-  return { ...result, steps: result.live ? result.steps : Math.max(result.steps, cached ?? 0), refresh, sensorStatus: healthConnect.sensor, enableSensor: healthConnect.enableSensor };
+  return { ...result, steps: result.live ? result.steps : Math.max(result.steps, cached ?? 0), refresh, sensorStatus: healthConnect.sensor, enableSensor: healthConnect.enableSensor, runNoticeAction: healthConnect.runNoticeAction, hcRawStatus: healthConnect.status, hcRawErrorKind: healthConnect.errorKind, hcRawErrorDetail: healthConnect.errorDetail };
 }
 
 // ---------- Historial de pasos por día (solo para mostrar en Actividad) ----------

@@ -1,18 +1,25 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import { Pedometer } from 'expo-sensors';
 import StepCounter from '../../modules/step-counter';
 import { boliviaDay, boliviaStartOfDay } from '@/lib/bolivia';
 import { applyReading, EMPTY_SENSOR_STATE, type SensorState } from '@/lib/sensor-steps-math';
 import { oneAtATime } from '@/lib/permission-queue';
+import { withTimeout } from '@/lib/with-timeout';
 
 // Pasos con el contador del propio teléfono (solo Android). Sirve cuando Health Connect está vacío porque ninguna app
 // (Google Fit, Samsung Health...) le escribe pasos: el contador funciona siempre y nadie lo edita a mano.
 // En iPhone, en la web o en versiones de la app sin el módulo nativo, todo esto devuelve 'unavailable' / null.
-export type SensorStatus = 'unavailable' | 'needs-permission' | 'active';
+export type SensorStatus = 'unavailable' | 'needs-permission' | 'blocked' | 'active';
 
 const KEY = 'camina_sensor_steps_v1';
+// El teléfono dijo «no volver a preguntar»: el botón lleva directo a Ajustes en vez de no hacer nada.
+const BLOCKED_KEY = 'camina_sensor_permission_blocked';
 const READ_TIMEOUT_MS = 4000;
+// El aviso del sistema queda abierto mientras la persona lo lee: el tope es generoso. Si se pasa, se vuelve a mirar
+// el permiso (la pantalla también lo mira al volver a Camina).
+const REQUEST_TIMEOUT_MS = 25_000;
+const ACTIVITY = 'android.permission.ACTIVITY_RECOGNITION';
 const FNS = { dayOf: (ms: number) => boliviaDay(new Date(ms)), startOfDay: (ms: number) => boliviaStartOfDay(new Date(ms)).getTime() };
 
 function supported(): boolean {
@@ -24,24 +31,59 @@ function supported(): boolean {
   }
 }
 
+// Antes de Android 10 el permiso de actividad física no existe: el contador se puede leer sin pedir nada.
+function needsRuntimePermission(): boolean {
+  return typeof Platform.Version !== 'number' || Platform.Version >= 29;
+}
+
+async function hasActivityPermission(): Promise<boolean> {
+  if (!needsRuntimePermission()) return true;
+  try {
+    return await PermissionsAndroid.check(ACTIVITY as never);
+  } catch {
+    const perm = await Pedometer.getPermissionsAsync().catch(() => null);
+    return perm?.granted === true;
+  }
+}
+
 export async function sensorStatus(): Promise<SensorStatus> {
   if (!supported()) return 'unavailable';
-  const perm = await Pedometer.getPermissionsAsync().catch(() => null);
-  return perm?.granted ? 'active' : 'needs-permission';
+  if (await hasActivityPermission()) return 'active';
+  const blocked = await AsyncStorage.getItem(BLOCKED_KEY).catch(() => null);
+  return blocked ? 'blocked' : 'needs-permission';
 }
 
 // Pide el permiso de «Actividad física». 'granted' si quedó dado; 'blocked' si el teléfono ya no deja preguntar
 // (hay que activarlo en Ajustes); 'denied' si se negó ahora o la petición falló.
+//
+// Se pide con PermissionsAndroid (de React Native) y no con el de Expo: el de Expo guarda una sola petición «en curso»
+// y, si una anterior nunca volvió (pasa al cruzarse con Health Connect o con el aviso de notificaciones), todas las
+// siguientes quedan en cola para siempre. Eso era el botón «Contar con mi teléfono» que no hacía nada.
 export type SensorPermissionResult = 'granted' | 'blocked' | 'denied';
 export async function requestSensorPermission(): Promise<SensorPermissionResult> {
   if (!supported()) return 'denied';
-  const before = await Pedometer.getPermissionsAsync().catch(() => null);
-  if (before?.granted) return 'granted';
-  // Android deja de mostrar el aviso tras negarlo dos veces: pedirlo otra vez no hace nada visible.
-  if (before && before.canAskAgain === false) return 'blocked';
-  const perm = await oneAtATime(() => Pedometer.requestPermissionsAsync()).catch(() => null);
-  if (perm?.granted) return 'granted';
-  return perm && perm.canAskAgain === false ? 'blocked' : 'denied';
+  if (await hasActivityPermission()) return 'granted';
+  let answer: string | null = null;
+  try {
+    const r = await oneAtATime(() => withTimeout(PermissionsAndroid.request(ACTIVITY as never), REQUEST_TIMEOUT_MS, null));
+    answer = r == null ? null : String(r);
+  } catch {
+    // Sin la ventana de React Native: se intenta con la de Expo, también con tope.
+    const perm = await withTimeout(Pedometer.requestPermissionsAsync(), REQUEST_TIMEOUT_MS, null).catch(() => null);
+    if (perm) answer = perm.granted ? 'granted' : perm.canAskAgain === false ? 'never_ask_again' : 'denied';
+  }
+  // Manda lo que dice el teléfono ahora (algunos Android devuelven «no» aunque se aceptó).
+  if (await hasActivityPermission()) {
+    await AsyncStorage.removeItem(BLOCKED_KEY).catch(() => {});
+    return 'granted';
+  }
+  if (answer === 'never_ask_again') {
+    await AsyncStorage.setItem(BLOCKED_KEY, '1').catch(() => {});
+    return 'blocked';
+  }
+  // Ya estaba marcado como bloqueado y otra vez no apareció nada: también va a Ajustes.
+  if (await AsyncStorage.getItem(BLOCKED_KEY).catch(() => null)) return 'blocked';
+  return 'denied';
 }
 
 // Programa la lectura periódica nativa (versiones de la app sin ella: no hace nada).

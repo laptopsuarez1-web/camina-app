@@ -72,6 +72,7 @@ import { useBoostPlaces } from '@/hooks/useBoosts';
 import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
 import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { requestLocationPermission } from '@/lib/location-permission';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
 function discountTag(b: { type?: string | null; discount_percent?: number | string | null; discount_detail?: string | null; combo_price_bs?: number | string | null }): string | null {
@@ -421,7 +422,7 @@ export default function CanjesScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
+        const { status } = await requestLocationPermission();
         if (status !== 'granted') {
           setHasGps(false);
           setMapRegion(cityRegion(useAuthStore.getState().profile?.city));
@@ -642,7 +643,7 @@ export default function CanjesScreen() {
   const bottomInset = useSafeAreaInsets().bottom;
   async function centerOnMe() {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await requestLocationPermission();
       if (status !== 'granted') {
         Alert.alert('Sin acceso a tu ubicación', 'Activa la ubicación para Camina en Ajustes para centrar el mapa en dónde estás.');
         return;
@@ -856,7 +857,7 @@ export default function CanjesScreen() {
     let lng: number | null = null;
     let mocked = false;
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await requestLocationPermission();
       if (status === 'granted') {
         const pos = (await Location.getLastKnownPositionAsync({ maxAge: 60_000 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
         lat = pos.coords.latitude;

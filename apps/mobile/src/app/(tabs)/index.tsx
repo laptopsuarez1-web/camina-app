@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PullBaifo } from '@/components/ui/PullBaifo';
 import { useColorScheme } from 'nativewind';
-import { View, ScrollView, Image, Linking, RefreshControl, Animated, Easing, Platform, AccessibilityInfo, Alert } from 'react-native';
+import { View, ScrollView, Linking, RefreshControl, Animated, Easing, Platform, AccessibilityInfo } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { PointsCounter, usePointsPulse } from '@/components/ui/PointsCounter';
@@ -15,7 +15,6 @@ import { IllArt } from '@/components/ui/IllustratedIcons';
 import { PushPromptCard } from '@/components/home/PushPromptCard';
 import { BellButton } from '@/components/ui/BellButton';
 import { useAuthStore } from '@/store/useAuthStore';
-import { openHealthConnectSettings } from 'react-native-health-connect';
 import { useTodaySteps } from '@/hooks/usePedometer';
 import { useIsQa } from '@/hooks/useIsQa';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
@@ -36,7 +35,9 @@ import { useFriendRequests } from '@/hooks/useFriends';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { colors } from '@/theme/tokens';
 import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
-import { GOOGLE_FIT_PACKAGE } from '@/lib/android-steps-setup';
+import { androidStepsNotice } from '@/lib/android-steps-setup';
+import { androidApiLevel } from '@/lib/android-steps-probe';
+import { AndroidStepsNotice } from '@/components/home/AndroidStepsNotice';
 import { registerDevice } from '@/lib/device';
 import { usePersonalRecord } from '@/hooks/usePersonalRecord';
 import { RecordShareSheet } from '@/components/share/RecordShareSheet';
@@ -114,7 +115,7 @@ export default function HomeScreen() {
     // Y en Android, en qué quedó la fuente de pasos (Health Connect vacío, sin permiso, contador del teléfono...).
     if (userId) setTimeout(() => { void reportStepSources(userId); }, 6000);
   }, [userId]);
-  const { sensorStatus: phoneCounter, enableSensor, steps: deviceSteps, available: deviceAvailable, healthConnectStatus: hcStatus, errorDetail: hcErrorDetail, errorKind: hcErrorKind, live: deviceLive, refresh: refreshSteps } = useTodaySteps();
+  const { sensorStatus: phoneCounter, runNoticeAction, steps: deviceSteps, available: deviceAvailable, hcRawStatus, hcRawErrorKind, hcRawErrorDetail, live: deviceLive, refresh: refreshSteps } = useTodaySteps();
   // Cuenta de prueba: siempre tiene pasos de sobra para poder probar canjes.
   const isQa = useIsQa();
   const steps = isQa ? Math.max(deviceSteps, 15000) : deviceSteps;
@@ -123,7 +124,11 @@ export default function HomeScreen() {
   const [recordShareOpen, setRecordShareOpen] = useState(false);
   const live = isQa ? true : deviceLive;
   const available = isQa ? true : deviceAvailable;
-  const healthConnectStatus = isQa ? 'ok' : hcStatus;
+  // Android: a lo sumo un aviso de pasos, con el paso que de verdad falta (contador del teléfono o Health Connect).
+  const androidNotice =
+    Platform.OS === 'android' && !isQa
+      ? androidStepsNotice({ api: androidApiLevel(), hc: hcRawStatus, hcErrorKind: hcRawErrorKind, hcErrorDetail: hcRawErrorDetail, counter: phoneCounter, steps: deviceSteps, hour: boliviaHour() })
+      : null;
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   async function onRefresh() {
@@ -502,67 +507,8 @@ export default function HomeScreen() {
           </Press>
         </View>
 
-        {healthConnectStatus && healthConnectStatus !== 'ok' && healthConnectStatus !== 'checking' && phoneCounter !== 'needs-permission' ? (
-          <View className="mx-5 mt-4 rounded-2xl p-4" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-            <View className="flex-row items-center" style={{ gap: 12, marginBottom: 10 }}>
-              <Image accessible={false} source={require('@/../assets/icon.png')} style={{ width: 40, height: 40, borderRadius: 20 }} />
-              <View className="flex-1">
-                <Text className="text-white font-bold text-[14px]">
-                  {healthConnectStatus === 'unavailable' ? 'Instala Health Connect' : healthConnectStatus === 'error' ? 'No pudimos leer tus pasos' : 'El podómetro no funciona sin este permiso'}
-                </Text>
-                <Text className="text-auth-muted text-[12px] leading-4 mt-0.5">
-                  {healthConnectStatus === 'unavailable'
-                    ? 'Es la app de Android que le pasa tus pasos a Camina.'
-                    : healthConnectStatus === 'error'
-                      ? hcErrorKind === 'service'
-                        ? 'Tu celular está apagando Health Connect, la app que guarda tus pasos. Deja Health Connect y Camina «sin restricciones» en los ajustes de batería, activa su inicio automático y actualiza Health Connect en la Play Store. Luego toca Reintentar.'
-                        : 'Health Connect no le respondió a Camina. Toca Reintentar; si sigue, abre sus ajustes y revisa que esté actualizado y que Camina tenga el permiso de Pasos.'
-                      : 'Activa el permiso de Pasos para Camina en Health Connect y vuelve a abrir la app: sin eso no sumas Puntos.'}
-                </Text>
-                {healthConnectStatus === 'error' && hcErrorDetail ? (
-                  <Text className="text-auth-muted text-[11px] leading-4 mt-1" selectable>Detalle: {hcErrorDetail}</Text>
-                ) : null}
-              </View>
-            </View>
-            <Press
-              accessibilityRole="button"
-              onPress={() => {
-                if (healthConnectStatus === 'unavailable') {
-                  Linking.openURL('market://details?id=com.google.android.apps.healthdata').catch(() =>
-                    Linking.openURL('https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata')
-                  );
-                } else if (healthConnectStatus === 'error') {
-                  refreshSteps();
-                } else {
-                  openHealthConnectSettings();
-                }
-              }}
-              className="bg-mint rounded-xl py-2.5 items-center"
-            >
-              <Text className="text-mint-dark font-bold text-[13px]">
-                {healthConnectStatus === 'unavailable' ? 'Instalar Health Connect' : healthConnectStatus === 'error' ? 'Reintentar' : 'Activar permiso'}
-              </Text>
-            </Press>
-            {healthConnectStatus === 'error' ? (
-              <>
-                {hcErrorKind === 'service' ? (
-                  <Press
-                    accessibilityRole="button"
-                    onPress={() => {
-                      // Lista de apps con la batería restringida: ahí se pone Health Connect y Camina en «sin restricciones».
-                      Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS').catch(() => Linking.openSettings());
-                    }}
-                    className="pt-3 items-center"
-                  >
-                    <Text className="text-auth-muted text-[12.5px]">Abrir ajustes de batería</Text>
-                  </Press>
-                ) : null}
-                <Press accessibilityRole="button" onPress={() => openHealthConnectSettings()} className="pt-3 items-center">
-                  <Text className="text-auth-muted text-[12.5px]">Abrir ajustes de Health Connect</Text>
-                </Press>
-              </>
-            ) : null}
-          </View>
+        {androidNotice ? (
+          <AndroidStepsNotice notice={androidNotice} onAction={runNoticeAction} />
         ) : Platform.OS === 'ios' && deviceSteps === 0 && boliviaHour() >= 9 ? (
           // Recién pasada la medianoche los pasos de hoy son 0 de verdad: el aviso aparece desde las 9.
           // El permiso de Salud no está en los Ajustes de la app sino dentro de la app Salud, así que el botón abre Salud.
@@ -577,79 +523,7 @@ export default function HomeScreen() {
               Toca aquí para abrir Salud. Ahí toca tu foto (arriba a la derecha) &gt; Apps &gt; Camina y activa Pasos.
             </Text>
           </Press>
-        ) : Platform.OS === 'android' && (healthConnectStatus === 'ok' ? deviceSteps === 0 && new Date().getHours() >= 9 : healthConnectStatus !== 'checking' && (phoneCounter === 'needs-permission' || (phoneCounter === 'active' && deviceSteps === 0))) ? (
-          // Health Connect solo guarda los pasos que le escribe otra app (Google Fit, Samsung Health...). Si no hay ninguna,
-          // lee 0 sin error: en Android viejos pasa siempre. Si esta versión trae el contador del teléfono, se ofrece eso
-          // (un permiso y listo); si no, se explica cómo activar Google Fit.
-          <View className="mx-5 mt-4 rounded-2xl p-3.5" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-            {phoneCounter === 'active' ? (
-              <>
-                <Text className="text-white font-bold text-[13.5px]">Listo, Camina ya cuenta tus pasos</Text>
-                <Text className="text-auth-muted text-[12.5px] leading-[18px] mt-1">
-                  Desde ahora usa el contador de tu teléfono. Camina un rato y vuelve a abrir la app: tus pasos aparecen aquí. Ábrela todos los días para que se sumen tus Puntos.
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text className="text-white font-bold text-[13.5px]">Tu teléfono no está guardando pasos</Text>
-                <Text className="text-auth-muted text-[12.5px] leading-[18px] mt-1">
-                  {phoneCounter === 'needs-permission'
-                    ? 'Camina puede contarlos con el contador de tu teléfono. Toca «Contar con mi teléfono» y acepta el permiso de actividad física.'
-                    : 'Camina los lee de Health Connect, y hoy está vacío. Hace falta una app que los cuente:\n1. Instala Google Fit y ábrelo con tu cuenta.\n2. En Google Fit: Perfil > Ajustes > Health Connect y activa Pasos.\n3. Camina unos minutos y vuelve a abrir Camina.'}
-                </Text>
-                <View className="flex-row mt-3" style={{ gap: 8 }}>
-                  {phoneCounter === 'needs-permission' ? (
-                    <Press
-                      accessibilityRole="button"
-                      onPress={() => {
-                        enableSensor().then((result) => {
-                          if (result === 'granted') return;
-                          // Sin permiso (o el teléfono ya no deja preguntar): se explica y se lleva directo a Ajustes.
-                          Alert.alert(
-                            'Falta el permiso',
-                            'Para contar tus pasos, Camina necesita el permiso de actividad física. Ve a Ajustes > Permisos > Actividad física y actívalo.',
-                            [
-                              { text: 'Ahora no', style: 'cancel' },
-                              { text: 'Abrir Ajustes', onPress: () => { void Linking.openSettings(); } },
-                            ],
-                          );
-                        });
-                      }}
-                      className="flex-1 rounded-full py-2.5 items-center"
-                      style={{ backgroundColor: colors.mint }}
-                    >
-                      <Text className="font-bold text-[13px]" style={{ color: '#1a0f3a' }}>Contar con mi teléfono</Text>
-                    </Press>
-                  ) : null}
-                  <Press
-                    accessibilityRole="button"
-                    onPress={() =>
-                      Linking.openURL(`market://details?id=${GOOGLE_FIT_PACKAGE}`).catch(() =>
-                        Linking.openURL(`https://play.google.com/store/apps/details?id=${GOOGLE_FIT_PACKAGE}`).catch(() => {}),
-                      )
-                    }
-                    className="flex-1 rounded-full py-2.5 items-center"
-                    style={phoneCounter === 'needs-permission' ? { borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' } : { backgroundColor: colors.mint }}
-                  >
-                    <Text className="font-bold text-[13px]" style={{ color: phoneCounter === 'needs-permission' ? '#fff' : '#1a0f3a' }}>
-                      {phoneCounter === 'needs-permission' ? 'Usar Google Fit' : 'Instalar Google Fit'}
-                    </Text>
-                  </Press>
-                  {phoneCounter === 'needs-permission' ? null : (
-                    <Press
-                      accessibilityRole="button"
-                      onPress={() => openHealthConnectSettings()}
-                      className="flex-1 rounded-full py-2.5 items-center"
-                      style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }}
-                    >
-                      <Text className="text-white font-bold text-[13px]">Abrir Health Connect</Text>
-                    </Press>
-                  )}
-                </View>
-              </>
-            )}
-          </View>
-        ) : available === false ? (
+        ) : available === false && Platform.OS !== 'android' ? (
           <Text className="text-auth-muted text-center text-[12px] mt-3 px-8">
             Este dispositivo no tiene podómetro disponible.
           </Text>
