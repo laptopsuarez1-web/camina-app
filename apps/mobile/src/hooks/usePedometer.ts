@@ -29,8 +29,7 @@ import { oneAtATime } from '@/lib/permission-queue';
 // no hay sensor de respaldo: sin Health Connect no se cuentan pasos.
 const POLL_MS = 15_000;
 const STEPS_CACHE_KEY = 'camina_steps_cache_v1';
-// Ya se pidió una vez, solo, el permiso de actividad física para el contador del teléfono.
-const SENSOR_ASKED_KEY = 'camina_sensor_permission_asked';
+// El permiso de actividad física se pide solo en cada apertura hasta que lo den (si queda «bloqueado» sigue el botón de Ajustes).
 
 function startOfToday() {
   return startOfDay(new Date());
@@ -238,11 +237,9 @@ function useHealthConnectSteps(enabled: boolean) {
     let cancelled = false;
     (async () => {
       if ((await sensorStatus()) !== 'needs-permission') return;
-      if (await AsyncStorage.getItem(SENSOR_ASKED_KEY)) return;
       // Solo si Health Connect de verdad no sirve: ningún paso guardado en 7 días, no instalado o sin permiso.
       // Con 0 pasos hoy pero pasos otros días (un Samsung a las 7 de la mañana) no se pregunta nada.
       if ((await probeAndroidSetup()) === 'active') return;
-      await AsyncStorage.setItem(SENSOR_ASKED_KEY, '1');
       await requestSensorPermission();
       const st = await sensorStatus();
       if (!cancelled) setSensor(st);
