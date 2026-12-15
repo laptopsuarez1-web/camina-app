@@ -362,7 +362,7 @@ export default function RutaScreen() {
   const rules = (
     <>
       <Section title="CÓMO PARTICIPAR" items={['Toca Participar y abre tu mapa: te tocan 3 locales al azar.', 'Tu ruta es solo tuya. Puedes cambiar 1 local antes de visitarlo (2 si completaste la ruta del mes pasado).']} />
-      <Section title="CÓMO CUENTA UNA VISITA" items={['Compra lo que quieras en el local. No necesitas Puntos ni descuentos.', 'Al pagar, pídele al local el código de la Ruta (es distinto del de canjes) y escríbelo. El local confirma tu compra.', '1 visita por local, en el orden que quieras.']} />
+      <Section title="CÓMO CUENTA UNA VISITA" items={['Compra lo que quieras en el local. No necesitas Puntos ni descuentos.', 'Al pagar, pídele al local el código de la Ruta (es distinto del de canjes) y escríbelo. Tu visita se confirma al instante.', '1 visita por local, en el orden que quieras.']} />
       <Section title="PLAZO Y PREMIOS" items={[`Tienes hasta el ${Number(state.ends_on.slice(8, 10))} de ${month}.`, 'Al completar los 3: Día doble y 2 cambios el mes que viene, insignia exclusiva y boleto del sorteo.']} />
     </>
   );
@@ -696,24 +696,11 @@ export default function RutaScreen() {
         benefitName={`Ruta de ${month}`}
         costPoints={0}
         free
-        copy={{ tag: 'Sin Puntos', title: 'Pídele el código de la Ruta', body: 'Compra lo que quieras y escribe los 4 números del código de la Ruta (no el de canjes). El local confirma tu compra y tu visita cuenta.', action: 'Marcar mi visita', done: '¡Visita marcada!' }}
+        copy={{ tag: 'Sin Puntos', title: 'Pídele el código de la Ruta', body: 'Compra lo que quieras y escribe los 4 números del código de la Ruta (no el de canjes). Tu visita se confirma al instante.', action: 'Marcar mi visita', done: '¡Visita marcada!' }}
         onClose={() => setVisitFor(null)}
         onSubmit={submitVisit}
-        onSuccess={() => {
-          const stop = visitFor;
-          setVisitFor(null);
-          // Foto de la visita (opcional): se ve al tocar tu insignia de la ruta en el perfil.
-          setTimeout(() => {
-            if (!photosReady) {
-              Alert.alert('¡Visita marcada!', 'Cuando el local confirme tu compra, se llena tu anillo.');
-              return;
-            }
-            Alert.alert('¡Visita marcada!', 'Cuando el local confirme tu compra, se llena tu anillo. ¿Guardas una foto de tu visita?', [
-              { text: 'Ahora no', style: 'cancel' },
-              { text: 'Agregar foto', onPress: () => stop && addVisitPhoto(stop.business_id) },
-            ]);
-          }, 450);
-        }}
+        // La visita queda confirmada al instante: al recargar la Ruta sale la escena «¡Visita confirmada!» (con «Subir mi foto al álbum»).
+        onSuccess={() => setVisitFor(null)}
       />
 
       <Modal visible={swapOpen} transparent animationType="slide" onRequestClose={() => setSwapOpen(false)}>
