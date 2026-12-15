@@ -472,7 +472,7 @@ export default function RutaScreen() {
                     const dx = webOffs.get(s.business_id) ?? 0;
                     // Durante la llegada, el último local que apareció cae con su animación.
                     if (intro && s === vis[vis.length - 1]) {
-                      return <DropPin key={`drop-${s.business_id}`} stop={s} n={vis.length} total={stops.length} hidePin={false} x={q.x + dx} y={q.y} />;
+                      return <DropPin key={`drop-${s.business_id}`} stop={s} n={vis.length} total={stops.length} hidePin={false} star={prize?.sponsor?.id === s.business_id} x={q.x + dx} y={q.y} />;
                     }
                     return (
                       <View key={s.business_id} style={{ position: 'absolute', left: 0, top: 0 }}>
@@ -518,7 +518,7 @@ export default function RutaScreen() {
             })}
           </MapView>
         ) : <View style={{ flex: 1, backgroundColor: '#1d1b2e' }} />}
-        {drop && <DropPin key={drop.key} stop={drop.stop} n={drop.n} total={stops.length} hidePin={drop.hidePin} x={drop.x + (offs.get(drop.stop.business_id) ?? 0)} y={drop.y} />}
+        {drop && <DropPin key={drop.key} stop={drop.stop} n={drop.n} total={stops.length} hidePin={drop.hidePin} star={prize?.sponsor?.id === drop.stop.business_id} x={drop.x + (offs.get(drop.stop.business_id) ?? 0)} y={drop.y} />}
       </View>
 
       <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 8, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 22, backgroundColor: 'rgba(22,17,31,0.86)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
@@ -797,7 +797,8 @@ function Chip({ children }: { children: string }) {
 
 // Pin que cae desde arriba: entra con un fundido, acelera al caer, se aplasta un poco al tocar el piso y vuelve a su forma
 // con un rebote corto. La sombra crece mientras se acerca y queda una onda en el piso. Después lo reemplaza el pin del mapa.
-function DropPin({ stop, x, y, n, total, hidePin }: { stop: RutaStop; x: number; y: number; n: number; total: number; hidePin: boolean }) {
+// `star`: el local protagonista cae ya dorado (antes caía menta y cambiaba a dorado de golpe al asentarse).
+function DropPin({ stop, x, y, n, total, hidePin, star = false }: { stop: RutaStop; x: number; y: number; n: number; total: number; hidePin: boolean; star?: boolean }) {
   const fall = useSharedValue(0);
   const squash = useSharedValue(0);
   const ring = useSharedValue(0);
@@ -830,9 +831,9 @@ function DropPin({ stop, x, y, n, total, hidePin }: { stop: RutaStop; x: number;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
       <Animated.View style={[{ position: 'absolute', left: x - 18, top: y - 5, width: 36, height: 10, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.55)' }, shadowStyle]} />
-      <Animated.View style={[{ position: 'absolute', left: x - 30, top: y - 12, width: 60, height: 24, borderRadius: 30, borderWidth: 2, borderColor: MINT }, ringStyle]} />
+      <Animated.View style={[{ position: 'absolute', left: x - 30, top: y - 12, width: 60, height: 24, borderRadius: 30, borderWidth: 2, borderColor: star ? GOLD : MINT }, ringStyle]} />
       <Animated.View style={[{ position: 'absolute', left: x - 31, top: y - 72 }, pinStyle]}>
-        <RutaPin name={stop.name} logoUrl={stop.logo_url} category={stop.category} size={46} />
+        <RutaPin name={stop.name} logoUrl={stop.logo_url} category={stop.category} size={46} star={star} />
       </Animated.View>
       <Animated.View style={[{ position: 'absolute', left: x - 90, width: 180, top: y + 16, alignItems: 'center' }, labelStyle]}>
         <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: 'rgba(26,20,38,0.95)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center' }}>
