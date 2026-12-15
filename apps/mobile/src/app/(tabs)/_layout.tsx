@@ -13,6 +13,7 @@ import { CelebrationHost } from '@/components/CelebrationHost';
 import { TabsWarmup } from '@/components/TabsWarmup';
 import { LevelUpWatcher } from '@/components/badges/LevelUpWatcher';
 import { healOldPhotos } from '@/lib/avatar';
+import { useDeviceStatus } from '@/store/useDeviceStatus';
 import { BoostActivePill } from '@/components/boost/BoostActivePill';
 
 // Un error dentro de las pestañas muestra la pantalla de error sin perder la barra de sesión.
@@ -41,6 +42,7 @@ export default function TabsLayout() {
       shareCoarseLocation();
       scheduleWrappedReminder();
       registerDevice(session.user.id).then((status) => {
+        useDeviceStatus.getState().set(status);
         if (status === 'blocked') {
           Alert.alert(
             'Este celular ya tiene otra cuenta',

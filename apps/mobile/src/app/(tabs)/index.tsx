@@ -52,6 +52,7 @@ import { HomeAdBanner, HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
 import { BoostHomeSlot } from '@/components/boost/BoostSlots';
+import { DeviceBlockedBanner } from '@/components/home/DeviceBlockedBanner';
 import { useRuta } from '@/hooks/useRuta';
 import { NearbyRow, PrizesRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
 import { Glass } from '@/components/ui/Glass';
@@ -552,6 +553,7 @@ export default function HomeScreen() {
             </View>
           </Press>
         ) : null}
+        <DeviceBlockedBanner />
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
         {/* Pasos dobles: desde 2 días antes y el mismo día (y mientras está activo). */}
         <BoostHomeSlot />

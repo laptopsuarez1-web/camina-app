@@ -2,6 +2,7 @@
 // - BoostEventCard: tarjeta grande en Eventos (mismo tamaño que la de la Ruta).
 // - BoostHomeCard: tarjeta corta en Inicio (misma altura que la de la Ruta). Aparece desde 2 días antes y el mismo día.
 // Con la sesión abierta las dos muestran los pasos hechos adentro, los Puntos extra y la última revisión de ubicación.
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -69,13 +70,25 @@ export function BoostRing({ size = 80, progress = 0, active = false }: { size?: 
   );
 }
 
+// Hora actual que se refresca cada 30 s (para «revisado hace 1 min», «hoy» y «mañana»).
+export function useNow(given?: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (given != null) return;
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [given]);
+  return given ?? now;
+}
+
 function LiveDot() {
   return <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: MINT }} />;
 }
 
 type Props = { place: BoostPlace; session: BoostSession | null; onOpen: () => void; onStart: () => void; now?: number };
 
-export function BoostEventCard({ place, session, width, onOpen, onStart, now = Date.now() }: Props & { width: number }) {
+export function BoostEventCard({ place, session, width, onOpen, onStart, now: nowProp }: Props & { width: number }) {
+  const now = useNow(nowProp);
   const height = Math.round(width * 1.25);
   const live = isBoostLive(place, now);
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
@@ -141,7 +154,8 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now = D
   );
 }
 
-export function BoostHomeCard({ place, session, onOpen, onStart, now = Date.now() }: Props) {
+export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }: Props) {
+  const now = useNow(nowProp);
   const live = isBoostLive(place, now);
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
   const earned = Math.max(place.my_points, mine?.points ?? 0);

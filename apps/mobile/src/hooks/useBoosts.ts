@@ -7,6 +7,7 @@ import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
+import * as Notifications from 'expo-notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -14,6 +15,7 @@ import { readHealthKitSteps, readHealthConnectSteps } from '@/lib/health-steps';
 import { readSensorDaySteps } from '@/lib/sensor-steps';
 import { boliviaDay } from '@/lib/bolivia';
 import { requestLocationPermission } from '@/lib/location-permission';
+import { boliviaTime } from '@/lib/promo';
 
 export interface BoostPlace {
   id: string;
@@ -96,7 +98,8 @@ export function useOpenBoost() {
 }
 
 // Ubicación de este momento (solo con permiso "mientras se usa"). null si no hay permiso o no se pudo.
-export async function currentPosition(ask: boolean): Promise<{ latitude: number; longitude: number } | null> {
+export type BoostPos = { latitude: number; longitude: number; mocked: boolean };
+export async function currentPosition(ask: boolean): Promise<BoostPos | null> {
   try {
     let { status } = await Location.getForegroundPermissionsAsync();
     if (status !== 'granted' && ask) status = (await requestLocationPermission()).status;
@@ -106,7 +109,8 @@ export async function currentPosition(ask: boolean): Promise<{ latitude: number;
       new Promise<null>((r) => setTimeout(() => r(null), 8000)),
     ]);
     const p = pos ?? (await Location.getLastKnownPositionAsync({ maxAge: 2 * 60_000 }));
-    return p ? { latitude: p.coords.latitude, longitude: p.coords.longitude } : null;
+    // Solo Android marca la ubicación simulada; en iPhone no viene la marca.
+    return p ? { latitude: p.coords.latitude, longitude: p.coords.longitude, mocked: (p as { mocked?: boolean }).mocked === true } : null;
   } catch {
     return null;
   }
@@ -146,6 +150,38 @@ export async function readStepsBetween(sessionId: string, start: Date, end: Date
   return 0;
 }
 
+// Avisos del propio teléfono mientras hay una sesión abierta: a los 30 min «¿Sigues en X?» (abrir Camina ya confirma) y,
+// si no confirma, a los 65 min el aviso de que se cerró. Cada revisión los reemplaza; al terminar se cancelan.
+const NOTICE_PREFIX = 'camina-boost-';
+export async function cancelBoostNotices() {
+  if (Platform.OS === 'web') return;
+  try {
+    for (const n of await Notifications.getAllScheduledNotificationsAsync()) {
+      if (n.identifier.startsWith(NOTICE_PREFIX)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
+    }
+  } catch {}
+}
+export async function scheduleBoostNotices(place: Pick<BoostPlace, 'name' | 'ends_at'>, lastCheck: Date) {
+  if (Platform.OS === 'web') return;
+  try {
+    await cancelBoostNotices();
+    if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
+    const ends = new Date(place.ends_at).getTime();
+    const items = [
+      { id: 'ping', at: lastCheck.getTime() + 30 * 60_000, title: `¿Sigues en ${place.name}?`, body: 'Abre Camina para confirmar y seguir sumando doble.' },
+      { id: 'close', at: lastCheck.getTime() + 65 * 60_000, title: 'Cerramos tus pasos dobles', body: `Como no confirmaste, contamos hasta tu última revisión en la zona (${boliviaTime(lastCheck.toISOString())}).` },
+    ];
+    for (const it of items) {
+      if (it.at <= Date.now() + 5000 || it.at > ends + 65 * 60_000) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: NOTICE_PREFIX + it.id,
+        content: { title: it.title, body: it.body, data: { type: 'boost' } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(it.at), channelId: 'default' },
+      });
+    }
+  } catch {}
+}
+
 export type StartResult = { ok: true; session: BoostSession } | { ok: false; reason: string; distance_m?: number };
 
 export function useStartBoost() {
@@ -154,10 +190,13 @@ export function useStartBoost() {
     mutationFn: async (place: BoostPlace): Promise<StartResult> => {
       const pos = await currentPosition(true);
       if (!pos) return { ok: false, reason: 'sin_ubicacion' };
-      const { data, error } = await supabase.rpc('boost_start', { p_place: place.id, p_lat: pos.latitude, p_lng: pos.longitude });
+      const { data, error } = await supabase.rpc('boost_start', { p_place: place.id, p_lat: pos.latitude, p_lng: pos.longitude, p_mocked: pos.mocked });
       if (error) throw error;
       const res = data as StartResult;
-      if (res.ok) await sensorBaseline(res.session.id);
+      if (res.ok) {
+        await sensorBaseline(res.session.id);
+        scheduleBoostNotices(place, new Date(res.session.last_inside_at));
+      }
       return res;
     },
     onSettled: () => {
@@ -179,10 +218,16 @@ export async function syncBoost(session: BoostSession, place: BoostPlace, end: b
     p_lng: pos?.longitude ?? null,
     p_steps: steps,
     p_end: end,
+    p_mocked: pos?.mocked ?? false,
   });
   if (error) throw error;
-  const res = data as { inside: boolean; session: BoostSession };
-  if (res.session.ended_at) AsyncStorage.removeItem(baseKey(session.id)).catch(() => {});
+  const res = data as { inside: boolean; flag?: string | null; session: BoostSession };
+  if (res.session.ended_at) {
+    AsyncStorage.removeItem(baseKey(session.id)).catch(() => {});
+    cancelBoostNotices();
+  } else {
+    scheduleBoostNotices(place, new Date(res.session.last_inside_at));
+  }
   return res;
 }
 
@@ -220,6 +265,8 @@ export function useBoostAutoSync() {
     };
     const t = setTimeout(run, 1500);
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') run(); });
-    return () => { clearTimeout(t); sub.remove(); };
+    // Con la app abierta se revisa sola cada 5 minutos (en segundo plano no se mira la ubicación).
+    const iv = setInterval(() => { if (AppState.currentState === 'active') run(); }, 5 * 60_000);
+    return () => { clearTimeout(t); clearInterval(iv); sub.remove(); };
   }, [session?.id, places?.length]);
 }

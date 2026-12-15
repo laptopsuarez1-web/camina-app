@@ -17,13 +17,14 @@ import { celebrate } from '@/store/useCelebrationStore';
 import { heavy } from '@/components/ruta/heavy';
 import { isBoostLive, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
 import { BoostZoneMap } from './BoostZoneMap';
-import { BoostRing, agoLabel, boostWhen } from './BoostCards';
+import { BoostRing, agoLabel, boostWhen, useNow } from './BoostCards';
 import { BoostLocationSheet } from './BoostLocationSheet';
 
 const COIN = require('@/../assets/camina-coin.png');
 const MINT = colors.mint;
 
-export function BoostSheet({ place, onClose, now = Date.now() }: { place: BoostPlace; onClose: () => void; onShowOnMap?: () => void; now?: number }) {
+export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace; onClose: () => void; onShowOnMap?: () => void; now?: number }) {
+  const now = useNow(nowProp);
   const insets = useSafeAreaInsets();
   const { data: open } = useOpenBoost();
   const start = useStartBoost();
