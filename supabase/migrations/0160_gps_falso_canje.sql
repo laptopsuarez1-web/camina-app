@@ -100,7 +100,7 @@ begin
     raise exception 'No autorizado';
   end if;
   return query
-    select g.id, g.user_id, p.display_name, b.name, g.flag, g.jump_km, g.jump_kmh, g.created_at
+    select g.id, g.user_id, p.full_name, b.name, g.flag, g.jump_km, g.jump_kmh, g.created_at
     from redeem_geo_log g
     left join profiles p on p.id = g.user_id
     left join businesses b on b.id = g.business_id
