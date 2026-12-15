@@ -21,3 +21,6 @@ public/registro/
 
 # Video «Ruta del mes» (pantallas grabadas y mezcla): se guardan aparte en project files
 public/ruta/
+
+# Video «Así funciona» (pantallas grabadas, tomas y mezcla): se guardan aparte en project files (video-recorrido/asi-funciona/fuente)
+public/asi/
