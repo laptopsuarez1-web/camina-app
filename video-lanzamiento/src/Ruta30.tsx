@@ -216,7 +216,7 @@ const Visita = ({ f }: { f: number }) => {
       <Telefono f={f} top={470 + (1 - e) * 1300} pantallas={PANT2} style={{ transform: `scale(${1 - s * 0.06})` }} />
       <Titulo f={f} en={T.visita + 4} sale={T.confirmada - 6} a="Compra lo que quieras" b="y pide el código." top={150} size={82} />
       <Titulo f={f} en={T.confirmada} sale={T.completa - 6} a="Visita" b="confirmada." top={150} size={92} />
-      <Titulo f={f} en={T.completa} sale={T.album - 6} a="Completa los 3" b="y entras al sorteo." top={150} size={84} />
+      <Titulo f={f} en={T.completa} sale={T.album - 6} a="Camina la Ruta" b="y entras al sorteo." top={150} size={84} />
       <Titulo f={f} en={T.album} sale={T.cierre - 6} a="Guarda cada lugar" b="en tu álbum." top={150} size={84} />
     </AbsoluteFill>
   );
