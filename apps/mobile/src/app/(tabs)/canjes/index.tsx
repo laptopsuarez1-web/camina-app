@@ -1,7 +1,7 @@
 import { PullBaifo } from '@/components/ui/PullBaifo';
 import { DEFAULT_CITY, cityRegion } from '@/constants/cities';
 import { Spinner } from '@/components/ui/Spinner';
-import { rankLocales } from '@/lib/rank-locales';
+import { rankLocales, sinPremiosAlFondo } from '@/lib/rank-locales';
 import { CaminaHeart } from '@/components/ui/CaminaHeart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme } from 'nativewind';
@@ -624,7 +624,7 @@ export default function CanjesScreen() {
       minCost: minCost.get(b.id)?.min ?? null,
       distance: hasGps && mapRegion ? distanceMeters(mapRegion, b.lat!, b.lng!) : null,
     }));
-    return rankLocales(rows, (x) => x.distance, (x) => isFeatured(x.business), (x) => x.business.name).slice(0, 60);
+    return sinPremiosAlFondo(rankLocales(rows, (x) => x.distance, (x) => isFeatured(x.business), (x) => x.business.name), (x) => x.prizes > 0).slice(0, 60);
   }, [mapBusinesses, benefits, hasGps, mapRegion]);
 
   // Buscador del mapa completo: busca en TODOS los comercios con ubicación (sin filtros de categoría).
@@ -720,9 +720,10 @@ export default function CanjesScreen() {
     if (onlyAfford) list = list.filter((g) => g.benefits.some((b) => b.cost_points <= (balance ?? 0)));
     // "Más cercanos": por distancia, con los destacados entre los primeros según qué tan cerca estén (cerca 1.º,
     // a media distancia 2.º, lejos 3.º). "Recomendados": destacados primero y después por nombre.
-    if (sortBy === 'cerca') return rankLocales(list, (g) => g.distance, (g) => isFeatured(g.business), (g) => g.business.name);
+    const conPremios = (g: { benefits: unknown[] }) => g.benefits.length > 0;
+    if (sortBy === 'cerca') return sinPremiosAlFondo(rankLocales(list, (g) => g.distance, (g) => isFeatured(g.business), (g) => g.business.name), conPremios);
     list.sort((a, b) => Number(isFeatured(b.business)) - Number(isFeatured(a.business)) || a.business.name.localeCompare(b.business.name));
-    return list;
+    return sinPremiosAlFondo(list, conPremios);
   }, [benefits, sinPremios, category, search, onlyOpen, onlyFavs, onlyAfford, balance, sortBy, favIds, hasGps, mapRegion, branchSearch]);
   // La vista previa no depende de los filtros de la lista (categoría, búsqueda): si el pin está en el mapa, la tarjeta tiene que abrirse.
   const previewGroup = useMemo(() => {
