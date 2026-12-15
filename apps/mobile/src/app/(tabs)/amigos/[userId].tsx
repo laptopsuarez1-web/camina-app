@@ -132,7 +132,7 @@ export default function FriendProfileScreen() {
     );
   }
 
-  const hasBadges = !!(badges?.routes.length || badges?.locals.length);
+  const hasBadges = !!(badges?.routes.length || badges?.locals.length || badges?.podium?.length || badges?.podium_month?.length || badges?.pioneer);
   // Tarjeta Racha / Promedio diario / Meta: la ven los amigos y, si la persona aparece en el ranking, cualquiera.
   const statsCard = (top: string) => !card ? null : (
     dark ? (
