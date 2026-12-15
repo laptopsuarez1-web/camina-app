@@ -27,3 +27,33 @@ $f$ language plpgsql security definer set search_path = public;
 
 revoke execute on function my_route_code(uuid), reset_route_code(uuid) from public, anon;
 grant execute on function my_route_code(uuid), reset_route_code(uuid) to authenticated;
+
+-- Billarmania, Bros FC y SPORTLINE salen de la Ruta del mes.
+-- 1) No entran a rutas nuevas. 2) Se quitan de las rutas ya armadas este mes (menos paradas ya visitadas).
+-- 3) Cada parada quitada se reemplaza por otro local participante al azar que la persona no tenga.
+do $f$
+declare
+  r record;
+  v_new uuid;
+begin
+  update businesses set route_opt_out = true where name in ('Billarmania', 'Bros FC', 'SPORTLINE');
+
+  for r in
+    select s.user_id, s.month, s.business_id
+    from route_stops s
+    join businesses b on b.id = s.business_id
+    where s.month = route_month() and b.name in ('Billarmania', 'Bros FC', 'SPORTLINE')
+      and not exists (select 1 from route_visits v
+                      where v.user_id = s.user_id and v.month = s.month and v.business_id = s.business_id)
+  loop
+    delete from route_stops where user_id = r.user_id and month = r.month and business_id = r.business_id;
+    select b.id into v_new from businesses b
+    where route_eligible(b.id)
+      and not exists (select 1 from route_stops x where x.user_id = r.user_id and x.month = r.month and x.business_id = b.id)
+    order by random() limit 1;
+    if v_new is not null then
+      insert into route_stops (user_id, month, business_id) values (r.user_id, r.month, v_new);
+    end if;
+  end loop;
+end;
+$f$;
