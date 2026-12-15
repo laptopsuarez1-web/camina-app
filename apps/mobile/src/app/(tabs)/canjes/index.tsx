@@ -852,18 +852,21 @@ export default function CanjesScreen() {
   async function submitLocalCode(benefit: BenefitWithBusiness, code: string): Promise<string | null> {
     let lat: number | null = null;
     let lng: number | null = null;
+    let mocked = false;
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status === 'granted') {
         const pos = (await Location.getLastKnownPositionAsync({ maxAge: 60_000 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
+        // Solo Android marca ubicación simulada; en iPhone viene vacío.
+        mocked = (pos as { mocked?: boolean }).mocked === true;
       }
     } catch {
       // Sin GPS se avisa abajo con "sin_ubicacion".
     }
     try {
-      const result = await redeemLocal.mutateAsync({ benefitId: benefit.id, code, lat, lng });
+      const result = await redeemLocal.mutateAsync({ benefitId: benefit.id, code, lat, lng, mocked });
       if (result.ok) {
         // La hoja muestra "¡Canjeado!" un momento y recién después (onSuccess) se abre el canje confirmado.
         localResult.current = { benefit, redemption: result.redemption };
@@ -874,6 +877,8 @@ export default function CanjesScreen() {
           return 'Ese código no es. Revísalo con el local.';
         case 'lejos':
           return `Estás a ${result.distance_m ?? 'más de 300'} m del local. Acércate y vuelve a probar.`;
+        case 'gps_falso':
+          return 'Tu teléfono dice que la ubicación es simulada. Desactiva la app de ubicación falsa y vuelve a probar.';
         case 'sin_ubicacion':
           return 'Necesitamos tu ubicación para confirmar que estás en el local. Actívala en los ajustes del teléfono.';
         default:

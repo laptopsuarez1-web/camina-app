@@ -118,12 +118,13 @@ export function useRedeemBenefit() {
 export function useRedeemWithLocalCode() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (args: { benefitId: string; code: string; lat: number | null; lng: number | null }) => {
+    mutationFn: async (args: { benefitId: string; code: string; lat: number | null; lng: number | null; mocked?: boolean }) => {
       const { data, error } = await supabase.rpc('redeem_with_local_code', {
         p_benefit_id: args.benefitId,
         p_code: args.code,
         p_lat: args.lat,
         p_lng: args.lng,
+        p_mocked: args.mocked ?? false,
       });
       if (error) throw error;
       return data as unknown as LocalCodeResult;
