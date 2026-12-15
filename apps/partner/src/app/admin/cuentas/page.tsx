@@ -16,6 +16,10 @@ type Cuenta = {
   owns_business: boolean;
 };
 
+const PAGINA = 50;
+// La base devuelve como máximo 200 cuentas por búsqueda (si hay más, se ve el aviso y se usa el buscador).
+const TOPE = 200;
+
 type Accion = { id: string; kind: 'ban' | 'delete' };
 
 // Cuentas de la app: buscar, banear / desbanear y eliminar. Todo se valida en el servidor (función admin-users + is_admin()).
@@ -27,10 +31,11 @@ export default function CuentasPage() {
   const [accion, setAccion] = useState<Accion | null>(null);
   const [motivo, setMotivo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mostrar, setMostrar] = useState(PAGINA);
 
   const buscar = useCallback(async (texto: string) => {
     setLoading(true);
-    const { data, error } = await supabase.rpc('admin_list_users', { p_query: texto, p_limit: 50 });
+    const { data, error } = await supabase.rpc('admin_list_users', { p_query: texto, p_limit: 200 });
     setLoading(false);
     if (error) {
       setMsg(/admin_list_users/i.test(error.message) ? 'Falta aplicar la migración 0069 en la base de datos.' : error.message);
@@ -38,6 +43,7 @@ export default function CuentasPage() {
     }
     setMsg(null);
     setCuentas((data as Cuenta[]) ?? []);
+    setMostrar(PAGINA);
   }, []);
 
   useEffect(() => {
@@ -73,6 +79,12 @@ export default function CuentasPage() {
         aria-label="Buscar cuentas"
         className="w-full max-w-[420px] bg-white border border-line rounded-[10px] px-3 py-2 text-[13px] text-text mb-4"
       />
+      {!loading && cuentas.length > 0 && (
+        <p className="text-muted text-[12.5px] mb-3">
+          {q.trim() ? `${cuentas.length} ${cuentas.length === 1 ? 'cuenta encontrada' : 'cuentas encontradas'}` : `${cuentas.length} ${cuentas.length === 1 ? 'cuenta' : 'cuentas'} en total`}
+          {cuentas.length >= TOPE ? ` (la lista muestra hasta ${TOPE}: usa el buscador para ver otras)` : ''}
+        </p>
+      )}
       {msg && <p className="text-warn text-[12.5px] mb-3">{msg}</p>}
       {loading ? (
         <p className="text-muted text-[13.5px]">Cargando…</p>
@@ -80,7 +92,7 @@ export default function CuentasPage() {
         <p className="text-muted text-[13.5px]">No hay cuentas con ese dato.</p>
       ) : (
         <div className="flex flex-col gap-2">
-          {cuentas.map((c) => (
+          {cuentas.slice(0, mostrar).map((c) => (
             <div key={c.id} className="bg-card border border-line rounded-xl px-4 py-3">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
@@ -151,6 +163,11 @@ export default function CuentasPage() {
               )}
             </div>
           ))}
+          {cuentas.length > mostrar && (
+            <button onClick={() => setMostrar((m) => m + PAGINA)} className="mt-1 mb-4 rounded-[10px] px-4 py-2.5 text-[13px] font-bold self-start" style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}>
+              Cargar más ({cuentas.length - mostrar} restantes)
+            </button>
+          )}
         </div>
       )}
     </AdminShell>
