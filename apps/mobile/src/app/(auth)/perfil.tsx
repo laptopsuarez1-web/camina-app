@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DEFAULT_CITY } from '@/constants/cities';
+import { DEFAULT_CITY, CITY_ORDER, cityLabel } from '@/constants/cities';
 import { Spinner } from '@/components/ui/Spinner';
 import { View, Image, Alert, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -120,7 +120,8 @@ export default function CompletarPerfilScreen() {
   const yearRef = useRef<TextInput>(null);
   const ready = fullName.trim().length > 0 && bDay.length > 0 && bMonth.length > 0 && bYear.length === 4 && accepted;
   const initial = (fullName.trim()[0] ?? '').toUpperCase();
-  const cities = places?.allCities?.length ? places.allCities : [DEFAULT_CITY];
+  const rank = (c: string) => (CITY_ORDER.indexOf(c) + 1 || 99);
+  const cities = places?.allCities?.length ? [...places.allCities].sort((a, b) => rank(a) - rank(b)) : [DEFAULT_CITY];
   const closedCity = !!places && city !== DEFAULT_CITY && !places.cities.includes(city);
 
   return (
@@ -239,7 +240,7 @@ export default function CompletarPerfilScreen() {
                   }}
                   style={{ minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, borderWidth: 1, borderColor: on ? colors.mint : 'rgba(255,255,255,0.16)', backgroundColor: on ? colors.mint : 'transparent' }}
                 >
-                  <Text style={{ color: on ? colors.mintDark : '#fff', fontSize: 14, fontWeight: on ? '800' : '600' }}>{c}</Text>
+                  <Text style={{ color: on ? colors.mintDark : '#fff', fontSize: 14, fontWeight: on ? '800' : '600' }}>{cityLabel(c)}</Text>
                 </Press>
               );
             })}

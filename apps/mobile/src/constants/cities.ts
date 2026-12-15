@@ -6,6 +6,14 @@ export const DEFAULT_CITY = 'Tarija';
 // Para moverla basta cambiar esta línea. Mientras no llegue, quien elija otra ciudad ve «Próximamente» y no suma pasos ni Puntos.
 export const NEXT_CITIES_LAUNCH = '2027-02-01T04:00:00Z';
 
+// Ciudades con fecha: ven «Camina llega pronto a …» con cuenta regresiva. Las demás ven solo «Muy pronto».
+// Clave = nombre en la base (tabla cities); valor = nombre corto para mostrar.
+export const COUNTDOWN_CITIES: Record<string, string> = { 'Santa Cruz de la Sierra': 'Santa Cruz', Cochabamba: 'Cochabamba' };
+
+// Orden al elegir ciudad en el registro: primero las grandes, después el resto de Bolivia.
+export const CITY_ORDER = ['Tarija', 'Santa Cruz de la Sierra', 'La Paz', 'Cochabamba'];
+export const cityLabel = (c: string) => (c === 'Santa Cruz de la Sierra' ? 'Santa Cruz' : c);
+
 const CENTERS: Record<string, { latitude: number; longitude: number }> = {
   Tarija: { latitude: -21.5355, longitude: -64.7296 },
   'Santa Cruz': { latitude: -17.7833, longitude: -63.1821 },
