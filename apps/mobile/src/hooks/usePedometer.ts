@@ -30,7 +30,9 @@ import { oneAtATime } from '@/lib/permission-queue';
 const POLL_MS = 15_000;
 const STEPS_CACHE_KEY = 'camina_steps_cache_v1';
 // Ya se pidió una vez, solo, el permiso de actividad física para el contador del teléfono.
-const SENSOR_ASKED_KEY = 'camina_sensor_permission_asked';
+// Se vuelve a pedir el permiso de actividad física hasta 3 veces (una por día) si dijeron «no» o la ventana no salió.
+const SENSOR_ASKED_KEY = 'camina_sensor_permission_asked_v2';
+const SENSOR_MAX_ASKS = 3;
 
 function startOfToday() {
   return startOfDay(new Date());
@@ -238,11 +240,18 @@ function useHealthConnectSteps(enabled: boolean) {
     let cancelled = false;
     (async () => {
       if ((await sensorStatus()) !== 'needs-permission') return;
-      if (await AsyncStorage.getItem(SENSOR_ASKED_KEY)) return;
+      const today = boliviaDay(new Date());
+      let asked: { n: number; day: string } = { n: 0, day: '' };
+      try {
+        asked = JSON.parse((await AsyncStorage.getItem(SENSOR_ASKED_KEY)) ?? '') ?? asked;
+      } catch {
+        // sin registro: nunca se pidió
+      }
+      if (asked.n >= SENSOR_MAX_ASKS || asked.day === today) return;
       // Solo si Health Connect de verdad no sirve: ningún paso guardado en 7 días, no instalado o sin permiso.
       // Con 0 pasos hoy pero pasos otros días (un Samsung a las 7 de la mañana) no se pregunta nada.
       if ((await probeAndroidSetup()) === 'active') return;
-      await AsyncStorage.setItem(SENSOR_ASKED_KEY, '1');
+      await AsyncStorage.setItem(SENSOR_ASKED_KEY, JSON.stringify({ n: asked.n + 1, day: today }));
       await requestSensorPermission();
       const st = await sensorStatus();
       if (!cancelled) setSensor(st);
