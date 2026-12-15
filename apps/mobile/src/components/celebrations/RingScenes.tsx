@@ -523,20 +523,20 @@ export function StreakWeekScene({ c, onDone }: { c: StreakWeekCinematic; onDone:
   const done = DAY_AT + 6 * DAY_GAP + 200;
   const tl = useTimeline(done + 700);
   useBuzzAt(tl, done);
-  const share = () => { Share.share({ message: `Completé ${c.weeks === 1 ? 'una semana' : `${c.weeks} semanas`} seguidas cumpliendo mi meta en Camina. ¿Te animas?` }).catch(() => {}); };
+  const share = () => { Share.share({ message: `Llevo 7 días seguidos caminando en Camina. ¿Te animas?` }).catch(() => {}); };
   return (
-    <Stage tl={tl} night announce="Semana completa.">
+    <Stage tl={tl} night announce="7 días seguidos de racha.">
       <Enter tl={tl} delay={0} dy={14} scale={0.8} duration={480}>
         <Flame size={56} color={t.mint} weight="fill" />
       </Enter>
       <Enter tl={tl} delay={60} style={{ alignItems: 'center', marginTop: 14 }}>
-        <Title>¡Semana completa!</Title>
+        <Title>¡7 días seguidos!</Title>
       </Enter>
       <View accessible accessibilityLabel="7 de 7 días" style={{ flexDirection: 'row', gap: 8, marginTop: 26 }}>
         {DIAS.map((d, i) => <Day key={d} tl={tl} i={i} />)}
       </View>
       <Enter tl={tl} delay={done - 80} scale={0.9} style={{ alignItems: 'center', marginTop: 26 }}>
-        <Sub>{c.weeks > 1 ? `Ya son ${c.weeks} semanas seguidas cumpliendo tu meta.` : '7 días seguidos cumpliendo tu meta.'}</Sub>
+        <Sub>Una semana entera caminando. Tu racha sigue.</Sub>
       </Enter>
       <Buttons tl={tl} delay={done}>
         <MainButton label="Compartir mi racha" onPress={share} />

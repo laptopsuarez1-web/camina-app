@@ -67,10 +67,10 @@ export function useHomeMoments(streak: number | undefined) {
     }).catch(() => {});
   }, [streak, userId]);
 
-  // Semana de racha completa (7, 14, 21… días seguidos): escena con las 7 casillas (sin Puntos), una vez por semana lograda.
+  // 7 días seguidos: escena con las 7 casillas (sin Puntos), una sola vez.
   useEffect(() => {
-    if (!userId || !streak || streak % STREAK_BONUS_DAYS !== 0) return;
-    const weeks = streak / STREAK_BONUS_DAYS;
+    if (!userId || streak < STREAK_BONUS_DAYS) return;
+    const weeks = 1;
     const key = `camina_streak_wk_${userId}`;
     AsyncStorage.getItem(key).then((saved) => {
       if (Number(saved ?? 0) >= weeks) return;

@@ -1,11 +1,10 @@
 import { Modal, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
-import { Check, Target } from '@/components/icons';
-import { Coin } from '@/components/ui/Coin';
+import { Check, Target, Footprints } from '@/components/icons';
 import { IllArt } from '@/components/ui/IllustratedIcons';
 import { colors } from '@/theme/tokens';
-import { STREAK_MIN_STEPS, STREAK_BONUS_DAYS } from '@/constants/business-rules';
+import { STREAK_MIN_STEPS } from '@/constants/business-rules';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 
 const fmt = (n: number) => n.toLocaleString('es-BO');
@@ -64,19 +63,15 @@ function Week({ week, isDark }: { week: { key: string; ok: boolean }[]; isDark: 
   );
 }
 
-// Hoja "Tu racha": la llama, los días seguidos, la semana a la vista y cuánto falta para el bono.
+// Hoja "Tu racha": la llama, los días seguidos, los últimos 7 días a la vista.
 // Abajo, la Meta personal (tu meta, no toca la Racha).
 export function StreaksSheet({
   visible, racha, meta, goal, isDark, onClose, week, stepsToday,
 }: { visible: boolean; racha: number; meta: number; goal: number; isDark: boolean; onClose: () => void; week?: { key: string; ok: boolean }[]; stepsToday?: number }) {
   const doneToday = (stepsToday ?? 0) >= STREAK_MIN_STEPS;
   const left = Math.max(0, STREAK_MIN_STEPS - (stepsToday ?? 0));
-  const lap = racha <= 0 ? 0 : racha % STREAK_BONUS_DAYS === 0 ? STREAK_BONUS_DAYS : racha % STREAK_BONUS_DAYS;
-  const toBonus = STREAK_BONUS_DAYS - lap;
   const line = doneToday
-    ? racha > 0 && toBonus === 0
-      ? '¡Semana completa! Vuelve mañana para seguir.'
-      : 'Hoy ya sumaste. Vuelve mañana para seguir.'
+    ? 'Hoy ya sumaste. Vuelve mañana para seguir.'
     : racha > 0
       ? `Te faltan ${fmt(left)} pasos hoy para no cortarla.`
       : `Camina ${fmt(STREAK_MIN_STEPS)} pasos hoy y empieza tu racha.`;
@@ -96,10 +91,9 @@ export function StreaksSheet({
           </View>
           {week && week.length === 7 ? <Week week={week} isDark={isDark} /> : null}
           <View className="rounded-2xl flex-row items-center" style={{ marginTop: 18, paddingVertical: 11, paddingHorizontal: 14, gap: 10, backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(41,28,71,0.05)' }}>
-            <Coin size={22} />
+            <Footprints size={22} color={colors.mint} />
             <Text className="flex-1 text-[13px] text-text-light dark:text-text-dark" style={{ lineHeight: 18 }}>
-              {fmt(STREAK_MIN_STEPS)} pasos por día mantienen tu racha. Cada {STREAK_BONUS_DAYS} días seguidos <Text className="font-bold">completas una semana</Text>
-              {racha > 0 && toBonus > 0 ? ` (${toBonus === 1 ? 'falta 1 día' : `faltan ${toBonus} días`})` : ''}.
+              Camina <Text className="font-bold">{fmt(STREAK_MIN_STEPS)} pasos cada día</Text> para mantener tu racha.
             </Text>
           </View>
           <Row
