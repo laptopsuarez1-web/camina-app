@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { useLatest } from '@/hooks/useLatest';
 import { Animated, Easing, PanResponder, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -93,6 +94,7 @@ export function BenefitDetailOverlay({
   onOpenPhoto?: () => void;
 }) {
   const dark = useColorScheme().colorScheme === 'dark';
+  const navPad = useNavBarPad();
   const sheetBg = dark ? colors.dark.card : '#FFFFFF';
   // Entra deslizando desde abajo y se cierra deslizando hacia abajo desde el encabezado (o jalando la lista estando arriba),
   // además de la X y de tocar el fondo.
@@ -254,7 +256,7 @@ export function BenefitDetailOverlay({
           </View>
 
           {/* Botón fijo: "Canjear por 35". Si ahora no se puede, dice por qué. */}
-          <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 30, borderTopWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.06)' : 'rgba(91,49,163,0.08)' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 30 + navPad, borderTopWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.06)' : 'rgba(91,49,163,0.08)' }}>
             {action ? (
               <>
                 <Press

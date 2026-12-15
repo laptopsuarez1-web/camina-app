@@ -8,6 +8,7 @@ import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
 import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
@@ -240,6 +241,7 @@ export default function CanjesScreen() {
     return () => clearTimeout(t);
   }, [mapOpen]);
   const topInset = useSafeAreaInsets().top;
+  const navPad = useNavBarPad();
   const [mapSearch, setMapSearch] = useState('');
   const fullMapRef = useRef<MapView>(null);
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
@@ -1411,7 +1413,7 @@ export default function CanjesScreen() {
 
         <Modal visible={categoryOpen} transparent animationType="slide" onRequestClose={() => setCategoryOpen(false)}>
           <Press accessibilityRole="button" accessibilityLabel="Cerrar categorías" style={{ flex: 1, backgroundColor: 'rgba(20,16,31,0.45)' }} onPress={() => setCategoryOpen(false)} />
-          <View style={{ backgroundColor: isDark ? '#1B1530' : '#F4F0FF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 32, maxHeight: '75%' }}>
+          <View style={{ backgroundColor: isDark ? '#1B1530' : '#F4F0FF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 32 + navPad, maxHeight: '75%' }}>
             <View className="flex-row items-center justify-between mb-2 mx-1">
               <Text accessibilityRole="header" className="font-bold text-[17px] text-text-light dark:text-text-dark">Categoría</Text>
               <Press accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={10} onPress={() => setCategoryOpen(false)}>
@@ -1436,7 +1438,7 @@ export default function CanjesScreen() {
 
         <Modal visible={sortOpen} transparent animationType="slide" onRequestClose={() => setSortOpen(false)}>
           <Press accessibilityRole="button" accessibilityLabel="Cerrar orden" style={{ flex: 1, backgroundColor: 'rgba(20,16,31,0.45)' }} onPress={() => setSortOpen(false)} />
-          <View style={{ backgroundColor: isDark ? '#1B1530' : '#F4F0FF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 32 }}>
+          <View style={{ backgroundColor: isDark ? '#1B1530' : '#F4F0FF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 16, paddingBottom: 32 + navPad }}>
             <View className="flex-row items-center justify-between mb-2 mx-1">
               <Text accessibilityRole="header" className="font-bold text-[17px] text-text-light dark:text-text-dark">Ordenar por</Text>
               <Press accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={10} onPress={() => setSortOpen(false)}>

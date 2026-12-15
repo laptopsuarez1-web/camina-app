@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { useLatest } from '@/hooks/useLatest';
 import { Spinner } from '@/components/ui/Spinner';
 import { AccessibilityInfo, Keyboard, Modal, PanResponder, Platform, TextInput as RNTextInput, View } from 'react-native';
@@ -102,6 +103,7 @@ export function LocalCodeSheet({
   visible, businessName, logoUrl, category, imageUrl, benefitName, costPoints, free, onClose, onSubmit, onSuccess, onDismiss, copy, inline,
 }: Props) {
   const theme = useThemeColors();
+  const navPad = useNavBarPad();
   const dark = useColorScheme().colorScheme === 'dark';
   const reduced = useReducedMotion();
   const [code, setCode] = useState('');
@@ -185,7 +187,7 @@ export function LocalCodeSheet({
           <Animated.View style={dragStyle}>
           {/* Liquid Glass sobre un fondo que lo vuelve legible: sin ese fondo se transparentaba la lista de locales de atrás y no se leía nada. */}
           <View style={{ borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: dark ? 'rgba(22,16,31,0.86)' : 'rgba(255,255,255,0.82)' }}>
-          <Glass className="rounded-t-[32px] px-6 pt-3 pb-8">
+          <Glass className="rounded-t-[32px] px-6 pt-3" style={{ paddingBottom: 32 + navPad }}>
             <View {...pan.panHandlers} style={{ paddingTop: 4, paddingBottom: 16, marginTop: -4 }}>
               <View className="w-9 h-1.5 rounded-full bg-line-light dark:bg-line-dark self-center" />
             </View>

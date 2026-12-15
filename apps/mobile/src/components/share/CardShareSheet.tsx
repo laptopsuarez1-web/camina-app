@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavBarPad } from '@/hooks/useNavBarPad';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { buzz } from '@/lib/haptics';
 import { Spinner } from '@/components/ui/Spinner';
@@ -74,6 +75,7 @@ export function CardShareSheet({
   defaultFormat?: CardFormat;
 }) {
   const { height: screenH, width: screenW } = useWindowDimensions();
+  const navPad = useNavBarPad();
   // Oscura por defecto: los colores de Camina.
   const [theme, setTheme] = useState<CardTheme>('dark');
   // Tres formas de compartir: la tarjeta de historia, tu foto con tus datos encima (como Strava) o solo el sticker.
@@ -167,7 +169,7 @@ export function CardShareSheet({
               <X size={14} color="#8B4FD1" />
             </Press>
           </View>
-          <ScrollView style={{ flexShrink: 1 }} contentContainerClassName="px-5 pb-10" showsVerticalScrollIndicator={false} bounces keyboardShouldPersistTaps="handled">
+          <ScrollView style={{ flexShrink: 1 }} contentContainerClassName="px-5" contentContainerStyle={{ paddingBottom: 40 + navPad }} showsVerticalScrollIndicator={false} bounces keyboardShouldPersistTaps="handled">
             {extras}
             <Seg
               label="Formato"
