@@ -102,9 +102,10 @@ export default function CompletarPerfilScreen() {
       await useAuthStore.getState().refreshProfile();
       // Invitación a un grupo que trajo al usuario: se suma ahora (ya tiene nombre) y al final entra directo al grupo.
       const { joinedGroupId } = await consumePendingDeepLinks();
-      // Ciudad que todavía no está abierta: directo a «Próximamente» (sin meta ni permisos de pasos).
+      const params = joinedGroupId ? { group: joinedGroupId } : {};
+      // Ciudad donde Camina todavía no llegó: primero el aviso «llega pronto» (puede usar la app igual).
       if (closedCity) {
-        router.replace('/(auth)/proximamente');
+        router.replace({ pathname: '/(auth)/proximamente', params });
         return;
       }
       router.replace({ pathname: '/(auth)/meta', params: joinedGroupId ? { group: joinedGroupId } : {} });
