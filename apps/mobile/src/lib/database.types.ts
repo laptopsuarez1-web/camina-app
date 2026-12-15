@@ -194,7 +194,7 @@ export interface CaminaPastCard {
 // Respuesta de redeem_with_local_code: o se canjeó, o dice por qué no (las reglas del canje salen como error aparte).
 export type LocalCodeResult =
   | { ok: true; redemption: Redemption }
-  | { ok: false; reason: 'codigo_incorrecto' | 'lejos' | 'sin_ubicacion' | 'sin_codigo'; distance_m?: number };
+  | { ok: false; reason: 'codigo_incorrecto' | 'lejos' | 'sin_ubicacion' | 'sin_codigo' | 'gps_falso'; distance_m?: number };
 
 export interface Redemption {
   id: string;
@@ -345,7 +345,7 @@ export type Database = {
       };
       redeem_benefit: { Args: { p_benefit_id: string }; Returns: Redemption };
       redeem_with_local_code: {
-        Args: { p_benefit_id: string; p_code: string; p_lat: number | null; p_lng: number | null };
+        Args: { p_benefit_id: string; p_code: string; p_lat: number | null; p_lng: number | null; p_mocked?: boolean };
         Returns: LocalCodeResult;
       };
       reset_local_code: { Args: { p_business_id: string }; Returns: string };
