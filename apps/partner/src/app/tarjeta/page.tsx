@@ -77,6 +77,11 @@ export default function TarjetaPage() {
     <DashboardShell>
       <TopBar title="Tarjeta de fidelidad" subtitle={`Cada canje confirmado suma un sello. Con ${goal} sellos, la persona elige un premio entre los comercios que participan.`} />
 
+      <div className="bg-aqua-light border border-line rounded-2xl p-4 max-w-[860px] mb-4">
+        <p className="font-bold text-[14.5px]">Próximamente</p>
+        <p className="text-muted text-[12.5px] mt-0.5">La tarjeta de fidelidad se habilitará muy pronto. Por ahora no se puede elegir premio ni los clientes pueden completarla.</p>
+      </div>
+
       {locked ? (
         <div className="bg-card border border-line rounded-2xl p-6 max-w-[520px]">
           <p className="font-bold text-[15px] mb-1.5">La tarjeta de fidelidad es de Paso Firme y Paso Adelante</p>
@@ -108,7 +113,7 @@ export default function TarjetaPage() {
                       key={b.id}
                       className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 cursor-pointer ${elegido === b.id ? 'border-[#1F7A66] bg-aqua-light' : 'border-line'}`}
                     >
-                      <input type="radio" name="premio" checked={elegido === b.id} onChange={() => setElegido(b.id)} disabled={!esDueno} />
+                      <input type="radio" name="premio" checked={elegido === b.id} onChange={() => setElegido(b.id)} disabled />
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-[14px] truncate">{b.name}</span>
                         <span className="block text-muted text-[12px]">
@@ -119,10 +124,10 @@ export default function TarjetaPage() {
                   ))}
                   {esDueno && (
                     <div className="flex items-center gap-3 mt-2">
-                      <button onClick={guardar} disabled={saving} className="bg-auth-bg text-mint rounded-[10px] px-5 py-2.5 font-semibold text-[13.5px]">
+                      <button onClick={guardar} disabled className="opacity-50 cursor-not-allowed bg-auth-bg text-mint rounded-[10px] px-5 py-2.5 font-semibold text-[13.5px]">
                         {saving ? 'Guardando…' : 'Guardar'}
                       </button>
-                      {elegido && (
+                      {false && elegido && (
                         <button onClick={() => setElegido(null)} className="text-muted text-[12.5px] underline">
                           No ofrecer tarjeta
                         </button>

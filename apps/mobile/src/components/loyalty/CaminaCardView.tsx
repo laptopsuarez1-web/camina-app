@@ -109,7 +109,7 @@ function Shine() {
 }
 
 // La tarjeta general de Camina, en Puntos (donde antes iban las tarjetas por local).
-export function CaminaCardView({ card, onOpen, animate }: { card: CaminaCard; onOpen: () => void; animate?: boolean }) {
+export function CaminaCardView({ card, onOpen, animate }: { card: CaminaCard; onOpen?: () => void; animate?: boolean }) {
   const t = useThemeColors();
   const [now] = useState(() => Date.now());
   const ready = card.stamps >= card.goal;
@@ -158,10 +158,10 @@ export function CaminaCardView({ card, onOpen, animate }: { card: CaminaCard; on
             </View>
           </View>
           {days !== null ? <Countdown days={days} label={`Vence en ${days} ${plural(days, 'día', 'días')}`} /> : null}
-          <Press accessibilityRole="button" onPress={onOpen} className="rounded-full flex-row items-center justify-center" style={{ backgroundColor: GOLD, paddingVertical: 13, gap: 6 }}>
+          {onOpen ? <Press accessibilityRole="button" onPress={onOpen} className="rounded-full flex-row items-center justify-center" style={{ backgroundColor: GOLD, paddingVertical: 13, gap: 6 }}>
             <Text style={{ color: GOLD_TEXT, fontSize: 15, fontWeight: '800' }}>Ver mi premio</Text>
             <ChevronRight size={16} color={GOLD_TEXT} />
-          </Press>
+          </Press> : null}
         </View>
       ) : (
         <View className="mt-4" style={{ gap: 12 }}>
@@ -170,10 +170,10 @@ export function CaminaCardView({ card, onOpen, animate }: { card: CaminaCard; on
             <Text className="text-[13.5px] leading-[19px] text-text-light dark:text-text-dark mt-1">Elige un premio gratis entre los comercios que participan.</Text>
           </View>
           {days !== null ? <Countdown days={days} /> : null}
-          <Press accessibilityRole="button" onPress={onOpen} className="rounded-full flex-row items-center justify-center" style={{ backgroundColor: GOLD, paddingVertical: 13, gap: 8 }}>
+          {onOpen ? <Press accessibilityRole="button" onPress={onOpen} className="rounded-full flex-row items-center justify-center" style={{ backgroundColor: GOLD, paddingVertical: 13, gap: 8 }}>
             <Gift size={18} color={GOLD_TEXT} />
             <Text style={{ color: GOLD_TEXT, fontSize: 15, fontWeight: '800' }}>Elegir mi premio</Text>
-          </Press>
+          </Press> : null}
         </View>
       )}
     </Glass>

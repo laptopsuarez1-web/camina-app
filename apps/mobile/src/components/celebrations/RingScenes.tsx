@@ -525,7 +525,7 @@ export function StreakWeekScene({ c, onDone }: { c: StreakWeekCinematic; onDone:
   useBuzzAt(tl, done);
   const share = () => { Share.share({ message: `Completé ${c.weeks === 1 ? 'una semana' : `${c.weeks} semanas`} seguidas cumpliendo mi meta en Camina. ¿Te animas?` }).catch(() => {}); };
   return (
-    <Stage tl={tl} night announce={`Semana completa. Ganaste ${c.points} Puntos de racha.`}>
+    <Stage tl={tl} night announce="Semana completa.">
       <Enter tl={tl} delay={0} dy={14} scale={0.8} duration={480}>
         <Flame size={56} color={t.mint} weight="fill" />
       </Enter>
@@ -536,9 +536,6 @@ export function StreakWeekScene({ c, onDone }: { c: StreakWeekCinematic; onDone:
         {DIAS.map((d, i) => <Day key={d} tl={tl} i={i} />)}
       </View>
       <Enter tl={tl} delay={done - 80} scale={0.9} style={{ alignItems: 'center', marginTop: 26 }}>
-        <View style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: t.rowMe }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: t.mint, fontVariant: ['tabular-nums'] }}>+{c.points} Puntos</Text>
-        </View>
         <Sub>{c.weeks > 1 ? `Ya son ${c.weeks} semanas seguidas cumpliendo tu meta.` : '7 días seguidos cumpliendo tu meta.'}</Sub>
       </Enter>
       <Buttons tl={tl} delay={done}>

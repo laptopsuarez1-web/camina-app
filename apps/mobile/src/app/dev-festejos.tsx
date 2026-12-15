@@ -19,14 +19,14 @@ const gente = [P('a', 'Ana Rojas'), P('j', 'Joaquín Vargas'), P('l', 'Lucía Ma
 
 const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
   'ranking-podio': (d) => <RankingResultScene onDone={d} c={{ kind: 'ranking-result', position: 2, steps: 64820, weekLabel: '17 al 23 de nov', me: yo, podium: [{ ...gente[1], steps: 71230 }, { ...yo, steps: 64820 }, { ...gente[0], steps: 58410 }] }} />,
-  pionero: (d) => <PioneerScene onDone={d} c={{ kind: 'pioneer', points: 5 }} />,
+  pionero: (d) => <PioneerScene onDone={d} c={{ kind: 'pioneer', points: 0 }} />,
   'podio-mes': (d) => <MonthPodiumScene onDone={d} c={{ kind: 'month-podium', position: 1, month: '2026-11-01' }} />,
   'ranking-top10': (d) => <RankingResultScene onDone={d} c={{ kind: 'ranking-result', position: 7, steps: 48930, weekLabel: '17 al 23 de nov', me: yo, podium: [{ ...gente[1], steps: 71230 }, { ...gente[2], steps: 66010 }, { ...gente[0], steps: 58410 }] }} />,
   'grupo-semana': (d) => <GroupWeekScene onDone={d} c={{ kind: 'group-week', name: 'Caminantes del centro', weekLabel: '17 al 23 de nov', podium: [{ ...gente[4], steps: 66160 }, { ...yo, steps: 63530 }, { ...gente[3], steps: 54870 }], meId: 'yo', myRank: 2, mySteps: 63530, members: 7, total: 426850, onOpen: () => {} }} />,
   'grupo-meta': (d) => <GroupGoalScene onDone={d} c={{ kind: 'group-goal', name: 'Los del Molino', total: 152400, target: 150000, people: [{ ...gente[0], steps: 48120 }, { ...yo, steps: 41200 }, { ...gente[1], steps: 36900 }, { ...gente[2], steps: 26180 }] }} />,
   'grupo-unirse': (d) => <GroupJoinedScene onDone={d} c={{ kind: 'group-joined', name: 'Caminantes del centro', me: yo, others: gente, total: 7, goalText: 'Meta de la semana: 300.000 pasos entre todos.' }} />,
   'racha-30': (d) => <StreakScene onDone={d} c={{ kind: 'streak-milestone', days: 30 }} />,
-  'racha-semana': (d) => <StreakWeekScene onDone={d} c={{ kind: 'streak-week', weeks: 3, points: 5 }} />,
+  'racha-semana': (d) => <StreakWeekScene onDone={d} c={{ kind: 'streak-week', weeks: 3, points: 0 }} />,
   'grupo-crear': (d) => <GroupCreatedScene onDone={d} c={{ kind: 'group-created', name: 'Los del Molino', me: yo, code: 'K7Q2M', target: 150000, onInvite: () => {} }} />,
 };
 

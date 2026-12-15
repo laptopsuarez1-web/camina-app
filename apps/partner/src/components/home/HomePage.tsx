@@ -201,7 +201,7 @@ function Premios() {
 
 
         <p className="hm-note hm-prem-note">
-          Vuelves a canjear en el mismo local cada 14 días. Y cada 10 canjes, tu Tarjeta de fidelidad te da un premio gratis.
+          Vuelves a canjear en el mismo local cada 14 días. La Tarjeta de fidelidad llega próximamente.
         </p>
 
       </div>

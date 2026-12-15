@@ -12,7 +12,6 @@ import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Share2, Users, Trophy, Activity, Gift, IconBubble } from '@/components/icons';
-import { useCaminaCard } from '@/hooks/useCaminaCard';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePointsBalance, usePointsToday, usePointsExpiringSoon } from '@/hooks/usePoints';
@@ -101,8 +100,6 @@ export default function PuntosScreen() {
   const { data: earnedToday } = usePointsToday();
   const { data: expiring } = usePointsExpiringSoon();
   const { data: movimientos, isLoading, isError, refetch } = useMovimientos();
-  const { data: caminaCard } = useCaminaCard();
-  const caminaListo = !!caminaCard && caminaCard.stamps >= caminaCard.goal;
   const [copied, setCopied] = useState(false);
 
   const link = useMemo(() => (profile ? referralLink(profile.id) : ''), [profile]);
@@ -161,17 +158,12 @@ export default function PuntosScreen() {
         accessibilityRole="button"
         onPress={() => router.push('/(tabs)/tarjetas')}
         className="mx-5 mt-3 flex-row items-center gap-3 bg-card-light dark:bg-card-dark rounded-2xl p-3.5"
-        style={caminaListo ? { borderWidth: 2, borderColor: '#E2B33C' } : undefined}
-      >
+              >
         <IconBubble icon={Gift} tone="gold" size={40} />
         <View className="flex-1">
           <Text className="font-bold text-[15px] text-text-light dark:text-text-dark">Tarjetas de fidelidad</Text>
           <Text className="text-[12px] text-muted-light dark:text-muted-dark">
-            {!caminaCard
-              ? 'Junta 10 canjes y elige un premio gratis'
-              : caminaCard.stamps >= caminaCard.goal
-                ? caminaCard.chosen_benefit_id ? 'Tu premio te espera en el local' : '¡Completa! Elige tu premio'
-                : `${caminaCard.stamps} de ${caminaCard.goal} canjes`}
+            Próximamente
           </Text>
         </View>
         <ChevronRight size={18} color={colors.light.muted} />

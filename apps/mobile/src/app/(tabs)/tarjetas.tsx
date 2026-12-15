@@ -13,9 +13,7 @@ import { SkeletonGroup, SkeletonRow } from '@/components/ui/Skeleton';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
 import { CaminaCardView } from '@/components/loyalty/CaminaCardView';
-import { PrizeSheet } from '@/components/loyalty/PrizeSheet';
-import { AddToWalletButton } from '@/components/loyalty/AddToWalletButton';
-import { useCaminaCard, useChooseCaminaPrize } from '@/hooks/useCaminaCard';
+import { useCaminaCard } from '@/hooks/useCaminaCard';
 import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
 import type { CaminaPastCard } from '@/lib/database.types';
 
@@ -43,10 +41,8 @@ function PastRow({ card }: { card: CaminaPastCard }) {
 export default function TarjetasScreen() {
   const tabSpace = useTabBarSpace();
   const { data: card, isLoading, isError, refetch } = useCaminaCard();
-  const choose = useChooseCaminaPrize();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
-  const [prizeOpen, setPrizeOpen] = useState(false);
 
   return (
     <ScrollView showsVerticalScrollIndicator={false}
@@ -73,7 +69,7 @@ export default function TarjetasScreen() {
           <Text accessibilityRole="header" className="text-white text-[17px] font-bold">Tarjetas de fidelidad</Text>
         </View>
         <Text className="text-auth-muted text-[13px] mt-3 leading-[18px]">
-          Cada canje que confirma un comercio suma un sello, en cualquier comercio. Con 10 sellos eliges un premio gratis entre los comercios que participan y tienes 30 días para canjearlo en el local.
+          Cada canje que confirma un comercio suma un sello, en cualquier comercio. Con 10 sellos eliges un premio gratis. Llega muy pronto.
         </Text>
       </DarkHeader>
 
@@ -88,16 +84,10 @@ export default function TarjetasScreen() {
         )}
         {card ? (
           <>
-            <CaminaCardView card={card} onOpen={() => setPrizeOpen(true)} animate />
-            <AddToWalletButton />
-            <PrizeSheet
-              card={card}
-              visible={prizeOpen}
-              onClose={() => setPrizeOpen(false)}
-              choosing={choose.isPending}
-              onChoose={(id) => choose.mutate(id, { onSuccess: () => setPrizeOpen(false) })}
-              onGoToBusiness={() => router.push('/(tabs)/canjes')}
-            />
+            <CaminaCardView card={card} animate />
+            <Text className="text-center text-[13.5px] font-bold" style={{ color: '#E2B33C' }}>
+              Próximamente: muy pronto podrás completar tu tarjeta y canjear tu premio.
+            </Text>
 
             <Text accessibilityRole="header" className="mt-4 text-[17px] font-bold text-text-light dark:text-text-dark">Tarjetas anteriores</Text>
             {card.past.length > 0 ? (

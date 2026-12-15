@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { PULL_SCROLL } from '@/store/useRefreshStore';
 import { PullBaifo } from '@/components/ui/PullBaifo';
@@ -8,11 +8,9 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { View, ScrollView, Modal, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
-import { useQueryClient } from '@tanstack/react-query';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Activity, IconBubble, ChevronUp, ChevronDown, ChevronRight, Share2 } from '@/components/icons';
-import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useTodaySteps, useHealthDailySteps } from '@/hooks/usePedometer';
 import { useStreaks } from '@/hooks/useStreak';
@@ -21,7 +19,6 @@ import { TrendChart } from '@/components/activity/TrendChart';
 import { WeekBars } from '@/components/activity/WeekBars';
 import { DayStrip } from '@/components/activity/DayStrip';
 import { rollingAverage } from '@/lib/trend-line';
-import { celebrate } from '@/store/useCelebrationStore';
 import { useCommunityAverage, useMyWeeklyRank } from '@/hooks/useGlobalRanking';
 import { HeaderLight } from '@/components/ui/HeaderLight';
 import { colors } from '@/theme/tokens';
@@ -29,7 +26,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 import { dayLabel, localDay } from '@/lib/format';
 import { boliviaToday } from '@/lib/bolivia';
 import { calendarDayState, type CalendarState } from '@/lib/activity-calendar';
-import { STEP_LENGTH_METERS, KCAL_PER_STEP, MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL, STREAK_BONUS_DAYS } from '@/constants/business-rules';
+import { STEP_LENGTH_METERS, KCAL_PER_STEP, MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL } from '@/constants/business-rules';
 import { Glass } from '@/components/ui/Glass';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
@@ -72,21 +69,7 @@ export default function ActividadScreen() {
   const profile = useAuthStore((s) => s.profile);
   const { data: streaks } = useStreaks();
   const streak = streaks?.racha;
-  const queryClient = useQueryClient();
-  const claimTried = useRef(false);
 
-  // Cada 7 días seguidos, +5 Puntos: el servidor cobra los bloques completos una sola vez (idempotente).
-  // Si todavía no está la función en la base, el error se ignora y la tarjeta funciona igual.
-  useEffect(() => {
-    if (claimTried.current || streak === undefined || streak < STREAK_BONUS_DAYS) return;
-    claimTried.current = true;
-    supabase.rpc('claim_streak_bonus').then(({ data, error }) => {
-      const pts = Number(data ?? 0);
-      if (error || !pts) return;
-      celebrate({ kind: 'sheet', title: '¡7 días seguidos!', body: 'Cumpliste tu meta una semana entera.', points: pts, cta: 'Seguir caminando' });
-      for (const key of ['points-balance', 'points-ledger']) queryClient.invalidateQueries({ queryKey: [key] });
-    });
-  }, [streak, queryClient]);
   const { data: communityAverage } = useCommunityAverage();
   const { data: myRank } = useMyWeeklyRank();
   const [shareOpen, setShareOpen] = useState(false);
