@@ -102,6 +102,11 @@ export default function CompletarPerfilScreen() {
       await useAuthStore.getState().refreshProfile();
       // Invitación a un grupo que trajo al usuario: se suma ahora (ya tiene nombre) y al final entra directo al grupo.
       const { joinedGroupId } = await consumePendingDeepLinks();
+      // Ciudad que todavía no está abierta: directo a «Próximamente» (sin meta ni permisos de pasos).
+      if (closedCity) {
+        router.replace('/(auth)/proximamente');
+        return;
+      }
       router.replace({ pathname: '/(auth)/meta', params: joinedGroupId ? { group: joinedGroupId } : {} });
     } catch (e) {
       Alert.alert('Algo salió mal', friendlyError(e, 'Intenta de nuevo.'));
@@ -115,7 +120,8 @@ export default function CompletarPerfilScreen() {
   const yearRef = useRef<TextInput>(null);
   const ready = fullName.trim().length > 0 && bDay.length > 0 && bMonth.length > 0 && bYear.length === 4 && accepted;
   const initial = (fullName.trim()[0] ?? '').toUpperCase();
-  const cities = places?.cities?.length ? places.cities : [DEFAULT_CITY];
+  const cities = places?.allCities?.length ? places.allCities : [DEFAULT_CITY];
+  const closedCity = !!places && city !== DEFAULT_CITY && !places.cities.includes(city);
 
   return (
     <LinearGradient colors={colors.headerGradient} style={{ flex: 1, paddingTop: insets.top + 8 }}>
@@ -239,7 +245,7 @@ export default function CompletarPerfilScreen() {
             })}
           </View>
           <Text style={{ color: colors.authMuted, fontSize: 12.5, lineHeight: 18, marginLeft: 2, marginBottom: 20, opacity: 0.85 }}>
-            Te mostramos primero los locales de tu ciudad.
+            Te mostramos primero los locales de tu ciudad. Hoy Camina funciona en Tarija; las demás ciudades llegan pronto.
           </Text>
 
           {places?.zones.some((z) => z.city === city) ? (

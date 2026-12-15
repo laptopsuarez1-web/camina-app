@@ -13,6 +13,7 @@ import { CelebrationHost } from '@/components/CelebrationHost';
 import { TabsWarmup } from '@/components/TabsWarmup';
 import { LevelUpWatcher } from '@/components/badges/LevelUpWatcher';
 import { healOldPhotos } from '@/lib/avatar';
+import { useCityClosed } from '@/hooks/useCityClosed';
 import { BoostActivePill } from '@/components/boost/BoostActivePill';
 
 // Un error dentro de las pestañas muestra la pantalla de error sin perder la barra de sesión.
@@ -33,9 +34,10 @@ const CanjesIcon = glyph('canjes');
 
 export default function TabsLayout() {
   const { session, initializing, passwordRecovery } = useAuthStore();
+  const cityClosed = useCityClosed();
 
   useEffect(() => {
-    if (session) {
+    if (session && !cityClosed) {
       // El permiso de avisos se pide apenas se entra (así llega a más gente).
       registerForPushNotificationsAsync();
       shareCoarseLocation();
@@ -49,7 +51,7 @@ export default function TabsLayout() {
         }
       });
     }
-  }, [session]);
+  }, [session, cityClosed]);
 
   // Fotos subidas antes del achicado (pesadas): se achican una vez para que abran rápido en todas las pantallas.
   const profileId = useAuthStore((s) => s.profile?.id);
@@ -73,6 +75,7 @@ export default function TabsLayout() {
   useNotificationTaps(!!session);
 
   if (!initializing && !session) return <Redirect href="/(auth)/welcome" />;
+  if (cityClosed) return <Redirect href="/(auth)/proximamente" />;
 
   return (
     <View style={{ flex: 1 }}>

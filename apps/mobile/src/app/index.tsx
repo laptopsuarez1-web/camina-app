@@ -5,12 +5,14 @@ import { Redirect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ProfileRetry } from '@/components/ProfileRetry';
+import { useCityClosed } from '@/hooks/useCityClosed';
 import { INTRO_SEEN_KEY } from '@/components/onboarding/SetupProgress';
 
 // Sin sesión se va directo a entrar o crear la cuenta. (La presentación de 4 pantallas de antes de entrar se sacó.)
 // Cuenta nueva: Bienvenida → Tu perfil → Tu meta → Permisos → Inicio.
 export default function Index() {
   const { session, profile, profileError, initializing } = useAuthStore();
+  const cityClosed = useCityClosed();
   const [introSeen, setIntroSeen] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -34,5 +36,6 @@ export default function Index() {
   if (!profile || !profile.full_name.trim()) return <Redirect href={introSeen ? '/(auth)/perfil' : '/(auth)/bienvenida'} />;
   // Cuentas viejas que nunca aceptaron los Términos (las nuevas los aceptan en Tu perfil).
   if (!profile.terms_accepted_at) return <Redirect href="/(auth)/terminos" />;
+  if (cityClosed) return <Redirect href="/(auth)/proximamente" />;
   return <Redirect href="/(tabs)" />;
 }

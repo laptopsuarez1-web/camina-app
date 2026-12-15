@@ -8,12 +8,14 @@ export function usePlaces() {
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
       const [{ data: cities, error }, { data: zones, error: zError }] = await Promise.all([
-        supabase.from('cities').select('name, active, sort').eq('active', true).order('sort'),
+        supabase.from('cities').select('name, active, sort').order('sort'),
         supabase.from('zones').select('id, city, name').order('name'),
       ]);
       if (error) throw error;
       if (zError) throw zError;
-      return { cities: (cities ?? []).map((c) => c.name), zones: zones ?? [] };
+      const all = cities ?? [];
+      // `cities` = solo las abiertas (Tarija); `allCities` = todas, para elegir ciudad al registrarse (las cerradas ven «Próximamente»).
+      return { cities: all.filter((c) => c.active).map((c) => c.name), allCities: all.map((c) => c.name), zones: zones ?? [] };
     },
   });
 }
