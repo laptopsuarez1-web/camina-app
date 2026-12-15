@@ -268,6 +268,6 @@ export const DUDAS = [
   ],
   [
     '¿Cómo cuenta una visita de la Ruta?',
-    'Al pagar, escribes en la app el código del local (el mismo de los canjes), estando ahí. El local confirma desde su panel que compraste y la visita se suma a tu Ruta.',
+    'Al pagar, pídele al local el código de la Ruta y escríbelo en la app estando ahí. Tu visita se suma a tu Ruta al instante.',
   ],
 ] as const;

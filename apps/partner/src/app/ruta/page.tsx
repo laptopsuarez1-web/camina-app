@@ -21,7 +21,7 @@ function mesLargo(iso: string) {
   return m.charAt(0).toUpperCase() + m.slice(1);
 }
 
-// Todo lo de la Ruta del mes para este local, en un solo lugar y en orden: código, visitas por confirmar, números, premio y cómo funciona.
+// Todo lo de la Ruta del mes para este local, en un solo lugar y en orden: código, visitas, números, premio y cómo funciona.
 export default function RutaPage() {
   const { business } = useBusinessAuth();
   const [codigo, setCodigo] = useState<string | null>(null);
@@ -104,8 +104,8 @@ export default function RutaPage() {
           <ol className="text-[14.5px] leading-relaxed list-decimal pl-5 space-y-1.5">
             <li>Cada mes las personas arman su Ruta con locales y la recorren.</li>
             <li>Cuando llegan a tu local, tú les das el código de la Ruta al pagar.</li>
-            <li>La persona lo escribe en la app y aparece arriba como visita por confirmar.</li>
-            <li>Confirmas si compró. Es una venta normal: no das descuento ni Puntos.</li>
+            <li>La persona lo escribe en la app estando en tu local y su visita queda confirmada al instante.</li>
+            <li>Dale el código solo a quien compró. Es una venta normal: no das descuento ni Puntos.</li>
           </ol>
         </div>
       </div>

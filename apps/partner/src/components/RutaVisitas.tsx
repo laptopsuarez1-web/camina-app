@@ -17,7 +17,8 @@ function hace(iso: string) {
   return new Date(iso).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' });
 }
 
-// Ruta del mes: clientes que vinieron por la Ruta escriben el código de la Ruta (distinto del de canjes) y el local confirma si compraron.
+// Ruta del mes: clientes que vinieron por la Ruta escriben el código de la Ruta (distinto del de canjes) y la visita queda confirmada al instante.
+// «Visitas por confirmar» solo aparece si quedó alguna del sistema anterior (antes el local confirmaba a mano).
 // Es venta normal: el local no da descuento ni Puntos.
 export function RutaVisitas({ businessId }: { businessId: string }) {
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -50,12 +51,9 @@ export function RutaVisitas({ businessId }: { businessId: string }) {
 
   return (
     <>
-      <div className="bg-card border border-line rounded-2xl p-5 mb-5">
+      {pendientes.length > 0 && <div className="bg-card border border-line rounded-2xl p-5 mb-5">
         <p className="font-bold text-[16px] mb-1">Visitas por confirmar</p>
         <p className="text-muted text-[14px] mb-3">Aquí aparece quien escribió tu código de la Ruta. Pregunta si compró y toca el botón.</p>
-        {pendientes.length === 0 && (
-          <p className="text-muted text-[14px] bg-bg rounded-xl px-4 py-3">Por ahora no hay visitas esperando.</p>
-        )}
         {pendientes.map((v) => (
           <div key={v.id} className="border-t border-line py-3.5">
             <div className="flex items-center justify-between mb-2.5">
@@ -75,7 +73,7 @@ export function RutaVisitas({ businessId }: { businessId: string }) {
           </div>
         ))}
         {error && <p className="text-warn text-[14px] mt-2.5">{error}</p>}
-      </div>
+      </div>}
 
       <div className="bg-card border border-line rounded-2xl p-5 mb-5">
         <p className="font-bold text-[16px] mb-3">Este mes</p>
@@ -89,7 +87,7 @@ export function RutaVisitas({ businessId }: { businessId: string }) {
             <p className="text-muted text-[13px] font-semibold mt-1.5">Clientes nuevos</p>
           </div>
         </div>
-        {recientes.length > 0 && <p className="text-[13px] font-semibold text-muted mt-4 mb-1">Últimas confirmadas</p>}
+        {recientes.length > 0 && <p className="text-[13px] font-semibold text-muted mt-4 mb-1">Últimas visitas</p>}
         {recientes.map((v) => (
           <div key={v.id} className="border-t border-line py-2.5 flex items-center justify-between">
             <span className="text-[15px]">{v.name}</span>
