@@ -15,6 +15,7 @@ interface Row {
   benefit: { name: string } | null;
 }
 
+const REDES: [string, string][] = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['web', 'Página web'], ['catalog', 'Catálogo']];
 const PERIODOS = [7, 30, 90] as const;
 type Periodo = (typeof PERIODOS)[number];
 
@@ -61,6 +62,23 @@ export default function EstadisticasPage() {
         setLoading(false);
       });
   }, [business, locked]);
+
+  // Toques a los íconos de redes de la ficha del local (los cuenta la app; sin datos de quién fue).
+  const [clics, setClics] = useState<Record<string, number>>({});
+  const [periodoClics, setPeriodoClics] = useState<Periodo>(30);
+  useEffect(() => {
+    if (!business || locked) return;
+    let vivo = true;
+    supabase
+      .rpc('business_link_clicks_summary', { p_business_id: business.id, p_days: periodoClics })
+      .then(({ data }) => {
+        if (!vivo) return;
+        const m: Record<string, number> = {};
+        for (const r of (data as { channel: string; clicks: number }[] | null) ?? []) m[r.channel] = Number(r.clicks);
+        setClics(m);
+      });
+    return () => { vivo = false; };
+  }, [business, locked, periodoClics]);
 
   // Hoy, fijado una vez al abrir la página: los gráficos cuentan los últimos días hacia atrás desde aquí.
   const [ahora] = useState(() => Date.now());
@@ -157,6 +175,38 @@ export default function EstadisticasPage() {
           <div className="bg-card border border-line rounded-2xl p-5 mb-5 overflow-hidden">
             <p className="font-bold text-[14px] mb-3">{periodo === 90 ? 'Canjes por semana (últimos 90 días)' : `Canjes por día (últimos ${periodo} días)`}</p>
             {stats.total === 0 ? <Vacio /> : <Bars items={stats.days} height={120} />}
+          </div>
+
+          <div className="bg-card border border-line rounded-2xl p-5 mb-5">
+            <p className="font-bold text-[14px]">Gente que entró a tus redes desde Camina</p>
+            <p className="text-muted text-[12px] mb-3">Cada vez que alguien toca un ícono en la ficha de tu local.</p>
+            {(() => {
+              const total = REDES.reduce((a, [k]) => a + (clics[k] ?? 0), 0);
+              return total === 0 ? (
+                <p className="text-muted text-[13px] py-4 text-center">Todavía nadie tocó tus redes en los últimos {periodoClics} días.</p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {REDES.filter(([k]) => (clics[k] ?? 0) > 0).sort((a, b) => (clics[b[0]] ?? 0) - (clics[a[0]] ?? 0)).map(([k, nombre]) => (
+                    <li key={k}>
+                      <div className="flex justify-between gap-3 text-[13px] mb-1">
+                        <span className="font-semibold">{nombre}</span>
+                        <span className="text-muted whitespace-nowrap">{clics[k]} {clics[k] === 1 ? 'toque' : 'toques'}</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-bg overflow-hidden">
+                        <div className="h-full rounded-full biz-bar" style={{ width: `${((clics[k] ?? 0) / Math.max(...REDES.map(([x]) => clics[x] ?? 0))) * 100}%`, background: 'var(--biz-mint)' }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+            <div className="biz-seg mt-4" role="group" aria-label="Período de redes">
+              {PERIODOS.map((p) => (
+                <button key={p} type="button" aria-pressed={periodoClics === p} className={periodoClics === p ? 'is-on' : ''} onClick={() => setPeriodoClics(p)}>
+                  {p} días
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

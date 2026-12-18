@@ -1,5 +1,12 @@
 import { Alert, Linking } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { supabase } from '@/lib/supabase';
+
+// Cuenta el toque a un ícono de la ficha del local (sin datos personales; el panel lo muestra en Estadísticas).
+// Nunca interrumpe ni retrasa la apertura del enlace.
+export function trackLink(businessId: string, channel: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'web' | 'catalog'): void {
+  void Promise.resolve(supabase.rpc('log_business_link_click', { p_business_id: businessId, p_channel: channel })).catch(() => {});
+}
 
 // Abre un enlace (WhatsApp, redes, web). Si el teléfono no puede abrirlo (por ejemplo, no tiene WhatsApp instalado),
 // no se queda callado ni manda el error a Sentry: avisa y deja copiar el dato. Antes, el toque fallaba sin decir nada.

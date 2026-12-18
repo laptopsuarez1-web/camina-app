@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { CatalogSection } from '@/components/CatalogSection';
-import { openLink, openWhatsapp } from '@/lib/open-link';
+import { openLink, openWhatsapp, trackLink } from '@/lib/open-link';
 import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
@@ -2055,11 +2055,11 @@ export default function CanjesScreen() {
                   const bz = profileGroup.business;
                   const ink = isDark ? colors.dark.text : colors.light.text;
                   const links: { key: string; label: string; icon: React.ReactNode; onPress: () => void }[] = [];
-                  if (bz.phone && bz.phone.replace(/\D/g, '').length >= 7) links.push({ key: 'wa', label: `Escribir por WhatsApp a ${bz.name}`, icon: <WhatsappIcon size={20} color={ink} />, onPress: () => openWhatsapp(whatsappUrl(bz.phone!), bz.phone!) });
-                  if (bz.instagram) links.push({ key: 'ig', label: `Abrir el Instagram de ${bz.name}`, icon: <Instagram size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.instagram!, 'https://instagram.com/')) });
-                  if (bz.facebook) links.push({ key: 'fb', label: `Abrir el Facebook de ${bz.name}`, icon: <FacebookIcon size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.facebook!, 'https://facebook.com/')) });
-                  if (bz.tiktok) links.push({ key: 'tt', label: `Abrir el TikTok de ${bz.name}`, icon: <TiktokIcon size={20} color={ink} />, onPress: () => openLink(socialUrl(bz.tiktok!, 'https://tiktok.com/@')) });
-                  if (bz.website) links.push({ key: 'web', label: `Abrir la página web de ${bz.name}`, icon: <GlobeIcon size={20} color={ink} />, onPress: () => openLink(websiteUrl(bz.website!)) });
+                  if (bz.phone && bz.phone.replace(/\D/g, '').length >= 7) links.push({ key: 'wa', label: `Escribir por WhatsApp a ${bz.name}`, icon: <WhatsappIcon size={20} color={ink} />, onPress: () => { trackLink(bz.id, 'whatsapp'); void openWhatsapp(whatsappUrl(bz.phone!), bz.phone!); } });
+                  if (bz.instagram) links.push({ key: 'ig', label: `Abrir el Instagram de ${bz.name}`, icon: <Instagram size={20} color={ink} />, onPress: () => { trackLink(bz.id, 'instagram'); void openLink(socialUrl(bz.instagram!, 'https://instagram.com/')); } });
+                  if (bz.facebook) links.push({ key: 'fb', label: `Abrir el Facebook de ${bz.name}`, icon: <FacebookIcon size={20} color={ink} />, onPress: () => { trackLink(bz.id, 'facebook'); void openLink(socialUrl(bz.facebook!, 'https://facebook.com/')); } });
+                  if (bz.tiktok) links.push({ key: 'tt', label: `Abrir el TikTok de ${bz.name}`, icon: <TiktokIcon size={20} color={ink} />, onPress: () => { trackLink(bz.id, 'tiktok'); void openLink(socialUrl(bz.tiktok!, 'https://tiktok.com/@')); } });
+                  if (bz.website) links.push({ key: 'web', label: `Abrir la página web de ${bz.name}`, icon: <GlobeIcon size={20} color={ink} />, onPress: () => { trackLink(bz.id, 'web'); void openLink(websiteUrl(bz.website!)); } });
                   if (!links.length && !bz.catalog_url) return null;
                   return (
                     <View className="flex-row flex-wrap items-center mt-4" style={{ gap: 10 }}>
@@ -2072,7 +2072,7 @@ export default function CanjesScreen() {
                         <Press
                           accessibilityRole="link"
                           accessibilityLabel={`Ver el catálogo de ${bz.name}`}
-                          onPress={() => openLink(bz.catalog_url!)}
+                          onPress={() => { trackLink(bz.id, 'catalog'); void openLink(bz.catalog_url!); }}
                           className="flex-row items-center border rounded-full"
                           style={{ height: 46, gap: 7, paddingHorizontal: 16, ...glassChip(isDark) }}
                         >
