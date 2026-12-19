@@ -39,7 +39,14 @@ function RankingRow({ r, last }: { r: Row; last: boolean }) {
           style={{ position: 'absolute', top: 4, bottom: 4, left: 6, right: 6, borderRadius: 16, borderWidth: 1.5, borderColor: green, backgroundColor: dark ? 'rgba(98,240,182,0.09)' : 'rgba(31,122,102,0.07)' }}
         />
       ) : null}
-      <Text className="w-6 text-center text-[13px]" style={{ color: r.me ? green : muted, fontWeight: r.me ? '800' : '600' }}>{r.position}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        maxFontSizeMultiplier={1.2}
+        className="text-center text-[13px]"
+        // Ancho fijo para que las filas queden alineadas; cabe un puesto de 4 cifras en una sola línea.
+        style={{ width: 34, color: r.me ? green : muted, fontWeight: r.me ? '800' : '600' }}>{r.position}</Text>
       <PersonAvatar name={r.name} photoUrl={r.photoUrl} size={40} />
       <View className="flex-1">
         <View className="flex-row items-center" style={{ gap: 8 }}>

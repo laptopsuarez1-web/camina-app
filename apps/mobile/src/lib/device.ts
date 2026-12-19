@@ -18,12 +18,25 @@ const KEYCHAIN_KEY = 'camina_device_id';
 // Se guarda la primera vez en el llavero (que sobrevive a reinstalar) y ese es el código del celular; el identificador
 // actual se manda aparte para que el servidor lo anote como del mismo dueño.
 async function iosStableId(current: string): Promise<string> {
+  // El llavero se lee con el mismo permiso con que se guardó (después del primer desbloqueo): así también responde si la
+  // app despierta en segundo plano con el teléfono bloqueado. Si la lectura FALLA (no es lo mismo que "vacío") se reintenta
+  // una vez y, si sigue fallando, se lanza el error: es mejor no registrar el celular ahora que anotarlo con otro código.
+  const options = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
+  let saved: string | null = null;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      saved = await SecureStore.getItemAsync(KEYCHAIN_KEY, options);
+      break;
+    } catch (e) {
+      if (attempt >= 1) throw e;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+  if (saved && saved.length >= 6) return saved;
   try {
-    const saved = await SecureStore.getItemAsync(KEYCHAIN_KEY);
-    if (saved && saved.length >= 6) return saved;
-    await SecureStore.setItemAsync(KEYCHAIN_KEY, current);
+    await SecureStore.setItemAsync(KEYCHAIN_KEY, current, options);
   } catch {
-    // sin llavero: se usa el del sistema
+    // sin llavero para escribir: se usa el del sistema
   }
   return current;
 }

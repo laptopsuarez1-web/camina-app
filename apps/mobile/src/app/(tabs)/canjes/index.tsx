@@ -248,8 +248,11 @@ export default function CanjesScreen() {
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
   // Desde Inicio: /canjes?negocio=<id> abre directo la ficha de ese local.
   const { negocio } = useLocalSearchParams<{ negocio?: string }>();
+  // La ficha se abrió desde otra pantalla (Inicio, Ruta…): al cerrarla se vuelve a esa pantalla, no se queda en Premios.
+  const profileFromRoute = useRef<string | null>(null);
   useEffect(() => {
     if (!negocio) return;
+    profileFromRoute.current = negocio;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia el estado al cambiar el dato de entrada (no es un bucle)
     setProfileBusinessId(negocio);
     router.setParams({ negocio: undefined });
@@ -283,6 +286,13 @@ export default function CanjesScreen() {
     setDetailBenefitId(null);
     setLocalCodeFor(null);
     setProfileBusinessId(null);
+  }
+  // Cierre que pide la persona (X, atrás de Android, deslizar en iPhone): cierra y, si venía de otra pantalla, vuelve a ella.
+  function exitProfile() {
+    const backToRoute = !!profileBusinessId && profileFromRoute.current === profileBusinessId;
+    profileFromRoute.current = null;
+    closeProfile();
+    if (backToRoute && router.canGoBack()) router.back();
   }
   const [galleryIndex, setGalleryIndex] = useState(0);
   // Lista que se muestra en el visor: por defecto portada + fotos del local; también sirve para los afiches de los premios y el catálogo.
@@ -1892,11 +1902,18 @@ export default function CanjesScreen() {
       <Modal
         visible={!!profileGroup}
         animationType="slide"
-        onRequestClose={() => (galleryOpen ? setGalleryOpen(false) : localCodeFor ? setLocalCodeFor(null) : activeRedemption ? closeCode() : closeProfile())}
+        onRequestClose={() => (galleryOpen ? (setGalleryOpen(false), setViewerList(null)) : localCodeFor ? setLocalCodeFor(null) : detailBenefitId ? setDetailBenefitId(null) : activeRedemption ? closeCode() : exitProfile())}
         onDismiss={() => flushAfterClose(afterProfileClose)}>
         {profileGroup && (
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
-            <ScrollView contentContainerClassName="pb-12" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              contentContainerClassName="pb-12"
+              showsVerticalScrollIndicator={false}
+              // iPhone: jalar la ficha hacia abajo estando arriba del todo la cierra (como en las demás hojas).
+              scrollEventThrottle={16}
+              onScrollEndDrag={(e) => {
+                if (Platform.OS === 'ios' && e.nativeEvent.contentOffset.y < -90 && !galleryOpen && !detailBenefitId && !localCodeFor && !activeRedemption) exitProfile();
+              }}>
               <View style={{ height: 232, backgroundColor: colors.purple }}>
                 {profileGroup.business.cover_url ? (
                   <Press
@@ -1921,9 +1938,10 @@ export default function CanjesScreen() {
                 <Press
                   accessibilityRole="button"
                   accessibilityLabel="Cerrar"
-                  onPress={closeProfile}
+                  onPress={exitProfile}
+                  hitSlop={12}
                   className="absolute bg-card-light rounded-full items-center justify-center"
-                  style={{ top: coverBtnTop, left: 16, width: 40, height: 40 }}
+                  style={{ top: coverBtnTop, left: 16, width: 40, height: 40, zIndex: 5, elevation: 5 }}
                 >
                   <X size={18} color={colors.light.text} />
                 </Press>
