@@ -24,10 +24,25 @@ interface AuthState {
 
 type ProfileRead = { ok: true; profile: Profile | null } | { ok: false };
 
+// Sin red o con red que no contesta, una lectura puede quedar colgada minutos: se le pone un tope para que la app
+// muestre "Reintentar" en vez de quedarse en la pantalla de carga.
+const READ_TIMEOUT_MS = 15000;
+function withTimeout<T>(p: PromiseLike<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(fallback), ms);
+    Promise.resolve(p).then(
+      (v) => { clearTimeout(t); resolve(v); },
+      () => { clearTimeout(t); resolve(fallback); },
+    );
+  });
+}
+
 async function readProfile(userId: string): Promise<ProfileRead> {
   try {
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
-    return error ? { ok: false } : { ok: true, profile: data as Profile | null };
+    const q = supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+    const res = await withTimeout<{ data: unknown; error: unknown } | null>(q as unknown as PromiseLike<{ data: unknown; error: unknown }>, READ_TIMEOUT_MS, null);
+    if (!res || res.error) return { ok: false };
+    return { ok: true, profile: res.data as Profile | null };
   } catch {
     return { ok: false };
   }
@@ -196,6 +211,11 @@ function reportLostSession(reason: string, result: Recovery) {
 }
 
 let initialized = false;
+// Vuelve a hacer el arranque de sesión (lo llama la pantalla "Reintentar" cuando la carga se alarga).
+let bootRef: (() => Promise<unknown>) | null = null;
+export function retryBoot() {
+  return bootRef ? bootRef() : Promise.resolve();
+}
 // Id de la última persona con sesión: sirve para vaciar la caché al cambiar de cuenta.
 let lastUserId: string | null = null;
 
@@ -208,8 +228,9 @@ export function initAuthListener() {
   // dar por hecho que no hay sesión y mostrar el login.
   async function readStoredSession(): Promise<Session | null> {
     for (let i = 0; i < 3; i++) {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) return data.session;
+      // Si el almacén del teléfono no contesta en 8 s, se sigue (se prueba con la copia de respaldo).
+      const res = await withTimeout(supabase.auth.getSession(), 8000, null);
+      if (res?.data.session) return res.data.session;
       await new Promise((r) => setTimeout(r, 400));
     }
     return null;
@@ -241,7 +262,9 @@ export function initAuthListener() {
     }
   }
 
-  readStoredSession()
+  // El arranque va en una función para poder repetirlo desde el botón "Reintentar" si se quedó esperando.
+  function boot() {
+    return readStoredSession()
     .then(async (read) => {
       let session = read;
       if (!session && (await readBackup())) {
@@ -265,6 +288,9 @@ export function initAuthListener() {
       // Si otra publicación sigue leyendo el perfil, ella marca el fin de la carga cuando termine (con la sesión puesta).
       if (r !== 'waiting' && publishing === 0) useAuthStore.setState({ initializing: false });
     });
+  }
+  bootRef = boot;
+  boot();
 
   supabase.auth.onAuthStateChange(async (event, session) => {
     // Rastro para Sentry: si la app vuelve a mostrar el login sola, queda qué pasó con la sesión justo antes.
