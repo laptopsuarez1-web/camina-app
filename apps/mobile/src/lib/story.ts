@@ -4,6 +4,7 @@ import { pickPhoto as pickFromGallery } from '@/lib/pick-photo';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { decode } from 'base64-arraybuffer';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase';
 import type { StoryShare } from '@/lib/database.types';
 import { normalizeHandle } from '@/lib/story-rules';
@@ -68,6 +69,16 @@ export async function shareToInstagram(uri: string) {
 
 async function toArrayBuffer(uri: string): Promise<ArrayBuffer> {
   if (uri.startsWith('data:')) return decode(uri.split(',')[1]);
+  // En el teléfono: leer la imagen con el manipulador nativo (igual que el resto de subidas). Leer file:// con fetch+Blob
+  // falla en algunos iPhone y la historia nunca llegaba a subirse.
+  if (Platform.OS !== 'web') {
+    try {
+      const out = await (await ImageManipulator.manipulate(uri).renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.9, base64: true });
+      if (out.base64) return decode(out.base64);
+    } catch {
+      // Sigue con el método de respaldo.
+    }
+  }
   const blob = await (await fetch(uri)).blob();
   const b64 = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
