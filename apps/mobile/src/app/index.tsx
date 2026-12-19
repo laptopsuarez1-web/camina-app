@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Redirect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore, retryBoot } from '@/store/useAuthStore';
@@ -14,6 +15,8 @@ import { INTRO_SEEN_KEY } from '@/components/onboarding/SetupProgress';
 // Si la carga pasa de este tiempo (sin internet, red que no contesta, almacén del teléfono colgado), en vez de seguir
 // con la ruedita para siempre se avisa y se ofrece Reintentar. La pantalla nunca queda en blanco.
 const SLOW_LOAD_MS = 12000;
+// Igual a backgroundColor del splash en app.json.
+const SPLASH_BG = '#200a52';
 
 function SlowLoad() {
   const [retrying, setRetrying] = useState(false);
@@ -72,8 +75,11 @@ export default function Index() {
   if (loading && slow) return <SlowLoad />;
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-bg-light dark:bg-bg-dark">
-        <LogoLoader />
+      // Mismo morado que el splash del teléfono: del splash a la carga no hay salto de color ni blanco, y el logo aparece suave.
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: SPLASH_BG }}>
+        <Animated.View entering={FadeIn.duration(300)}>
+          <LogoLoader onDark />
+        </Animated.View>
       </View>
     );
   }

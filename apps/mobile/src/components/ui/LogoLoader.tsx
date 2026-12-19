@@ -10,8 +10,9 @@ const PIES = require('@/../assets/logo-pies-mint.png');
 
 // Pantalla de carga con el logo de Camina: los pies quietos y el aro del logo girando como ruedita.
 // Las medidas del aro salen del logo: grosor 32/512 y borde exterior a 9/512 del lienzo.
-export function LogoLoader({ size = 96 }: { size?: number }) {
-  const dark = useColorScheme().colorScheme === 'dark';
+// `onDark`: sobre el fondo morado de la pantalla de inicio (igual al splash) siempre va en menta, sin importar el modo.
+export function LogoLoader({ size = 96, onDark = false }: { size?: number; onDark?: boolean }) {
+  const dark = useColorScheme().colorScheme === 'dark' || onDark;
   // En claro el menta casi no se ve sobre el fondo lila: va el verde de íconos.
   const color = dark ? colors.mint : colors.aquaIcon;
   const stroke = (size * 32) / 512;
