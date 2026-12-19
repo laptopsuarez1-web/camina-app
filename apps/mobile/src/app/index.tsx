@@ -3,9 +3,45 @@ import { LogoLoader } from '@/components/ui/LogoLoader';
 import { View } from 'react-native';
 import { Redirect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthStore, retryBoot } from '@/store/useAuthStore';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Press } from '@/components/ui/Press';
+import { Text } from '@/components/ui/Text';
+import { colors } from '@/theme/tokens';
 import { ProfileRetry } from '@/components/ProfileRetry';
 import { INTRO_SEEN_KEY } from '@/components/onboarding/SetupProgress';
+
+// Si la carga pasa de este tiempo (sin internet, red que no contesta, almacén del teléfono colgado), en vez de seguir
+// con la ruedita para siempre se avisa y se ofrece Reintentar. La pantalla nunca queda en blanco.
+const SLOW_LOAD_MS = 12000;
+
+function SlowLoad() {
+  const [retrying, setRetrying] = useState(false);
+  async function retry() {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      await retryBoot();
+    } finally {
+      setRetrying(false);
+    }
+  }
+  return (
+    <View className="flex-1 justify-center bg-bg-light dark:bg-bg-dark px-6">
+      <EmptyState mascot="confundido" title="Camina está tardando en abrir" text="Revisa tu conexión a internet e intenta de nuevo." />
+      <Press
+        accessibilityRole="button"
+        accessibilityLabel="Reintentar"
+        accessibilityState={{ busy: retrying }}
+        onPress={retry}
+        disabled={retrying}
+        style={{ marginTop: 16, backgroundColor: colors.aquaDeep, borderRadius: 14, paddingVertical: 13, alignItems: 'center', opacity: retrying ? 0.7 : 1 }}
+      >
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14.5 }}>{retrying ? 'Intentando…' : 'Reintentar'}</Text>
+      </Press>
+    </View>
+  );
+}
 
 // Sin sesión se va directo a entrar o crear la cuenta. (La presentación de 4 pantallas de antes de entrar se sacó.)
 // Cuenta nueva: Bienvenida → Tu perfil → Tu meta → Permisos → Inicio.
@@ -20,7 +56,21 @@ export default function Index() {
       .catch(() => setIntroSeen(true));
   }, []);
 
-  if (initializing || introSeen === null) {
+  // Cuenta el tiempo que lleva la carga; al terminar se apaga.
+  const loading = initializing || introSeen === null;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- se apaga el aviso al terminar la carga (no es un bucle)
+      setSlow(false);
+      return;
+    }
+    const t = setTimeout(() => setSlow(true), SLOW_LOAD_MS);
+    return () => clearTimeout(t);
+  }, [loading]);
+
+  if (loading && slow) return <SlowLoad />;
+  if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-bg-light dark:bg-bg-dark">
         <LogoLoader />
