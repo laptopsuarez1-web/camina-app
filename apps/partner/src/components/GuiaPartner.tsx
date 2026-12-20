@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Copy, Check, Eye, PlayCircle } from 'lucide-react';
 import { PresentarLocal, type VistaLocal } from '@/components/PresentarLocal';
 import { PLANS, PLAN_EXPLICA } from '@/lib/plans';
-import { partnersWa } from '@/lib/partners';
+import { ANDROID_INSTALL_URL, IOS_INSTALL_URL } from '@/lib/app-links';
 
 function Copiar({ texto }: { texto: string }) {
   const [ok, setOk] = useState(false);
@@ -50,7 +50,7 @@ const DUDAS: [string, string][] = [
   ['"No entiendo de tecnología."', 'No instala nada. Es una página web que abre desde su celular, como cuando abre Facebook. Yo le ayudo a cargarlo ahora, y los pasos son siempre los mismos.'],
   ['"¿Cuánto cuesta?"', 'Empezar es gratis y sin contrato. Lo único que cuesta es el premio que usted elige, y solo cuando alguien lo canjea. Si después quiere más, hay planes opcionales: Paso Firme (Bs 99 al mes) y Paso Adelante (Bs 299 al mes).'],
   ['"Me van a pedir gratis todo el día."', 'Usted decide cuántos cupones da por día, qué días y a qué hora. En su hora pico, el premio no se puede canjear. Y la misma persona solo puede volver a canjear en su local después de 7 días.'],
-  ['"¿Cuánta gente usa la app?"', 'Es nueva, se lanza el 1 de diciembre en Tarija. Por eso estamos sumando primero a los locales: los primeros son los que más se van a ver.'],
+  ['"¿Cuánta gente usa la app?"', 'Es nueva y ya está disponible en Play Store y App Store en Tarija. Por eso es buen momento para sumarse: los primeros locales son los que más se van a ver.'],
   ['"¿Y si alguien hace trampa?"', 'El cliente tiene que estar en su local y escribir el código de su local. Cada canje queda guardado con fecha y hora en su panel. Si quiere cambiar el código, hay un botón "Cambiar código".'],
   ['"¿Me van a cobrar después?"', 'No. Hoy empezar es gratis. Si algún día quiere más (premios sin límite, que lo destaquen), hay planes opcionales y usted decide. Sin contrato: lo pausa o lo cancela cuando quiera.'],
   ['"Lo voy a pensar."', G3],
@@ -189,66 +189,18 @@ const PASOS_VISITA: { t: string; d: string; link?: { href: string; label: string
   { t: 'Cierra bien', d: 'Pega el afiche "Aquí se canjea", guarda el local en tu panel y despídete con tu WhatsApp por si tiene dudas.' },
 ];
 
-// Links para instalar la app antes del lanzamiento (los pasa Camina).
-const LINK_ANDROID = 'https://play.google.com/store/apps/details?id=bo.camina.app';
-const LINK_TESTFLIGHT_APP = 'https://apps.apple.com/app/testflight/id899247664';
-const LINK_IOS = 'https://testflight.apple.com/join/FhPvhKSr';
-
-const MSG_ANDROID = 'Hola! Para instalar Camina en Android pásame el correo de Gmail que usas en tu Play Store (el de tu celular). Con ese correo te habilitamos y te mando el link oficial de descarga.';
-const MSG_IOS = `Hola! Para instalar Camina en iPhone:\n1. Descarga TestFlight de la App Store: ${LINK_TESTFLIGHT_APP}\n2. Después abre este link y toca Aceptar e Instalar: ${LINK_IOS || '[link de Camina]'}`;
+// Links oficiales de descarga: la app ya está en las tiendas.
+const MSG_DESCARGA = `Descarga Camina:\niPhone: ${IOS_INSTALL_URL}\nAndroid: ${ANDROID_INSTALL_URL}`;
 
 function Descargar() {
-  const [correo, setCorreo] = useState('');
-  const pedido = `Hola! Soy partner de Camina. Por favor habiliten este correo de Play Store para descargar la app en Android: ${correo.trim()}`;
   return (
     <>
-      <p className="text-muted text-[13.5px] mb-4">Antes del lanzamiento la app se instala con un link especial. Primero pregunta: <b className="text-text">¿tu celular es Android o iPhone?</b></p>
-
-      <p className="text-[12px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--c-purple-text)' }}>Android</p>
-      <ol className="flex flex-col gap-2 mb-3">
-        {[
-          ['Pídele el correo de Gmail que usa en Play Store', 'Es el correo con el que entra a la Play Store de ese celular (Play Store → su foto arriba a la derecha).'],
-          ['Mándanos ese correo', 'Escríbelo abajo y toca el botón: nos llega por WhatsApp y lo habilitamos.'],
-          ['Pásale el link oficial de descarga', 'Con el correo habilitado, abre el link en su celular, toca "Aceptar" y luego "Descargar" en Play Store.'],
-        ].map(([t, d], i) => (
-          <li key={t} className="flex gap-3 bg-card border border-line rounded-2xl px-4 py-3">
-            <span className="w-6 h-6 rounded-full bg-mint text-mint-dark font-extrabold text-[12px] flex items-center justify-center shrink-0">{i + 1}</span>
-            <div><p className="font-semibold text-text text-[14px]">{t}</p><p className="text-muted text-[12.5px] mt-0.5">{d}</p></div>
-          </li>
-        ))}
-      </ol>
-      <div className="bg-card border border-line rounded-2xl p-3.5 mb-3">
-        <input value={correo} onChange={(e) => setCorreo(e.target.value)} type="email" inputMode="email" autoCapitalize="none" placeholder="correo@gmail.com" aria-label="Correo de Play Store" className="w-full rounded-xl p-3 border border-line bg-[var(--c-bg)] text-text" />
-        <a href={/\S+@\S+\.\S+/.test(correo) ? partnersWa(pedido) : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!/\S+@\S+\.\S+/.test(correo)}
-          className={`mt-2.5 block text-center rounded-xl py-3 font-bold text-[14px] ${/\S+@\S+\.\S+/.test(correo) ? 'bg-mint text-mint-dark' : 'bg-purple-light text-muted pointer-events-none'}`}>
-          Mandar el correo a Camina
-        </a>
-      </div>
-      <a href={LINK_ANDROID} target="_blank" rel="noopener noreferrer" className="block text-center rounded-xl py-3 mb-2 font-bold text-[13.5px] bg-[var(--c-btn-bg)] text-[var(--c-btn-text)]">Abrir el link de descarga (Android)</a>
-      <Frase texto={`Ya te habilitamos. Descarga Camina desde este link oficial (ábrelo en tu celular, con la misma cuenta de Gmail): ${LINK_ANDROID}`}>
-        <p className="text-[13px] text-muted mb-1">Mensaje con el link, para cuando ya esté habilitado:</p>
-        <p className="break-all">Ya te habilitamos. Descarga Camina desde este link oficial (ábrelo en tu celular, con la misma cuenta de Gmail): {LINK_ANDROID}</p>
-      </Frase>
-      <Frase texto={MSG_ANDROID}>{MSG_ANDROID}</Frase>
-
-      <p className="text-[12px] font-bold uppercase tracking-wider mt-5 mb-2" style={{ color: 'var(--c-purple-text)' }}>iPhone</p>
-      <ol className="flex flex-col gap-2 mb-3">
-        {[
-          ['Que descargue TestFlight', 'Es la app oficial de Apple para probar apps. Está gratis en la App Store.'],
-          ['Que abra el link de Camina', 'Se abre en TestFlight: toca "Aceptar" y luego "Instalar".'],
-          ['Listo', 'Camina queda instalada como cualquier app. Las actualizaciones llegan solas por TestFlight.'],
-        ].map(([t, d], i) => (
-          <li key={t} className="flex gap-3 bg-card border border-line rounded-2xl px-4 py-3">
-            <span className="w-6 h-6 rounded-full bg-mint text-mint-dark font-extrabold text-[12px] flex items-center justify-center shrink-0">{i + 1}</span>
-            <div><p className="font-semibold text-text text-[14px]">{t}</p><p className="text-muted text-[12.5px] mt-0.5">{d}</p></div>
-          </li>
-        ))}
-      </ol>
+      <p className="text-muted text-[13.5px] mb-4">Camina ya está disponible en Play Store y App Store. Pásale el link según su celular.</p>
       <div className="flex gap-2 mb-3">
-        <a href={LINK_TESTFLIGHT_APP} target="_blank" rel="noopener noreferrer" className="flex-1 text-center rounded-xl py-3 font-bold text-[13.5px] bg-[var(--c-btn-bg)] text-[var(--c-btn-text)]">1. Bajar TestFlight</a>
-        {LINK_IOS ? <a href={LINK_IOS} target="_blank" rel="noopener noreferrer" className="flex-1 text-center rounded-xl py-3 font-bold text-[13.5px] bg-mint text-mint-dark">2. Instalar Camina</a> : null}
+        <a href={ANDROID_INSTALL_URL} target="_blank" rel="noopener noreferrer" className="flex-1 text-center rounded-xl py-3 font-bold text-[13.5px] bg-[var(--c-btn-bg)] text-[var(--c-btn-text)]">Android (Play Store)</a>
+        <a href={IOS_INSTALL_URL} target="_blank" rel="noopener noreferrer" className="flex-1 text-center rounded-xl py-3 font-bold text-[13.5px] bg-mint text-mint-dark">iPhone (App Store)</a>
       </div>
-      <Frase texto={MSG_IOS}><p className="whitespace-pre-line break-all">{MSG_IOS}</p></Frase>
+      <Frase texto={MSG_DESCARGA}><p className="whitespace-pre-line break-all">{MSG_DESCARGA}</p></Frase>
     </>
   );
 }
@@ -449,7 +401,7 @@ export function GuiaPartner() {
                 <li>Usted elige el premio, los días, la hora y los cupones.</li>
                 <li>Cada canje queda registrado con fecha y hora.</li>
                 <li>La persona tiene que estar en su local y poner el código.</li>
-                <li>Es una app nueva que se lanza el 1 de diciembre en Tarija.</li>
+                <li>Es una app nueva de Tarija, ya disponible en Play Store y App Store.</li>
               </ul>
             </div>
             <div className="rounded-2xl px-4 py-3.5 mb-3" style={{ background: 'var(--c-danger-light)' }}>

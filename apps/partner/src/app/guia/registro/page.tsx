@@ -96,7 +96,7 @@ export default function GuiaRegistroPage() {
 
         <div style={{ marginTop: 'auto', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '6mm', fontSize: 13, color: '#D9D0F2', lineHeight: 1.5 }}>
           <p style={{ margin: 0 }}>
-            <b style={{ color: '#fff' }}>Camina sale el 1 de diciembre.</b> Si te registras ahora, tu local queda listo desde el primer día.
+            <b style={{ color: '#fff' }}>Camina ya está disponible en Play Store y App Store.</b>
           </p>
         </div>
       </section>
