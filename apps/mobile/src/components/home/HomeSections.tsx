@@ -166,7 +166,7 @@ export function NearbyRow({
               key={p.business.id}
               accessibilityRole="button"
               accessibilityLabel={`${p.business.name}, ${p.business.category}${featured ? ', destacado' : ''}, ${p.count} ${p.count === 1 ? 'premio' : 'premios'}${p.distance != null && p.distance < MAX_SHOWN_DISTANCE_M ? `, a ${formatDistance(p.distance)}` : ''}, desde ${p.minCost} ${plural(p.minCost, 'Punto', 'Puntos')}`}
-              onPress={() => router.push(`/(tabs)/canjes?negocio=${p.business.id}`)}
+              onPress={() => router.push(`/(tabs)/canjes?negocio=${p.business.id}&desde=inicio`)}
               style={{ width: 268 }}
             >
               <Glass
@@ -238,7 +238,7 @@ export function PrizesRow({
               key={b.id}
               accessibilityRole="button"
               accessibilityLabel={`${b.name}, ${b.business.name}${pct ? `, ${pct} por ciento de descuento` : ''}, ${b.cost_points} ${plural(b.cost_points, 'Punto', 'Puntos')}`}
-              onPress={() => router.push(`/(tabs)/canjes?negocio=${b.business_id}`)}
+              onPress={() => router.push(`/(tabs)/canjes?negocio=${b.business_id}&desde=inicio`)}
               style={{ width: 268 }}
             >
               <Glass
@@ -388,7 +388,7 @@ export function MyRedemptionsSection({
       <RedemptionDetailSheet
         redemption={detail}
         onClose={() => setDetail(null)}
-        onOpenBusiness={(id) => router.push(`/(tabs)/canjes?negocio=${id}`)}
+        onOpenBusiness={(id) => router.push(`/(tabs)/canjes?negocio=${id}&desde=canje`)}
       />
     </View>
   );

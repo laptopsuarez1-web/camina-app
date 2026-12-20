@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { PULL_SCROLL } from '@/store/useRefreshStore';
 import { PullBaifo } from '@/components/ui/PullBaifo';
@@ -9,7 +9,8 @@ import { View, ScrollView, Alert } from 'react-native';
 import { KeyboardSafe } from '@/components/ui/KeyboardSafe';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { trackScreen } from '@/lib/analytics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { groupGradient } from '@/lib/group-look';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
@@ -52,6 +53,12 @@ export default function GruposScreen() {
   const [picked, setPicked] = useState<{ from: string | undefined; seg: Seg } | null>(null);
   const seg: Seg = picked && picked.from === params.ver ? picked.seg : isSeg(params.ver) ? params.ver : 'grupos';
   const setSeg = (k: Seg) => setPicked({ from: params.ver, seg: k });
+  // Medición de uso: cada solapa (Grupos, Ranking, Amigos) se cuenta como pantalla, también al volver a la pestaña.
+  useFocusEffect(
+    useCallback(() => {
+      trackScreen(`comunidad/${seg}`);
+    }, [seg])
+  );
   const pendingFriends = (friendRequests ?? []).length;
   const { data: invites } = useGroupInvites();
   const { accept, decline } = useGroupInviteActions();

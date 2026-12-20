@@ -127,7 +127,7 @@ export function BadgeSheet({ badge, own, onClose }: { badge: LocalBadgeT | null;
               ))}
             </View>
 
-            <Press accessibilityRole="button" onPress={() => { const id = badge.business_id; onClose(); setTimeout(() => router.push({ pathname: '/(tabs)/canjes', params: { negocio: id } }), 250); }} className="rounded-2xl items-center" style={{ marginTop: 18, paddingVertical: 14, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+            <Press accessibilityRole="button" onPress={() => { const id = badge.business_id; onClose(); setTimeout(() => router.push({ pathname: '/(tabs)/canjes', params: { negocio: id, desde: 'insignia' } }), 250); }} className="rounded-2xl items-center" style={{ marginTop: 18, paddingVertical: 14, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Ver perfil del local</Text>
             </Press>
             {isAdmin ? (

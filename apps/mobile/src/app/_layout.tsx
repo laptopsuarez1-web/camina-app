@@ -21,6 +21,7 @@ import { watchConnection } from '@/lib/connection';
 import { useNotificationPrefs } from '@/store/useNotificationPrefs';
 import { useGlassStore } from '@/store/useGlassStore';
 import { setBrandFontsReady, useBrandFonts } from '@/theme/fonts';
+import { useScreenTracking } from '@/hooks/useScreenTracking';
 
 // Si una pantalla falla al dibujarse, sale la pantalla de error de Camina (con el Baifo) en vez de cerrarse la app.
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
@@ -42,6 +43,8 @@ function RootLayout() {
   const profile = useAuthStore((s) => s.profile);
   const darkMode = profile ? profile.dark_mode : null;
   const signedOut = useAuthStore((s) => !s.initializing && !s.session);
+  // Medición de uso: qué pantallas se abren (sin ubicación ni datos personales; ver lib/analytics).
+  useScreenTracking();
 
   useEffect(() => {
     const t = setTimeout(() => setFontsGaveUp(true), FONT_TIMEOUT_MS);
