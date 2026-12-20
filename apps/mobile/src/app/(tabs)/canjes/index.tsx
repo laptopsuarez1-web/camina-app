@@ -16,6 +16,7 @@ import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import { trackBusinessOpen, trackMapPin, trackScreen, type BusinessSource } from '@/lib/analytics';
 import * as Location from 'expo-location';
 import * as Clipboard from 'expo-clipboard';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
@@ -228,6 +229,10 @@ export default function CanjesScreen() {
   const [previewPlaceId, setPreviewPlaceId] = useState<string | null>(null);
   const lastPinPress = useRef(0);
   const [mapOpen, setMapOpen] = useState(false);
+  // Medición de uso: abrir el mapa completo se cuenta como una pantalla aparte.
+  useEffect(() => {
+    if (mapOpen) trackScreen('canjes/mapa');
+  }, [mapOpen]);
   const [fullMapReady, setFullMapReady] = useState(false);
   // Cerrado el mapa completo, se vuelve a esperar a que el panel termine de abrirse la próxima vez.
   if (!mapOpen && fullMapReady) setFullMapReady(false);
@@ -247,16 +252,22 @@ export default function CanjesScreen() {
   const fullMapRef = useRef<MapView>(null);
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
   // Desde Inicio: /canjes?negocio=<id> abre directo la ficha de ese local.
-  const { negocio } = useLocalSearchParams<{ negocio?: string }>();
+  const { negocio, desde } = useLocalSearchParams<{ negocio?: string; desde?: string }>();
+  // Medición de uso: cada ficha abierta se cuenta con desde dónde se abrió (lista, mapa, Inicio…).
+  function openBusiness(id: string, source: BusinessSource) {
+    trackBusinessOpen(id, source);
+    setProfileBusinessId(id);
+  }
   // La ficha se abrió desde otra pantalla (Inicio, Ruta…): al cerrarla se vuelve a esa pantalla, no se queda en Premios.
   const profileFromRoute = useRef<string | null>(null);
   useEffect(() => {
     if (!negocio) return;
     profileFromRoute.current = negocio;
+    trackBusinessOpen(negocio, desde === 'inicio' || desde === 'insignia' || desde === 'canje' ? desde : 'otra_pantalla');
     // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia el estado al cambiar el dato de entrada (no es un bucle)
     setProfileBusinessId(negocio);
-    router.setParams({ negocio: undefined });
-  }, [negocio]);
+    router.setParams({ negocio: undefined, desde: undefined });
+  }, [negocio, desde]);
   const [galleryOpen, setGalleryOpen] = useState(false);
   // En iPhone un panel (Modal) no puede abrirse mientras otro se está cerrando: si se intenta, no aparece
   // y la pantalla queda trabada sin responder. Por eso lo siguiente se abre recién en onDismiss del
@@ -1507,7 +1518,7 @@ export default function CanjesScreen() {
                   onAccessibilityAction={(e) => {
                     if (e.nativeEvent.actionName === 'favorite') favorites.toggle(g.business.id);
                   }}
-                  onPress={() => setProfileBusinessId(g.business.id)}
+                  onPress={() => openBusiness(g.business.id, 'lista')}
                   style={{ padding: 16, paddingBottom: hasBenefits ? 0 : 16 }}
                 >
                   {/* La foto del local manda: si el comercio subió portada, la tarjeta abre con ella. Misma proporción 16:9 que el recorte del panel,
@@ -1572,7 +1583,7 @@ export default function CanjesScreen() {
                       <Press
                         key={b.id}
                         feedback="none"
-                        onPress={() => setProfileBusinessId(g.business.id)}
+                        onPress={() => openBusiness(g.business.id, 'lista')}
                         accessibilityRole="button"
                         accessibilityLabel={`${b.name}${b.with_purchase ? `, ${b.with_purchase}` : ''}${discountTag(b) ? `, ${discountTag(b)} de descuento` : ''}, ${b.cost_points} ${plural(b.cost_points, 'Punto', 'Puntos')}`}
                         className="flex-row items-center bg-aqua-deep rounded-full"
@@ -1662,6 +1673,7 @@ export default function CanjesScreen() {
                     // Primero una vista previa; la ficha completa se abre solo al tocarla o deslizarla hacia arriba.
                     // Con sucursales, la vista previa y la ficha muestran la sucursal del pin tocado.
                     lastPinPress.current = Date.now();
+                    trackMapPin(e.bizId);
                     setPreviewEventId(null);
                     setPreviewBizId(e.bizId);
                     setPreviewPlaceId(e.placeId);
@@ -1709,7 +1721,7 @@ export default function CanjesScreen() {
                 const id = previewGroup.business.id;
                 if (previewPlaceId) setPlacePick({ biz: id, place: previewPlaceId });
                 setPreviewBizId(null);
-                runAfterClose(afterMapClose, true, () => setProfileBusinessId(id));
+                runAfterClose(afterMapClose, true, () => openBusiness(id, 'mapa'));
                 setMapOpen(false);
               }}
             />
@@ -1833,7 +1845,7 @@ export default function CanjesScreen() {
                     const featured = isFeatured(x.business);
                     return (
                       <Press key={x.business.id} accessibilityRole="button" accessibilityLabel={`${x.business.name}, ${x.business.category}`}
-                        onPress={() => { focusBusiness(x.business); lastPinPress.current = Date.now(); setPreviewBizId(x.business.id); setPreviewPlaceId(null); }}
+                        onPress={() => { focusBusiness(x.business); lastPinPress.current = Date.now(); trackMapPin(x.business.id); setPreviewBizId(x.business.id); setPreviewPlaceId(null); }}
                         style={{ width: 236, padding: 12, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: featured ? 1.5 : 1, borderColor: featured ? GOLD : 'rgba(255,255,255,0.1)' }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           {businessIcon(x.business.name, 46, x.business.logo_url, x.business.category, featured)}

@@ -4,7 +4,7 @@ import { SUPPORT_EMAIL } from '@/constants/contact';
 import { POINTS_PER_STEP_UNIT, DAILY_POINTS_CAP, POINTS_TTL_DAYS, ONLINE_CODE_TTL_DAYS, BUSINESS_REDEMPTION_COOLDOWN_DAYS, LOYALTY_STAMPS_GOAL, LOYALTY_CARD_DAYS } from '@/constants/business-rules';
 
 // Texto legal único: lo usan la pantalla de aceptación (auth/terminos) y la de lectura (/legal).
-export const LEGAL_UPDATED = 'noviembre de 2026';
+export const LEGAL_UPDATED = 'diciembre de 2026';
 
 // 1000 → "1.000" (a mano: no depende del soporte de Intl del teléfono).
 const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -23,6 +23,8 @@ Ubicación: cuando la autorizas, usamos tu ubicación en el momento para mostrar
 Quién ve tu actividad: en el ranking global apareces con tu nombre, tu foto y tus pasos de la semana; si no quieres aparecer, apágalo cuando quieras en Perfil > Aparecer en el ranking. Tus amigos (solo las personas cuya amistad aceptaste) ven tus pasos, tu racha y tu historial, y en los grupos a los que te unes los demás miembros ven tus pasos y tus mensajes. No vendemos tus datos a terceros. Para que la app funcione usamos estos proveedores: Supabase (base de datos y cuentas), Expo (envío de notificaciones), Google Maps (mapa), Google y Apple (inicio de sesión) y Sentry (reporte de errores de la app: datos técnicos del error y del teléfono, sin tu nombre, correo ni pasos).
 
 Guardamos también un identificador de tu celular (un código técnico, no personal) para detectar varias cuentas de una misma persona y evitar trampas. Si no hay Salud o Health Connect disponible, en iOS podemos leer el sensor de movimiento del teléfono para contar pasos.
+
+Uso de la app: guardamos qué pantallas abres y a qué locales tocas dentro de la app, con la fecha y la hora, para saber qué partes se usan más y mejorarlas. No incluye tu ubicación ni lo que escribes. Solo el equipo de Camina lo ve por persona; a los comercios solo les podemos mostrar totales, sin saber quién fue. No lo compartimos con terceros y se borra cuando eliminas tu cuenta.
 
 Cámara y fotos: solo si lo autorizas, usamos la cámara para sacar la foto de tu historia en un local y tu galería para elegir tu foto de perfil, tu portada o las fotos de la Ruta. Solo subimos las fotos que eliges; no miramos el resto de tu galería. Si mandas una historia de Instagram por un canje, guardamos esa foto y tu usuario de Instagram para que el equipo de Camina la revise y te acredite los Puntos. Si guardas en tu teléfono la imagen de tu resumen, la app solo escribe esa imagen en tu galería.
 
