@@ -20,6 +20,8 @@ begin
   perform tt.as_admin();
 
   -- ===== Lugar x2 =====
+  -- Parte sin lugares (las migraciones pueden traer lugares reales, como las plazas del 25 de diciembre de 0172).
+  delete from boost_places;
   insert into boost_places (name, lat, lng, radius_m, starts_at, ends_at, max_points)
   values ('Shopping Norte', -21.5300, -64.7300, 150, now() - interval '1 day', now() + interval '10 days', 5) returning id into pl;
   insert into boost_places (name, lat, lng, starts_at, ends_at) values ('Futuro', -21.53, -64.73, now() + interval '2 days', now() + interval '5 days') returning id into pl2;

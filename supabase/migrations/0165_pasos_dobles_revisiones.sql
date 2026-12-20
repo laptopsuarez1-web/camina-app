@@ -63,6 +63,11 @@ $$ language sql stable security definer set search_path = public;
 revoke execute on function boost_places_for_me() from public, anon;
 grant execute on function boost_places_for_me() to authenticated;
 
+-- Las versiones de 0133 (sin p_mocked) se borran: si quedaran, llamar con 3 o 5 datos sería ambiguo.
+-- (En producción nunca se crearon; en una base nueva sí.)
+drop function if exists boost_start(uuid, double precision, double precision);
+drop function if exists boost_update(uuid, double precision, double precision, integer, boolean);
+
 -- Empezar: estar dentro de la zona y de las fechas, GPS real. Cierra cualquier otra sesión abierta.
 create or replace function boost_start(p_place uuid, p_lat double precision, p_lng double precision, p_mocked boolean default false) returns jsonb as $$
 declare
@@ -200,6 +205,8 @@ $$ language plpgsql security definer set search_path = public;
 revoke execute on function boost_close_stale() from public, anon, authenticated;
 
 -- Para el admin: gente por lugar, Puntos extra dados y alertas (GPS falso / saltos).
+-- (Se borra antes porque cambia lo que devuelve respecto de 0133; en producción todavía no existe.)
+drop function if exists admin_boost_stats();
 create or replace function admin_boost_stats() returns table (place_id uuid, people integer, points integer, alerts integer) as $$
 begin
   if not is_admin() then raise exception 'Solo el equipo de Camina puede hacer esto.'; end if;

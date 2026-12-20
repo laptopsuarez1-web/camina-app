@@ -46,12 +46,15 @@ import { reportStepSources } from '@/lib/steps-report';
 import { plural } from '@/lib/format';
 import { boliviaDay, boliviaHour } from '@/lib/bolivia';
 import { AvatarImage } from '@/components/ui/AvatarImage';
-import { DAILY_POINTS_CAP, POINTS_PER_STEP_UNIT, MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL } from '@/constants/business-rules';
+import { MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL } from '@/constants/business-rules';
 import { ChevronRight, Users, UserPlus, Trophy, Target, Gift, Check, IconBubble, type IconProps } from '@/components/icons';
 import { HomeAdBanner, HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
 import { BoostHomeSlot } from '@/components/boost/BoostSlots';
+import { AguinaldoCard } from '@/components/season/AguinaldoCard';
+import { letItSnow } from '@/components/season/Snowfall';
+import { pointsForSteps, useChristmas, useDoubleToday } from '@/hooks/useSeason';
 import { DeviceBlockedBanner } from '@/components/home/DeviceBlockedBanner';
 import { useRuta } from '@/hooks/useRuta';
 import { NearbyRow, PrizesRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
@@ -205,7 +208,23 @@ export default function HomeScreen() {
     syncStreakReminders({ streak, stepsToday: steps, goal, racha: prefRacha, aliento: prefAliento });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- los pasos reprograman de a 250 para que el "te faltan" no quede viejo.
   }, [streak, goal, goalMet, Math.floor(steps / 250), prefRacha, prefAliento]);
-  const pointsToday = Math.min(Math.floor(steps / POINTS_PER_STEP_UNIT), DAILY_POINTS_CAP);
+  // En un Día doble (el Aguinaldo del 25 o el que se ganó en la Ruta) cada 500 pasos dan 1 Punto y el tope es 40, igual que en el servidor.
+  const doubleToday = useDoubleToday();
+  const { points: pointsToday, per: pointsPer, cap: pointsCap } = pointsForSteps(steps, doubleToday);
+  const christmas = useChristmas();
+  // Navidad: la nieve cae unos segundos la primera vez que abres la app cada día (no todo el rato).
+  useEffect(() => {
+    if (!christmas || !userId) return;
+    const key = `camina_snow_day_${userId}`;
+    const day = localDayKey();
+    AsyncStorage.getItem(key)
+      .then((v) => {
+        if (v === day) return;
+        AsyncStorage.setItem(key, day).catch(() => {});
+        setTimeout(() => letItSnow(8000), 600);
+      })
+      .catch(() => {});
+  }, [christmas, userId]);
   const { data: ruta } = useRuta();
   useRutaDoneCelebration(ruta);
   // Celebraciones suaves (una sola vez por Punto nuevo y por meta del día):
@@ -284,6 +303,7 @@ export default function HomeScreen() {
       Animated.timing(chipPop, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     }
     if (newGoal) {
+      if (christmas) letItSnow(6500);
       [wave1, wave2].forEach((w) => w.setValue(0));
       celebrating.current = true;
       buzz.success();
@@ -430,7 +450,7 @@ export default function HomeScreen() {
             strokeWidth={26}
             radius={108}
             progress={pct}
-            innerProgress={pointsToday >= DAILY_POINTS_CAP ? 1 : (steps % POINTS_PER_STEP_UNIT) / POINTS_PER_STEP_UNIT}
+            innerProgress={pointsToday >= pointsCap ? 1 : (steps % pointsPer) / pointsPer}
             innerColor={POINTS_COLOR}
           >
             <View className="items-center">
@@ -462,8 +482,13 @@ export default function HomeScreen() {
               >
                 <Coin size={14} />
                 <Text style={{ color: POINTS_COLOR, fontSize: 12, fontWeight: '700' }}>+{pointsToday} {plural(pointsToday, 'Punto', 'Puntos')}</Text>
+                {doubleToday ? (
+                  <View accessibilityLabel="Hoy es Día doble" style={{ marginLeft: 2, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, backgroundColor: '#FFD166' }}>
+                    <Text style={{ color: '#3B1450', fontSize: 11, fontWeight: '900' }}>x2</Text>
+                  </View>
+                ) : null}
               </Animated.View>
-              {pointsToday >= DAILY_POINTS_CAP && (
+              {pointsToday >= pointsCap && (
                 <Text style={{ color: POINTS_COLOR, fontSize: 12, fontWeight: '600', marginTop: 5 }}>Tope de hoy</Text>
               )}
             </View>
@@ -555,6 +580,8 @@ export default function HomeScreen() {
         ) : null}
         <DeviceBlockedBanner />
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
+        {/* Navidad: el Aguinaldo (25 de diciembre, día doble para todos). */}
+        <AguinaldoCard />
         {/* Pasos dobles: desde 2 días antes y el mismo día (y mientras está activo). */}
         <BoostHomeSlot />
         {/* El evento del mes, siempre a mano en Inicio. */}

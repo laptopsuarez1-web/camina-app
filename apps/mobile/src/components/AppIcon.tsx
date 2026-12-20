@@ -3,7 +3,7 @@ import { Image, type StyleProp, type ImageStyle } from 'react-native';
 const ICON = require('@/../assets/icon.png');
 const ICON_NAVIDAD = require('@/../assets/navidad/icon.png');
 
-// Navidad: del 1 de diciembre de 2026 al 6 de enero de 2027 el ícono dentro de la app lleva la corona navideña.
+// Navidad: del 1 de diciembre de 2026 al 6 de enero de 2027 (Reyes) el ícono dentro de la app lleva la corona navideña.
 // Pasada esa fecha vuelve solo al normal (sin servidor ni cambios).
 export function isNavidad(now = new Date()) {
   const t = now.getTime();
