@@ -276,7 +276,7 @@ function Ruta() {
               </li>
             ))}
           </ul>
-          <p className="hm-note">Cada mes hay un sorteo entre quienes completan la Ruta. El premio de cada mes se muestra en la app, en Eventos, apenas está confirmado.</p>
+          <p className="hm-note">Cada mes hay un sorteo entre quienes completan la Ruta. En diciembre de 2026, con 1 visita a un local de tu Ruta ya entras al sorteo. El premio de cada mes se muestra en la app, en Eventos, apenas está confirmado.</p>
         </div>
       </div>
     </section>

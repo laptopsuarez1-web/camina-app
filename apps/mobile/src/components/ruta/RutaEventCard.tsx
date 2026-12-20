@@ -5,7 +5,7 @@ import { heavy } from '@/components/ruta/heavy';
 import { Press } from '@/components/ui/Press';
 import { RutaRing } from './RutaRing';
 import { RutaMiniMap } from './RutaMiniMap';
-import { participationLabel, rutaDone, rutaTimeLeft, showParticipation, rutaMonthName, rutaMonthShort, useRutaParticipation, useRutaPrize, type RutaState } from '@/hooks/useRuta';
+import { participationLabel, rutaDone, rutaTimeLeft, showParticipation, rutaMonthName, rutaMonthShort, rutaTicketMin, useRutaParticipation, useRutaPrize, type RutaState } from '@/hooks/useRuta';
 
 // Tarjeta grande del evento del mes, arriba de todo en Eventos.
 export function RutaEventCard({ state, width, onParticipate, onOpen }: {
@@ -15,6 +15,7 @@ export function RutaEventCard({ state, width, onParticipate, onOpen }: {
   const month = rutaMonthName(state.month);
   const done = rutaDone(state);
   const end = Number(state.ends_on.slice(8, 10));
+  const ticketMin = rutaTicketMin(state);
   const { data: prize } = useRutaPrize(state.month);
   const { data: participation } = useRutaParticipation(state.month);
   return (
@@ -49,7 +50,11 @@ export function RutaEventCard({ state, width, onParticipate, onOpen }: {
         </Text>
         {state.joined && !state.completed_at ? (
           <Text style={{ color: '#62F0B6', fontSize: 12, fontWeight: '700', marginTop: 4, textAlign: 'center' }}>
-            Completa los 3 y gana Día doble, insignia y boleto del sorteo
+            {ticketMin >= 3
+              ? 'Completa los 3 y gana Día doble, insignia y boleto del sorteo'
+              : state.ticket_no
+                ? `Ya tienes el boleto N.º ${state.ticket_no}. Completa los 3 y gana Día doble e insignia`
+                : `Con ${ticketMin === 1 ? '1 visita' : `${ticketMin} visitas`} entras al sorteo. Completa los 3 y gana Día doble e insignia`}
           </Text>
         ) : null}
         {showParticipation(participation) ? (
