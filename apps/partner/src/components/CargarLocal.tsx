@@ -9,7 +9,7 @@ import CategoryPicker from '@/components/CategoryPicker';
 import { FichaPreview } from '@/components/FichaPreview';
 import { PresentarLocal, type VistaLocal } from '@/components/PresentarLocal';
 import { MapPicker } from '@/components/MapPicker';
-import { PLAN_KINDS, partnersWa, bs, type Partner, type PartnerLead, type PlanKind } from '@/lib/partners';
+import { PLAN_KINDS_ABIERTOS, partnersWa, bs, type Partner, type PartnerLead, type PlanKind } from '@/lib/partners';
 
 const CAMPO = 'w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[14px] text-text';
 const ETIQ = 'grid gap-1 text-[13px] font-semibold text-text';
@@ -279,7 +279,7 @@ export function CargarLocal({ partner, lead }: { partner: Partner; lead: Partner
           {!lead && (
             <label className={ETIQ}>Plan con el que entró
               <select value={plan} onChange={(e) => setPlan(e.target.value as PlanKind)} className={CAMPO}>
-                {PLAN_KINDS.map((p) => <option key={p.id} value={p.id}>{p.label} · cobras {bs(p.amount)}</option>)}
+                {PLAN_KINDS_ABIERTOS.map((p) => <option key={p.id} value={p.id}>{p.label} · cobras {bs(p.amount)}</option>)}
               </select>
             </label>
           )}

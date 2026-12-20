@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { PartnerShell } from '@/components/PartnerShell';
-import { PLAN_KINDS, bs, fecha, partnersWa, type Partner, type PartnerPayment, type PartnerTotals } from '@/lib/partners';
+import { PLAN_KINDS_ABIERTOS, bs, fecha, partnersWa, type Partner, type PartnerPayment, type PartnerTotals } from '@/lib/partners';
 
 function Cobros({ partner }: { partner: Partner }) {
   const [t, setT] = useState<PartnerTotals | null>(null);
@@ -40,7 +40,7 @@ function Cobros({ partner }: { partner: Partner }) {
 
       <h2 className="text-[16px] font-bold text-text mb-2">Cuánto se paga por local activo</h2>
       <div className="bg-card border border-line rounded-2xl divide-y divide-line max-w-[460px] mb-3">
-        {PLAN_KINDS.map((p) => (
+        {PLAN_KINDS_ABIERTOS.map((p) => (
           <div key={p.id} className="flex items-center justify-between px-4 py-3">
             <span className="text-text text-[14px]">{p.label}</span>
             <span className="font-extrabold text-[18px] text-text">{bs(p.amount)}</span>

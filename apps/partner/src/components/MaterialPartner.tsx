@@ -28,7 +28,6 @@ const GRUPOS: { titulo: string; docs: Doc[] }[] = [
   {
     titulo: 'Para locales (lo que más vas a usar)',
     docs: [
-      { titulo: 'Dossier cupo fundador', para: 'Para los primeros 20 comercios: 3 meses gratis y cómo reservar el cupo.', href: '/partners/material/dossier-fundadores.pdf' },
       { titulo: 'Dossier para comercios', para: 'Qué es Camina, qué gana el local, planes y cómo empezar.', href: '/partners/material/dossier-comercios.pdf' },
       { titulo: 'Guía de registro', para: 'Cómo se registra el local en el panel, con capturas.', href: '/guia-registro-comercios.pdf' },
       { titulo: 'Afiche "Aquí se canjea"', para: 'Para imprimir y pegar en el local.', href: '/marca/afiche-aqui-se-canjea.pdf' },

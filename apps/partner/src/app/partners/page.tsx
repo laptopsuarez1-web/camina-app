@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { MessageCircle, Footprints, Store, Wallet } from 'lucide-react';
-import { PLAN_KINDS, partnersWa } from '@/lib/partners';
+import { PLAN_KINDS_ABIERTOS, partnersWa } from '@/lib/partners';
 import { supabase } from '@/lib/supabase';
 
 export default function PartnersPage() {
@@ -61,7 +61,7 @@ export default function PartnersPage() {
 
         <h2 className="text-[18px] font-bold mb-3 self-start">Cuánto cobras por cada local activo</h2>
         <div className="w-full bg-auth-bg-soft rounded-2xl divide-y divide-white/10 mb-3">
-          {PLAN_KINDS.map((p) => (
+          {PLAN_KINDS_ABIERTOS.map((p) => (
             <div key={p.id} className="flex items-center justify-between px-4 py-3">
               <span className="text-[14px]">{p.label}</span>
               <span className="text-mint font-extrabold text-[20px]">Bs {p.amount}</span>

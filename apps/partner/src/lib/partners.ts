@@ -18,6 +18,9 @@ export const PLAN_KINDS: { id: PlanKind; label: string; amount: number }[] = [
   { id: 'plan_300', label: 'Paso Adelante (Bs 299 al mes)', amount: 120 },
 ];
 
+// El cupo fundador ya cerró (15 dic 2026): no se ofrece para locales nuevos. Queda en PLAN_KINDS por los locales que ya entraron así.
+export const PLAN_KINDS_ABIERTOS = PLAN_KINDS.filter((p) => p.id !== 'fundador');
+
 export const planLabel = (k: PlanKind) => PLAN_KINDS.find((p) => p.id === k)?.label ?? k;
 export const planAmount = (k: PlanKind) => PLAN_KINDS.find((p) => p.id === k)?.amount ?? 0;
 
