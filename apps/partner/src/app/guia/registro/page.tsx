@@ -98,9 +98,6 @@ export default function GuiaRegistroPage() {
           <p style={{ margin: 0 }}>
             <b style={{ color: '#fff' }}>Camina sale el 1 de diciembre.</b> Si te registras ahora, tu local queda listo desde el primer día.
           </p>
-          <p style={{ margin: '2mm 0 0' }}>
-            <b style={{ color: '#E0B43A' }}>Cupo fundador:</b> los primeros 20 comercios tienen 3 meses gratis de Paso Firme desde que sale la app.
-          </p>
         </div>
       </section>
 
