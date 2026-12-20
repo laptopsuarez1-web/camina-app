@@ -1,4 +1,5 @@
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/theme/tokens';
 
@@ -12,7 +13,7 @@ export const INTRO_SEEN_KEY = 'camina_intro_seen';
 export function SetupProgress({ step, fill = 1, right }: { step: number; fill?: number; right?: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 44 }}>
-      <Image source={require('@/../assets/icon.png')} accessibilityLabel="Camina" style={{ width: 34, height: 34, borderRadius: 17 }} />
+      <AppIcon size={34} label="Camina" />
       <View style={{ flex: 1 }} accessible accessibilityLabel={`Paso ${step + 1} de ${SETUP_STEPS.length}: ${SETUP_STEPS[step]}`}>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {SETUP_STEPS.map((_, i) => {
