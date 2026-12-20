@@ -11,7 +11,7 @@ export function LegalContent() {
         ← Camina
       </Link>
       <h1 className="text-2xl font-bold mt-4 mb-1">Términos y Privacidad</h1>
-      <p className="text-muted text-[13px] mb-8">Última actualización: noviembre de 2026.</p>
+      <p className="text-muted text-[13px] mb-8">Última actualización: diciembre de 2026.</p>
 
       <section className="mb-8">
         <h2 className="font-bold text-[15px] mb-2">Quién opera Camina</h2>
@@ -40,6 +40,9 @@ export function LegalContent() {
         </p>
         <p className="text-[13.5px] leading-6 text-muted mb-3">
           {"Guardamos también un identificador de tu celular (un código técnico, no personal) para detectar varias cuentas de una misma persona y evitar trampas. Si no hay Salud o Health Connect disponible, en iOS podemos leer el sensor de movimiento del teléfono para contar pasos."}
+        </p>
+        <p className="text-[13.5px] leading-6 text-muted mb-3">
+          {"Uso de la app: guardamos qué pantallas abres y a qué locales tocas dentro de la app, con la fecha y la hora, para saber qué partes se usan más y mejorarlas. No incluye tu ubicación ni lo que escribes. Solo el equipo de Camina lo ve por persona; a los comercios solo les podemos mostrar totales, sin saber quién fue. No lo compartimos con terceros y se borra cuando eliminas tu cuenta."}
         </p>
         <p className="text-[13.5px] leading-6 text-muted mb-3">
           {"Cámara y fotos: solo si lo autorizas, usamos la cámara para sacar la foto de tu historia en un local y tu galería para elegir tu foto de perfil, tu portada o las fotos de la Ruta. Solo subimos las fotos que eliges; no miramos el resto de tu galería. Si mandas una historia de Instagram por un canje, guardamos esa foto y tu usuario de Instagram para que el equipo de Camina la revise y te acredite los Puntos. Si guardas en tu teléfono la imagen de tu resumen, la app solo escribe esa imagen en tu galería."}
