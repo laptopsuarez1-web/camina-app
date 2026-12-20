@@ -10,6 +10,7 @@ import { LocalBadge } from './LocalBadge';
 import { PodiumBadge } from './PodiumBadge';
 import { MonthPodiumBadge } from './MonthPodiumBadge';
 import { PioneerBadge } from './PioneerBadge';
+import { TreeBadge } from './TreeBadge';
 import { rutaMonthShort } from '@/hooks/useRuta';
 import { profileBadges, type LocalBadgeT, type UserBadges } from '@/hooks/useBadges';
 
@@ -37,7 +38,11 @@ export function BadgesCard({ badges, own = true, userId }: { badges: UserBadges 
       ) : (
         // Todo en una sola fila: primero el podio del mes y el semanal, después las rutas del mes y los locales (máximo 5, sin separador).
         <View className="flex-row justify-center items-center mt-3" style={{ gap: 14 }}>
-          {shownBadges.map((b) => b.kind === 'pionero' ? (
+          {shownBadges.map((b) => b.kind === 'arbol' ? (
+            <Press key={b.key} accessibilityRole="button" onPress={openAll} hitSlop={4}>
+              <TreeBadge size={48} glow={false} year={b.year} />
+            </Press>
+          ) : b.kind === 'pionero' ? (
             <Press key={b.key} accessibilityRole="button" onPress={openAll} hitSlop={4}>
               <PioneerBadge size={48} glow={false} />
             </Press>

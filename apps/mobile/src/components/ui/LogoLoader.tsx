@@ -5,7 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import Svg, { Circle } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
 import { isNavidad } from '@/components/AppIcon';
-import { Wreath } from '@/components/season/Wreath';
+import { Wreath, WreathLights } from '@/components/season/Wreath';
 
 // Los pies del logo sin el aro (mismo lienzo que logo-mint.png, así calzan exacto dentro del aro).
 const PIES = require('@/../assets/logo-pies-mint.png');
@@ -26,6 +26,7 @@ export function LogoLoader({ size = 96, onDark = false }: { size?: number; onDar
         <Svg width={box} height={box} viewBox="-64 -46 640 640" style={{ position: 'absolute' }}>
           <Wreath />
         </Svg>
+        <WreathLights box={box} />
       </View>
     );
   }

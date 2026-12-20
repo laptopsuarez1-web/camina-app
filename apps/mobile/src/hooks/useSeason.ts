@@ -63,7 +63,7 @@ export type GroupTree = {
   lights: number; // total de luces (una por día)
   lit: number;
   complete: boolean;
-  days: { day: string; met: number; lit: boolean }[];
+  days: { day: string; met: number; lit: boolean; ids?: string[] }[]; // ids = quiénes cumplieron ese día
   today: { day: string; met: number; need: number; lit: boolean; met_ids: string[] } | null;
 };
 
@@ -93,4 +93,11 @@ export function useMyGroupTrees(enabled = true) {
       return Object.fromEntries((data as { group_id: string; tree: GroupTree }[]).map((r) => [r.group_id, r.tree]));
     },
   });
+}
+
+// Con la estrella encendida, la app pide la insignia «Árbol encendido» para todo el grupo (el servidor revisa que sea verdad).
+export async function claimTreeBadge(groupId: string) {
+  const { data, error } = await supabase.rpc('claim_tree_badge', { p_group: groupId });
+  if (error) return 0;
+  return (data as number) ?? 0;
 }

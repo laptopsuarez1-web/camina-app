@@ -67,6 +67,24 @@ begin
   select jsonb_array_length(my_group_trees()) into n;
   perform tt.t_eq('mis grupos traen su árbol', n, 1);
 
+  -- ===== Por día se sabe quiénes cumplieron (para tocar una luz) =====
+  perform tt.t_true('cada día trae quiénes cumplieron', (t->'days'->0->'ids') ? a::text and not ((t->'days'->0->'ids') ? d::text));
+
+  -- ===== Insignia «Árbol encendido» =====
+  perform tt.as_client(outsider);
+  perform tt.t_eq('quien no es del grupo no puede pedir la insignia', claim_tree_badge(g), 0);
+  perform tt.as_client(a);
+  perform tt.t_eq('con la estrella, todo el grupo gana la insignia (5 personas)', claim_tree_badge(g), 5);
+  perform tt.t_eq('pedirla otra vez no repite', claim_tree_badge(g), 0);
+  perform tt.t_eq('user_badges trae el árbol con el grupo', user_badges(a)->'tree'->>'group_name', 'Grupo navideño');
+  perform tt.t_true('la ven también los demás del grupo', user_badges(b)->'tree' is not null);
+  perform set_featured_badge('arbol');
+  perform tt.t_eq('se puede elegir para el perfil', (select featured_badge from profiles where id = a), 'arbol');
+  perform tt.as_admin();
+  perform tt.t_eq('el reloj no repite a nadie', award_tree_badges(), 0);
+  perform tt.t_eq('nadie con cuenta llama al reloj', has_function_privilege('authenticated', 'award_tree_badges()', 'execute'), false);
+  perform tt.t_as(a);
+
   -- Un grupo nuevo en plena temporada también tiene su árbol (con los pasos de sus miembros).
   insert into groups (name) values ('Grupo de diciembre') returning id into g;
   insert into group_members (group_id, user_id) values (g, a), (g, b);

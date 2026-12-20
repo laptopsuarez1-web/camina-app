@@ -12,6 +12,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { create } from 'zustand';
 import { useChristmas } from '@/hooks/useSeason';
 
@@ -46,7 +47,7 @@ function rng(seed: number) {
   };
 }
 
-type Flake = { x: number; size: number; fall: number; delay: number; sway: number; opacity: number };
+type Flake = { x: number; size: number; fall: number; delay: number; sway: number; opacity: number; crystal: boolean; spin: number };
 
 function makeFlakes(n: number, width: number): Flake[] {
   const r = rng(17);
@@ -58,26 +59,53 @@ function makeFlakes(n: number, width: number): Flake[] {
       fall: near ? 4200 + r() * 1800 : 6500 + r() * 3500,
       delay: r() * 3200,
       sway: 8 + r() * 18,
-      opacity: near ? 0.85 : 0.45 + r() * 0.35,
+      opacity: near ? 0.9 : 0.45 + r() * 0.35,
+      // Los copos de adelante son cristales de 6 puntas que giran despacio; los de atrás, puntitos.
+      crystal: near,
+      spin: (r() > 0.5 ? 1 : -1) * (5000 + r() * 4000),
     };
   });
+}
+
+// Cristal de nieve de 6 brazos con ramitas.
+const ARM = 'M0 0 L0 -10 M0 -4 L-3 -7 M0 -4 L3 -7 M0 -7.2 L-2 -9.2 M0 -7.2 L2 -9.2';
+function Crystal({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="-11 -11 22 22">
+      <Circle r={7} fill="#FFFFFF" opacity={0.12} />
+      <G stroke="#FFFFFF" strokeWidth={1.5} strokeLinecap="round" fill="none">
+        {[0, 60, 120, 180, 240, 300].map((r) => <Path key={r} d={ARM} transform={`rotate(${r})`} />)}
+      </G>
+    </Svg>
+  );
 }
 
 function FlakeView({ f, height }: { f: Flake; height: number }) {
   const y = useSharedValue(-20);
   const sx = useSharedValue(0);
+  const rot = useSharedValue(0);
   useEffect(() => {
     y.value = withDelay(f.delay, withRepeat(withTiming(height + 20, { duration: f.fall, easing: Easing.linear }), -1, false));
     sx.value = withDelay(
       f.delay,
       withRepeat(withSequence(withTiming(f.sway, { duration: 1600, easing: Easing.inOut(Easing.sin) }), withTiming(-f.sway, { duration: 1600, easing: Easing.inOut(Easing.sin) })), -1, true),
     );
+    if (f.crystal) rot.value = withRepeat(withTiming(f.spin > 0 ? 360 : -360, { duration: Math.abs(f.spin), easing: Easing.linear }), -1, false);
     return () => {
       cancelAnimation(y);
       cancelAnimation(sx);
+      cancelAnimation(rot);
     };
-  }, [f, height, y, sx]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { translateX: sx.value }] }));
+  }, [f, height, y, sx, rot]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { translateX: sx.value }, { rotate: `${rot.value}deg` }] }));
+  if (f.crystal) {
+    const s = f.size * 2.6;
+    return (
+      <Animated.View style={[{ position: 'absolute', left: f.x - s / 2, top: -s / 2, width: s, height: s, opacity: f.opacity }, style]}>
+        <Crystal size={s} />
+      </Animated.View>
+    );
+  }
   return (
     <Animated.View
       style={[
