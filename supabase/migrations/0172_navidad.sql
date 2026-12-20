@@ -6,9 +6,9 @@
 --     Ruta del mes: 1 Punto cada 500 pasos y tope 40. is_double_day() ahora mira también esta tabla.
 --   * Árbol del grupo: una luz por día del 15 al 24 de diciembre (10 luces). La luz de un día se enciende si al menos
 --     la mitad del grupo cumplió su meta ese día. Con 7 luces se enciende la estrella. Vale para todos los grupos. No da Puntos.
---   * 25 de diciembre: Pasos dobles en la Plaza Luis de Fuentes (plaza principal) y en la Plazuela Sucre, de 8:00 a 22:00
+--   * 25 de diciembre: Pasos dobles en la Plaza principal (Luis de Fuentes) y en la Plazuela Sucre, de 8:00 a 22:00
 --     (boost_places, el mismo sistema de 0133/0165): adentro de la plaza cada 1.000 pasos dan 1 Punto más, hasta 20 por plaza.
--- Cómo se revierte: delete from boost_places where name in ('Plaza Luis de Fuentes', 'Plazuela Sucre') and starts_at::date = '2026-12-25';
+-- Cómo se revierte: delete from boost_places where name in ('Plaza principal', 'Plazuela Sucre') and starts_at::date = '2026-12-25';
 --   delete from global_double_days; delete from app_seasons; y volver is_double_day() a la versión de la Ruta.
 
 -- ---------- 1) Tablas ----------
@@ -164,7 +164,7 @@ grant execute on function season_now(), group_tree(uuid), my_group_trees() to au
 insert into boost_places (name, address, lat, lng, radius_m, starts_at, ends_at, max_points, steps_per_point)
 select v.name, v.address, v.lat, v.lng, v.radius_m, '2026-12-25 08:00:00-04', '2026-12-25 22:00:00-04', 20, 1000
 from (values
-  ('Plaza Luis de Fuentes', 'Plaza principal de Tarija', -21.5339008::double precision, -64.7342452::double precision, 90),
+  ('Plaza principal', 'Plaza Luis de Fuentes y Vargas', -21.5339008::double precision, -64.7342452::double precision, 90),
   ('Plazuela Sucre', 'Plazuela Sucre, cerca de la Casa Dorada', -21.5354625::double precision, -64.7321719::double precision, 70)
 ) as v(name, address, lat, lng, radius_m)
 where not exists (
