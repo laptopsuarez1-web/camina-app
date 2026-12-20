@@ -8,9 +8,9 @@ export function useScreenTracking() {
   const segments = useSegments();
   const name = screenName(segments);
   const current = useRef(name);
-  current.current = name;
 
   useEffect(() => {
+    current.current = name;
     trackScreen(name);
   }, [name]);
 
