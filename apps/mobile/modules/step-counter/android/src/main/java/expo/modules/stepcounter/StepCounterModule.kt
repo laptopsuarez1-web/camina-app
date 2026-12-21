@@ -72,7 +72,11 @@ class StepCounterModule : Module() {
           promise.resolve(null)
         }
       }, timeoutMs.toLong().coerceIn(500L, 10_000L))
-      val ok = sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL, 0, handler)
+      val ok = try {
+        sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL, 0, handler)
+      } catch (e: Exception) {
+        false
+      }
       if (!ok && done.compareAndSet(false, true)) {
         handler.removeCallbacksAndMessages(null)
         promise.resolve(null)

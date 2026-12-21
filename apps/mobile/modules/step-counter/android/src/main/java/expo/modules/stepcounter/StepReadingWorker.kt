@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 class StepReadingWorker(private val ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
   override fun doWork(): Result {
     val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return Result.success()
-    val sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) ?: return Result.success()
+    val sensor = try { sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) } catch (e: Exception) { null } ?: return Result.success()
     val latch = CountDownLatch(1)
     var count = -1.0
     val thread = HandlerThread("camina-steps").also { it.start() }
@@ -34,6 +34,8 @@ class StepReadingWorker(private val ctx: Context, params: WorkerParameters) : Wo
       if (sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL, 0, Handler(thread.looper))) {
         latch.await(8, TimeUnit.SECONDS)
       }
+    } catch (e: Exception) {
+      // Sin permiso de actividad física o sensor caído en ese teléfono: no anotar nada, pero nunca tirar la app.
     } finally {
       sm.unregisterListener(listener)
       thread.quitSafely()
