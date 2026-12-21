@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Image, Modal, Platform, Pressable, StatusBar, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { Alert, Image, Modal, StatusBar, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
@@ -30,7 +30,9 @@ const CANVAS_W = 360;
 const SHARE_W = 405; // 9:16
 const SHARE_H = 720;
 const WIPE_MS = 600;
-const CONTENT_AT = 330; // el contenido nuevo entra cuando el círculo ya tapó buena parte
+const CONTENT_AT = 330;
+const DESIGN_H = 600; // alto para el que están pensadas las láminas (el mismo que tienen en la imagen para compartir)
+const TAP_MS = 260; // más que esto con el dedo apoyado es pausa, no toque // el contenido nuevo entra cuando el círculo ya tapó buena parte
 
 // Cuánto dura cada lámina antes de pasar sola (la meta da tiempo para leer y tocar el botón; el cierre no pasa).
 const DURATION: Record<SlideId, number> = {
@@ -108,6 +110,7 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
   const target = useRef(0);
   const contentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
+  const downAt = useRef(0);
   const circle = useSharedValue(0);
   const bar = useSharedValue(0);
   const shotRef = useRef<View>(null);
@@ -155,8 +158,10 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
     const dur = DURATION[ids[target.current]];
     if (reduced || !dur || held.current) return;
     const left = Math.max(0, 1 - bar.get());
+    // El número va calculado acá: un ref no se puede leer desde el hilo de la animación.
+    const next = target.current + 1;
     bar.set(withTiming(1, { duration: dur * left, easing: Easing.linear }, (fin) => {
-      if (fin) runOnJS(go)(target.current + 1);
+      if (fin) runOnJS(go)(next);
     }));
   }, [ids, reduced, bar, go]);
 
@@ -229,9 +234,13 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
 
   const R = wipe ? Math.hypot(Math.max(wipe.x, width - wipe.x), Math.max(wipe.y, height - wipe.y)) + 8 : 0;
   const circleStyle = useAnimatedStyle(() => ({ transform: [{ scale: Math.max(0.001, circle.value) }] }));
+  // Las láminas se diseñan para DESIGN_H de alto. En pantallas más bajas (iPhone SE, Android chicos) se achica todo
+  // un poco, parejo, para que nada se pise con los botones de abajo.
+  const avail = canvasH - topH - botH;
+  const fit = Math.min(1, avail / DESIGN_H);
   const canvas = (child: React.ReactNode) => (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, width: CANVAS_W, height: canvasH, transformOrigin: 'top left', transform: [{ scale }] }}>
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: topH, bottom: botH }}>{child}</View>
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: topH, width: CANVAS_W, height: avail / fit, transformOrigin: 'top center', transform: [{ scale: fit }] }}>{child}</View>
     </View>
   );
   const isLast = shown === total - 1;
@@ -240,15 +249,17 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <StatusBar barStyle={['record', 'calendar', 'goal'].includes(ids[shown]) ? 'dark-content' : 'light-content'} />
       <View style={{ flex: 1, backgroundColor: base }}>
-        <Pressable
-          accessibilityRole="button"
+        {/* Toda la pantalla es la zona de toque: derecha sigue, izquierda vuelve, dedo apoyado pausa. Es un View con el
+            sistema de toques de React Native (no un botón) para que el botón de la meta, que va adentro, reciba su toque. */}
+        <View
+          accessible
           accessibilityLabel={isLast ? 'Lámina final' : 'Siguiente lámina. Toca a la izquierda para volver; mantén apretado para pausar.'}
-          onPress={onTap}
-          onLongPress={() => {}}
-          delayLongPress={260}
-          onPressIn={pause}
-          onPressOut={resume}
-          style={[{ flex: 1 }, Platform.OS === 'web' ? ({ outlineStyle: 'none', cursor: 'default' } as object) : null]}
+          onAccessibilityTap={() => go(target.current + 1)}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={() => { downAt.current = Date.now(); pause(); }}
+          onResponderRelease={(e) => { const tap = Date.now() - downAt.current < TAP_MS; resume(); if (tap) onTap(e); }}
+          onResponderTerminate={resume}
+          style={{ flex: 1 }}
         >
           {/* La lámina que queda debajo mientras se abre el círculo (quieta). */}
           {prev !== null && wipe ? canvas(<MotionProvider on={false}><SlideBody id={ids[prev]} data={data} name={name} /></MotionProvider>) : null}
@@ -260,7 +271,7 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
               <SlideBody id={ids[shown]} data={data} name={name} onAcceptGoal={acceptGoal} onNext={() => go(target.current + 1)} />
             </MotionProvider>,
           )}
-        </Pressable>
+        </View>
 
         {t.confetti && !reduced && prev === null ? <ConfettiCannons key={`c${shown}`} palette={[C.mint, C.lilac, C.gold, C.white, C.violet, '#FF9FCB']} delay={ids[shown] === 'record' ? 650 : 1700} count={70} /> : null}
 

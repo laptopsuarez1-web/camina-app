@@ -32,6 +32,7 @@ const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
   'racha-semana': (d) => <StreakWeekScene onDone={d} c={{ kind: 'streak-week', weeks: 3, points: 0 }} />,
   // Las imágenes que se comparten de cada lámina (9:16), una debajo de otra.
   'resumen-mes-imagenes': () => <ScrollView contentContainerStyle={{ gap: 12, padding: 12 }}>{slideIds(DEMO_WRAPPED).map((id) => <ShareFrame key={id} id={id} data={DEMO_WRAPPED} name="Valentina" />)}</ScrollView>,
+  'resumen-mes-flojo': (d) => <WrappedViewer visible onClose={d} data={DEMO_FLOJO} firstName={null} />,
   'resumen-mes': (d) => <WrappedViewer visible onClose={d} data={DEMO_WRAPPED} firstName="Valentina" />,
   'grupo-crear': (d) => <GroupCreatedScene onDone={d} c={{ kind: 'group-created', name: 'Los del Molino', me: yo, code: 'K7Q2M', target: 150000, onInvite: () => {} }} />,
 };
@@ -56,6 +57,14 @@ const DEMO_WRAPPED: WrappedData = (() => {
     points: { steps: 140, bonus: 25, total: 165 }, nextGoal: 7500,
   };
 })();
+
+// Mes flojo: pocos días, sin racha, sin dato de comunidad (para revisar que nada quede raro).
+const DEMO_FLOJO: WrappedData = {
+  ...DEMO_WRAPPED,
+  steps: 9400, avgPerDay: 553, km: 7.2, kcal: 376, minutes: 94, daysMet: 1, daysActive: 3, goal: 5000, nextGoal: 5000,
+  best: { key: '2026-12-16', steps: 5100 }, run: { length: 1, from: '2026-12-16', to: '2026-12-16' }, rank: null, community: null, points: { steps: 5, bonus: 0, total: 5 },
+  calendar: DEMO_WRAPPED.calendar.map((c) => ({ ...c, steps: c.day === 16 ? 5100 : c.day === 20 ? 2800 : c.day === 27 ? 1500 : 0, met: c.day === 16 })),
+};
 
 const TABS: TabKind[] = ['home', 'activity', 'groups', 'events', 'canjes'];
 

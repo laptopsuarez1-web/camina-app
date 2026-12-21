@@ -217,7 +217,7 @@ function Record({ data }: SlideProps) {
       <Enter delay={1900}><Title color={t.fg} size={26}>pasos.</Title></Enter>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <Enter delay={2150} style={{ flex: 1, paddingRight: 8 }}>
-          {over > 5 ? <Body color={t.sub} size={15} style={{ fontWeight: '700' }}>Un {over} % más que tu promedio.</Body> : null}
+          {over > 5 && over <= 300 ? <Body color={t.sub} size={15} style={{ fontWeight: '700' }}>Un {over} % más que tu promedio.</Body> : null}
           <Title color={t.fg} size={22} style={{ marginTop: 4 }}>¿Qué pasó ese día?</Title>
         </Enter>
         <Enter delay={2350} from="up" dist={60}><Baifo pose="festeja" height={118} /></Enter>
@@ -283,7 +283,7 @@ function CalendarSlide({ data }: SlideProps) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 6 }}>
         <Enter delay={60} from="pop"><Giant text={String(n)} size={96} color={INK} shadow={C.white} depth={6} /></Enter>
         <Enter delay={200} style={{ flex: 1, paddingBottom: 18 }}>
-          <Text style={{ fontSize: 19, fontWeight: '800', color: INK, lineHeight: 23 }}>días con tu meta cumplida</Text>
+          <Text style={{ fontSize: 19, fontWeight: '800', color: INK, lineHeight: 23 }}>{data.daysMet === 1 ? 'día con tu meta cumplida' : 'días con tu meta cumplida'}</Text>
           <Text style={{ fontSize: 13.5, fontWeight: '700', color: t.sub }}>de {data.days} {data.days === 1 ? 'día' : 'días'} · {pct} %</Text>
         </Enter>
       </View>
@@ -492,7 +492,7 @@ function Outro({ data, name }: SlideProps) {
     { v: fmtInt(data.steps), l: 'pasos', bg: C.mint },
     { v: `${fmtKm(data.km)} km`, l: 'a pie', bg: C.lilac },
     { v: data.best ? `${dayOf(data.best.key)}` : '—', l: data.best ? 'tu día récord' : 'récord', bg: C.gold },
-    { v: `${data.run.length}`, l: data.run.length === 1 ? 'día de racha' : 'días de racha', bg: C.flame },
+    data.run.length >= 2 ? { v: `${data.run.length}`, l: 'días de racha', bg: C.flame } : { v: `${data.daysActive}`, l: data.daysActive === 1 ? 'día en movimiento' : 'días en movimiento', bg: C.flame },
     { v: `${data.daysMet}/${data.days}`, l: 'días con meta', bg: C.white },
     { v: fmtInt(data.points.total), l: 'Puntos', bg: '#FF9FCB' },
   ];
