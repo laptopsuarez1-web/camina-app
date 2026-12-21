@@ -18,6 +18,7 @@ import { LocalBadge } from '@/components/badges/LocalBadge';
 import { PodiumBadge } from '@/components/badges/PodiumBadge';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
 import { PioneerBadge } from '@/components/badges/PioneerBadge';
+import { TreeBadge } from '@/components/badges/TreeBadge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
 import { rutaDone, rutaMonthName, rutaMonthShort, useRuta } from '@/hooks/useRuta';
@@ -63,7 +64,7 @@ export default function InsigniasScreen() {
     }
   }
 
-  const total = (data?.pioneer ? 1 : 0) + (podium?.length ?? 0) + (podiumMonth?.length ?? 0) + routes.length + locals.length;
+  const total = (data?.pioneer ? 1 : 0) + (data?.tree ? 1 : 0) + (podium?.length ?? 0) + (podiumMonth?.length ?? 0) + routes.length + locals.length;
   const rankingCount = (podium?.length ?? 0) + (podiumMonth?.length ?? 0);
   // Número de la insignia en la fila del perfil (0 = no sale).
   const posOf = (key: string) => chosen.indexOf(key) + 1;
@@ -152,6 +153,21 @@ export default function InsigniasScreen() {
     </Press>
   ) : null
   );
+  const arbol = data?.tree ? (
+    <Press accessibilityRole="button" accessibilityLabel={`Insignia Árbol encendido ${data.tree.year}, con el grupo ${data.tree.group_name}`} accessibilityHint={longHint} onLongPress={() => feature('arbol')}>
+      <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(255,209,102,0.45)', borderWidth: 1.5 }}>
+        <View>
+          <TreeBadge size={64} glow={false} year={data.tree.year} />
+          {posOf('arbol') > 0 ? <ProfileNum n={posOf('arbol')} own={own} /> : null}
+        </View>
+        <View className="flex-1">
+          <Text className="text-[11px] font-extrabold" style={{ color: '#E0B341', letterSpacing: 1.2 }}>NAVIDAD {data.tree.year}</Text>
+          <Text className="text-[15px] font-extrabold text-text-light dark:text-text-dark">Árbol encendido</Text>
+          <Text className="text-[12.5px] text-muted-light dark:text-muted-dark leading-[18px]" numberOfLines={2}>Con {data.tree.group_name}: prendieron la estrella caminando juntos.</Text>
+        </View>
+      </Glass>
+    </Press>
+  ) : null;
 
   return (
     <ScrollView {...PULL_SCROLL} refreshControl={pull} className="flex-1" style={{ flex: 1 }} showsVerticalScrollIndicator={false} alwaysBounceVertical contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: tabSpace + 16 }}>
@@ -179,6 +195,7 @@ export default function InsigniasScreen() {
       ) : <View style={{ height: 12 }} />}
 
       {ordered.map((x) => <Fragment key={x.key}>{x.node}</Fragment>)}
+      {arbol}
       {especial}
 
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}

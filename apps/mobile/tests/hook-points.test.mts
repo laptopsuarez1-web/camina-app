@@ -35,22 +35,22 @@ test('saldo: sin sesión no consulta; un error de la base se propaga', async () 
   await assert.rejects(() => rq.lastQuery.queryFn(), /sin red/);
 });
 
-test('sincronizar pasos: manda el día LOCAL del dispositivo, no el día UTC (22:30 del 2/10 en La Paz)', async () => {
+test('sincronizar pasos: manda el día en que se LEYERON los pasos (22:30 del 2/10 en La Paz)', async () => {
   // 02:30 UTC del 3 de octubre = 22:30 del 2 de octubre en La Paz. El servidor (America/La_Paz) está en el 2.
   await atTime('2026-10-03T02:30:00Z', LA_PAZ, async () => {
     db.rpc.earn_points_from_steps = () => 7;
     useSyncSteps();
-    const res = await rq.lastMutation.mutationFn(7345);
+    const res = await rq.lastMutation.mutationFn({ steps: 7345, day: '2026-10-02' });
     assert.equal(res, 7);
     assert.deepEqual(db.rpcLog.find((r) => r.name === 'earn_points_from_steps'), { name: 'earn_points_from_steps', args: { p_user_id: USER, p_day: '2026-10-02', p_steps: 7345 } });
   });
 });
 
-test('sincronizar pasos: los meses y días de una cifra llevan cero (2026-01-05)', async () => {
-  await atTime('2026-01-05T15:00:00Z', LA_PAZ, async () => {
+test('sincronizar pasos: pasos leídos ayer se mandan con el día de ayer, no con el de hoy (#414)', async () => {
+  await atTime('2026-01-06T15:00:00Z', LA_PAZ, async () => {
     db.rpc.earn_points_from_steps = () => 0;
     useSyncSteps();
-    await rq.lastMutation.mutationFn(10);
+    await rq.lastMutation.mutationFn({ steps: 10, day: '2026-01-05' });
     assert.equal(db.rpcLog.find((r) => r.name === 'earn_points_from_steps')?.args.p_day, '2026-01-05');
   });
 });
@@ -58,14 +58,14 @@ test('sincronizar pasos: los meses y días de una cifra llevan cero (2026-01-05)
 test('sincronizar pasos: sin sesión falla antes de llamar al servidor', async () => {
   setAuth(null);
   useSyncSteps();
-  await assert.rejects(() => rq.lastMutation.mutationFn(1000), /Sin sesión/);
+  await assert.rejects(() => rq.lastMutation.mutationFn({ steps: 1000, day: '2026-10-02' }), /Sin sesión/);
   assert.equal(db.rpcLog.length, 0);
 });
 
 test('sincronizar pasos: un rechazo del servidor (fecha inválida, no autorizado) se propaga', async () => {
   db.rpc.earn_points_from_steps = () => ({ error: new Error('Fecha de sincronización inválida') });
   useSyncSteps();
-  await assert.rejects(() => rq.lastMutation.mutationFn(1000), /Fecha de sincronización inválida/);
+  await assert.rejects(() => rq.lastMutation.mutationFn({ steps: 1000, day: '2026-10-02' }), /Fecha de sincronización inválida/);
 });
 
 test('sincronizar pasos: al terminar refresca el saldo', () => {

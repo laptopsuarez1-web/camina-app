@@ -106,7 +106,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
           {place.cover_url ? (
             <CachedImage source={{ uri: place.cover_url }} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
           ) : (
-            <BoostZoneMap place={place} zoom={16} pinSize={46} padBottom={-insets.top - 50} />
+            <BoostZoneMap place={place} zoom={place.area?.length ? 17 : 16} pinSize={46} padBottom={-insets.top - 50} />
           )}
           <LinearGradient pointerEvents="none" colors={['rgba(22,16,31,0)', 'rgba(22,16,31,0.35)', colors.dark.bg]} locations={[0, 0.6, 1]} style={{ position: 'absolute', inset: 0 }} />
         </View>
@@ -129,7 +129,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <MapPin size={16} color={MINT} />
-              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}zona de {place.radius_m} m a la redonda</Text>
+              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}{place.area?.length ? 'cuenta solo dentro de la zona marcada en el mapa' : `zona de ${place.radius_m} m a la redonda`}</Text>
             </View>
           </View>
 

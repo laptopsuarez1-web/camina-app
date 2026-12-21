@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Spinner } from '@/components/ui/Spinner';
-import { View, Image, Alert, ScrollView, Platform } from 'react-native';
+import { View, Alert, ScrollView, Platform } from 'react-native';
 import { KeyboardSafe } from '@/components/ui/KeyboardSafe';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
@@ -15,6 +15,7 @@ import { emailRedirectUrl } from '@/lib/auth-links';
 import { friendlyError } from '@/lib/errors';
 import { Eye, EyeSlash } from '@/components/icons';
 import { colors } from '@/theme/tokens';
+import { AppIcon } from '@/components/AppIcon';
 import { VerifyEmailCard } from '@/components/VerifyEmailCard';
 import { Google, googleClientIds, googleOAuthConfigured, completeGoogleSignIn, signInWithGoogleWeb, isAppleSignInAvailable, signInWithApple } from '@/lib/oauth';
 
@@ -348,7 +349,7 @@ export default function WelcomeScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.authBg }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }} showsVerticalScrollIndicator={false}>
-          <Image source={require('@/../assets/icon.png')} style={{ width: 84, height: 84, borderRadius: 42 }} />
+          <AppIcon size={84} />
           <Text accessibilityRole="header" style={{ color: '#fff', fontSize: 22, fontWeight: '700', marginTop: 18, marginBottom: 10, textAlign: 'center' }}>
             Confirma tu correo
           </Text>
@@ -408,9 +409,7 @@ export default function WelcomeScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}
         >
-          <View style={{ width: 104, height: 104, borderRadius: 52, overflow: 'hidden' }}>
-            <Image source={require('@/../assets/icon.png')} style={{ width: 104, height: 104 }} />
-          </View>
+          <AppIcon size={104} />
           <Text
             accessibilityRole="header"
             style={{

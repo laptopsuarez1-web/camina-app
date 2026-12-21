@@ -31,6 +31,8 @@ export interface BoostPlace {
   max_points: number;
   steps_per_point: number;
   my_points: number;
+  // Forma exacta del lugar (esquinas [lat, lng], 0173). Sin forma = círculo de radius_m.
+  area?: [number, number][] | null;
 }
 
 export interface BoostSession {
@@ -46,8 +48,9 @@ export interface BoostSession {
   checks?: { at: string; inside: boolean }[];
 }
 
-// Misma tolerancia del GPS que el servidor (boost_gps_slack_m).
+// Misma tolerancia del GPS que el servidor: boost_gps_slack_m (círculo) y boost_area_slack_m (forma exacta).
 export const BOOST_GPS_SLACK_M = 40;
+export const BOOST_AREA_SLACK_M = 15;
 
 export function isBoostLive(p: Pick<BoostPlace, 'starts_at' | 'ends_at'>, now = Date.now()) {
   return new Date(p.starts_at).getTime() <= now && new Date(p.ends_at).getTime() > now;
@@ -60,8 +63,42 @@ function metersBetween(lat1: number, lng1: number, lat2: number, lng2: number) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-export function insideZone(p: Pick<BoostPlace, 'lat' | 'lng' | 'radius_m'>, pos: { latitude: number; longitude: number } | null) {
-  return !!pos && metersBetween(p.lat, p.lng, pos.latitude, pos.longitude) <= p.radius_m + BOOST_GPS_SLACK_M;
+// Metros hasta el borde de la forma (0 si está adentro). Igual que boost_zone_distance del servidor.
+export function metersToArea(area: [number, number][], lat: number, lng: number) {
+  const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+  const ky = 111320;
+  let inside = false;
+  let best = Infinity;
+  for (let i = 0; i < area.length; i++) {
+    const a = area[i];
+    const b = area[(i + 1) % area.length];
+    const xi = (a[1] - lng) * kx, yi = (a[0] - lat) * ky;
+    const xj = (b[1] - lng) * kx, yj = (b[0] - lat) * ky;
+    if (yi > 0 !== yj > 0 && xi + ((0 - yi) * (xj - xi)) / (yj - yi) > 0) inside = !inside;
+    const dx = xj - xi, dy = yj - yi;
+    const t = dx === 0 && dy === 0 ? 0 : Math.max(0, Math.min(1, -(xi * dx + yi * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(xi + t * dx, yi + t * dy));
+  }
+  return inside ? 0 : best;
+}
+
+export function insideZone(p: Pick<BoostPlace, 'lat' | 'lng' | 'radius_m' | 'area'>, pos: { latitude: number; longitude: number } | null) {
+  if (!pos) return false;
+  if (p.area && p.area.length >= 3) return metersToArea(p.area, pos.latitude, pos.longitude) <= BOOST_AREA_SLACK_M;
+  return metersBetween(p.lat, p.lng, pos.latitude, pos.longitude) <= p.radius_m + BOOST_GPS_SLACK_M;
+}
+
+// Un mismo lugar puede repetirse varios días seguidos (una fila por día, así el tope es por día). En las listas y el
+// mapa se muestra una sola vez: el de hoy si está activo, si no el próximo.
+export function onePerPlace<T extends Pick<BoostPlace, 'name' | 'starts_at' | 'ends_at'>>(places: T[], now = Date.now()) {
+  const best = new Map<string, T>();
+  for (const p of places) {
+    const cur = best.get(p.name);
+    if (!cur) { best.set(p.name, p); continue; }
+    const pLive = isBoostLive(p, now), cLive = isBoostLive(cur, now);
+    if ((pLive && !cLive) || (pLive === cLive && new Date(p.starts_at).getTime() < new Date(cur.starts_at).getTime())) best.set(p.name, p);
+  }
+  return places.filter((p) => best.get(p.name) === p);
 }
 
 export function useBoostPlaces() {
