@@ -12,6 +12,7 @@ if (dsn) {
     enabled: !__DEV__,
     tracesSampleRate: 0,
     sendDefaultPii: false,
+    maxBreadcrumbs: 30,
   });
 }
 
