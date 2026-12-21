@@ -95,6 +95,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
   const earned = Math.max(place.my_points, mine?.points ?? 0);
   const full = earned >= place.max_points;
+  const tomorrow = !live && sameBoliviaDay(new Date(place.starts_at).getTime(), now + 86400000);
   const perK = place.steps_per_point.toLocaleString('es-BO');
   return (
     <Press accessibilityRole="button" accessibilityLabel={`Pasos dobles en ${place.name}. ${boostWhen(place, now)}`} onPress={onOpen} haptic="light"
@@ -103,7 +104,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
       <LinearGradient pointerEvents="none" colors={['rgba(22,17,31,0.05)', 'rgba(22,17,31,0.25)', 'rgba(32,10,82,0.94)', '#200A52']} locations={[0, 0.35, 0.62, 1]} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ position: 'absolute', left: 16, top: 16, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: MINT }}>
         {mine ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: INK }} /> : null}
-        <Text style={{ color: INK, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>{mine ? 'x2 ACTIVO' : live ? 'HOY · PASOS DOBLES' : 'PASOS DOBLES'}</Text>
+        <Text style={{ color: INK, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>{mine ? 'x2 ACTIVO' : live ? 'HOY · PASOS DOBLES' : tomorrow ? 'MAÑANA · PASOS DOBLES' : 'PASOS DOBLES'}</Text>
       </View>
       {!mine ? (
         <View style={{ position: 'absolute', right: 16, top: 16, maxWidth: width * 0.46, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: 'rgba(26,20,38,0.88)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
@@ -161,6 +162,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }:
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
   const earned = Math.max(place.my_points, mine?.points ?? 0);
   const full = earned >= place.max_points;
+  const tomorrow = !live && sameBoliviaDay(new Date(place.starts_at).getTime(), now + 86400000);
   return (
     <Press accessibilityRole="button" accessibilityLabel={`Pasos dobles en ${place.name}`} onPress={onOpen} haptic="light"
       className="mx-5 mb-4" style={{ height: 176, borderRadius: 26, overflow: 'hidden', borderWidth: mine ? 2 : 1, borderColor: mine ? MINT : 'rgba(98,240,182,0.28)', backgroundColor: '#17112a' }}>
@@ -168,7 +170,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }:
       <LinearGradient pointerEvents="none" colors={['rgba(32,10,82,0.05)', 'rgba(32,10,82,0.55)', '#200A52']} locations={[0, 0.45, 0.72]} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ position: 'absolute', left: 12, top: 10, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: MINT }}>
         {mine ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: INK }} /> : null}
-        <Text style={{ color: INK, fontWeight: '800', fontSize: 10.5, letterSpacing: 1 }}>{mine ? 'x2 ACTIVO' : live ? 'HOY · PASOS DOBLES' : 'PASOS DOBLES'}</Text>
+        <Text style={{ color: INK, fontWeight: '800', fontSize: 10.5, letterSpacing: 1 }}>{mine ? 'x2 ACTIVO' : live ? 'HOY · PASOS DOBLES' : tomorrow ? 'MAÑANA · PASOS DOBLES' : 'PASOS DOBLES'}</Text>
       </View>
       <View className="flex-row items-center" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, gap: 12 }}>
         <BoostRing size={54} progress={earned / place.max_points} active={!!mine} />
@@ -201,6 +203,7 @@ export function pickHomeBoost(places: BoostPlace[] | undefined, session: BoostSe
   if (open) return open;
   const live = places.find((p) => isBoostLive(p, now) && p.my_points < p.max_points);
   if (live) return live;
-  // Si todavía no empieza, solo se muestra el mismo día (no desde 2 días antes): una tarjeta por día.
-  return places.find((p) => new Date(p.starts_at).getTime() > now && boliviaDay(new Date(p.starts_at)) === boliviaDay(new Date(now))) ?? null;
+  // Si todavía no empieza: el de hoy o el de mañana (se ve un día antes). Dos días antes no.
+  const soon = (p: BoostPlace) => { const d = boliviaDay(new Date(p.starts_at)); return new Date(p.starts_at).getTime() > now && (d === boliviaDay(new Date(now)) || d === boliviaDay(new Date(now + 86400000))); };
+  return places.find(soon) ?? null;
 }
