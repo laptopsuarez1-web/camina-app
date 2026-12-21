@@ -4,6 +4,8 @@ import { useColorScheme } from 'nativewind';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
+import { isNavidad } from '@/components/AppIcon';
+import { Wreath, WreathLights } from '@/components/season/Wreath';
 
 // Los pies del logo sin el aro (mismo lienzo que logo-mint.png, así calzan exacto dentro del aro).
 const PIES = require('@/../assets/logo-pies-mint.png');
@@ -12,6 +14,30 @@ const PIES = require('@/../assets/logo-pies-mint.png');
 // Las medidas del aro salen del logo: grosor 32/512 y borde exterior a 9/512 del lienzo.
 // `onDark`: sobre el fondo morado de la pantalla de inicio (igual al splash) siempre va en menta, sin importar el modo.
 export function LogoLoader({ size = 96, onDark = false }: { size?: number; onDark?: boolean }) {
+  // Navidad: el mismo logo girando, con la corona navideña quieta alrededor (como el ícono de la app).
+  if (isNavidad()) {
+    const box = size * 1.32;
+    const inner = box * (512 / 640);
+    return (
+      <View accessible accessibilityRole="progressbar" accessibilityLabel="Cargando" style={{ width: box, height: box }}>
+        <View style={{ position: 'absolute', left: box * (64 / 640), top: box * (46 / 640) }}>
+          <SpinningLogo size={inner} onDark={onDark} />
+        </View>
+        <Svg width={box} height={box} viewBox="-64 -46 640 640" style={{ position: 'absolute' }}>
+          <Wreath />
+        </Svg>
+        <WreathLights box={box} />
+      </View>
+    );
+  }
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel="Cargando" style={{ width: size, height: size }}>
+      <SpinningLogo size={size} onDark={onDark} />
+    </View>
+  );
+}
+
+function SpinningLogo({ size, onDark }: { size: number; onDark: boolean }) {
   const dark = useColorScheme().colorScheme === 'dark' || onDark;
   // En claro el menta casi no se ve sobre el fondo lila: va el verde de íconos.
   const color = dark ? colors.mint : colors.aquaIcon;
@@ -27,7 +53,7 @@ export function LogoLoader({ size = 96, onDark = false }: { size?: number; onDar
   }, [turn, reduced]);
   const anim = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 360}deg` }] }));
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel="Cargando" style={{ width: size, height: size }}>
+    <View style={{ width: size, height: size }}>
       <Image source={PIES} style={{ position: 'absolute', width: size, height: size, tintColor: color }} />
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={c} cy={c} r={r} stroke={color} strokeOpacity={0.22} strokeWidth={stroke} fill="none" />

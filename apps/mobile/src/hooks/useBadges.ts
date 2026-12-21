@@ -19,6 +19,8 @@ export type UserBadges = {
   podium_month?: PodiumMonthT[];
   // Insignia Pionero (0152): quienes tenían cuenta antes del lanzamiento oficial (15 dic 2026). null = no la tiene.
   pioneer?: { awarded_at: string } | null;
+  // Insignia «Árbol encendido» (0172): su grupo encendió el árbol de Navidad. null = no la tiene.
+  tree?: { year: number; group_name: string | null; awarded_at: string } | null;
 };
 export type PodiumMonthT = { month: string; position: PodiumPos };
 export type PodiumPos = 1 | 2 | 3;
@@ -57,6 +59,7 @@ export function chosenKeys(featured: string | null | undefined): string[] {
 }
 export type ProfileBadge =
   | { kind: 'pionero'; key: 'pionero' }
+  | { kind: 'arbol'; key: 'arbol'; year: number; group: string | null }
   | { kind: 'mes'; key: string; podium: PodiumMonthT }
   | { kind: 'podio'; key: string; podium: PodiumBadgeT }
   | { kind: 'ruta'; key: string; month: string }
@@ -68,6 +71,7 @@ export function allBadges(b: UserBadges | undefined): ProfileBadge[] {
   if (!b) return [];
   return [
     ...(b.pioneer ? [{ kind: 'pionero' as const, key: 'pionero' as const }] : []),
+    ...(b.tree ? [{ kind: 'arbol' as const, key: 'arbol' as const, year: b.tree.year, group: b.tree.group_name }] : []),
     ...(b.podium_month ?? []).map((p) => ({ kind: 'mes' as const, key: `mes:${p.month}`, podium: p })),
     ...(b.podium ?? []).map((p) => ({ kind: 'podio' as const, key: `podio:${p.position}`, podium: p })),
     ...(b.routes ?? []).map((r) => ({ kind: 'ruta' as const, key: `ruta:${r.month}`, month: r.month })),
@@ -81,7 +85,7 @@ export function profileBadges(b: UserBadges | undefined): ProfileBadge[] {
   if (chosen.length) return chosen.slice(0, MAX_PROFILE_BADGES);
   // Pionero primero (es la más especial y no se repite), después el podio.
   const months = all.filter((x) => x.kind === 'mes').slice(0, 2);
-  const podium = [...all.filter((x) => x.kind === 'pionero'), ...months, ...all.filter((x) => x.kind === 'podio')].slice(0, MAX_PROFILE_BADGES);
+  const podium = [...all.filter((x) => x.kind === 'pionero' || x.kind === 'arbol'), ...months, ...all.filter((x) => x.kind === 'podio')].slice(0, MAX_PROFILE_BADGES);
   const routes = all.filter((x) => x.kind === 'ruta').slice(0, Math.max(0, Math.min(2, MAX_PROFILE_BADGES - podium.length)));
   const locals = all.filter((x) => x.kind === 'local').slice(0, Math.max(0, MAX_PROFILE_BADGES - podium.length - routes.length));
   return [...podium, ...routes, ...locals];

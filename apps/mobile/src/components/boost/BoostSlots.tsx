@@ -1,7 +1,8 @@
 // Pasos dobles en Inicio y en Eventos: busca el lugar que toca mostrar y abre su ficha.
 import { useState } from 'react';
 import { Modal } from 'react-native';
-import { useBoostPlaces, useOpenBoost, isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
+import { useBoostPlaces, useOpenBoost, isBoostLive, onePerPlace, type BoostPlace } from '@/hooks/useBoosts';
+import { boliviaDay } from '@/lib/bolivia';
 import { BoostEventCard, BoostHomeCard, pickHomeBoost } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
 
@@ -21,9 +22,11 @@ export function BoostHomeSlot() {
   const { setOpen, modal } = useBoostSheet();
   const place = pickHomeBoost(places, session);
   if (!place) return null;
+  const day = boliviaDay(new Date(place.starts_at));
+  const more = onePerPlace((places ?? []).filter((p) => boliviaDay(new Date(p.starts_at)) === day && p.name !== place.name)).length;
   return (
     <>
-      <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} />
+      <BoostHomeCard place={place} more={more} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} />
       {modal}
     </>
   );
@@ -34,7 +37,7 @@ export function BoostEventSlot({ width, when }: { width: number; when: 'live' | 
   const { data: places } = useBoostPlaces();
   const { data: session } = useOpenBoost();
   const { setOpen, modal } = useBoostSheet();
-  const list = (places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p)));
+  const list = onePerPlace(places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p)));
   if (!list.length) return null;
   return (
     <>

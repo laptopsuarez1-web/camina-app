@@ -14,6 +14,8 @@ import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { backSkipping, WIZARD_STEPS } from '@/lib/nav-back';
 import { ChevronLeft, ChevronRight, Share2, MenuIcon, Send, Trophy, Plus, Flame, Check, IconBubble, HandsClapping } from '@/components/icons';
 import { CrownMark } from '@/components/CrownMark';
+import { GroupTreeCard } from '@/components/season/GroupTree';
+import { useChristmas } from '@/hooks/useSeason';
 import { celebrate } from '@/store/useCelebrationStore';
 import { useRuta } from '@/hooks/useRuta';
 import { useGroupChallenge, useJoinChallenge, useMyChallengeResult, RULE_LABEL, daysLeft, ruleText } from '@/hooks/useChallenges';
@@ -90,6 +92,7 @@ export default function GroupDetailScreen() {
   const profile = useAuthStore((s) => s.profile);
   const userId = useAuthStore((s) => s.session?.user.id);
   const { data, isLoading, refetch } = useGroupDetail(groupId);
+  const christmas = useChristmas();
   const { data: notes } = useGroupNotes(groupId);
   const postNote = usePostGroupNote(groupId);
   const [text, setText] = useState('');
@@ -619,6 +622,9 @@ export default function GroupDetailScreen() {
             })}
           </View>
         </LinearGradient>
+
+        {/* Navidad: el árbol del grupo (una luz por día si la mitad del grupo cumple su meta). */}
+        {christmas ? <View style={{ marginTop: 12 }}><GroupTreeCard groupId={data.group.id} members={data.members} /></View> : null}
 
         {/* La semana del grupo en una sola tarjeta: pasos, tu puesto, la meta (y cambiarla) y compartir el ranking. */}
         <Glass onLayout={(e) => { goalCardY.current = e.nativeEvent.layout.y; }} className="mx-5 mt-3 mb-3 rounded-3xl p-4" style={challengePct >= 100 ? { borderColor: colors.aqua, borderWidth: 1.5 } : undefined}>

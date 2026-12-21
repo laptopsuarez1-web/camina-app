@@ -3,7 +3,7 @@
 // Lugar x2: el mismo pin de logo que los comercios, con borde menta, etiqueta "x2" y la zona dibujada.
 import { useEffect, useState } from 'react';
 import { View, Image, Animated, PanResponder } from 'react-native';
-import { Marker, Circle } from 'react-native-maps';
+import { Marker, Circle, Polygon } from 'react-native-maps';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
@@ -91,6 +91,18 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
 }
 
 export function BoostZone({ place }: { place: BoostPlace }) {
+  if (place.area && place.area.length >= 3) {
+    return (
+      <Polygon
+        coordinates={place.area.map(([latitude, longitude]) => ({ latitude, longitude }))}
+        strokeColor="rgba(98,240,182,0.85)"
+        fillColor="rgba(98,240,182,0.16)"
+        strokeWidth={2}
+        lineDashPattern={[8, 6]}
+        zIndex={0}
+      />
+    );
+  }
   return (
     <Circle
       center={{ latitude: place.lat, longitude: place.lng }}
