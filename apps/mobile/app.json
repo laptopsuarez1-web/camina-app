@@ -163,7 +163,8 @@
         }
       ],
       "./plugins/with-optional-screen-orientation",
-      "./plugins/with-r8-optimize"
+      "./plugins/with-r8-optimize",
+      "./plugins/with-large-heap"
     ],
     "experiments": {
       "typedRoutes": true
