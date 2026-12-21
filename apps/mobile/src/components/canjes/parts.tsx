@@ -168,7 +168,7 @@ export function pinSize(featured?: boolean) {
 }
 
 // ringColor: borde de otro color (los lugares de Pasos dobles van con borde menta); badge: etiqueta arriba a la derecha ("x2").
-export function MapMarker({ name, logoUrl, category, featured, onLoaded, ringColor, badge }: { name: string; logoUrl?: string | null; category?: string | null; featured?: boolean; onLoaded?: () => void; ringColor?: string; badge?: string }) {
+export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFailed, ringColor, badge }: { name: string; logoUrl?: string | null; category?: string | null; featured?: boolean; onLoaded?: () => void; onFailed?: () => void; ringColor?: string; badge?: string }) {
   const { head, w, h } = pinSize(featured);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -216,7 +216,13 @@ export function MapMarker({ name, logoUrl, category, featured, onLoaded, ringCol
               fadeDuration={0}
               onLoad={onLoaded}
               // Si el logo falla, se reintenta 3 veces (con pausa) antes de rendirse; así un corte de red momentáneo no deja el ícono de respaldo.
-              onError={() => (attempt < 3 ? setTimeout(() => setAttempt((a) => a + 1), 1500 * (attempt + 1)) : setFailed(true))}
+              onError={() => {
+                if (attempt < 3) setTimeout(() => setAttempt((a) => a + 1), 1500 * (attempt + 1));
+                else {
+                  setFailed(true);
+                  onFailed?.();
+                }
+              }}
               style={{ position: 'absolute', top: 0, left: 0, width: head - border * 2, height: head - border * 2 }}
             />
           ) : null}
@@ -256,20 +262,55 @@ export function MapMarker({ name, logoUrl, category, featured, onLoaded, ringCol
 // La precarga solo calienta la caché: aunque diga que falló, el pin intenta igual mostrar el logo, y la inicial
 // queda solo para cuando la imagen misma no carga. Ya montado se deja actualizar hasta que el logo se pintó y después se congela.
 export const LOGO_WAIT_MS = 7000;
+// Logos que ya están en la caché de imágenes del teléfono: un pin que se vuelve a montar (otro mapa, volver a la pestaña)
+// sale al instante con su logo, sin esperar otra precarga.
+const readyLogos = new Set<string>();
+const pendingLogos = new Map<string, Promise<void>>();
+function prefetchLogo(url: string): Promise<void> {
+  if (readyLogos.has(url)) return Promise.resolve();
+  let p = pendingLogos.get(url);
+  if (!p) {
+    const finish = () => {
+      readyLogos.add(url);
+      pendingLogos.delete(url);
+    };
+    p = Image.prefetch(url).then(finish, finish);
+    pendingLogos.set(url, p);
+  }
+  return p;
+}
+// Se llama apenas llegan los comercios (precarga de pestañas), para que al abrir el mapa los logos ya estén.
+export function prefetchMapLogos(urls: (string | null | undefined)[]) {
+  for (const u of urls) if (u) prefetchLogo(u);
+}
 export function useLogoReady(logoUrl?: string | null) {
-  const [state, setState] = useState<'wait' | 'ok'>('wait');
+  const [state, setState] = useState<'wait' | 'ok'>(() => (logoUrl && readyLogos.has(logoUrl) ? 'ok' : 'wait'));
   useEffect(() => {
     if (!logoUrl) return;
     let alive = true;
     const done = () => alive && setState('ok');
     const cap = setTimeout(done, LOGO_WAIT_MS);
-    Image.prefetch(logoUrl).then(done, done);
+    prefetchLogo(logoUrl).then(done);
     return () => {
       alive = false;
       clearTimeout(cap);
     };
   }, [logoUrl]);
   return logoUrl ? state : 'none';
+}
+
+// El pin con logo queda invisible hasta que el logo de verdad se pintó: así nunca se ve primero el ícono de la categoría
+// y después el logo (se veían "íconos al azar" que cambiaban). Si el logo no se pinta (falló o tarda mucho), igual aparece
+// con el ícono de respaldo para no dejar el local fuera del mapa.
+export const LOGO_SHOW_ANYWAY_MS = 6000;
+export function usePinVisible(logo: 'wait' | 'ok' | 'none', painted: boolean, failed: boolean) {
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (logo !== 'ok' || painted) return;
+    const t = setTimeout(() => setGaveUp(true), LOGO_SHOW_ANYWAY_MS);
+    return () => clearTimeout(t);
+  }, [logo, painted]);
+  return logo === 'none' || painted || failed || gaveUp;
 }
 
 // Pines que caerían encimados (locales en la misma cuadra) se separan apenas, en ronda alrededor de su punto medio:
@@ -457,7 +498,9 @@ export function BusinessMarker({ business, coordinate, onPress }: { business: Bu
   const [painted, setPainted] = useState(false);
   const featured = isFeatured(business);
   const { w, h } = pinSize(featured);
+  const [failed, setFailed] = useState(false);
   const logo = useLogoReady(business.logo_url);
+  const visible = usePinVisible(logo, painted, failed);
   useEffect(() => {
     if (logo === 'wait') return;
     // El pin se congela recién cuando el logo avisó que ya se pintó (más un respiro); sin logo, enseguida.
@@ -473,6 +516,7 @@ export function BusinessMarker({ business, coordinate, onPress }: { business: Bu
     <Marker
       coordinate={coordinate ?? { latitude: business.lat!, longitude: business.lng! }}
       tracksViewChanges={tracking}
+      opacity={visible ? 1 : 0}
       anchor={{ x: 0.5, y: (h - PIN_PAD) / h }}
       // Los destacados quedan arriba si igual llegan a tocarse.
       zIndex={featured ? 2 : 1}
@@ -481,7 +525,7 @@ export function BusinessMarker({ business, coordinate, onPress }: { business: Bu
       onPress={onPress}
     >
       <View style={{ width: w, height: h }}>
-        <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} />
+        <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
   );

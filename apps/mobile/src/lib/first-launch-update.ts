@@ -15,7 +15,10 @@ export async function applyUpdateOnFirstLaunch(): Promise<void> {
     if (!check.isAvailable) return;
     const fetched = await Updates.fetchUpdateAsync();
     // Ya bajada queda guardada para el próximo arranque; solo se reinicia ahora si todavía estamos en los primeros segundos.
-    if (fetched.isNew && Date.now() < deadline) await Updates.reloadAsync();
+    // Mientras reinicia se ve el morado del splash con la ruedita menta (no la pantalla blanca por defecto), y se funde al volver.
+    if (fetched.isNew && Date.now() < deadline) {
+      await Updates.reloadAsync({ reloadScreenOptions: { backgroundColor: '#200a52', fade: true, spinner: { enabled: true, color: '#62F0B6', size: 'large' } } });
+    }
   } catch {
     // Sin internet o servidor caído: la app sigue como está, sin avisos.
   }

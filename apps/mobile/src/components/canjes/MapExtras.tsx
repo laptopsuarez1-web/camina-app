@@ -11,7 +11,7 @@ import { ChevronRight, X, Ticket, MapPin } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
-import { MapMarker, PIN_PAD, pinSize, useLogoReady, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
+import { MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
@@ -64,7 +64,9 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
   const [tracking, setTracking] = useState(true);
   const [painted, setPainted] = useState(false);
   const { w, h } = pinSize(true);
+  const [failed, setFailed] = useState(false);
   const logo = useLogoReady(place.logo_url);
+  const visible = usePinVisible(logo, painted, failed);
   useEffect(() => {
     if (logo === 'wait') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mismo criterio que BusinessMarker: se vuelve a "fotografiar" el pin cuando cambia el logo
@@ -77,6 +79,7 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
     <Marker
       coordinate={coordinate ?? { latitude: place.lat, longitude: place.lng }}
       tracksViewChanges={tracking}
+      opacity={visible ? 1 : 0}
       anchor={{ x: 0.5, y: (h - PIN_PAD) / h }}
       zIndex={4}
       stopPropagation
@@ -84,7 +87,7 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
       accessibilityLabel={`${place.name}: pasos dobles`}
     >
       <View style={{ width: w, height: h }}>
-        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? place.logo_url : null} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} />
+        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? place.logo_url : null} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
   );

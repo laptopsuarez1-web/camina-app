@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Redirect } from 'expo-router';
+import { Redirect, type Href } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore, retryBoot } from '@/store/useAuthStore';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/theme/tokens';
 import { ProfileRetry } from '@/components/ProfileRetry';
 import { INTRO_SEEN_KEY } from '@/components/onboarding/SetupProgress';
+import { useHomeReady } from '@/components/home/useHomeReady';
 
 // Si la carga pasa de este tiempo (sin internet, red que no contesta, almacén del teléfono colgado), en vez de seguir
 // con la ruedita para siempre se avisa y se ofrece Reintentar. La pantalla nunca queda en blanco.
@@ -73,22 +74,33 @@ export default function Index() {
   }, [loading]);
 
   if (loading && slow) return <SlowLoad />;
-  if (loading) {
-    return (
-      // Mismo morado que el splash del teléfono: del splash a la carga no hay salto de color ni blanco, y el logo aparece suave.
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: SPLASH_BG }}>
-        <Animated.View entering={FadeIn.duration(300)}>
-          <LogoLoader onDark />
-        </Animated.View>
-      </View>
-    );
-  }
+  if (loading) return <Loading />;
 
-  if (!session) return <Redirect href="/(auth)/welcome" />;
+  // Al redirigir, la carga sigue a la vista hasta que la pantalla siguiente aparece (fundida encima):
+  // antes esta pantalla quedaba vacía y se veía un instante en blanco entre la carga e Inicio.
+  if (!session) return <Loading to="/(auth)/welcome" />;
   // No pudimos leer el perfil (no es lo mismo que "no existe"): reintentar en vez de mandar al alta.
   if (!profile && profileError) return <ProfileRetry />;
-  if (!profile || !profile.full_name.trim()) return <Redirect href={introSeen ? '/(auth)/perfil' : '/(auth)/bienvenida'} />;
+  if (!profile || !profile.full_name.trim()) return <Loading to={introSeen ? '/(auth)/perfil' : '/(auth)/bienvenida'} />;
   // Cuentas viejas que nunca aceptaron los Términos (las nuevas los aceptan en Tu perfil).
-  if (!profile.terms_accepted_at) return <Redirect href="/(auth)/terminos" />;
-  return <Redirect href="/(tabs)" />;
+  if (!profile.terms_accepted_at) return <Loading to="/(auth)/terminos" />;
+  return <Loading to="/(tabs)" waitHome />;
+}
+
+// Antes de pasar a Inicio se esperan sus datos con el logo a la vista (máximo unos segundos), así Inicio aparece entero.
+function HomeRedirect() {
+  const ready = useHomeReady();
+  return ready ? <Redirect href="/(tabs)" /> : null;
+}
+
+// Mismo morado que el splash del teléfono: del splash a la carga no hay salto de color ni blanco, y el logo aparece suave.
+function Loading({ to, waitHome }: { to?: Href; waitHome?: boolean }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: SPLASH_BG }}>
+      <Animated.View entering={FadeIn.duration(300)}>
+        <LogoLoader onDark />
+      </Animated.View>
+      {waitHome ? <HomeRedirect /> : to ? <Redirect href={to} /> : null}
+    </View>
+  );
 }
