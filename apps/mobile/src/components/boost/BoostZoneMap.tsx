@@ -16,6 +16,15 @@ const MINT = '#62F0B6';
 // Metros por píxel del mapa web a ese zoom y latitud.
 const mPerPx = (lat: number, zoom: number) => (156543.03392 * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
 
+function fitZoom(area: [number, number][], px: number) {
+  const lats = area.map((p) => p[0]);
+  const lngs = area.map((p) => p[1]);
+  const lat = (Math.max(...lats) + Math.min(...lats)) / 2;
+  const h = (Math.max(...lats) - Math.min(...lats)) * 111320;
+  const w = (Math.max(...lngs) - Math.min(...lngs)) * 111320 * Math.cos((lat * Math.PI) / 180);
+  return Math.floor(Math.log2((156543.03392 * Math.cos((lat * Math.PI) / 180)) / (Math.max(w, h, 1) / px)));
+}
+
 export function BoostPin({ size = 40 }: { size?: number }) {
   return (
     <View style={{ alignItems: 'center' }}>
@@ -29,8 +38,9 @@ export function BoostPin({ size = 40 }: { size?: number }) {
 
 export function BoostZoneMap({ place, padBottom = 0, zoom: baseZoom = 16, pinSize = 40 }: { place: Pick<BoostPlace, 'lat' | 'lng' | 'radius_m' | 'area'>; padBottom?: number; zoom?: number; pinSize?: number }) {
   const area = place.area && place.area.length >= 3 ? place.area : null;
-  // Una forma exacta (una plaza) es chica: más de cerca para que se vea bien.
-  const zoom = area ? baseZoom + 1 : baseZoom;
+  // Una forma exacta (una plaza) es chica: más de cerca para que se vea bien, pero sin pasarse si es larga (un parque):
+  // la forma entera tiene que entrar en unos 220 puntos de ancho.
+  const zoom = area ? Math.min(baseZoom + 1, fitZoom(area, 220)) : baseZoom;
   // Con forma, el pin va arriba de la plaza (en el punto más al norte) para no taparla.
   const pin = area ? area.reduce((a, b) => (b[0] > a[0] ? b : a)) : ([place.lat, place.lng] as [number, number]);
   const mpp = mPerPx(place.lat, zoom);
