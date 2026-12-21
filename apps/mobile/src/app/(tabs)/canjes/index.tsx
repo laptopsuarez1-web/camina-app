@@ -1987,7 +1987,7 @@ export default function CanjesScreen() {
                     </Text>
                     {isFeatured(profileGroup.business) && <GoldBadge size={24} />}
                   </View>
-                  <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(profileGroup.business.id)} hitSlop={10} className="border rounded-full items-center justify-center" style={{ width: 40, height: 40, ...glassChip(isDark) }}>
+                  <Press accessibilityRole="button" accessibilityLabel={favorites.isFavorite(profileGroup.business.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => favorites.toggle(profileGroup.business.id)} hitSlop={10} className="border rounded-full items-center justify-center" style={{ width: 40, height: 40, marginTop: 14, ...glassChip(isDark) }}>
                     <Heart size={19} color={favorites.isFavorite(profileGroup.business.id) ? favorite : muted} fill={favorites.isFavorite(profileGroup.business.id) ? favorite : 'none'} />
                   </Press>
                 </View>
