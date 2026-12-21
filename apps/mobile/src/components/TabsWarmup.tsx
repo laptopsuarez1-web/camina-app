@@ -19,6 +19,8 @@ import { loadPositionIfAllowed } from '@/lib/last-position';
 import { useGroupDetail } from '@/hooks/useGroupDetail';
 import { useGroupChallenge } from '@/hooks/useChallenges';
 import { useGroupCheers } from '@/hooks/useCheers';
+import { prefetchMapLogos } from '@/components/canjes/parts';
+import { useBoostPlaces } from '@/hooks/useBoosts';
 
 // Precarga en segundo plano los datos de las pestañas (Actividad, Comunidad, Eventos, Canjes y Perfil).
 // Sin esto, la primera vez que se toca una pestaña la pantalla se dibuja vacía y las tarjetas crecen y se
@@ -79,7 +81,17 @@ function Warm({ userId }: { userId: string }) {
     }
     if (urls.size) Image.prefetch([...urls], 'memory-disk').catch(() => {});
   }, [benefits]);
-  useApprovedBusinesses();
+  // Logos de los pines del mapa: los pines usan otra caché de imágenes (la del mapa), así que se calientan aparte.
+  // Así, al abrir el mapa los locales salen de una con su logo (antes salían íconos sueltos que después cambiaban).
+  const { data: businesses } = useApprovedBusinesses();
+  const { data: boostPlaces } = useBoostPlaces();
+  useEffect(() => {
+    prefetchMapLogos([
+      ...(businesses ?? []).map((b: { logo_url?: string | null }) => b.logo_url),
+      ...(benefits ?? []).map((b) => b.business.logo_url),
+      ...(boostPlaces ?? []).map((p) => p.logo_url),
+    ]);
+  }, [businesses, benefits, boostPlaces]);
   useBenefitsRemainingToday();
   useOnlineRedeemed();
   useRedeemCounts();
