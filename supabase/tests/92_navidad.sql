@@ -106,15 +106,8 @@ begin
   perform earn_points_from_steps(outsider, today, 12000);
   perform tt.t_eq('en el Aguinaldo 12.000 pasos dan 24 Puntos', (select coalesce(sum(amount), 0)::int from points_ledger where user_id = outsider and reason = 'steps' and ref_day = today), 24);
 
-  -- ===== 25 de diciembre: Pasos dobles en las dos plazas =====
-  perform tt.t_eq('hay Pasos dobles en las dos plazas el 25',
-    (select count(*)::int from boost_places where name in ('Plaza principal', 'Plazuela Sucre')
-       and starts_at = '2026-12-25 08:00:00-04' and ends_at = '2026-12-25 22:00:00-04' and active), 2);
-  perform tt.t_eq('1 Punto más cada 1.000 pasos, hasta 20 por plaza',
-    (select count(*)::int from boost_places where name in ('Plaza principal', 'Plazuela Sucre') and steps_per_point = 1000 and max_points = 20), 2);
-  perform tt.t_true('las plazas no se pisan (cada una es su propia zona)',
-    (select distance_m(a.lat, a.lng, b.lat, b.lng) from boost_places a, boost_places b
-      where a.name = 'Plaza principal' and b.name = 'Plazuela Sucre') > (select sum(radius_m + boost_gps_slack_m()) from boost_places where name in ('Plaza principal', 'Plazuela Sucre')));
+  -- ===== El Aguinaldo de verdad es el 24 de diciembre =====
+  perform tt.t_eq('el Aguinaldo es el 24 de diciembre', (select label from global_double_days where day = date '2026-12-24'), 'Aguinaldo de Camina');
 
   -- ===== Permisos =====
   perform tt.t_eq('sin sesión no se puede pedir la temporada', has_function_privilege('anon', 'season_now()', 'execute'), false);

@@ -2,15 +2,13 @@
 -- con las fechas de esta tabla, sin hacer otra build. Necesita 0165 (Pasos dobles) aplicada antes.
 --   * app_seasons: la temporada "navidad" (1 dic al 6 ene + ajustes del árbol). La app pregunta con season_now().
 --   * app_season_testers: personas que ven la temporada antes de que empiece (para probarla en su teléfono).
---   * global_double_days: días dobles para TODOS (el Aguinaldo del 25 de diciembre). Usa el mismo Día doble de la
+--   * global_double_days: días dobles para TODOS (el Aguinaldo del 24 de diciembre). Usa el mismo Día doble de la
 --     Ruta del mes: 1 Punto cada 500 pasos y tope 40. is_double_day() ahora mira también esta tabla.
 --   * Árbol del grupo: 10 luces, una por día, desde el día en que se aplica esto (no antes del 21 de diciembre). La luz de
 --     un día se enciende si al menos la mitad del grupo cumplió su meta ese día. Con 7 luces se enciende la estrella y todo
 --     el grupo gana la insignia «Árbol encendido» (tree_badges). Vale para todos los grupos. No da Puntos.
---   * 25 de diciembre: Pasos dobles en la Plaza principal (Luis de Fuentes) y en la Plazuela Sucre, de 8:00 a 22:00
---     (boost_places, el mismo sistema de 0133/0165): adentro de la plaza cada 1.000 pasos dan 1 Punto más, hasta 20 por plaza.
+--   * Los lugares de Pasos dobles del 22 al 25 de diciembre van en 0173 (con la forma exacta de cada uno).
 -- Cómo se revierte: select cron.unschedule('award-tree-badges'); drop table tree_badges; user_badges y set_featured_badge de 0152;
---   delete from boost_places where name in ('Plaza principal', 'Plazuela Sucre') and starts_at::date = '2026-12-25';
 --   delete from global_double_days; delete from app_seasons; y volver is_double_day() a la versión de la Ruta.
 
 -- ---------- 1) Tablas ----------
@@ -54,7 +52,7 @@ create table if not exists tree_badges (
 alter table tree_badges enable row level security;  -- sin políticas: se lee con user_badges()
 revoke all on table tree_badges from public, anon, authenticated;
 
-insert into global_double_days (day, label) values ('2026-12-25', 'Aguinaldo de Camina')
+insert into global_double_days (day, label) values ('2026-12-24', 'Aguinaldo de Camina')
 on conflict (day) do nothing;
 
 -- ---------- 2) Temporada activa ----------
@@ -279,16 +277,3 @@ grant execute on function set_featured_badge(text) to authenticated;
 revoke execute on function active_season(uuid), is_double_day(uuid, date), group_tree_core(uuid, app_seasons) from public, anon, authenticated;
 revoke execute on function season_now(), group_tree(uuid), my_group_trees(), claim_tree_badge(uuid) from public, anon;
 grant execute on function season_now(), group_tree(uuid), my_group_trees(), claim_tree_badge(uuid) to authenticated;
-
--- ---------- 6) 25 de diciembre: Pasos dobles en la plaza principal y en la Plazuela Sucre ----------
--- Centro de cada plaza (OpenStreetMap y Google). Radio 90 m la principal y 70 m la plazuela (+40 m de margen del GPS que ya
--- suma boost_update): cubren la plaza y la vereda de enfrente, y las dos zonas no se tocan (están a ~275 m).
-insert into boost_places (name, address, lat, lng, radius_m, starts_at, ends_at, max_points, steps_per_point)
-select v.name, v.address, v.lat, v.lng, v.radius_m, '2026-12-25 08:00:00-04', '2026-12-25 22:00:00-04', 20, 1000
-from (values
-  ('Plaza principal', 'Plaza Luis de Fuentes y Vargas', -21.5339008::double precision, -64.7342452::double precision, 90),
-  ('Plazuela Sucre', 'Plazuela Sucre, cerca de la Casa Dorada', -21.5354625::double precision, -64.7321719::double precision, 70)
-) as v(name, address, lat, lng, radius_m)
-where not exists (
-  select 1 from boost_places b where b.name = v.name and b.starts_at = '2026-12-25 08:00:00-04'::timestamptz
-);

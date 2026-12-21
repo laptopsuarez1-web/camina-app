@@ -19,7 +19,7 @@ const hora = (iso: string) => {
   const m = d.getUTCMinutes();
   return m ? `${h}:${String(m).padStart(2, '0')}` : `${h}:00`;
 };
-const conLa = (n: string) => (/^plaza|^plazuela/i.test(n) ? `la ${n}` : n);
+const conLa = (n: string) => (/^(plaza|plazuela)\b/i.test(n) ? `la ${n}` : /^(parque|mercado|paseo)\b/i.test(n) ? `el ${n}` : n);
 const listaY = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 
 // Caja de regalo dibujada: caja con brillo, tapa, cinta dorada con moño y lunares.
@@ -170,8 +170,12 @@ export function AguinaldoCard() {
   const today = dd.today || faltan === 0;
   const per = (POINTS_PER_STEP_UNIT / 2).toLocaleString('es-BO');
   const plazas = (places ?? []).filter((p) => boliviaDay(new Date(p.starts_at)) === dd.day);
+  // Si esos lugares también tienen Pasos dobles otros días seguidos (uno por día), se dice el rango: «Del 22 al 25».
+  const names = new Set(plazas.map((p) => p.name));
+  const dias = [...new Set((places ?? []).filter((p) => names.has(p.name)).map((p) => boliviaDay(new Date(p.starts_at))))].sort();
+  const cuando = dias.length > 1 ? `Del ${Number(dias[0].slice(8, 10))} al ${fecha(dias[dias.length - 1])}, en` : 'En';
   const plazasTxt = plazas.length
-    ? `En ${listaY(plazas.map((p) => conLa(p.name)))}, de ${hora(plazas[0].starts_at)} a ${hora(plazas[0].ends_at)}, cada ${plazas[0].steps_per_point.toLocaleString('es-BO')} pasos suman 1 Punto más.`
+    ? `${cuando} ${listaY(plazas.map((p) => conLa(p.name)))}, de ${hora(plazas[0].starts_at)} a ${hora(plazas[0].ends_at)}, cada ${plazas[0].steps_per_point.toLocaleString('es-BO')} pasos suman 1 Punto más.`
     : null;
   return (
     <View

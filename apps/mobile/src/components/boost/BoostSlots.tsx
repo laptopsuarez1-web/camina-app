@@ -1,7 +1,7 @@
 // Pasos dobles en Inicio y en Eventos: busca el lugar que toca mostrar y abre su ficha.
 import { useState } from 'react';
 import { Modal } from 'react-native';
-import { useBoostPlaces, useOpenBoost, isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
+import { useBoostPlaces, useOpenBoost, isBoostLive, onePerPlace, type BoostPlace } from '@/hooks/useBoosts';
 import { BoostEventCard, BoostHomeCard, pickHomeBoost } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
 
@@ -34,7 +34,7 @@ export function BoostEventSlot({ width, when }: { width: number; when: 'live' | 
   const { data: places } = useBoostPlaces();
   const { data: session } = useOpenBoost();
   const { setOpen, modal } = useBoostSheet();
-  const list = (places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p)));
+  const list = onePerPlace(places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p)));
   if (!list.length) return null;
   return (
     <>

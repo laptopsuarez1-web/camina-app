@@ -88,6 +88,19 @@ export function insideZone(p: Pick<BoostPlace, 'lat' | 'lng' | 'radius_m' | 'are
   return metersBetween(p.lat, p.lng, pos.latitude, pos.longitude) <= p.radius_m + BOOST_GPS_SLACK_M;
 }
 
+// Un mismo lugar puede repetirse varios días seguidos (una fila por día, así el tope es por día). En las listas y el
+// mapa se muestra una sola vez: el de hoy si está activo, si no el próximo.
+export function onePerPlace<T extends Pick<BoostPlace, 'name' | 'starts_at' | 'ends_at'>>(places: T[], now = Date.now()) {
+  const best = new Map<string, T>();
+  for (const p of places) {
+    const cur = best.get(p.name);
+    if (!cur) { best.set(p.name, p); continue; }
+    const pLive = isBoostLive(p, now), cLive = isBoostLive(cur, now);
+    if ((pLive && !cLive) || (pLive === cLive && new Date(p.starts_at).getTime() < new Date(cur.starts_at).getTime())) best.set(p.name, p);
+  }
+  return places.filter((p) => best.get(p.name) === p);
+}
+
 export function useBoostPlaces() {
   const userId = useAuthStore((s) => s.session?.user.id);
   return useQuery({
