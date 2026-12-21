@@ -69,7 +69,8 @@ export default function LoginPage() {
       router.replace('/partners/panel');
       return;
     }
-    if (!ownBusiness && adminCheck) {
+    // Un admin entra siempre a /admin, aunque su cuenta también tenga un local propio (desde ahí puede abrirlo).
+    if (adminCheck) {
       router.replace('/admin');
       return;
     }

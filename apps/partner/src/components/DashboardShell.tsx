@@ -185,6 +185,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       )}
+      {isAdmin && !viendoComo && (
+        <div className="biz-label px-3 pb-2">
+          <Link href="/admin" className="text-[12px] font-semibold text-[#1F7A66] underline">
+            Ir a Admin
+          </Link>
+        </div>
+      )}
       {role === 'owner' && !viendoComo && (locales.length > 1 || puedeAgregarLocal(locales)) && (
         <div className="biz-label px-3 pb-2 flex flex-col gap-1.5">
           {locales.length > 1 && (
