@@ -1973,17 +1973,13 @@ export default function CanjesScreen() {
                 <View style={{ alignSelf: 'flex-start', padding: 4, borderRadius: (LOGO + 8) * 0.28, backgroundColor: isDark ? colors.dark.bg : colors.light.bg, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}>
                   {businessIcon(profileGroup.business.name, LOGO, profileGroup.business.logo_url, profileGroup.business.category, isFeatured(profileGroup.business))}
                 </View>
-                {/* Horario y distancia justo debajo de la portada, a la derecha del logo (pedido de Marcos: no encima de la foto). */}
-                <View className="absolute items-end" style={{ right: 20, top: LOGO / 2 + 18, left: LOGO + 36, gap: 8 }}>
-                  {profileGroup.business.opening_hours ? (
+                {/* Horario justo debajo de la portada, a la derecha del logo (pedido de Marcos: no encima de la foto).
+                    La distancia va junto a la categoría: a la derecha chocaba con el corazón de favoritos. */}
+                {profileGroup.business.opening_hours ? (
+                  <View className="absolute items-end" style={{ right: 20, top: LOGO / 2 + 18, left: LOGO + 36 }}>
                     <HoursCoverChip openingHours={profileGroup.business.opening_hours} onPress={() => setHoursOpen(true)} style={{ backgroundColor: colors.authBg }} />
-                  ) : null}
-                  {profileDistance != null && profileDistance < MAX_SHOWN_DISTANCE_M ? (
-                    <Text className="text-[13.5px] text-muted-light dark:text-muted-dark" style={{ marginRight: 4 }}>
-                      Estás a <Text className="font-extrabold text-text-light dark:text-text-dark">{formatDistance(profileDistance)}</Text>
-                    </Text>
-                  ) : null}
-                </View>
+                  </View>
+                ) : null}
                 <View className="flex-row items-center justify-between mt-4">
                   <View className="flex-1 flex-row items-center" style={{ gap: 8 }}>
                     <Text className="text-[26px] font-extrabold text-text-light dark:text-text-dark shrink" style={{ letterSpacing: -0.5 }}>
@@ -1996,7 +1992,15 @@ export default function CanjesScreen() {
                   </Press>
                 </View>
 
-                <Text className="text-[13px] text-muted-light dark:text-muted-dark">{profileGroup.business.category}</Text>
+                <Text className="text-[13px] text-muted-light dark:text-muted-dark">
+                  {profileGroup.business.category}
+                  {profileDistance != null && profileDistance < MAX_SHOWN_DISTANCE_M ? (
+                    <>
+                      {' · Estás a '}
+                      <Text className="font-bold text-text-light dark:text-text-dark">{formatDistance(profileDistance)}</Text>
+                    </>
+                  ) : null}
+                </Text>
                 {(redeemCounts?.[profileGroup.business.id] ?? 0) >= 100 ? (
                   <Text className="text-[13px] font-semibold text-aqua-ink dark:text-aqua mt-1">
                     {redeemCounts![profileGroup.business.id].toLocaleString('es-BO')} {plural(redeemCounts![profileGroup.business.id], 'canje', 'canjes')} en este local
