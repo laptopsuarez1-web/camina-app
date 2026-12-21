@@ -32,7 +32,7 @@ import { DARK_MAP_STYLE } from '@/constants/map-style';
 import { friendlyServerError } from '@/lib/errors';
 import { celebrate } from '@/store/useCelebrationStore';
 import {
-  participationLabel, rutaDone, showParticipation, rutaMonthName, rutaMonthShort, useJoinRuta, useResetRuta, useMarkRutaVisit, usePickDoubleDay, useLastRutaWinners, useRuta, useRutaParticipation, useRutaPrize,
+  participationLabel, rutaDone, rutaTicketMin, showParticipation, rutaMonthName, rutaMonthShort, useJoinRuta, useResetRuta, useMarkRutaVisit, usePickDoubleDay, useLastRutaWinners, useRuta, useRutaParticipation, useRutaPrize,
   useRutaSwapOptions, useSwapRuta, useWalkingPath,
   type RutaStop,
 } from '@/hooks/useRuta';
@@ -156,6 +156,7 @@ export default function RutaScreen() {
 
   const stops = useMemo(() => state?.stops ?? [], [state]);
   const done = rutaDone(state);
+  const ticketMin = state ? rutaTicketMin(state) : 3;
   const month = state ? rutaMonthName(state.month) : '';
   const ordered = useMemo(() => lineOrder(stops), [stops]);
   // Cada pin va en la ubicación real del local. Si en pantalla dos se tocarían, se dibujan lado a lado (offs, en píxeles).
@@ -364,7 +365,9 @@ export default function RutaScreen() {
     <>
       <Section title="CÓMO PARTICIPAR" items={['Toca Participar y abre tu mapa: te tocan 3 locales al azar.', 'Tu ruta es solo tuya. Puedes cambiar 1 local antes de visitarlo (2 si completaste la ruta del mes pasado).']} />
       <Section title="CÓMO CUENTA UNA VISITA" items={['Compra lo que quieras en el local. No necesitas Puntos ni descuentos.', 'Al pagar, pídele al local el código de la Ruta (es distinto del de canjes) y escríbelo. Tu visita se confirma al instante.', '1 visita por local, en el orden que quieras.']} />
-      <Section title="PLAZO Y PREMIOS" items={[`Tienes hasta el ${Number(state.ends_on.slice(8, 10))} de ${month}.`, 'Al completar los 3: Día doble y 2 cambios el mes que viene, insignia exclusiva y boleto del sorteo.']} />
+      <Section title="PLAZO Y PREMIOS" items={ticketMin < 3
+        ? [`Tienes hasta el ${Number(state.ends_on.slice(8, 10))} de ${month}.`, `Con ${ticketMin === 1 ? '1 visita confirmada' : `${ticketMin} visitas confirmadas`} ya tienes boleto del sorteo de ${month}.`, 'Al completar los 3: Día doble y 2 cambios el mes que viene e insignia exclusiva.']
+        : [`Tienes hasta el ${Number(state.ends_on.slice(8, 10))} de ${month}.`, 'Al completar los 3: Día doble y 2 cambios el mes que viene, insignia exclusiva y boleto del sorteo.']} />
     </>
   );
 
@@ -426,7 +429,9 @@ export default function RutaScreen() {
           <Premio icon={<Bubble><Text style={{ color: MINT, ...heavy(), fontSize: 16 }}>x2</Text></Bubble>} title="Día doble" body="Eliges un día del mes que viene y tus pasos valen el doble: hasta 40 Puntos ese día." />
           {/* La insignia es la misma del logo de la Ruta, con el mes abajo. */}
           <Premio icon={<RutaRing size={46} done={3} month={rutaMonthShort(state.month)} glow={false} />} title={`Insignia de ${month}`} body="Completa tus 3 locales y queda en tus insignias para siempre." />
-          <Premio icon={<Bubble><Svg width={28} height={20} viewBox="0 0 28 20"><Path d="M3 1h22a2 2 0 0 1 2 2v4a3 3 0 0 0 0 6v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4a3 3 0 0 0 0-6V3a2 2 0 0 1 2-2z" fill="none" stroke={MINT} strokeWidth={2} /><Path d="M19 4v12" stroke={MINT} strokeWidth={1.6} strokeDasharray="2 2" /></Svg></Bubble>} title="Boleto del sorteo" body={prize ? `Entras al sorteo de: ${prize.title}.` : 'Entras al sorteo del mes. El premio se anuncia en Eventos.'} />
+          <Premio icon={<Bubble><Svg width={28} height={20} viewBox="0 0 28 20"><Path d="M3 1h22a2 2 0 0 1 2 2v4a3 3 0 0 0 0 6v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4a3 3 0 0 0 0-6V3a2 2 0 0 1 2-2z" fill="none" stroke={MINT} strokeWidth={2} /><Path d="M19 4v12" stroke={MINT} strokeWidth={1.6} strokeDasharray="2 2" /></Svg></Bubble>} title="Boleto del sorteo" body={ticketMin < 3
+            ? (prize ? `Con ${ticketMin === 1 ? '1 visita' : `${ticketMin} visitas`} ya entras al sorteo de: ${prize.title}.` : `Con ${ticketMin === 1 ? '1 visita' : `${ticketMin} visitas`} ya entras al sorteo del mes. El premio se anuncia en Eventos.`)
+            : (prize ? `Entras al sorteo de: ${prize.title}.` : 'Entras al sorteo del mes. El premio se anuncia en Eventos.')} />
           <Premio icon={<Bubble><Text style={{ color: MINT, ...heavy(), fontSize: 17 }}>↻2</Text></Bubble>} title="2 cambios de local" body="El mes que viene puedes cambiar 2 de tus 3 locales, en vez de 1." />
           <Press onPress={() => setShowRules(true)} style={[CARD, { padding: 14, marginTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
             <View>
@@ -529,6 +534,9 @@ export default function RutaScreen() {
         <View style={{ flex: 1 }}>
           <Text style={{ color: MINT, fontWeight: '800', letterSpacing: 1.3, fontSize: 10.5 }}>TU RUTA DE {month.toUpperCase()}</Text>
           <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>{state.completed_at ? '¡Ruta completada!' : `${done} de 3 locales`}</Text>
+          {!state.completed_at && state.ticket_no ? (
+            <Text style={{ color: MINT, fontSize: 11, fontWeight: '800' }} numberOfLines={1}>Ya tienes el boleto N.º {state.ticket_no} del sorteo</Text>
+          ) : null}
           {showParticipation(participation) ? (
             <Text style={{ color: MUTED, fontSize: 11, fontWeight: '700' }} numberOfLines={1}>
               {participation.participants === 1 ? 'Eres la primera persona en la Ruta' : `Tú y ${(participation.participants - 1).toLocaleString('es-BO')} ${participation.participants === 2 ? 'persona' : 'personas'} más en la Ruta`}
@@ -656,7 +664,7 @@ export default function RutaScreen() {
               <RutaRing size={84} done={3} month={rutaMonthShort(state.month)} themeMonth={state.month} />
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, marginTop: 10 }}>¡Completaste tu Ruta de {month}!</Text>
               <Text style={{ color: MUTED, fontSize: 12.5, textAlign: 'center', marginTop: 4 }}>
-                Ganaste tu insignia{state.ticket_no ? ` y el boleto N.º ${state.ticket_no} del sorteo` : ''}. El mes que viene eliges tu Día doble y tienes 2 cambios de local.
+                Ganaste tu insignia{state.ticket_no ? `. Tu boleto del sorteo es el N.º ${state.ticket_no}` : ''}. El mes que viene eliges tu Día doble y tienes 2 cambios de local.
               </Text>
             </View>
           )}

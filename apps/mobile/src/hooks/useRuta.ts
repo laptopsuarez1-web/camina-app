@@ -22,12 +22,18 @@ export type RutaState = {
   swaps_total?: number;
   completed_at: string | null;
   ticket_no: number | null;
+  // Visitas confirmadas que dan boleto del sorteo este mes (1 en diciembre 2026, 3 el resto).
+  ticket_min_visits?: number;
   prev_completed: boolean;
   double_day: string | null;
   eligible_count: number;
   locales: { name: string; logo_url: string | null; lat: number | null; lng: number | null }[];
   stops: RutaStop[];
 };
+
+// Cuántas visitas confirmadas dan boleto del sorteo. Si el servidor no lo manda, diciembre 2026 es 1 y el resto 3.
+export const rutaTicketMin = (s: Pick<RutaState, 'month' | 'ticket_min_visits'>) =>
+  s.ticket_min_visits ?? (s.month.slice(0, 7) === '2026-12' ? 1 : 3);
 
 export type RutaOption = { business_id: string; name: string; category: string | null; logo_url: string | null };
 
