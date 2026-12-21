@@ -217,19 +217,6 @@ export default function HomeScreen() {
   const doubleToday = useDoubleToday();
   const { points: pointsToday, per: pointsPer, cap: pointsCap } = pointsForSteps(steps, doubleToday);
   const christmas = useChristmas();
-  // Navidad: la nieve cae unos segundos la primera vez que abres la app cada día (no todo el rato).
-  useEffect(() => {
-    if (!christmas || !userId) return;
-    const key = `camina_snow_day_${userId}`;
-    const day = localDayKey();
-    AsyncStorage.getItem(key)
-      .then((v) => {
-        if (v === day) return;
-        AsyncStorage.setItem(key, day).catch(() => {});
-        setTimeout(() => letItSnow(8000), 600);
-      })
-      .catch(() => {});
-  }, [christmas, userId]);
   const { data: ruta } = useRuta();
   useRutaDoneCelebration(ruta);
   // Celebraciones suaves (una sola vez por Punto nuevo y por meta del día):

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -16,8 +16,8 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { create } from 'zustand';
 import { useChristmas } from '@/hooks/useSeason';
 
-// Nieve navideña. No está siempre: cae unos segundos en momentos puntuales (la primera vez que abres la app en el día,
-// cuando cumples tu meta, cuando tu grupo enciende la luz del árbol) y se va sola. Solo en temporada y nunca con
+// Nieve navideña. No está siempre: cae unos segundos cada vez que abres la app (o vuelves a ella después de un rato),
+// y también cuando cumples tu meta o tu grupo enciende la luz del árbol; se va sola, desvaneciéndose. Solo en temporada y nunca con
 // "reducir movimiento". Cualquier pantalla la pide con letItSnow(); la dibuja SnowHost, una sola vez arriba de todo.
 // snowing = está cayendo; visible = todavía se ve (incluye el desvanecido final).
 type SnowState = { snowing: boolean; visible: boolean };
@@ -149,9 +149,22 @@ export function Snowfall({ active, density = 34, onGone }: { active: boolean; de
 }
 
 // Va una sola vez en el layout de las pestañas, encima de todo.
+const SNOW_FOR_MS = 9000;
+
 export function SnowHost() {
   const christmas = useChristmas();
   const reduced = useReducedMotion();
+  // Cada vez que se abre la app (con la pantalla ya lista) y cada vez que se vuelve a ella después de un rato.
+  useEffect(() => {
+    if (!christmas || reduced) return;
+    const first = setTimeout(() => letItSnow(SNOW_FOR_MS), 1200);
+    let lastBg = 0;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') lastBg = Date.now();
+      else if (st === 'active' && lastBg && Date.now() - lastBg > 60_000) letItSnow(SNOW_FOR_MS);
+    });
+    return () => { clearTimeout(first); sub.remove(); };
+  }, [christmas, reduced]);
   const { snowing, visible } = useSnowStore();
   if (!visible || !christmas || reduced) return null;
   return (
