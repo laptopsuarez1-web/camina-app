@@ -4,15 +4,6 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { registerDevice } from '@/lib/device';
 import { boliviaDay, boliviaStartOfDay } from '@/lib/bolivia';
 
-// OJO: nunca uses Date.toISOString() aquí — eso da la fecha en UTC, no la del
-// dispositivo. Para un usuario en Bolivia (UTC-4), toISOString() ya muestra
-// "mañana" desde las 20:00 hora local, lo que desalinea el día contra el
-// servidor (que ahora fija America/La_Paz — ver supabase/migrations/0003_fixes.sql).
-// Se arma la fecha con los getters locales del dispositivo en su lugar.
-function todayISO() {
-  return boliviaDay();
-}
-
 // Medianoche local del dispositivo como instante exacto (con zona), para filtrar "hoy" bien en la base.
 function startOfTodayISO() {
   return boliviaStartOfDay().toISOString();
@@ -39,13 +30,15 @@ export function useSyncSteps() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (steps: number) => {
+    // `day`: el día (Bolivia) en que se leyeron esos pasos. Se manda ese día y no el de «ahora», para que unos pasos de ayer
+    // nunca se guarden como de hoy si la app pasó la medianoche abierta o en segundo plano.
+    mutationFn: async ({ steps, day }: { steps: number; day: string }) => {
       if (!userId) throw new Error('Sin sesión');
       // El servidor solo suma pasos si el celular ya está registrado para esta cuenta (un celular, una cuenta).
       await registerDevice(userId);
       const { data, error } = await supabase.rpc('earn_points_from_steps', {
         p_user_id: userId,
-        p_day: todayISO(),
+        p_day: day,
         p_steps: steps,
       });
       if (error) throw error;
