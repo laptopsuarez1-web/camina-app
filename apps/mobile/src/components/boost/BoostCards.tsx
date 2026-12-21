@@ -154,7 +154,8 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
   );
 }
 
-export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }: Props) {
+// more = cuántos lugares más tienen Pasos dobles ese mismo día (se dice en la tarjeta; en Eventos salen todos).
+export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp, more = 0 }: Props & { more?: number }) {
   const now = useNow(nowProp);
   const live = isBoostLive(place, now);
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
@@ -180,7 +181,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }:
             </>
           ) : (
             <Text style={{ color: '#C4B8E8', fontSize: 12.5, lineHeight: 16, marginTop: 2 }} numberOfLines={2}>
-              {full ? `Ya ganaste tus ${place.max_points} Puntos extra` : `${boostWhen(place, now)} · tus pasos valen doble`}
+              {full ? `Ya ganaste tus ${place.max_points} Puntos extra` : more > 0 ? `${boostWhen(place, now)} · aquí y en ${more} ${more === 1 ? 'lugar' : 'lugares'} más` : `${boostWhen(place, now)} · tus pasos valen doble`}
             </Text>
           )}
         </View>

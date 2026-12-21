@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Modal } from 'react-native';
 import { useBoostPlaces, useOpenBoost, isBoostLive, onePerPlace, type BoostPlace } from '@/hooks/useBoosts';
+import { boliviaDay } from '@/lib/bolivia';
 import { BoostEventCard, BoostHomeCard, pickHomeBoost } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
 
@@ -21,9 +22,11 @@ export function BoostHomeSlot() {
   const { setOpen, modal } = useBoostSheet();
   const place = pickHomeBoost(places, session);
   if (!place) return null;
+  const day = boliviaDay(new Date(place.starts_at));
+  const more = onePerPlace((places ?? []).filter((p) => boliviaDay(new Date(p.starts_at)) === day && p.name !== place.name)).length;
   return (
     <>
-      <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} />
+      <BoostHomeCard place={place} more={more} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} />
       {modal}
     </>
   );

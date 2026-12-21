@@ -14,7 +14,7 @@ export type Season = {
   ends_on: string;
   // true = la ve antes de tiempo porque es probador (app_season_testers)
   preview: boolean;
-  // Próximo día doble para todos (el Aguinaldo del 25 de diciembre)
+  // Próximo día doble para todos (el Aguinaldo del 24 de diciembre)
   double_day: { day: string; label: string; today: boolean } | null;
 };
 
