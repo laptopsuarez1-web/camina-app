@@ -8,10 +8,13 @@ import { TabGlyph, type TabKind } from '@/components/ui/TabGlyph';
 import { Bell, Calendar, Flame, Gift, IconBubble, MapPin, Search, Share2, Target, Trophy, Users } from '@/components/icons';
 import { MonthPodiumScene } from '@/components/celebrations/MonthPodiumScene';
 import { PioneerScene } from '@/components/celebrations/PioneerScene';
+import { ShareFrame, WrappedViewer } from '@/components/share/WrappedViewer';
+import { slideIds } from '@/components/wrapped/slides';
+import type { WrappedData } from '@/components/wrapped/types';
 import { GroupCreatedScene, GroupGoalScene, GroupJoinedScene, GroupWeekScene, RankingResultScene, StreakScene, StreakWeekScene } from '@/components/celebrations/RingScenes';
 
 // Solo en desarrollo: muestra cada festejo con datos de ejemplo para revisarlo (y grabarlo) sin tener que provocarlo de verdad.
-// /dev-festejos?e=pionero | ranking-podio | podio-mes | ranking-top10 | grupo-semana | grupo-meta | grupo-unirse | grupo-crear | iconos
+// /dev-festejos?e=resumen-mes | pionero | ranking-podio | podio-mes | ranking-top10 | grupo-semana | grupo-meta | grupo-unirse | grupo-crear | iconos
 
 const P = (id: string, name: string) => ({ id, name, photoUrl: null });
 const yo = P('yo', 'Valentina');
@@ -27,8 +30,32 @@ const ESCENAS: Record<string, (onDone: () => void) => React.ReactNode> = {
   'grupo-unirse': (d) => <GroupJoinedScene onDone={d} c={{ kind: 'group-joined', name: 'Caminantes del centro', me: yo, others: gente, total: 7, goalText: 'Meta de la semana: 300.000 pasos entre todos.' }} />,
   'racha-30': (d) => <StreakScene onDone={d} c={{ kind: 'streak-milestone', days: 30 }} />,
   'racha-semana': (d) => <StreakWeekScene onDone={d} c={{ kind: 'streak-week', weeks: 3, points: 0 }} />,
+  // Las imágenes que se comparten de cada lámina (9:16), una debajo de otra.
+  'resumen-mes-imagenes': () => <ScrollView contentContainerStyle={{ gap: 12, padding: 12 }}>{slideIds(DEMO_WRAPPED).map((id) => <ShareFrame key={id} id={id} data={DEMO_WRAPPED} name="Valentina" />)}</ScrollView>,
+  'resumen-mes': (d) => <WrappedViewer visible onClose={d} data={DEMO_WRAPPED} firstName="Valentina" />,
   'grupo-crear': (d) => <GroupCreatedScene onDone={d} c={{ kind: 'group-created', name: 'Los del Molino', me: yo, code: 'K7Q2M', target: 150000, onInvite: () => {} }} />,
 };
+
+
+// Resumen del mes de ejemplo: diciembre, desde el 15 (como el primer mes real, después del reinicio del lanzamiento).
+const DEMO_STEPS = [5200, 7400, 6900, 3100, 8200, 17230, 4800, 7100, 6600, 9800, 7300, 6200, 11200, 8800, 6400, 7900, 6800];
+const DEMO_WRAPPED: WrappedData = (() => {
+  const calendar = Array.from({ length: 31 }, (_, i) => {
+    const day = i + 1;
+    const steps = day >= 15 ? DEMO_STEPS[day - 15] : 0;
+    return { key: `2026-12-${String(day).padStart(2, '0')}`, day, steps, before: day < 15, met: day >= 15 && steps >= 6000 };
+  });
+  const steps = DEMO_STEPS.reduce((a, b) => a + b, 0);
+  return {
+    year: 2026, monthIndex: 11, monthName: 'diciembre', nextMonthName: 'enero', prevMonthName: 'noviembre',
+    steps, prevSteps: null, trendPct: null, avgPerDay: Math.round(steps / 17), km: (steps * 0.762) / 1000, kcal: Math.round(steps * 0.04), minutes: Math.round(steps / 100),
+    days: 17, daysMet: calendar.filter((c) => c.met).length, daysActive: 17, best: { key: '2026-12-20', steps: 17230 }, calendar, firstWeekday: 1, goal: 6000,
+    run: { length: 10, from: '2026-12-22', to: '2026-12-31' },
+    rank: { weekStart: '2026-12-21', weekEnd: '2026-12-27', position: 12, participants: 318 },
+    community: { position: 81, participants: 489 },
+    points: { steps: 140, bonus: 25, total: 165 }, nextGoal: 7500,
+  };
+})();
 
 const TABS: TabKind[] = ['home', 'activity', 'groups', 'events', 'canjes'];
 

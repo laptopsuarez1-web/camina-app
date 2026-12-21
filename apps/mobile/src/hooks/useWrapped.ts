@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
-import { MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL } from '@/constants/business-rules';
-import { computeShareStats, dayKey, longestRun, monthName, splitMonthPoints } from '@/lib/share-stats';
-import type { WrappedData } from '@/components/share/cards';
+import { DEFAULT_DAILY_GOAL, KCAL_PER_STEP, MIN_DAILY_GOAL, STEP_LENGTH_METERS } from '@/constants/business-rules';
+import { dayKey, longestRun, monthName, splitMonthPoints } from '@/lib/share-stats';
+import { GOAL_MAX, GOAL_STEP } from '@/components/GoalWheel';
+import type { WrappedData, WrappedDay } from '@/components/wrapped/types';
 
 // Los primeros días del mes se ofrece el Wrapped del mes que terminó.
 export const WRAPPED_DAYS = 7;
@@ -23,9 +24,22 @@ function addDays(key: string, n: number) {
   return dayKey(new Date(y, m - 1, d + n));
 }
 
-// Todo sale de los datos propios de la persona (steps_daily y points_ledger) más su mejor puesto semanal del ranking global
-// (función my_best_weekly_rank, migración 0059). Si esa función todavía no está en la base o la persona no aparece en el ranking,
-// el Wrapped sigue sin la lámina del puesto.
+// Pasos por minuto al caminar a ritmo normal: con esto se estiman los minutos en movimiento (es un cálculo, no una medición).
+const STEPS_PER_MINUTE = 100;
+
+// Meta sugerida para el mes que viene: si cumplió la meta la mayoría de los días y su promedio la supera, sube de a poco
+// (nunca más de 2.000 pasos de una vez). Si no, se queda igual: primero la constancia.
+export function suggestNextGoal(goal: number, avgPerDay: number, daysMet: number, days: number): number {
+  if (days <= 0 || daysMet / days < 0.6 || avgPerDay <= goal) return goal;
+  const target = Math.min(goal + 2000, Math.max(goal + GOAL_STEP, avgPerDay * 1.05));
+  return Math.min(GOAL_MAX, Math.ceil(target / GOAL_STEP) * GOAL_STEP);
+}
+
+// Todo sale de los datos propios de la persona (steps_daily y points_ledger) más dos funciones de lectura:
+// su mejor puesto semanal del ranking global (my_best_weekly_rank, migración 0059) y su lugar entre todas las personas
+// que caminaron ese mes (my_month_percentile, migración 0175). Si alguna todavía no está en la base, esa lámina no aparece.
+// Quien empezó a caminar a mitad de mes (o después del reinicio del lanzamiento) se mide desde su primer día:
+// los días de antes no cuentan como "sin meta".
 export function useWrapped(first: Date | null) {
   const userId = useAuthStore((s) => s.session?.user.id);
   const goal = useAuthStore((s) => Math.max(s.profile?.daily_goal ?? DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL));
@@ -39,51 +53,73 @@ export function useWrapped(first: Date | null) {
       const start = first!;
       const end = lastDay(start);
       const startKey = dayKey(start);
-      const nextKey = dayKey(new Date(start.getFullYear(), start.getMonth() + 1, 1));
+      const nextFirst = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+      const nextKey = dayKey(nextFirst);
       const prevKey = dayKey(new Date(start.getFullYear(), start.getMonth() - 1, 1));
 
-      const [stepsRes, ledgerRes, rankRes] = await Promise.all([
+      const [stepsRes, ledgerRes, rankRes, pctRes] = await Promise.all([
         supabase.from('steps_daily').select('day, steps, goal').eq('user_id', userId!).gte('day', prevKey).lt('day', nextKey),
-        supabase.from('points_ledger').select('amount, reason').eq('user_id', userId!).gte('earned_at', start.toISOString()).lt('earned_at', new Date(start.getFullYear(), start.getMonth() + 1, 1).toISOString()),
+        supabase.from('points_ledger').select('amount, reason').eq('user_id', userId!).gte('earned_at', start.toISOString()).lt('earned_at', nextFirst.toISOString()),
         supabase.rpc('my_best_weekly_rank', { p_month: startKey }),
+        supabase.rpc('my_month_percentile', { p_month: startKey }),
       ]);
       if (stepsRes.error) throw stepsRes.error;
       if (ledgerRes.error) throw ledgerRes.error;
 
       const rows = stepsRes.data ?? [];
-      const byDay = new Map(rows.map((r) => [r.day, r.steps]));
-      const goalByDay = new Map(rows.filter((r) => r.goal).map((r) => [r.day, Math.max(r.goal as number, MIN_DAILY_GOAL)]));
-      const stats = computeShareStats({
-        period: 'month',
-        today: end,
-        byDay,
-        goalFor: (k) => goalByDay.get(k) ?? goal,
-        openedDays: new Set(rows.map((r) => r.day)),
+      const monthRows = rows.filter((r) => r.day >= startKey);
+      const prevRows = rows.filter((r) => r.day < startKey);
+      const byDay = new Map(monthRows.map((r) => [r.day, r.steps]));
+      const goalByDay = new Map(monthRows.filter((r) => r.goal).map((r) => [r.day, Math.max(r.goal as number, MIN_DAILY_GOAL)]));
+      // Si el mes anterior no tiene nada, cuenta desde su primer día con datos este mes.
+      const firstKey = prevRows.length === 0 && monthRows.length ? monthRows.map((r) => r.day).sort()[0] : startKey;
+
+      const len = end.getDate();
+      const calendar: WrappedDay[] = Array.from({ length: len }, (_, i) => {
+        const key = dayKey(new Date(start.getFullYear(), start.getMonth(), i + 1));
+        const steps = byDay.get(key) ?? 0;
+        return { key, day: i + 1, steps, before: key < firstKey, met: byDay.has(key) && steps >= (goalByDay.get(key) ?? goal) };
       });
-      if (stats.steps <= 0) return null;
+      const counted = calendar.filter((c) => !c.before);
+      const steps = counted.reduce((a, c) => a + c.steps, 0);
+      if (steps <= 0) return null;
+
+      let best: WrappedData['best'] = null;
+      for (const c of counted) if (c.steps > 0 && (!best || c.steps > best.steps)) best = { key: c.key, steps: c.steps };
+      const days = counted.length;
+      const daysMet = counted.filter((c) => c.met).length;
+      const avgPerDay = Math.round(steps / Math.max(days, 1));
+      const prevSteps = prevRows.reduce((a, r) => a + r.steps, 0) || null;
 
       const rankRow = rankRes.error ? null : ((rankRes.data as { week_start: string; rank_position: number | string; participants: number | string }[] | null)?.[0] ?? null);
+      const pctRow = pctRes.error ? null : ((pctRes.data as { rank_position: number | string; participants: number | string }[] | null)?.[0] ?? null);
       return {
+        year: start.getFullYear(),
+        monthIndex: start.getMonth(),
         monthName: monthName(start.getMonth()),
-        name: null,
-        steps: stats.steps,
-        trendPct: stats.trendPct,
-        avgPerDay: stats.avgPerDay,
-        km: stats.km,
-        kcal: stats.kcal,
-        days: stats.days,
-        daysMet: stats.daysMet,
-        best: stats.best,
-        calendar: stats.bars.map((b, i) => ({ key: b.key, day: i + 1, met: b.met, steps: b.steps })),
-        goal,
-        prevSteps: rows.filter((r) => r.day < startKey).reduce((a, r) => a + r.steps, 0) || null,
+        nextMonthName: monthName((start.getMonth() + 1) % 12),
         prevMonthName: monthName((start.getMonth() + 11) % 12),
+        steps,
+        prevSteps,
+        trendPct: prevSteps ? Math.round(((steps - prevSteps) / prevSteps) * 100) : null,
+        avgPerDay,
+        km: (steps * STEP_LENGTH_METERS) / 1000,
+        kcal: Math.round(steps * KCAL_PER_STEP),
+        minutes: Math.round(steps / STEPS_PER_MINUTE),
+        days,
+        daysMet,
+        daysActive: counted.filter((c) => c.steps > 0).length,
+        best,
+        calendar,
         firstWeekday: (start.getDay() + 6) % 7,
-        run: longestRun(stats.bars),
+        goal,
+        run: longestRun(counted),
         rank: rankRow
           ? { weekStart: rankRow.week_start, weekEnd: addDays(rankRow.week_start, 6), position: Number(rankRow.rank_position), participants: Number(rankRow.participants) }
           : null,
+        community: pctRow && Number(pctRow.participants) > 0 ? { position: Number(pctRow.rank_position), participants: Number(pctRow.participants) } : null,
         points: splitMonthPoints(ledgerRes.data ?? []),
+        nextGoal: suggestNextGoal(goal, avgPerDay, daysMet, days),
       };
     },
   });
