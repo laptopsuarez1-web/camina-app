@@ -213,7 +213,7 @@ export default function HomeScreen() {
     syncStreakReminders({ streak, stepsToday: steps, goal, racha: prefRacha, aliento: prefAliento });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- los pasos reprograman de a 250 para que el "te faltan" no quede viejo.
   }, [streak, goal, goalMet, Math.floor(steps / 250), prefRacha, prefAliento]);
-  // En un Día doble (el Aguinaldo del 24 de diciembre o el que se ganó en la Ruta) cada 500 pasos dan 1 Punto y el tope es 40, igual que en el servidor.
+  // En un Día doble (el Aguinaldo del 25 de diciembre o el que se ganó en la Ruta) cada 500 pasos dan 1 Punto y el tope es 40, igual que en el servidor.
   const doubleToday = useDoubleToday();
   const { points: pointsToday, per: pointsPer, cap: pointsCap } = pointsForSteps(steps, doubleToday);
   const christmas = useChristmas();
@@ -585,7 +585,7 @@ export default function HomeScreen() {
         ) : null}
         <DeviceBlockedBanner />
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
-        {/* Navidad: el Aguinaldo (24 de diciembre, día doble para todos). */}
+        {/* Navidad: el Aguinaldo (25 de diciembre, día doble para todos). */}
         <AguinaldoCard />
         {/* Pasos dobles: desde 2 días antes y el mismo día (y mientras está activo). */}
         <BoostHomeSlot />

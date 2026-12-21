@@ -2,6 +2,7 @@
 // - BoostEventCard: tarjeta grande en Eventos (mismo tamaño que la de la Ruta).
 // - BoostHomeCard: tarjeta corta en Inicio (misma altura que la de la Ruta). Aparece desde 2 días antes y el mismo día.
 // Con la sesión abierta las dos muestran los pasos hechos adentro, los Puntos extra y la última revisión de ubicación.
+import { boliviaDay } from '@/lib/bolivia';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
@@ -154,8 +155,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
   );
 }
 
-// more = cuántos lugares más tienen Pasos dobles ese mismo día (se dice en la tarjeta; en Eventos salen todos).
-export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp, more = 0 }: Props & { more?: number }) {
+export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }: Props) {
   const now = useNow(nowProp);
   const live = isBoostLive(place, now);
   const mine = session && session.place_id === place.id && !session.ended_at ? session : null;
@@ -181,7 +181,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp, m
             </>
           ) : (
             <Text style={{ color: '#C4B8E8', fontSize: 12.5, lineHeight: 16, marginTop: 2 }} numberOfLines={2}>
-              {full ? `Ya ganaste tus ${place.max_points} Puntos extra` : more > 0 ? `${boostWhen(place, now)} · aquí y en ${more} ${more === 1 ? 'lugar' : 'lugares'} más` : `${boostWhen(place, now)} · tus pasos valen doble`}
+              {full ? `Ya ganaste tus ${place.max_points} Puntos extra` : `${boostWhen(place, now)} · tus pasos valen doble`}
             </Text>
           )}
         </View>
@@ -201,5 +201,6 @@ export function pickHomeBoost(places: BoostPlace[] | undefined, session: BoostSe
   if (open) return open;
   const live = places.find((p) => isBoostLive(p, now) && p.my_points < p.max_points);
   if (live) return live;
-  return places.find((p) => new Date(p.starts_at).getTime() > now && new Date(p.starts_at).getTime() - now < 2 * 86400000) ?? null;
+  // Si todavía no empieza, solo se muestra el mismo día (no desde 2 días antes): una tarjeta por día.
+  return places.find((p) => new Date(p.starts_at).getTime() > now && boliviaDay(new Date(p.starts_at)) === boliviaDay(new Date(now))) ?? null;
 }
