@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
 import { registerDevice } from '@/lib/device';
-import { boliviaDay, boliviaStartOfDay } from '@/lib/bolivia';
+import { boliviaStartOfDay } from '@/lib/bolivia';
 
 // Medianoche local del dispositivo como instante exacto (con zona), para filtrar "hoy" bien en la base.
 function startOfTodayISO() {
