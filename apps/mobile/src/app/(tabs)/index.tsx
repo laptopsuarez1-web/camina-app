@@ -173,11 +173,16 @@ export default function HomeScreen() {
     notifyProfileHintDone();
   };
 
+  // Día de Bolivia en que cambió por última vez la lectura de pasos: si el valor quedó guardado desde ayer
+  // (app abierta o dormida al pasar la medianoche), NO se manda como pasos de hoy hasta que llegue la lectura nueva.
+  const stepsReadDay = useRef({ steps: -1, day: boliviaDay() });
+  if (stepsReadDay.current.steps !== steps) stepsReadDay.current = { steps, day: boliviaDay() };
   useEffect(() => {
-    if (live && steps > 0 && steps !== lastSynced.current) {
+    const readDay = stepsReadDay.current.day;
+    if (live && steps > 0 && readDay === boliviaDay() && steps !== lastSynced.current) {
       lastSynced.current = steps;
       if (retryFor.current.steps !== steps) retryFor.current = { steps, tries: 0 };
-      syncSteps.mutate(steps, {
+      syncSteps.mutate({ steps, day: readDay }, {
         onError: (error) => {
           // Ese valor no quedó sincronizado: se reintenta con la próxima lectura o, si los pasos no cambian, a los ~15 s (hasta 3 veces).
           if (lastSynced.current === steps) lastSynced.current = 0;
