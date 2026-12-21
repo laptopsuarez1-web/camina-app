@@ -3,8 +3,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Alert, Modal, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, FadeInDown, FadeOutUp, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
@@ -122,7 +123,18 @@ export default function RutaScreen() {
   const mark = useMarkRutaVisit();
   const pickDay = usePickDoubleDay();
   const [showRules, setShowRules] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(true);
+  // Alturas del panel de abajo: 'mid' = solo los 3 locales (al entrar), 'full' = todo, 'min' = una fila.
+  const [panel, setPanel] = useState<'min' | 'mid' | 'full'>('mid');
+  const panelPan = useMemo(() => Gesture.Pan()
+    .activeOffsetY([-12, 12])
+    .failOffsetX([-24, 24])
+    .runOnJS(true)
+    .onEnd((e) => {
+      const up = e.translationY < -30 || e.velocityY < -500;
+      const down = e.translationY > 30 || e.velocityY > 500;
+      if (up) setPanel((v) => (v === 'min' ? 'mid' : 'full'));
+      else if (down) setPanel((v) => (v === 'full' ? 'mid' : 'min'));
+    }), []);
   const [visitFor, setVisitFor] = useState<RutaStop | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
   const [swapOut, setSwapOut] = useState<string | null>(null);
@@ -558,65 +570,75 @@ export default function RutaScreen() {
 
       {/* Mientras caen los pines el panel no se muestra: el mapa queda libre para la animación. */}
       {!intro && (
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, maxHeight: height * 0.4, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }}>
-        {/* Se pliega tocando la barrita: así se ve todo el mapa. */}
-        <Press accessibilityRole="button" accessibilityLabel={panelOpen ? 'Bajar el panel' : 'Subir el panel'} onPress={() => setPanelOpen((v) => !v)} feedback="none"
-          style={{ alignItems: 'center', paddingTop: 8, paddingBottom: panelOpen ? 2 : 10 }}>
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#5c4f80' }} />
-          {!panelOpen ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5, marginTop: 8 }}>Tus 3 locales · {done} de 3 ▴</Text> : null}
-        </Press>
-        {panelOpen ? (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {stops.map((s, i) => {
-              // Mientras cae cada pin, los locales que todavía no salieron se ven como sorpresa.
-              const hidden = i >= shown;
-              const st = s.visit === 'confirmed' ? 'ok' : s.visit === 'pending' ? 'wait' : 'go';
-              const ring = hidden ? 'rgba(196,184,232,0.22)' : st === 'ok' ? MINT : st === 'wait' ? '#C4B8E8' : 'rgba(196,184,232,0.28)';
-              const star = !hidden && prize?.sponsor?.id === s.business_id;
-              return (
-                <View key={s.business_id} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18, backgroundColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.09)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.35)' : 'rgba(255,255,255,0.07)' }}>
-                  <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={() => setInfoFor(s)} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
-                    {/* Cuadrado redondeado, como los pines del mapa (no círculo). */}
-                    {/* El color del estado es un marco por fuera; adentro el logo ocupa todo, sin filo blanco. */}
-                    <View style={{ width: 56, height: 56, borderRadius: 17, padding: star ? 3 : 2.5, backgroundColor: star ? GOLD : ring, ...(star ? { shadowColor: GOLD, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } : null) }}>
-                    <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden', backgroundColor: '#2F1E5C', alignItems: 'center', justifyContent: 'center' }}>
-                      {hidden ? (
-                        <Text allowFontScaling={false} style={{ color: MINT, fontWeight: '900', fontSize: 26 }}>?</Text>
-                      ) : s.logo_url ? (
-                        <Image cachePolicy="memory-disk" source={{ uri: s.logo_url }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
-                      ) : (
-                        <Text style={{ color: '#fff', fontWeight: '900', fontSize: 22 }}>{s.name.trim()[0]?.toUpperCase()}</Text>
-                      )}
-                    </View>
-                    </View>
-                    {!hidden && st === 'ok' ? (
-                      <View style={{ position: 'absolute', top: -5, right: '50%', marginRight: -34, width: 22, height: 22, borderRadius: 11, backgroundColor: MINT, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#1a1426' }}>
-                        <Text style={{ color: '#14093a', fontWeight: '900', fontSize: 11 }}>✓</Text>
+      <Animated.View layout={LinearTransition.duration(240)} style={{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, maxHeight: height * 0.5, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }}>
+        {/* Panel en 3 alturas: bajito (solo los 3 locales, al entrar), entero (premio, cambiar, compartir) o mínimo (una fila).
+            Se desliza con el dedo hacia arriba o abajo, o se toca la barrita. Así el mapa queda libre. */}
+        <GestureDetector gesture={panelPan}>
+          <View>
+            <Press accessibilityRole="button" accessibilityLabel={panel === 'full' ? 'Bajar el panel' : 'Subir el panel'} onPress={() => setPanel((v) => (v === 'full' ? 'mid' : v === 'mid' ? 'full' : 'mid'))} feedback="none" hitSlop={8}
+              style={{ alignItems: 'center', paddingTop: 8, paddingBottom: panel === 'min' ? 10 : 6 }}>
+              <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#5c4f80' }} />
+              {panel === 'min' ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5, marginTop: 8 }}>Tus 3 locales · {done} de 3 ▴</Text> : null}
+            </Press>
+            {panel !== 'min' ? (
+            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: 14, paddingBottom: panel === 'full' ? 0 : 14 }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {stops.map((s, i) => {
+                // Mientras cae cada pin, los locales que todavía no salieron se ven como sorpresa.
+                const hidden = i >= shown;
+                const st = s.visit === 'confirmed' ? 'ok' : s.visit === 'pending' ? 'wait' : 'go';
+                const ring = hidden ? 'rgba(196,184,232,0.22)' : st === 'ok' ? MINT : st === 'wait' ? '#C4B8E8' : 'rgba(196,184,232,0.28)';
+                const star = !hidden && prize?.sponsor?.id === s.business_id;
+                return (
+                  <View key={s.business_id} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18, backgroundColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.09)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.35)' : 'rgba(255,255,255,0.07)' }}>
+                    <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={() => setInfoFor(s)} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
+                      {/* Cuadrado redondeado, como los pines del mapa (no círculo). */}
+                      {/* El color del estado es un marco por fuera; adentro el logo ocupa todo, sin filo blanco. */}
+                      <View style={{ width: 56, height: 56, borderRadius: 17, padding: star ? 3 : 2.5, backgroundColor: star ? GOLD : ring, ...(star ? { shadowColor: GOLD, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } : null) }}>
+                      <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden', backgroundColor: '#2F1E5C', alignItems: 'center', justifyContent: 'center' }}>
+                        {hidden ? (
+                          <Text allowFontScaling={false} style={{ color: MINT, fontWeight: '900', fontSize: 26 }}>?</Text>
+                        ) : s.logo_url ? (
+                          <Image cachePolicy="memory-disk" source={{ uri: s.logo_url }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
+                        ) : (
+                          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 22 }}>{s.name.trim()[0]?.toUpperCase()}</Text>
+                        )}
                       </View>
-                    ) : null}
-                    {star ? (
-                      <View style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -35, width: 24, height: 24 }}>
-                        <Coin size={24} gold />
                       </View>
-                    ) : null}
-                    <Text style={{ color: hidden ? MUTED : '#fff', fontWeight: '800', fontSize: 12.5, marginTop: 6, maxWidth: '100%' }} numberOfLines={1}>{hidden ? 'Por descubrir' : s.name}</Text>
-                  </Press>
-                  {hidden ? (
-                    <Text style={{ color: MUTED, fontWeight: '800', fontSize: 11, marginTop: 4 }}>...</Text>
-                  ) : st === 'go' ? (
-                    // Acción directa: estando en el local, se marca la visita sin abrir la ficha.
-                    <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={() => setVisitFor(s)} haptic="light" hitSlop={6}
-                      style={{ marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: MINT }}>
-                      <Text allowFontScaling={false} style={{ color: '#14093a', fontWeight: '800', fontSize: 11 }}>Marcar visita</Text>
+                      {!hidden && st === 'ok' ? (
+                        <View style={{ position: 'absolute', top: -5, right: '50%', marginRight: -34, width: 22, height: 22, borderRadius: 11, backgroundColor: MINT, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#1a1426' }}>
+                          <Text style={{ color: '#14093a', fontWeight: '900', fontSize: 11 }}>✓</Text>
+                        </View>
+                      ) : null}
+                      {star ? (
+                        <View style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -35, width: 24, height: 24 }}>
+                          <Coin size={24} gold />
+                        </View>
+                      ) : null}
+                      <Text style={{ color: hidden ? MUTED : '#fff', fontWeight: '800', fontSize: 12.5, marginTop: 6, maxWidth: '100%' }} numberOfLines={1}>{hidden ? 'Por descubrir' : s.name}</Text>
                     </Press>
-                  ) : (
-                    <Text style={{ color: st === 'wait' ? '#C4B8E8' : MINT, fontWeight: '800', fontSize: 11, marginTop: 9 }}>{st === 'ok' ? '✓ Visitado' : 'Por confirmar'}</Text>
-                  )}
-                </View>
-              );
-            })}
+                    {hidden ? (
+                      <Text style={{ color: MUTED, fontWeight: '800', fontSize: 11, marginTop: 4 }}>...</Text>
+                    ) : st === 'go' ? (
+                      // Acción directa: estando en el local, se marca la visita sin abrir la ficha.
+                      <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={() => setVisitFor(s)} haptic="light" hitSlop={6}
+                        style={{ marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: MINT }}>
+                        <Text allowFontScaling={false} style={{ color: '#14093a', fontWeight: '800', fontSize: 11 }}>Marcar visita</Text>
+                      </Press>
+                    ) : (
+                      <Text style={{ color: st === 'wait' ? '#C4B8E8' : MINT, fontWeight: '800', fontSize: 11, marginTop: 9 }}>{st === 'ok' ? '✓ Visitado' : 'Por confirmar'}</Text>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+            </Animated.View>
+            ) : null}
           </View>
+        </GestureDetector>
+        {panel === 'full' ? (
+        <Animated.View entering={FadeIn.duration(220)} style={{ flexShrink: 1 }}>
+        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 0 }} showsVerticalScrollIndicator={false}>
           {/* Compartir y cambiar, en una sola fila para que el panel no tape el mapa. */}
           {shown >= stops.length && (stops.some((x) => x.visit) || canSwap) ? (
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -669,8 +691,9 @@ export default function RutaScreen() {
             catch (e) { Alert.alert('No se pudo elegir', friendlyServerError(e, 'Intenta de nuevo.')); }
           }} />}
         </ScrollView>
+        </Animated.View>
         ) : null}
-      </View>
+      </Animated.View>
       )}
 
       {rulesModal}
