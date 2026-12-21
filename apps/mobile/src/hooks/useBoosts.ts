@@ -101,6 +101,13 @@ export function onePerPlace<T extends Pick<BoostPlace, 'name' | 'starts_at' | 'e
   return places.filter((p) => best.get(p.name) === p);
 }
 
+// Los Pasos dobles se muestran solo el día que toca: hoy (aunque ya haya terminado o todavía no empiece). Los de otros días
+// (mañana, la semana que viene) no aparecen todavía, así Inicio, Eventos y el mapa no se llenan de tarjetas.
+export function todaysBoosts<T extends Pick<BoostPlace, 'starts_at'>>(places: T[], now = Date.now()) {
+  const today = boliviaDay(new Date(now));
+  return places.filter((p) => boliviaDay(new Date(p.starts_at)) === today);
+}
+
 export function useBoostPlaces() {
   const userId = useAuthStore((s) => s.session?.user.id);
   return useQuery({

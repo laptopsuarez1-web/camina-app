@@ -7,16 +7,21 @@ declare
 begin
   perform tt.as_admin();
   -- La Plaza principal del 25 de diciembre, adelantada a hoy para probarla.
-  perform tt.t_eq('4 lugares × 4 días (22 al 25 de diciembre)',
+  perform tt.t_eq('un lugar por día, 4 días (22 al 25 de diciembre)',
     (select count(*)::int from boost_places where name in ('Plaza principal', 'Plazuela Sucre', 'Parque Bolívar', 'Plaza Uriondo')
-       and starts_at >= '2026-12-22 00:00:00-04' and ends_at <= '2026-12-26 00:00:00-04'), 16);
+       and starts_at >= '2026-12-22 00:00:00-04' and ends_at <= '2026-12-26 00:00:00-04'), 4);
+  perform tt.t_eq('orden: 22 Uriondo, 23 Bolívar, 24 Plaza principal, 25 Plazuela Sucre',
+    (select string_agg(name, ' > ' order by starts_at) from boost_places where starts_at >= '2026-12-22 00:00:00-04' and ends_at <= '2026-12-26 00:00:00-04'),
+    'Plaza Uriondo > Parque Bolívar > Plaza principal > Plazuela Sucre');
+  perform tt.t_true('nunca dos lugares el mismo día',
+    (select count(distinct (starts_at at time zone 'America/La_Paz')::date) from boost_places where starts_at >= '2026-12-22 00:00:00-04' and ends_at <= '2026-12-26 00:00:00-04') = 4);
   perform tt.t_eq('cada día de 8:00 a 22:00, 1 Punto cada 1.000 pasos, tope 20, con su forma',
     (select count(*)::int from boost_places where starts_at >= '2026-12-22 00:00:00-04' and ends_at <= '2026-12-26 00:00:00-04'
        and extract(hour from starts_at at time zone 'America/La_Paz') = 8 and extract(hour from ends_at at time zone 'America/La_Paz') = 22
-       and steps_per_point = 1000 and max_points = 20 and area is not null), 16);
-  perform tt.t_true('ningún lugar se pisa con otro',
+       and steps_per_point = 1000 and max_points = 20 and area is not null), 4);
+  perform tt.t_true('ningún lugar se pisa con otro (aunque no coincidan en día)',
     not exists (select 1 from boost_places a, boost_places b
-      where a.name < b.name and a.starts_at = b.starts_at and a.area is not null and b.area is not null
+      where a.name < b.name and a.area is not null and b.area is not null
         and exists (select 1 from jsonb_array_elements(a.area) e where boost_in_zone(b, (e->>0)::float8, (e->>1)::float8))));
   select id into pl from boost_places where name = 'Plaza principal' order by starts_at limit 1;
   update boost_places set starts_at = now() - interval '1 hour', ends_at = now() + interval '5 hours' where id = pl;

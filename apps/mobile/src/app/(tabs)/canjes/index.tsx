@@ -69,7 +69,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 import { Coin } from '@/components/ui/Coin';
 
 import { useMapEvents } from '@/hooks/useMapEvents';
-import { onePerPlace, useBoostPlaces } from '@/hooks/useBoosts';
+import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
 import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
 import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
@@ -547,7 +547,7 @@ export default function CanjesScreen() {
   }
   const anyBizFilter = onlyOpen || onlyAfford || onlyFavs || onlyFeatured || !!mapCat;
   const shownEvents = useMemo(() => (anyKindFilter ? (onlyEvents ? mapEvents ?? [] : []) : anyBizFilter ? [] : mapEvents ?? []), [anyKindFilter, anyBizFilter, onlyEvents, mapEvents]);
-  const shownBoosts = useMemo(() => { const one = onePerPlace(boostPlaces ?? []); return anyKindFilter ? (onlyBoost ? one : []) : anyBizFilter ? [] : one; }, [anyKindFilter, anyBizFilter, onlyBoost, boostPlaces]);
+  const shownBoosts = useMemo(() => { const one = todaysBoosts(boostPlaces ?? []); return anyKindFilter ? (onlyBoost ? one : []) : anyBizFilter ? [] : one; }, [anyKindFilter, anyBizFilter, onlyBoost, boostPlaces]);
 
   // Filtros rápidos del mapa (Abierto ahora / Te alcanza / Favoritos): los pines siguen los mismos filtros que la lista.
   const mapBusinesses = useMemo(() => {

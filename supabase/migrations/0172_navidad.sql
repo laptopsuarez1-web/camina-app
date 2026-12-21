@@ -52,7 +52,7 @@ create table if not exists tree_badges (
 alter table tree_badges enable row level security;  -- sin políticas: se lee con user_badges()
 revoke all on table tree_badges from public, anon, authenticated;
 
-insert into global_double_days (day, label) values ('2026-12-24', 'Aguinaldo de Camina')
+insert into global_double_days (day, label) values ('2026-12-25', 'Aguinaldo de Camina')
 on conflict (day) do nothing;
 
 -- ---------- 2) Temporada activa ----------

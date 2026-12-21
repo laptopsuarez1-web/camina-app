@@ -145,7 +145,7 @@ function PulseX2() {
   );
 }
 
-// "Aguinaldo de Camina": un día doble para todos (el 24 de diciembre). La fecha la pone el servidor (migración 0172).
+// "Aguinaldo de Camina": un día doble para todos (el 25 de diciembre). La fecha la pone el servidor (migración 0172).
 // Antes del día avisa cuánto falta; el mismo día dice que hoy los pasos valen el doble. Después no se muestra.
 // Va compacta (una fila) para no amontonar Inicio: las plazas con Pasos dobles ya tienen su propia tarjeta justo abajo.
 export function AguinaldoCard() {

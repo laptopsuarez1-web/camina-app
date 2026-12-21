@@ -3,8 +3,8 @@
 -- OpenStreetMap). Si la tiene, cuenta solo adentro de esa forma, con 15 m de margen por el error del GPS
 -- (la vereda de la plaza). Si no la tiene, sigue como antes: círculo de radius_m + 40 m.
 -- Necesita 0165 (boost_start / boost_update con revisiones).
--- Al final crea los Pasos dobles de Navidad: del 22 al 25 de diciembre, de 8:00 a 22:00, en la Plaza principal, la
--- Plazuela Sucre, el Parque Bolívar y la Plaza Uriondo. Un lugar por día (así el tope de 20 Puntos es por lugar y por día).
+-- Al final crea los Pasos dobles de Navidad: UN lugar por día, de 8:00 a 22:00, tope 20 Puntos:
+-- 22 Plaza Uriondo, 23 Parque Bolívar, 24 Plaza principal, 25 Plazuela Sucre.
 -- Cómo se quitan: delete from boost_places where name in ('Plaza principal', 'Plazuela Sucre', 'Parque Bolívar', 'Plaza Uriondo')
 --   and starts_at >= '2026-12-22 00:00:00-04' and starts_at < '2026-12-26 00:00:00-04';
 
@@ -203,8 +203,8 @@ $$ language plpgsql security definer set search_path = public;
 revoke execute on function boost_update(uuid, double precision, double precision, integer, boolean, boolean) from public, anon;
 grant execute on function boost_update(uuid, double precision, double precision, integer, boolean, boolean) to authenticated;
 
--- Pasos dobles de Navidad: 4 lugares × 4 días (22 al 25 de diciembre), de 8:00 a 22:00 hora de Bolivia.
--- 1 Punto más cada 1.000 pasos adentro, hasta 20 por lugar cada día. Contorno real de OpenStreetMap:
+-- Pasos dobles de Navidad: un lugar por día (22 al 25 de diciembre), de 8:00 a 22:00 hora de Bolivia.
+-- 1 Punto más cada 1.000 pasos adentro, hasta 20 ese día. Contorno real de OpenStreetMap:
 --   Plaza principal = Plaza Luis de Fuentes y Vargas (way 163307682)
 --   Plazuela Sucre  = Plazuela Mariscal Sucre (way 110185788)
 --   Parque Bolívar  = Parque Bolívar (way 203166554)
@@ -213,19 +213,17 @@ grant execute on function boost_update(uuid, double precision, double precision,
 -- Si ya existe ese lugar ese día, no se repite (se puede pegar dos veces).
 insert into boost_places (name, address, lat, lng, radius_m, area, starts_at, ends_at, max_points, steps_per_point)
 select v.name, v.address, v.lat, v.lng, v.radius_m, v.area::jsonb,
-       (d::text || ' 08:00:00-04')::timestamptz, (d::text || ' 22:00:00-04')::timestamptz, 20, 1000
+       (v.d::text || ' 08:00:00-04')::timestamptz, (v.d::text || ' 22:00:00-04')::timestamptz, 20, 1000
 from (values
-  ('Plaza principal', 'Plaza Luis de Fuentes y Vargas', -21.5339022::double precision, -64.7342453::double precision, 50,
+  (date '2026-12-24', 'Plaza principal', 'Plaza Luis de Fuentes y Vargas', -21.5339022::double precision, -64.7342453::double precision, 50,
    '[[-21.5340527,-64.734671],[-21.5340821,-64.7346659],[-21.534104,-64.7346463],[-21.5342932,-64.7340696],[-21.5342899,-64.7340306],[-21.5342668,-64.734012],[-21.5337489,-64.7338196],[-21.5337158,-64.7338234],[-21.5336895,-64.7338604],[-21.5335112,-64.7344286],[-21.5335147,-64.7344565],[-21.5335288,-64.7344758]]'),
-  ('Plazuela Sucre', 'Plazuela Sucre, cerca de la Casa Dorada', -21.5354462::double precision, -64.7321061::double precision, 50,
+  (date '2026-12-25', 'Plazuela Sucre', 'Plazuela Sucre, cerca de la Casa Dorada', -21.5354462::double precision, -64.7321061::double precision, 50,
    '[[-21.5356295,-64.7325214],[-21.5356673,-64.7325001],[-21.535843,-64.7319515],[-21.535836,-64.7319015],[-21.5358002,-64.7318851],[-21.5352816,-64.7316907],[-21.5352197,-64.7317255],[-21.5350494,-64.7322661],[-21.5350893,-64.7323222]]'),
-  ('Parque Bolívar', 'Parque Bolívar', -21.5348519::double precision, -64.7245056::double precision, 170,
+  (date '2026-12-23', 'Parque Bolívar', 'Parque Bolívar', -21.5348519::double precision, -64.7245056::double precision, 170,
    '[[-21.5344849,-64.7260835],[-21.5355369,-64.7230688],[-21.5351596,-64.7229277],[-21.5341668,-64.7259071]]'),
-  ('Plaza Uriondo', 'Plaza Francisco de Uriondo', -21.5315681::double precision, -64.7388316::double precision, 50,
+  (date '2026-12-22', 'Plaza Uriondo', 'Plaza Francisco de Uriondo', -21.5315681::double precision, -64.7388316::double precision, 50,
    '[[-21.5317603,-64.7392247],[-21.5317941,-64.7391996],[-21.5319527,-64.738697],[-21.5319487,-64.7386643],[-21.5319267,-64.7386426],[-21.5313958,-64.7384385],[-21.5313583,-64.7384489],[-21.5311835,-64.7389769],[-21.5312004,-64.7390115]]')
-) as v(name, address, lat, lng, radius_m, area)
-cross join generate_series(date '2026-12-22', date '2026-12-25', interval '1 day') as g(d0)
-cross join lateral (select g.d0::date as d) dd
+) as v(d, name, address, lat, lng, radius_m, area)
 where not exists (
-  select 1 from boost_places b where b.name = v.name and b.starts_at = (dd.d::text || ' 08:00:00-04')::timestamptz
+  select 1 from boost_places b where b.name = v.name and b.starts_at = (v.d::text || ' 08:00:00-04')::timestamptz
 );

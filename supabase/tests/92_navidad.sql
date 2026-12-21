@@ -107,7 +107,7 @@ begin
   perform tt.t_eq('en el Aguinaldo 12.000 pasos dan 24 Puntos', (select coalesce(sum(amount), 0)::int from points_ledger where user_id = outsider and reason = 'steps' and ref_day = today), 24);
 
   -- ===== El Aguinaldo de verdad es el 24 de diciembre =====
-  perform tt.t_eq('el Aguinaldo es el 24 de diciembre', (select label from global_double_days where day = date '2026-12-24'), 'Aguinaldo de Camina');
+  perform tt.t_eq('el Aguinaldo es el 25 de diciembre', (select label from global_double_days where day = date '2026-12-25'), 'Aguinaldo de Camina');
 
   -- ===== Permisos =====
   perform tt.t_eq('sin sesión no se puede pedir la temporada', has_function_privilege('anon', 'season_now()', 'execute'), false);
