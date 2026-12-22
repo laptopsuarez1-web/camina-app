@@ -3,9 +3,11 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Text } from '@/components/ui/Text';
+import { Spin3D } from '@/components/ui/Spin3D';
+import { BadgeBack } from '@/components/badges/BadgeShowcase';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
-import { PODIUM_LOOK } from '@/components/badges/PodiumBadge';
+import { PODIUM_EDGE, PODIUM_LOOK } from '@/components/badges/PodiumBadge';
 import { type PodiumPos } from '@/hooks/useBadges';
 import { rutaMonthName } from '@/hooks/useRuta';
 import { buzz } from '@/lib/haptics';
@@ -50,7 +52,9 @@ export function MonthPodiumScene({ c, onDone }: { c: MonthPodiumCinematic; onDon
       <View style={{ width: SIZE + 120, height: SIZE + 40, alignItems: 'center', justifyContent: 'center', marginTop: 18 }}>
         <Burst tl={tl} delay={at} palette={[look.ring[0], look.ring[1], '#62F0B6']} count={18} radius={120} style={{ left: '50%', top: '45%' }} />
         <Animated.View style={badgeStyle}>
-          <MonthPodiumBadge position={c.position} month={c.month} size={SIZE} />
+          <Spin3D size={SIZE} shape="hex" edge={PODIUM_EDGE[c.position]} turns={2} rest={-14} drag={false}
+            front={<MonthPodiumBadge position={c.position} month={c.month} size={SIZE} label={false} />}
+            back={<BadgeBack size={SIZE} s={{ shape: 'hex', ring: look.ring, back: [`${c.position}.º DEL MES`, `${mes} ${c.month.slice(0, 4)}`] }} />} />
         </Animated.View>
         <Reveal tl={tl} delay={at + 150} pop from={0.4} style={{ position: 'absolute', right: 2, bottom: -10, width: 64 }}>
           <BaifoMascot pose="festeja" height={92} />

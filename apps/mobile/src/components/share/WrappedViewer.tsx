@@ -246,7 +246,7 @@ function Viewer({ visible, onClose, data, name }: { visible: boolean; onClose: (
   const isLast = shown === total - 1;
 
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} backdropColor={base} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <StatusBar barStyle={['record', 'calendar', 'goal'].includes(ids[shown]) ? 'dark-content' : 'light-content'} />
       <View style={{ flex: 1, backgroundColor: base }}>
         {/* Toda la pantalla es la zona de toque: derecha sigue, izquierda vuelve, dedo apoyado pausa. Es un View con el

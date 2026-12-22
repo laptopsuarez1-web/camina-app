@@ -292,7 +292,6 @@ export default function CanjesScreen() {
   function closeProfile() {
     setGalleryOpen(false);
     setBranchesOpen(false);
-    setPlacePick(null);
     setViewerList(null);
     setDetailBenefitId(null);
     setLocalCodeFor(null);
@@ -770,9 +769,17 @@ export default function CanjesScreen() {
   // Sucursal elegida en la ficha (desde "Seleccionar sucursal" o desde el pin tocado). Sin elegir: la más cercana.
   const [placePick, setPlacePick] = useState<{ biz: string; place: string } | null>(null);
   const [branchesOpen, setBranchesOpen] = useState(false);
-  const profilePlaces = useMemo(() => (profileBusinessId ? (placesByBiz.get(profileBusinessId) ?? []) : []), [placesByBiz, profileBusinessId]);
-  const pickedPlace = placePick && placePick.biz === profileBusinessId ? profilePlaces.find((p) => p.id === placePick.place) : undefined;
-  const profilePlace: Place | null = pickedPlace ?? (profileBusinessId ? (nearestByBiz.get(profileBusinessId) ?? null) : null);
+  // La ficha se sigue dibujando mientras baja al cerrarse: si se vacía en el acto, en iPhone baja una hoja blanca.
+  const [shownBizId, setShownBizId] = useState<string | null>(null);
+  if (profileBusinessId && shownBizId !== profileBusinessId) setShownBizId(profileBusinessId);
+  useEffect(() => {
+    if (profileBusinessId || !shownBizId) return;
+    const t = setTimeout(() => { setShownBizId(null); setPlacePick(null); }, 700);
+    return () => clearTimeout(t);
+  }, [profileBusinessId, shownBizId]);
+  const profilePlaces = useMemo(() => (shownBizId ? (placesByBiz.get(shownBizId) ?? []) : []), [placesByBiz, shownBizId]);
+  const pickedPlace = placePick && placePick.biz === shownBizId ? profilePlaces.find((p) => p.id === placePick.place) : undefined;
+  const profilePlace: Place | null = pickedPlace ?? (shownBizId ? (nearestByBiz.get(shownBizId) ?? null) : null);
   const profilePlaceId = profilePlace?.id ?? MAIN_PLACE;
   const previewEvent = useMemo(() => (mapOpen && previewEventId ? (mapEvents ?? []).find((e) => e.id === previewEventId) ?? null : null), [mapOpen, previewEventId, mapEvents]);
   const boostSheetPlace = useMemo(() => (mapOpen && boostSheetId ? (boostPlaces ?? []).find((p) => p.id === boostSheetId) ?? null : null), [mapOpen, boostSheetId, boostPlaces]);
@@ -780,18 +787,19 @@ export default function CanjesScreen() {
   const mapCardOpen = !!previewGroup || !!previewEvent;
 
   const profileGroup = useMemo(() => {
-    if (!profileBusinessId) return null;
+    if (!shownBizId) return null;
     // Con una sucursal elegida a mano, la ficha entera (dirección, horario, mapa, código) es la de esa sucursal.
-    const raw = pickedPlace ? rawBizById.get(profileBusinessId) : undefined;
+    const raw = pickedPlace ? rawBizById.get(shownBizId) : undefined;
     const chosen = raw && pickedPlace ? atPlace(raw, pickedPlace) : null;
-    const list = (benefits ?? []).filter((b) => b.business.id === profileBusinessId);
+    const list = (benefits ?? []).filter((b) => b.business.id === shownBizId);
     if (list.length) {
       const business = chosen ?? list[0].business;
       return { business, benefits: chosen ? list.map((b) => ({ ...b, business })) : list };
     }
-    const sola = sinPremios.find((b) => b.id === profileBusinessId);
+    const sola = sinPremios.find((b) => b.id === shownBizId);
     return sola ? { business: chosen ?? sola, benefits: [] as BenefitWithBusiness[] } : null;
-  }, [benefits, sinPremios, profileBusinessId, pickedPlace, rawBizById]);
+  }, [benefits, sinPremios, shownBizId, pickedPlace, rawBizById]);
+  const profileOpen = !!profileBusinessId && !!profileGroup;
   // Premios por sucursal: cuántos valen en cada una (solo si el comercio eligió sucursales en algún premio).
   const prizesAtPlace = useMemo(() => {
     if (!profileGroup || profilePlaces.length < 2 || !branchRules?.rules.size) return null;
@@ -814,8 +822,8 @@ export default function CanjesScreen() {
       : null;
   const profileOpenRef = useRef(false);
   useEffect(() => {
-    profileOpenRef.current = !!profileGroup;
-  }, [profileGroup]);
+    profileOpenRef.current = profileOpen;
+  }, [profileOpen]);
   const [detailBenefitId, setDetailBenefitId] = useState<string | null>(null);
   const detailBenefit = profileGroup?.benefits.find((x) => x.id === detailBenefitId) ?? null;
   // Lo que necesita computePrizeState de la pantalla (cupos, saldo, sucursal, tarjeta).
@@ -1625,6 +1633,7 @@ export default function CanjesScreen() {
       {/* Mapa completo */}
       <Modal
         visible={mapOpen}
+        backdropColor="#1d1b2e"
         animationType="slide"
         onRequestClose={() => setMapOpen(false)}
         onShow={() => setFullMapReady(true)}
@@ -1912,7 +1921,8 @@ export default function CanjesScreen() {
 
       {/* Ficha del comercio */}
       <Modal
-        visible={!!profileGroup}
+        visible={profileOpen}
+        backdropColor={isDark ? colors.dark.bg : colors.light.bg}
         animationType="slide"
         onRequestClose={() => (galleryOpen ? (setGalleryOpen(false), setViewerList(null)) : localCodeFor ? setLocalCodeFor(null) : detailBenefitId ? setDetailBenefitId(null) : activeRedemption ? closeCode() : exitProfile())}
         onDismiss={() => flushAfterClose(afterProfileClose)}>
@@ -2371,7 +2381,7 @@ export default function CanjesScreen() {
       </Modal>
 
       {/* Código de canje */}
-      <Modal visible={!!activeRedemption && !profileGroup} transparent animationType="slide" statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
+      <Modal visible={!!activeRedemption && !profileOpen} transparent animationType="slide" statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
         {redemptionBody}
       </Modal>
       {story.element}

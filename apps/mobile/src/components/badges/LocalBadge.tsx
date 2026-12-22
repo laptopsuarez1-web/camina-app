@@ -11,6 +11,9 @@ export const LEVEL_LOOK: Record<LocalLevel, { ring: [string, string]; pill: [str
   fan: { ring: ['#FFE08A', '#62F0B6'], pill: ['#FFE08A', '#F2B84B'], text: '#3B1450' },
 };
 
+// Lado oscuro del canto cuando la insignia gira en 3D.
+export const LEVEL_EDGE: Record<LocalLevel, string> = { visitante: '#5B31A3', habitual: '#1F7A66', fan: '#9C7214' };
+
 // Insignia de un local: el logo en un círculo con un aro del color del nivel y la etiqueta abajo (siempre en una línea).
 // Visitante = morado; Habitual = menta; Fan = aro dorado-menta que brilla.
 export function LocalBadge({ logoUrl, name, level, size = 62, label = true }: {

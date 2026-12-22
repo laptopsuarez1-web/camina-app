@@ -2,16 +2,21 @@
 import { useState } from 'react';
 import { Modal } from 'react-native';
 import { useBoostPlaces, useOpenBoost, isBoostLive, todaysBoosts, type BoostPlace } from '@/hooks/useBoosts';
+import { colors } from '@/theme/tokens';
 import { BoostEventCard } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
 
 export function useBoostSheet() {
-  const [open, setOpen] = useState<BoostPlace | null>(null);
+  // El lugar se guarda aparte de `visible`: la ficha sigue dibujada mientras baja al cerrarse (si no, baja una hoja vacía).
+  const [place, setPlace] = useState<BoostPlace | null>(null);
+  const [visible, setVisible] = useState(false);
+  const close = () => setVisible(false);
   const modal = (
-    <Modal visible={!!open} animationType="slide" onRequestClose={() => setOpen(null)}>
-      {open ? <BoostSheet place={open} onClose={() => setOpen(null)} /> : null}
+    <Modal visible={visible} backdropColor={colors.dark.bg} animationType="slide" onRequestClose={close}>
+      {place ? <BoostSheet place={place} onClose={close} /> : null}
     </Modal>
   );
+  const setOpen = (p: BoostPlace) => { setPlace(p); setVisible(true); };
   return { setOpen, modal };
 }
 
