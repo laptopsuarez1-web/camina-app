@@ -75,7 +75,6 @@ import { friendlyError, friendlyServerError } from '@/lib/errors';
 import { plural } from '@/lib/format';
 import { useThemeColors } from '@/theme/useThemeColors';
 import { Coin } from '@/components/ui/Coin';
-import { AffordRow } from '@/components/canjes/AffordRow';
 
 import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
@@ -668,7 +667,21 @@ export default function CanjesScreen() {
   const fullPins = useMemo(() => spreadPins(pinItems, fullDelta, fullMapHeight, MAP_SQUASH), [pinItems, fullDelta, fullMapHeight]);
   // Los mismos pines, para el mapa en vivo. El x2 queda en el medio de su zona; los demás se corren si se tocan.
   const livePins = useMemo<LivePin[]>(() => {
-    const at = (id: string, lat: number, lng: number) => ({ id, lat: fullPins.get(id)?.latitude ?? lat, lng: fullPins.get(id)?.longitude ?? lng });
+    // Clavados en su dirección real. El corrimiento de los que se tocan se calcula una sola vez, para el mapa entero y para
+    // bien de cerca: el mapa pasa de uno a otro solo, sin que un pin salte de lugar al terminar de acercarse.
+    const h = fullMapHeight || 800;
+    const lat0 = mapRegion?.latitude ?? 0;
+    const wide = mapRegion?.latitudeDelta ?? 0.045;
+    const shifts = [wide, deltaForZoom(18, h, lat0)].map((delta) => ({ perPx: delta / h, spots: spreadPins(pinItems, delta, h, MAP_SQUASH) }));
+    const z0 = zoomForDelta(wide, h, lat0);
+    const cos = Math.cos((lat0 * Math.PI) / 180);
+    const at = (id: string, lat: number, lng: number) => {
+      const [lejos, cerca] = shifts.map(({ perPx, spots }): [number, number] => {
+        const s = spots.get(id);
+        return s ? [Math.round(((s.longitude - lng) * cos) / perPx), Math.round(((lat - s.latitude) * MAP_SQUASH) / perPx)] : [0, 0];
+      });
+      return { id, lat, lng, lejos, cerca, z0 };
+    };
     return [
       ...pinEntries.map((e): LivePin => {
         const featured = isFeatured(e.business);
@@ -682,7 +695,7 @@ export default function CanjesScreen() {
       ...shownEvents.map((e): LivePin => ({ ...at(`ev:${e.id}`, e.lat, e.lng), nombre: e.title, clase: 'evento', aro: '#ffffff', fondo: EVENT_LILAC, lado: 44, capa: 3, on: e.id === previewEventId })),
       ...shownBoosts.map((p): LivePin => ({ id: `x2:${p.id}`, ...boostCenter(p), nombre: p.name, logo: p.logo_url, texto: 'x2', aro: colors.mint, fondo: colors.aquaDeep, lado: 50, sello: p.logo_url ? 'x2' : undefined, capa: 4 })),
     ];
-  }, [pinEntries, shownEvents, shownBoosts, fullPins, previewBizId, previewPlaceId, previewEventId]);
+  }, [pinEntries, shownEvents, shownBoosts, pinItems, mapRegion, fullMapHeight, previewBizId, previewPlaceId, previewEventId]);
   const liveZones = useMemo(() => shownBoosts.map(boostRing), [shownBoosts]);
 
   // "Locales cerca tuyo" abajo del mapa completo: los mismos filtros que los pines, por cercanía y con los destacados
@@ -755,6 +768,8 @@ export default function CanjesScreen() {
 
   // Tocar un pin del mapa en vivo: la cámara vuela hasta su puerta y sale la vista previa.
   function openMapPin(id: string) {
+    // Tocar otra vez el que ya está abierto no mueve nada.
+    if (livePins.some((p) => p.id === id && p.on)) return;
     if (id.startsWith('x2:')) {
       setPreviewBizId(null);
       setPreviewEventId(null);
@@ -1450,12 +1465,6 @@ export default function CanjesScreen() {
           </View>
           <Text className="text-muted-light dark:text-muted-dark mb-4" style={typo.body}>{balanceText} {plural(balance ?? 0, 'Punto disponible', 'Puntos disponibles')}</Text>
           <RedeemLegendCard className="mb-3.5" />
-          {/* Se salta el margen de la pantalla para deslizar de borde a borde. Buscando o filtrando, manda la lista. */}
-          {!searchOpen && !search && category === 'Todos' && !onlyOpen && !onlyAfford && !onlyFavs ? (
-            <View style={{ marginHorizontal: -20 }}>
-              <AffordRow benefits={benefits ?? []} balance={balance ?? 0} pos={hasGps ? mapRegion : null} onOpen={(id) => openBusiness(id, 'lista')} tag={discountTag} />
-            </View>
-          ) : null}
 
           {!profile?.zone && showZonePrompt && (
             <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl p-4 mb-3.5">
@@ -1774,11 +1783,7 @@ export default function CanjesScreen() {
                 bottom={mapCardOpen ? MAP_CARD_H + bottomInset : nearbyMap.length ? (sheetOpen ? 184 : 64) + bottomInset : 0}
                 onPin={openMapPin}
                 onTap={() => { setPreviewBizId(null); setPreviewEventId(null); }}
-                onMove={(cam) => {
-                  const seen = deltaForZoom(cam.zoom, fullMapHeight || 800, cam.center.latitude);
-                  fullCenter.current = { ...cam.center, latitudeDelta: seen };
-                  setFullDelta((d) => (Math.abs(d - seen) / d > 0.15 ? seen : d));
-                }}
+                onMove={(cam) => { fullCenter.current = { ...cam.center, latitudeDelta: deltaForZoom(cam.zoom, fullMapHeight || 800, cam.center.latitude) }; }}
                 onFail={() => setLiveOk(false)}
               />
             </View>
@@ -1870,6 +1875,7 @@ export default function CanjesScreen() {
               openNow={previewGroup.openNow}
               distance={previewGroup.distance}
               bottomInset={bottomInset}
+              solid={live}
               onClose={() => setPreviewBizId(null)}
               onOpen={() => {
                 const id = previewGroup.business.id;
@@ -1886,6 +1892,7 @@ export default function CanjesScreen() {
               event={previewEvent}
               distance={hasGps && mapRegion ? distanceMeters(mapRegion, previewEvent.lat, previewEvent.lng) : null}
               bottomInset={bottomInset}
+              solid={live}
               onClose={() => setPreviewEventId(null)}
               onOpen={() => {
                 const id = previewEvent.id;

@@ -13,8 +13,10 @@ const WAIT_MS = 9000;
 export type LivePin = {
   // `texto`: lo que se ve si no hay logo (sin él, la inicial).
   id: string; nombre: string; texto?: string; lat: number; lng: number; logo?: string | null;
-  // Corrimiento en píxeles para que dos pines no se tapen.
-  dx?: number;
+  // Corrimiento en píxeles [x, y] para que dos pines no se tapen: el de lejos (acercamiento `z0`) y el de cerca (18).
+  lejos?: [number, number]; cerca?: [number, number]; z0?: number;
+  // Marca con un puntito el lugar exacto del pin corrido.
+  punto?: boolean;
   aro: string; fondo: string; lado: number; sello?: 'x2' | 'oro' | 'ruta'; clase?: 'evento'; capa?: number; on?: boolean;
 };
 

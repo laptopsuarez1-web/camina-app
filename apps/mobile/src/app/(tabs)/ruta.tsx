@@ -494,7 +494,7 @@ export default function RutaScreen() {
             entrance={!intro}
             fov={30}
             pins={stops.slice(0, shown).filter((s) => s.lat != null).map((s) => ({
-              id: s.business_id, nombre: s.name, lat: s.lat!, lng: s.lng!, dx: offs.get(s.business_id) ?? 0, logo: s.logo_url,
+              id: s.business_id, nombre: s.name, lat: s.lat!, lng: s.lng!, lejos: [offs.get(s.business_id) ?? 0, 0], punto: !!offs.get(s.business_id), logo: s.logo_url,
               aro: prize?.sponsor?.id === s.business_id ? GOLD : MINT, fondo: categoryStyle(s.category).to, lado: 46, sello: prize?.sponsor?.id === s.business_id ? 'oro' : 'ruta', on: infoFor?.business_id === s.business_id,
             }))}
             line={lineOn ? path : undefined}

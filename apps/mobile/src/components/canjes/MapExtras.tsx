@@ -158,7 +158,7 @@ export function eventWhen(iso: string) {
 }
 
 // ---------- Vista previa al tocar un evento (misma tarjeta de vidrio que los locales) ----------
-export function EventPreviewCard({ event, distance, bottomInset, onOpen, onClose }: { event: MapEvent; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void }) {
+export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, onClose }: { solid?: boolean; event: MapEvent; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void }) {
   const [dy] = useState(() => new Animated.Value(0));
   const cb = useLatest({ onOpen, onClose });
   const [pan] = useState(() =>
@@ -186,7 +186,7 @@ export function EventPreviewCard({ event, distance, bottomInset, onOpen, onClose
   const ticket = event.ticket_points != null ? `Entrada: ${event.ticket_points} Puntos` : event.ticket_price ? `Entradas desde ${event.ticket_price}` : 'Entrada libre';
   return (
     <Animated.View {...pan.panHandlers} style={{ position: 'absolute', left: 12, right: 12, bottom: 12 + bottomInset, transform: [{ translateY: dy }] }}>
-      <Glass className="rounded-[28px]" style={{ overflow: 'hidden', backgroundColor: 'rgba(22,16,31,0.72)' }}>
+      <Glass solid={solid} className="rounded-[28px]" style={{ overflow: 'hidden', backgroundColor: 'rgba(22,16,31,0.72)' }}>
         <Press accessibilityRole="button" accessibilityLabel={`${event.title}. Toca para ver el evento`} accessibilityHint="Desliza hacia abajo para cerrar" onPress={onOpen} className="px-4 pt-4 pb-4">
           <View className="flex-row items-center" style={{ gap: 14, paddingRight: 30 }}>
             <View style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: EVENT_LILAC, overflow: 'hidden', alignItems: 'center' }}>

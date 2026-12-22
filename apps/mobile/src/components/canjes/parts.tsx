@@ -393,8 +393,10 @@ export const cardBorder = (b: BusinessT) => (isFeatured(b) ? 2 : 1);
 
 // Vista previa al tocar un local en el mapa: tarjeta corta que se desliza. Hacia arriba (o tocarla) abre la ficha completa; hacia abajo la cierra.
 export function MapPreviewCard({
-  business, benefits, openNow, distance, bottomInset, onOpen, onClose,
+  business, benefits, openNow, distance, bottomInset, solid, onOpen, onClose,
 }: {
+  // Sobre el mapa en vivo va sin desenfoque: recalcularlo en cada cuadro del vuelo lo trababa.
+  solid?: boolean;
   business: BusinessT; benefits: { id: string; name: string; cost_points: number; image_url?: string | null }[]; openNow: boolean; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void;
 }) {
   const isDarkCard = useColorScheme().colorScheme === 'dark';
@@ -428,6 +430,7 @@ export function MapPreviewCard({
     >
       {/* Vidrio líquido: se ve el mapa a través, con un velo suficiente para que el texto se lea bien. */}
       <Glass
+        solid={solid}
         className="rounded-[28px]"
         style={{ overflow: 'hidden', backgroundColor: isDarkCard ? 'rgba(22,16,31,0.55)' : 'rgba(255,255,255,0.55)', ...(featured ? { borderWidth: 2, borderColor: GOLD, shadowColor: GOLD } : {}) }}
       >
