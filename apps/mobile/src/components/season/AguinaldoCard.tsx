@@ -146,47 +146,47 @@ function PulseX2() {
 }
 
 // "Aguinaldo de Camina": un día doble para todos (el 25 de diciembre). La fecha la pone el servidor (migración 0172).
-// Antes del día avisa cuánto falta; el mismo día dice que hoy los pasos valen el doble. Después no se muestra.
-// Va compacta (una fila) para no amontonar Inicio: las plazas con Pasos dobles ya tienen su propia tarjeta justo abajo.
-export function AguinaldoCard() {
+// null cuando no hay o ya pasó: el banner de Inicio no le guarda lugar.
+export function useAguinaldo() {
   const { data: season } = useSeason();
-  const reduced = useReducedMotion();
   const dd = season?.double_day;
   if (!dd) return null;
-  const hoy = localDay();
-  const faltan = diasEntre(hoy, dd.day);
+  const faltan = diasEntre(localDay(), dd.day);
   if (faltan < 0) return null;
-  const today = dd.today || faltan === 0;
+  return { label: dd.label, day: dd.day, faltan, today: dd.today || faltan === 0 };
+}
+
+// Tarjeta del banner de Inicio (misma altura que las demás). Antes del día avisa cuánto falta; el mismo día dice que hoy
+// los pasos valen el doble.
+export function AguinaldoCard() {
+  const dd = useAguinaldo();
+  const reduced = useReducedMotion();
+  if (!dd) return null;
+  const { today, faltan } = dd;
   const per = (POINTS_PER_STEP_UNIT / 2).toLocaleString('es-BO');
   return (
     <View
       accessible
       accessibilityLabel={`${today ? `Hoy es el ${dd.label}: tus pasos valen el doble` : `${dd.label}: el ${fecha(dd.day)} tus pasos valen el doble`}. Para todos: 1 Punto cada ${per} pasos, hasta ${DAILY_POINTS_CAP * 2}.`}
-      className="mx-5 mb-4 rounded-3xl overflow-hidden"
-      style={{ borderWidth: 1, borderColor: 'rgba(255,209,102,0.28)' }}
+      style={{ height: 176, marginHorizontal: 20, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,209,102,0.28)' }}
     >
-      <LinearGradient colors={today ? ['#8A1A36', '#4A1450', '#200A52'] : ['#5A1A48', '#2E1252', '#1B0A47']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+      <LinearGradient colors={today ? ['#8A1A36', '#4A1450', '#200A52'] : ['#5A1A48', '#2E1252', '#1B0A47']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       <LightsString still={reduced} />
-      <View className="flex-row items-center" style={{ gap: 8, paddingHorizontal: 12, paddingTop: 22, paddingBottom: 12 }}>
-        <AnimatedGift size={34} still={reduced} />
-        <View className="flex-1">
-          <Text style={{ color: '#FFD166', fontSize: 10.5, fontWeight: '800', letterSpacing: 1.1 }}>{dd.label.toUpperCase()}</Text>
-          <Text style={{ color: '#fff', fontSize: 15.5, fontWeight: '800', marginTop: 1, lineHeight: 19 }} numberOfLines={1}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 16 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: '#FFD166', fontSize: 11, fontWeight: '800', letterSpacing: 1.1 }}>{dd.label.toUpperCase()}</Text>
+          <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontSize: 20, fontWeight: '800', marginTop: 3, lineHeight: 24 }} numberOfLines={2}>
             {today ? '¡Hoy tus pasos valen doble!' : `El ${Number(dd.day.slice(8, 10))}, tus pasos valen doble`}
           </Text>
-          <Text style={{ color: '#E6DBF7', fontSize: 12, lineHeight: 16, marginTop: 1 }} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.15} style={{ color: '#E6DBF7', fontSize: 12.5, lineHeight: 16, marginTop: 4 }} numberOfLines={2}>
             Para todos: 1 Punto cada {per} pasos
           </Text>
         </View>
-        <View className="items-center justify-center rounded-2xl" style={{ minWidth: 46, paddingVertical: 6, paddingHorizontal: 8, backgroundColor: today ? '#FFD166' : 'rgba(255,255,255,0.1)' }}>
-          {today ? (
-            <PulseX2 />
-          ) : (
-            <>
-              <Text style={{ color: '#fff', fontSize: 19, fontWeight: '900', lineHeight: 21 }}>{faltan}</Text>
-              <Text style={{ color: '#E6DBF7', fontSize: 10, fontWeight: '700' }}>{faltan === 1 ? 'día' : 'días'}</Text>
-            </>
-          )}
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <AnimatedGift size={64} still={reduced} />
+          <View style={{ borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11, backgroundColor: today ? '#FFD166' : 'rgba(255,255,255,0.12)' }}>
+            {today ? <PulseX2 /> : <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '800' }}>{faltan === 1 ? 'Mañana' : `En ${faltan} días`}</Text>}
+          </View>
         </View>
       </View>
     </View>

@@ -1,32 +1,23 @@
-// Pasos dobles en Inicio y en Eventos: busca el lugar que toca mostrar y abre su ficha.
+// Pasos dobles en Eventos, y la ficha que se abre desde ahí y desde el banner de Inicio.
 import { useState } from 'react';
 import { Modal } from 'react-native';
 import { useBoostPlaces, useOpenBoost, isBoostLive, todaysBoosts, type BoostPlace } from '@/hooks/useBoosts';
-import { BoostEventCard, BoostHomeCard, pickHomeBoost } from './BoostCards';
+import { colors } from '@/theme/tokens';
+import { BoostEventCard } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
 
-function useBoostSheet() {
-  const [open, setOpen] = useState<BoostPlace | null>(null);
+export function useBoostSheet() {
+  // El lugar se guarda aparte de `visible`: la ficha sigue dibujada mientras baja al cerrarse (si no, baja una hoja vacía).
+  const [place, setPlace] = useState<BoostPlace | null>(null);
+  const [visible, setVisible] = useState(false);
+  const close = () => setVisible(false);
   const modal = (
-    <Modal visible={!!open} animationType="slide" onRequestClose={() => setOpen(null)}>
-      {open ? <BoostSheet place={open} onClose={() => setOpen(null)} /> : null}
+    <Modal visible={visible} backdropColor={colors.dark.bg} animationType="slide" onRequestClose={close}>
+      {place ? <BoostSheet place={place} onClose={close} /> : null}
     </Modal>
   );
+  const setOpen = (p: BoostPlace) => { setPlace(p); setVisible(true); };
   return { setOpen, modal };
-}
-
-export function BoostHomeSlot() {
-  const { data: places } = useBoostPlaces();
-  const { data: session } = useOpenBoost();
-  const { setOpen, modal } = useBoostSheet();
-  const place = pickHomeBoost(places, session);
-  if (!place) return null;
-  return (
-    <>
-      <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} />
-      {modal}
-    </>
-  );
 }
 
 // En Eventos: los de hoy primero (arriba de la Ruta), los próximos después.

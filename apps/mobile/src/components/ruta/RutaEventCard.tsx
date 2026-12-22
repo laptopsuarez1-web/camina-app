@@ -23,7 +23,7 @@ export function RutaEventCard({ state, width, onParticipate, onOpen }: {
       style={{ width, height, borderRadius: 30, overflow: 'hidden', backgroundColor: '#1a1330', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
       {/* Antes de participar, pines sorpresa. Ya con ruta, tus 3 locales con su logo. */}
       {state.joined && state.stops.length > 0
-        ? <RutaMiniMap places={state.stops} padBottom={height * 0.57} pinSize={34} route />
+        ? <RutaMiniMap places={state.stops} padBottom={height * 0.45} pinSize={34} route />
         : <RutaMiniMap places={state.locales} padBottom={height * 0.45} pinSize={30} mystery />}
       <LinearGradient pointerEvents="none" colors={['rgba(22,17,31,0.05)', 'rgba(22,17,31,0.25)', 'rgba(32,10,82,0.94)', '#200A52']} locations={[0, 0.35, 0.62, 1]} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ position: 'absolute', left: 16, top: 16, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: '#62F0B6' }}>

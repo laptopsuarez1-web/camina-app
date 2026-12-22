@@ -36,7 +36,7 @@ export function BoostActivePill() {
           <Text style={{ color: colors.mint, fontWeight: '800', fontSize: 13 }}>+{open.points}</Text>
         </Press>
       </View>
-      <Modal visible={sheet} animationType="slide" onRequestClose={() => setSheet(false)}>
+      <Modal visible={sheet} backdropColor={colors.dark.bg} animationType="slide" onRequestClose={() => setSheet(false)}>
         <BoostSheet place={place} onClose={() => setSheet(false)} />
       </Modal>
     </>

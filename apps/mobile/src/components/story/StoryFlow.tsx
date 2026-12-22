@@ -115,6 +115,7 @@ export function useStoryFlow() {
       />
       <Modal
         visible={!!target && !!photo && (step === 'compose' || step === 'confirm' || step === 'done')}
+        backdropColor="#120a1e"
         animationType="slide"
         onRequestClose={() => (step === 'compose' ? reset() : setStep('compose'))}
       >

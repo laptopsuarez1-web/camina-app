@@ -4,9 +4,6 @@ import { Spinner } from '@/components/ui/Spinner';
 import { rankLocales, sinPremiosAlFondo } from '@/lib/rank-locales';
 import { CaminaHeart } from '@/components/ui/CaminaHeart';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { GrowFromCard, type CardOrigin, type GrowHandle } from '@/components/canjes/GrowFromCard';
-import { RecycledCard, useCardWindow } from '@/components/canjes/RecycledCard';
 import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -14,7 +11,7 @@ import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage, StyleSheet } from 'react-native';
+import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,12 +38,7 @@ import { BellButton } from '@/components/ui/BellButton';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
-import { City3D } from '@/components/map3d/City3D';
-import { CityTiles, MapCredit } from '@/components/map3d/CityTiles';
-import { LiveMap, liveMapReady, type LiveMapRef, type LivePin } from '@/components/map3d/LiveMap';
-import { categoryStyle } from '@/components/CategoryAvatar';
-import { deltaForZoom, googleCamera, inCity, raised, TILT, zoomForDelta } from '@/components/map3d/camera';
-import { CITY_MAP_STYLE, DARK_MAP_STYLE } from '@/constants/map-style';
+import { DARK_MAP_STYLE } from '@/constants/map-style';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { BusinessHours, HoursCoverChip, HoursSheet } from '@/components/BusinessHours';
 import { shareCoarseLocation } from '@/lib/coarse-location';
@@ -78,9 +70,9 @@ import { Coin } from '@/components/ui/Coin';
 
 import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
-import { EventMarker, BoostMarker, BoostZone, BoostStanding, EventStanding, EventPreviewCard, EVENT_LILAC, boostCenter, boostRing } from '@/components/canjes/MapExtras';
+import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC, boostCenter } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
-import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, MapCardMotion, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, BusinessPin, pinSize, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
 import { requestLocationPermission } from '@/lib/location-permission';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
@@ -158,12 +150,6 @@ function computePrizeState(b: BenefitWithBusiness, c: PrizeCtx) {
   const note = myPending ? null : notHere ? 'No está en esta sucursal' : !available ? 'Fuera de horario' : outOfStock ? (b.online ? 'Sin cupos' : branchBinds ? 'Sin cupones hoy en esta sucursal' : 'Sin cupones hoy') : !canAfford ? (c.balance === undefined ? (c.balanceError ? 'No pudimos ver tus Puntos' : 'Cargando tus Puntos…') : `Te faltan ${cost - (c.balance ?? 0)} ${plural(cost - (c.balance ?? 0), 'Punto', 'Puntos')}`) : null;
   return { available, isWeb, onlineInfo, unlimited, remaining, myPending, atBranch, notHere, branchLeft, branchBinds, left, limited, outOfStock, freeByCard, cost, canAfford, canRedeem, redeeming, missing, perDay, daysToAfford, note };
 }
-
-// Lo alto del mapa inclinado se ve más corto: se tiene en cuenta al separar pines encimados.
-const MAP_SQUASH = Math.cos((TILT * Math.PI) / 180);
-
-// Alto que ocupa la vista previa de un local en el mapa: el pin elegido queda en lo que se ve por encima.
-const MAP_CARD_H = 375;
 
 export default function CanjesScreen() {
   const isDark = useColorScheme().colorScheme === 'dark';
@@ -264,39 +250,19 @@ export default function CanjesScreen() {
   const navPad = useNavBarPad();
   const [mapSearch, setMapSearch] = useState('');
   const fullMapRef = useRef<MapView>(null);
-  // Mapa 3D en vivo (el de la web). Si no se puede en este teléfono o no carga, queda el de Google.
-  const liveMapRef = useRef<LiveMapRef>(null);
-  const [liveOk, setLiveOk] = useState(liveMapReady);
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
   // Desde Inicio: /canjes?negocio=<id> abre directo la ficha de ese local.
   const { negocio, desde } = useLocalSearchParams<{ negocio?: string; desde?: string }>();
   // Medición de uso: cada ficha abierta se cuenta con desde dónde se abrió (lista, mapa, Inicio…).
   function openBusiness(id: string, source: BusinessSource) {
     trackBusinessOpen(id, source);
-    setGrowFrom(null);
     setProfileBusinessId(id);
-  }
-  // Desde la lista, la ficha crece desde la foto de la tarjeta tocada (con "reducir movimiento" o sin foto, sube como siempre).
-  const [growFrom, setGrowFrom] = useState<CardOrigin | null>(null);
-  const [fichaOpened, setFichaOpened] = useState(false);
-  const growRef = useRef<GrowHandle>(null);
-  const coverRefs = useRef(new Map<string, View>());
-  const cardWindow = useCardWindow();
-  const reducedMotion = useReducedMotion();
-  function openFromCard(id: string) {
-    const cover = reducedMotion ? undefined : coverRefs.current.get(id);
-    if (!cover) { openBusiness(id, 'lista'); return; }
-    cover.measureInWindow((x, y, width, height) => {
-      openBusiness(id, 'lista');
-      if (width > 0 && height > 0) setGrowFrom({ x, y, width, height });
-    });
   }
   // La ficha se abrió desde otra pantalla (Inicio, Ruta…): al cerrarla se vuelve a esa pantalla, no se queda en Premios.
   const profileFromRoute = useRef<string | null>(null);
   useEffect(() => {
     if (!negocio) return;
     profileFromRoute.current = negocio;
-    setGrowFrom(null);
     trackBusinessOpen(negocio, desde === 'inicio' || desde === 'insignia' || desde === 'canje' ? desde : 'otra_pantalla');
     // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia el estado al cambiar el dato de entrada (no es un bucle)
     setProfileBusinessId(negocio);
@@ -326,20 +292,10 @@ export default function CanjesScreen() {
   function closeProfile() {
     setGalleryOpen(false);
     setBranchesOpen(false);
-    setPlacePick(null);
     setViewerList(null);
     setDetailBenefitId(null);
     setLocalCodeFor(null);
     setProfileBusinessId(null);
-    setFichaOpened(false);
-  }
-  // Cierre con animación: la ficha vuelve a su tarjeta y recién ahí se cierra el panel.
-  const leaving = useRef(false);
-  function leaveProfile() {
-    if (leaving.current) return;
-    if (!growRef.current) { exitProfile(); return; }
-    leaving.current = true;
-    growRef.current.close(() => { leaving.current = false; exitProfile(); });
   }
   // Cierre que pide la persona (X, atrás de Android, deslizar en iPhone): cierra y, si venía de otra pantalla, vuelve a ella.
   function exitProfile() {
@@ -662,41 +618,8 @@ export default function CanjesScreen() {
     ...shownEvents.map((e) => ({ id: `ev:${e.id}`, lat: e.lat, lng: e.lng })),
     ...shownBoosts.map((p) => ({ id: `x2:${p.id}`, ...boostCenter(p) })),
   ], [pinEntries, shownEvents, shownBoosts]);
-  const mapInCity = !!mapRegion && inCity(mapRegion.latitude, mapRegion.longitude);
-  const previewPins = useMemo(() => spreadPins(pinItems, mapRegion?.latitudeDelta ?? 0.045, 250, MAP_SQUASH), [pinItems, mapRegion]);
-  const fullPins = useMemo(() => spreadPins(pinItems, fullDelta, fullMapHeight, MAP_SQUASH), [pinItems, fullDelta, fullMapHeight]);
-  // Los mismos pines, para el mapa en vivo. El x2 queda en el medio de su zona; los demás se corren si se tocan.
-  const livePins = useMemo<LivePin[]>(() => {
-    // Clavados en su dirección real. El corrimiento de los que se tocan se calcula una sola vez, para el mapa entero y para
-    // bien de cerca: el mapa pasa de uno a otro solo, sin que un pin salte de lugar al terminar de acercarse.
-    const h = fullMapHeight || 800;
-    const lat0 = mapRegion?.latitude ?? 0;
-    const wide = mapRegion?.latitudeDelta ?? 0.045;
-    const shifts = [wide, deltaForZoom(18, h, lat0)].map((delta) => ({ perPx: delta / h, spots: spreadPins(pinItems, delta, h, MAP_SQUASH) }));
-    const z0 = zoomForDelta(wide, h, lat0);
-    const cos = Math.cos((lat0 * Math.PI) / 180);
-    const at = (id: string, lat: number, lng: number) => {
-      const [lejos, cerca] = shifts.map(({ perPx, spots }): [number, number] => {
-        const s = spots.get(id);
-        return s ? [Math.round(((s.longitude - lng) * cos) / perPx), Math.round(((lat - s.latitude) * MAP_SQUASH) / perPx)] : [0, 0];
-      });
-      return { id, lat, lng, lejos, cerca, z0 };
-    };
-    return [
-      ...pinEntries.map((e): LivePin => {
-        const featured = isFeatured(e.business);
-        return {
-          ...at(e.key, e.business.lat!, e.business.lng!), nombre: e.business.name, logo: e.business.logo_url,
-          aro: featured ? GOLD : '#ffffff', fondo: categoryStyle(e.business.category).to, lado: pinSize(featured).head,
-          sello: featured ? 'oro' : undefined, capa: featured ? 2 : 1,
-          on: e.bizId === previewBizId && (!previewPlaceId || e.placeId === previewPlaceId),
-        };
-      }),
-      ...shownEvents.map((e): LivePin => ({ ...at(`ev:${e.id}`, e.lat, e.lng), nombre: e.title, clase: 'evento', aro: '#ffffff', fondo: EVENT_LILAC, lado: 44, capa: 3, on: e.id === previewEventId })),
-      ...shownBoosts.map((p): LivePin => ({ id: `x2:${p.id}`, ...boostCenter(p), nombre: p.name, logo: p.logo_url, texto: 'x2', aro: colors.mint, fondo: colors.aquaDeep, lado: 50, sello: p.logo_url ? 'x2' : undefined, capa: 4 })),
-    ];
-  }, [pinEntries, shownEvents, shownBoosts, pinItems, mapRegion, fullMapHeight, previewBizId, previewPlaceId, previewEventId]);
-  const liveZones = useMemo(() => shownBoosts.map(boostRing), [shownBoosts]);
+  const previewPins = useMemo(() => spreadPins(pinItems, mapRegion?.latitudeDelta ?? 0.045, 250), [pinItems, mapRegion]);
+  const fullPins = useMemo(() => spreadPins(pinItems, fullDelta, fullMapHeight), [pinItems, fullDelta, fullMapHeight]);
 
   // "Locales cerca tuyo" abajo del mapa completo: los mismos filtros que los pines, por cercanía y con los destacados
   // entre los primeros según qué tan cerca estén.
@@ -711,7 +634,6 @@ export default function CanjesScreen() {
       },
     }),
   ).current;
-  const live = liveOk && mapInCity;
   const nearbyMap = useMemo(() => {
     const minCost = new Map<string, { min: number; n: number }>();
     for (const b of benefits ?? []) {
@@ -739,11 +661,6 @@ export default function CanjesScreen() {
   // Lo que se está viendo en el mapa completo (para abrir Google Maps en la misma zona).
   const fullCenter = useRef<{ latitude: number; longitude: number; latitudeDelta: number } | null>(null);
   const bottomInset = useSafeAreaInsets().bottom;
-  // La cámara viaja inclinada: animateToRegion la volvía a poner derecha y se perdía el 3D.
-  function flyTo(latitude: number, longitude: number, latitudeDelta: number) {
-    const zoom = zoomForDelta(latitudeDelta, fullMapHeight || 800, latitude);
-    (live ? liveMapRef : fullMapRef).current?.animateCamera(googleCamera({ center: { latitude, longitude }, zoom }), { duration: 700 });
-  }
   async function centerOnMe() {
     try {
       const { status } = await requestLocationPermission();
@@ -754,7 +671,10 @@ export default function CanjesScreen() {
       const last = await Location.getLastKnownPositionAsync();
       const pos = last ?? (await Location.getCurrentPositionAsync({}));
       setHasGps(true);
-      flyTo(pos.coords.latitude, pos.coords.longitude, 0.012);
+      fullMapRef.current?.animateToRegion(
+        { latitude: pos.coords.latitude, longitude: pos.coords.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 },
+        500
+      );
     } catch {
       Alert.alert('No pudimos encontrarte', 'Intenta de nuevo en un momento.');
     }
@@ -762,33 +682,10 @@ export default function CanjesScreen() {
 
   function focusBusiness(b: BusinessT) {
     setMapSearch('');
-    if (live) liveMapRef.current?.flyTo({ latitude: b.lat!, longitude: b.lng! }, MAP_CARD_H + bottomInset);
-    else flyTo(b.lat!, b.lng!, 0.008);
-  }
-
-  // Tocar un pin del mapa en vivo: la cámara vuela hasta su puerta y sale la vista previa.
-  function openMapPin(id: string) {
-    // Tocar otra vez el que ya está abierto no mueve nada.
-    if (livePins.some((p) => p.id === id && p.on)) return;
-    if (id.startsWith('x2:')) {
-      setPreviewBizId(null);
-      setPreviewEventId(null);
-      setBoostSheetId(id.slice(3));
-      return;
-    }
-    const pin = livePins.find((p) => p.id === id);
-    if (pin) liveMapRef.current?.flyTo({ latitude: pin.lat, longitude: pin.lng }, MAP_CARD_H + bottomInset);
-    if (id.startsWith('ev:')) {
-      setPreviewBizId(null);
-      setPreviewEventId(id.slice(3));
-      return;
-    }
-    const entry = pinEntries.find((e) => e.key === id);
-    if (!entry) return;
-    trackMapPin(entry.bizId);
-    setPreviewEventId(null);
-    setPreviewBizId(entry.bizId);
-    setPreviewPlaceId(entry.placeId);
+    fullMapRef.current?.animateToRegion(
+      { latitude: b.lat!, longitude: b.lng!, latitudeDelta: 0.008, longitudeDelta: 0.008 },
+      500
+    );
   }
 
   const categories = useMemo(() => {
@@ -872,9 +769,17 @@ export default function CanjesScreen() {
   // Sucursal elegida en la ficha (desde "Seleccionar sucursal" o desde el pin tocado). Sin elegir: la más cercana.
   const [placePick, setPlacePick] = useState<{ biz: string; place: string } | null>(null);
   const [branchesOpen, setBranchesOpen] = useState(false);
-  const profilePlaces = useMemo(() => (profileBusinessId ? (placesByBiz.get(profileBusinessId) ?? []) : []), [placesByBiz, profileBusinessId]);
-  const pickedPlace = placePick && placePick.biz === profileBusinessId ? profilePlaces.find((p) => p.id === placePick.place) : undefined;
-  const profilePlace: Place | null = pickedPlace ?? (profileBusinessId ? (nearestByBiz.get(profileBusinessId) ?? null) : null);
+  // La ficha se sigue dibujando mientras baja al cerrarse: si se vacía en el acto, en iPhone baja una hoja blanca.
+  const [shownBizId, setShownBizId] = useState<string | null>(null);
+  if (profileBusinessId && shownBizId !== profileBusinessId) setShownBizId(profileBusinessId);
+  useEffect(() => {
+    if (profileBusinessId || !shownBizId) return;
+    const t = setTimeout(() => { setShownBizId(null); setPlacePick(null); }, 700);
+    return () => clearTimeout(t);
+  }, [profileBusinessId, shownBizId]);
+  const profilePlaces = useMemo(() => (shownBizId ? (placesByBiz.get(shownBizId) ?? []) : []), [placesByBiz, shownBizId]);
+  const pickedPlace = placePick && placePick.biz === shownBizId ? profilePlaces.find((p) => p.id === placePick.place) : undefined;
+  const profilePlace: Place | null = pickedPlace ?? (shownBizId ? (nearestByBiz.get(shownBizId) ?? null) : null);
   const profilePlaceId = profilePlace?.id ?? MAIN_PLACE;
   const previewEvent = useMemo(() => (mapOpen && previewEventId ? (mapEvents ?? []).find((e) => e.id === previewEventId) ?? null : null), [mapOpen, previewEventId, mapEvents]);
   const boostSheetPlace = useMemo(() => (mapOpen && boostSheetId ? (boostPlaces ?? []).find((p) => p.id === boostSheetId) ?? null : null), [mapOpen, boostSheetId, boostPlaces]);
@@ -882,18 +787,19 @@ export default function CanjesScreen() {
   const mapCardOpen = !!previewGroup || !!previewEvent;
 
   const profileGroup = useMemo(() => {
-    if (!profileBusinessId) return null;
+    if (!shownBizId) return null;
     // Con una sucursal elegida a mano, la ficha entera (dirección, horario, mapa, código) es la de esa sucursal.
-    const raw = pickedPlace ? rawBizById.get(profileBusinessId) : undefined;
+    const raw = pickedPlace ? rawBizById.get(shownBizId) : undefined;
     const chosen = raw && pickedPlace ? atPlace(raw, pickedPlace) : null;
-    const list = (benefits ?? []).filter((b) => b.business.id === profileBusinessId);
+    const list = (benefits ?? []).filter((b) => b.business.id === shownBizId);
     if (list.length) {
       const business = chosen ?? list[0].business;
       return { business, benefits: chosen ? list.map((b) => ({ ...b, business })) : list };
     }
-    const sola = sinPremios.find((b) => b.id === profileBusinessId);
+    const sola = sinPremios.find((b) => b.id === shownBizId);
     return sola ? { business: chosen ?? sola, benefits: [] as BenefitWithBusiness[] } : null;
-  }, [benefits, sinPremios, profileBusinessId, pickedPlace, rawBizById]);
+  }, [benefits, sinPremios, shownBizId, pickedPlace, rawBizById]);
+  const profileOpen = !!profileBusinessId && !!profileGroup;
   // Premios por sucursal: cuántos valen en cada una (solo si el comercio eligió sucursales en algún premio).
   const prizesAtPlace = useMemo(() => {
     if (!profileGroup || profilePlaces.length < 2 || !branchRules?.rules.size) return null;
@@ -916,8 +822,8 @@ export default function CanjesScreen() {
       : null;
   const profileOpenRef = useRef(false);
   useEffect(() => {
-    profileOpenRef.current = !!profileGroup;
-  }, [profileGroup]);
+    profileOpenRef.current = profileOpen;
+  }, [profileOpen]);
   const [detailBenefitId, setDetailBenefitId] = useState<string | null>(null);
   const detailBenefit = profileGroup?.benefits.find((x) => x.id === detailBenefitId) ?? null;
   // Lo que necesita computePrizeState de la pantalla (cupos, saldo, sucursal, tarjeta).
@@ -1329,7 +1235,6 @@ export default function CanjesScreen() {
           PULL_SCROLL.onScroll(e);
           // Lista sin fin: al acercarte al final se cargan más locales.
           const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-          cardWindow.onScroll(contentOffset.y, layoutMeasurement.height);
           if (contentOffset.y + layoutMeasurement.height > contentSize.height - 1200) {
             setShownGroups((n) => (n < groups.length ? n + PAGE : n));
           }
@@ -1351,27 +1256,7 @@ export default function CanjesScreen() {
         <View style={{ height: 250, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1d1b2e' }}>
           {/* Un solo mapa de Google vivo a la vez: en iPhone, un mapa tapado por un panel (mapa completo, ficha, fotos)
               sigue dibujando detrás y, con dos o tres a la vez, el mapa a la vista se traba. Tapado, se desmonta. */}
-          {mapRegion && mapInCity ? (
-            <City3D
-              camera={(_w, h) => raised({ center: mapRegion, zoom: zoomForDelta(mapRegion.latitudeDelta * 0.45, h, mapRegion.latitude) }, 14)}
-              overlay={(project) => (
-                <>
-                  {pinEntries.map((e) => {
-                    const c = previewPins.get(e.key);
-                    return <BusinessPin key={e.key} business={e.business} at={project(c?.latitude ?? e.business.lat!, c?.longitude ?? e.business.lng!)} />;
-                  })}
-                  {shownBoosts.map((p) => {
-                    const c = previewPins.get(`x2:${p.id}`);
-                    return <BoostStanding key={`x2${p.id}`} place={p} at={project(c?.latitude ?? p.lat, c?.longitude ?? p.lng)} />;
-                  })}
-                  {shownEvents.map((e) => {
-                    const c = previewPins.get(`ev:${e.id}`);
-                    return <EventStanding key={`ev${e.id}`} at={project(c?.latitude ?? e.lat, c?.longitude ?? e.lng)} />;
-                  })}
-                </>
-              )}
-            />
-          ) : mapRegion && (mapOpen || (profileGroup && fichaOpened)) ? null : mapRegion ? (
+          {mapRegion && (mapOpen || profileGroup) ? null : mapRegion ? (
             // Tapado con el fondo de la tarjeta hasta que carga: así no se ve blanco al abrir Canjes.
             <MapRevealBox key={`${mapRegion.latitude.toFixed(4)},${mapRegion.longitude.toFixed(4)}`} color="#1d1b2e">{(reveal) => (
             <MapView
@@ -1604,7 +1489,7 @@ export default function CanjesScreen() {
           </View>
         </Modal>
 
-        <View className="px-5 pt-4" style={{ gap: 12 }} onLayout={(e) => cardWindow.onListTop(e.nativeEvent.layout.y)}>
+        <View className="px-5 pt-4" style={{ gap: 12 }}>
           {isLoading && (
             <SkeletonGroup style={{ gap: 12 }}>
               {[0, 1, 2].map((i) => <SkeletonBusinessCard key={i} />)}
@@ -1624,10 +1509,10 @@ export default function CanjesScreen() {
             const featured = isFeatured(g.business);
             const hasBenefits = g.benefits.length > 0;
             return (
-            <RecycledCard key={g.business.id} window={cardWindow.window} render={() => (
             // Capa de afuera: solo la sombra (en iPhone `overflow: hidden` la tapa). Capa de adentro: borde y recorte parejos,
             // así la portada queda cortada por el mismo borde redondeado y el aro dorado se ve entero y prolijo.
             <View
+              key={g.business.id}
               style={{ borderRadius: 24, shadowColor: featured ? GOLD : colors.light.text, shadowOpacity: featured ? 0.25 : 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 1 }}
             >
               <View
@@ -1641,17 +1526,14 @@ export default function CanjesScreen() {
                   onAccessibilityAction={(e) => {
                     if (e.nativeEvent.actionName === 'favorite') favorites.toggle(g.business.id);
                   }}
-                  onPress={() => openFromCard(g.business.id)}
+                  onPress={() => openBusiness(g.business.id, 'lista')}
                   style={{ padding: 16, paddingBottom: hasBenefits ? 0 : 16 }}
                 >
                   {/* La foto del local manda: si el comercio subió portada, la tarjeta abre con ella. Misma proporción 16:9 que el recorte del panel,
                       así se ve completa y igual que en la vista del comercio. */}
                   {g.business.cover_url ? (
                     // La caja ocupa todo el ancho de la tarjeta (se salta el relleno) y la foto la llena sin franjas.
-                    <View
-                      collapsable={false}
-                      ref={(v) => { if (v) coverRefs.current.set(g.business.id, v); else coverRefs.current.delete(g.business.id); }}
-                      style={{ aspectRatio: 16 / 9, marginTop: -16, marginHorizontal: -16, marginBottom: 14, overflow: 'hidden' }}>
+                    <View style={{ aspectRatio: 16 / 9, marginTop: -16, marginHorizontal: -16, marginBottom: 14, overflow: 'hidden' }}>
                       <CachedImage
                         source={{ uri: g.business.cover_url }}
                         cachePolicy="memory-disk"
@@ -1705,42 +1587,36 @@ export default function CanjesScreen() {
                     style={{ marginTop: 12 }}
                     contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}
                   >
-                    {g.benefits.map((b) => {
-                      // Lo que ya alcanza va con el verde lleno; el resto, en vidrio: se lee igual, pero no compite.
-                      const enough = balance === undefined || b.cost_points <= balance;
-                      const ink = enough ? 'text-white' : 'text-text-light dark:text-text-dark';
-                      return (
+                    {g.benefits.map((b) => (
                       <Press
                         key={b.id}
                         feedback="none"
-                        onPress={() => openFromCard(g.business.id)}
+                        onPress={() => openBusiness(g.business.id, 'lista')}
                         accessibilityRole="button"
                         accessibilityLabel={`${b.name}${b.with_purchase ? `, ${b.with_purchase}` : ''}${discountTag(b) ? `, ${discountTag(b)} de descuento` : ''}, ${b.cost_points} ${plural(b.cost_points, 'Punto', 'Puntos')}`}
-                        className={`flex-row items-center rounded-full ${enough ? 'bg-aqua-deep' : 'bg-purple-light-light dark:bg-purple-light-dark'}`}
+                        className="flex-row items-center bg-aqua-deep rounded-full"
                         style={{ gap: 6, paddingVertical: 5, paddingLeft: 5, paddingRight: discountTag(b) || b.with_purchase ? 5 : 12 }}
                       >
                         <Coin size={20} />
-                        <Text className={`text-[13px] font-extrabold ${ink}`}>{b.cost_points}</Text>
-                        <Text className={`text-[13px] font-semibold ${ink}`}>{b.name}</Text>
+                        <Text className="text-[13px] font-extrabold text-white">{b.cost_points}</Text>
+                        <Text className="text-[13px] font-semibold text-white">{b.name}</Text>
                         {/* Si es un descuento, se dice cuánto: así nadie cree que el premio es gratis. */}
                         {b.with_purchase ? (
-                          <View className="rounded-full" style={{ backgroundColor: enough ? 'rgba(255,255,255,0.2)' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(91,49,163,0.1)', paddingHorizontal: 8, paddingVertical: 2, marginRight: discountTag(b) ? 0 : -7 }}>
-                            <Text className={`text-[12px] font-extrabold ${ink}`}>con tu compra</Text>
+                          <View className="rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 2, marginRight: discountTag(b) ? 0 : -7 }}>
+                            <Text className="text-[12px] font-extrabold text-white">con tu compra</Text>
                           </View>
                         ) : null}
                         {discountTag(b) ? (
-                          <View className="rounded-full" style={{ backgroundColor: enough ? 'rgba(255,255,255,0.2)' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(91,49,163,0.1)', paddingHorizontal: 8, paddingVertical: 2 }}>
-                            <Text className={`text-[12px] font-extrabold ${ink}`}>{discountTag(b)}</Text>
+                          <View className="rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 2 }}>
+                            <Text className="text-[12px] font-extrabold text-white">{discountTag(b)}</Text>
                           </View>
                         ) : null}
                       </Press>
-                      );
-                    })}
+                    ))}
                   </ScrollView>
                 )}
               </View>
             </View>
-            )} />
             );
           })}
 
@@ -1757,6 +1633,7 @@ export default function CanjesScreen() {
       {/* Mapa completo */}
       <Modal
         visible={mapOpen}
+        backdropColor="#1d1b2e"
         animationType="slide"
         onRequestClose={() => setMapOpen(false)}
         onShow={() => setFullMapReady(true)}
@@ -1770,25 +1647,7 @@ export default function CanjesScreen() {
               <Spinner color={colors.aqua} accessibilityLabel="Cargando el mapa" />
             </View>
           ) : null}
-          {mapRegion && fullMapReady && live ? (
-            <View style={{ flex: 1 }} onLayout={(e) => setFullMapHeight(e.nativeEvent.layout.height)}>
-              <LiveMap
-                ref={liveMapRef}
-                entrance
-                camera={{ center: mapRegion, zoom: zoomForDelta(mapRegion.latitudeDelta, 800, mapRegion.latitude) }}
-                pins={livePins}
-                zones={liveZones}
-                me={hasGps ? mapRegion : null}
-                top={110}
-                bottom={mapCardOpen ? MAP_CARD_H + bottomInset : nearbyMap.length ? (sheetOpen ? 184 : 64) + bottomInset : 0}
-                onPin={openMapPin}
-                onTap={() => { setPreviewBizId(null); setPreviewEventId(null); }}
-                onMove={(cam) => { fullCenter.current = { ...cam.center, latitudeDelta: deltaForZoom(cam.zoom, fullMapHeight || 800, cam.center.latitude) }; }}
-                onFail={() => setLiveOk(false)}
-              />
-            </View>
-          ) : null}
-          {mapRegion && fullMapReady && !live && (
+          {mapRegion && fullMapReady && (
             <MapView
               ref={fullMapRef}
               provider={PROVIDER_GOOGLE}
@@ -1796,8 +1655,8 @@ export default function CanjesScreen() {
               // Distinto del valor por defecto a propósito: obliga a iPhone a volver a activar los toques si esta vista
               // de mapa viene reciclada de un mapa que los tenía apagados (ver "Cómo llegar" en la ficha).
               pointerEvents={Platform.OS === 'ios' ? 'box-none' : undefined}
-              initialCamera={googleCamera({ center: mapRegion, zoom: zoomForDelta(mapRegion.latitudeDelta, 800, mapRegion.latitude) })}
-              customMapStyle={mapInCity ? CITY_MAP_STYLE : DARK_MAP_STYLE}
+              initialRegion={mapRegion}
+              customMapStyle={DARK_MAP_STYLE}
               showsUserLocation={hasGps}
               // El logo de Google y lo que se ve quedan arriba de la hoja de "Locales cerca tuyo".
               mapPadding={{ top: 0, left: 0, right: 0, bottom: !mapCardOpen && nearbyMap.length ? (sheetOpen ? 184 : 64) + bottomInset : 0 }}
@@ -1808,19 +1667,11 @@ export default function CanjesScreen() {
                 setPreviewBizId(null);
                 setPreviewEventId(null);
               }}
-              pitchEnabled={false}
-              rotateEnabled={false}
-              onRegionChangeComplete={async (r) => {
+              onRegionChangeComplete={(r) => {
                 fullCenter.current = r;
-                // Con el mapa inclinado la región que avisa es mucho más grande que lo que se ve: el acercamiento sale de la cámara.
-                const cam = await fullMapRef.current?.getCamera().catch(() => null);
-                if (cam?.zoom == null || !fullMapHeight) return;
-                const seen = deltaForZoom(cam.zoom, fullMapHeight, r.latitude);
-                fullCenter.current = { ...cam.center, latitudeDelta: seen };
-                setFullDelta((d) => (Math.abs(d - seen) / d > 0.15 ? seen : d));
+                setFullDelta((d) => (Math.abs(d - r.latitudeDelta) / d > 0.15 ? r.latitudeDelta : d));
               }}
             >
-              <CityTiles />
               {pinEntries.map((e) => (
                 <BusinessMarker
                   key={e.key}
@@ -1866,7 +1717,6 @@ export default function CanjesScreen() {
               ))}
             </MapView>
           )}
-          {mapInCity ? <MapCredit bottom={(!mapCardOpen && nearbyMap.length ? (sheetOpen ? 184 : 64) : 0) + bottomInset + 6} /> : null}
           {previewGroup ? (
             <MapPreviewCard
               key={previewGroup.business.id}
@@ -1875,7 +1725,6 @@ export default function CanjesScreen() {
               openNow={previewGroup.openNow}
               distance={previewGroup.distance}
               bottomInset={bottomInset}
-              solid={live}
               onClose={() => setPreviewBizId(null)}
               onOpen={() => {
                 const id = previewGroup.business.id;
@@ -1892,7 +1741,6 @@ export default function CanjesScreen() {
               event={previewEvent}
               distance={hasGps && mapRegion ? distanceMeters(mapRegion, previewEvent.lat, previewEvent.lng) : null}
               bottomInset={bottomInset}
-              solid={live}
               onClose={() => setPreviewEventId(null)}
               onOpen={() => {
                 const id = previewEvent.id;
@@ -1991,7 +1839,6 @@ export default function CanjesScreen() {
           </View>
           {/* Locales cerca tuyo: hoja abajo del mapa. Se achica tocando la barrita o deslizando hacia abajo y se esconde mientras hay un local abierto. */}
           {mapCardOpen || !nearbyMap.length ? null : (
-            <MapCardMotion>
             <View {...sheetPan.panHandlers} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: bottomInset + 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: '#1d1530', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
               <Press accessibilityRole="button" accessibilityLabel={sheetOpen ? 'Achicar la lista de locales' : 'Ver locales cerca tuyo'} onPress={() => setSheetOpen((v) => !v)} feedback="none"
                 style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 6 }}>
@@ -2033,7 +1880,6 @@ export default function CanjesScreen() {
                 </ScrollView>
               ) : null}
             </View>
-            </MapCardMotion>
           )}
           {/* Tocar el logo de Google (abajo a la izquierda) abre Google Maps en la zona que se está viendo. */}
           {!mapCardOpen && nearbyMap.length ? null : <Press
@@ -2047,7 +1893,6 @@ export default function CanjesScreen() {
           />}
           {/* Con un local seleccionado se oculta: la hoja de vista previa ocupa ese lugar. */}
           {mapCardOpen ? null : (
-          <Animated.View entering={FadeIn.delay(160).duration(200)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           <Press
             accessibilityRole="button"
             accessibilityLabel="Centrar el mapa en dónde estás"
@@ -2057,7 +1902,6 @@ export default function CanjesScreen() {
           >
             <Locate size={22} color={colors.aquaDeep} />
           </Press>
-          </Animated.View>
           )}
           {/* Ficha de un lugar de Pasos dobles: encima del mapa (no otro panel, en iPhone dos paneles juntos se traban). */}
           {boostSheetPlace ? (
@@ -2068,7 +1912,7 @@ export default function CanjesScreen() {
                 const p = boostSheetPlace;
                 setBoostSheetId(null);
                 const d = Math.max(0.004, (p.radius_m * 4) / 111000);
-                flyTo(p.lat, p.lng, d);
+                fullMapRef.current?.animateToRegion({ latitude: p.lat, longitude: p.lng, latitudeDelta: d, longitudeDelta: d }, 500);
               }}
             />
           ) : null}
@@ -2077,14 +1921,12 @@ export default function CanjesScreen() {
 
       {/* Ficha del comercio */}
       <Modal
-        visible={!!profileGroup}
-        // Con la foto que crece, la animación es propia y detrás se sigue viendo la lista.
-        animationType={growFrom ? 'none' : 'slide'}
-        transparent={!!growFrom}
-        onRequestClose={() => (galleryOpen ? (setGalleryOpen(false), setViewerList(null)) : localCodeFor ? setLocalCodeFor(null) : detailBenefitId ? setDetailBenefitId(null) : activeRedemption ? closeCode() : leaveProfile())}
+        visible={profileOpen}
+        backdropColor={isDark ? colors.dark.bg : colors.light.bg}
+        animationType="slide"
+        onRequestClose={() => (galleryOpen ? (setGalleryOpen(false), setViewerList(null)) : localCodeFor ? setLocalCodeFor(null) : detailBenefitId ? setDetailBenefitId(null) : activeRedemption ? closeCode() : exitProfile())}
         onDismiss={() => flushAfterClose(afterProfileClose)}>
         {profileGroup && (
-          <GrowFromCard ref={growRef} origin={growFrom} onOpened={() => setFichaOpened(true)} onClosing={() => setFichaOpened(false)}>
           <View className="flex-1 bg-bg-light dark:bg-bg-dark">
             <ScrollView
               contentContainerClassName="pb-12"
@@ -2092,7 +1934,7 @@ export default function CanjesScreen() {
               // iPhone: jalar la ficha hacia abajo estando arriba del todo la cierra (como en las demás hojas).
               scrollEventThrottle={16}
               onScrollEndDrag={(e) => {
-                if (Platform.OS === 'ios' && e.nativeEvent.contentOffset.y < -90 && !galleryOpen && !detailBenefitId && !localCodeFor && !activeRedemption) leaveProfile();
+                if (Platform.OS === 'ios' && e.nativeEvent.contentOffset.y < -90 && !galleryOpen && !detailBenefitId && !localCodeFor && !activeRedemption) exitProfile();
               }}>
               <View style={{ height: 232, backgroundColor: colors.purple }}>
                 {profileGroup.business.cover_url ? (
@@ -2118,7 +1960,7 @@ export default function CanjesScreen() {
                 <Press
                   accessibilityRole="button"
                   accessibilityLabel="Cerrar"
-                  onPress={leaveProfile}
+                  onPress={exitProfile}
                   hitSlop={12}
                   className="absolute bg-card-light rounded-full items-center justify-center"
                   style={{ top: coverBtnTop, left: 16, width: 40, height: 40, zIndex: 5, elevation: 5 }}
@@ -2406,13 +2248,7 @@ export default function CanjesScreen() {
                       accessibilityLabel="Abrir la ubicación en el mapa"
                     >
                       {/* Con las fotos abiertas encima, este mapa se desmonta (ver la vista previa del mapa). */}
-                      {inCity(profileGroup.business.lat, profileGroup.business.lng) ? (
-                        <City3D
-                          key={`${profileGroup.business.id}:${profileGroup.business.lat},${profileGroup.business.lng}`}
-                          camera={raised({ center: { latitude: profileGroup.business.lat, longitude: profileGroup.business.lng }, zoom: 16.8 }, -26)}
-                          overlay={(project) => <BusinessPin business={profileGroup.business} at={project(profileGroup.business.lat!, profileGroup.business.lng!)} />}
-                        />
-                      ) : galleryOpen ? null : (
+                      {galleryOpen ? null : (
                       <MapView
                         // Al cambiar de sucursal se vuelve a armar el mapa (initialRegion solo vale al montarlo).
                         key={`${profileGroup.business.id}:${profileGroup.business.lat},${profileGroup.business.lng}`}
@@ -2521,7 +2357,6 @@ export default function CanjesScreen() {
             <PhotoViewer photos={viewerList ?? galleryPhotos} index={galleryIndex} onIndex={setGalleryIndex} onClose={() => { setGalleryOpen(false); setViewerList(null); }} />
           ) : null}
           </View>
-          </GrowFromCard>
         )}
       </Modal>
 
@@ -2546,7 +2381,7 @@ export default function CanjesScreen() {
       </Modal>
 
       {/* Código de canje */}
-      <Modal visible={!!activeRedemption && !profileGroup} transparent animationType="slide" statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
+      <Modal visible={!!activeRedemption && !profileOpen} transparent animationType="slide" statusBarTranslucent onRequestClose={closeCode} onDismiss={() => flushAfterClose(afterCodeClose)}>
         {redemptionBody}
       </Modal>
       {story.element}

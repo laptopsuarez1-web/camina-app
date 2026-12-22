@@ -4,8 +4,6 @@
 import { useEffect, useState } from 'react';
 import { View, Image, Animated, PanResponder } from 'react-native';
 import { Marker, Circle, Polygon } from 'react-native-maps';
-import { Standing } from '@/components/map3d/City3D';
-import { circleRing } from '@/components/map3d/LiveMap';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
@@ -13,7 +11,7 @@ import { ChevronRight, X, Ticket, MapPin } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
-import { MapCardMotion, MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
+import { MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
@@ -36,19 +34,6 @@ export function EventPin() {
       </View>
       <View style={{ marginTop: -2, width: 0, height: 0, borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 9, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#fff' }} />
     </View>
-  );
-}
-
-// Los mismos pines, parados sobre el mapa 3D de la vista previa.
-export function EventStanding({ at }: { at: { x: number; y: number } }) {
-  return <Standing at={at} width={EV_W} height={EV_H} foot={PIN_PAD} lift={60}><EventPin /></Standing>;
-}
-export function BoostStanding({ place, at }: { place: BoostPlace; at: { x: number; y: number } }) {
-  const { w, h } = pinSize(true);
-  return (
-    <Standing at={at} width={w} height={h} foot={PIN_PAD} lift={80}>
-      <MapMarker name={place.name} category="Compras" logoUrl={place.logo_url} featured ringColor={colors.mint} badge="x2" />
-    </Standing>
   );
 }
 
@@ -75,6 +60,14 @@ export function EventMarker({ event, coordinate, onPress }: { event: MapEvent; c
 }
 
 // ---------- Lugar x2 ----------
+// El medio de la zona x2: el punto cargado puede estar en una esquina, y el pin va siempre en el centro.
+export function boostCenter(place: BoostPlace): { lat: number; lng: number } {
+  if (!place.area || place.area.length < 3) return { lat: place.lat, lng: place.lng };
+  const lats = place.area.map((q) => q[0]);
+  const lngs = place.area.map((q) => q[1]);
+  return { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 };
+}
+
 export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace; coordinate?: LatLng; onPress?: () => void }) {
   const [tracking, setTracking] = useState(true);
   const [painted, setPainted] = useState(false);
@@ -108,21 +101,6 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
   );
 }
 
-// El medio de la zona x2: el punto cargado puede estar en una esquina, y el pin va siempre en el centro.
-export function boostCenter(place: BoostPlace): { lat: number; lng: number } {
-  if (!place.area || place.area.length < 3) return { lat: place.lat, lng: place.lng };
-  const lats = place.area.map((q) => q[0]);
-  const lngs = place.area.map((q) => q[1]);
-  return { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 };
-}
-
-// Contorno de la zona, para el mapa en vivo.
-export function boostRing(place: BoostPlace): LatLng[] {
-  if (!place.area || place.area.length < 3) return circleRing(place.lat, place.lng, place.radius_m);
-  const ring = place.area.map(([latitude, longitude]) => ({ latitude, longitude }));
-  return [...ring, ring[0]];
-}
-
 export function BoostZone({ place }: { place: BoostPlace }) {
   if (place.area && place.area.length >= 3) {
     return (
@@ -132,7 +110,7 @@ export function BoostZone({ place }: { place: BoostPlace }) {
         fillColor="rgba(98,240,182,0.16)"
         strokeWidth={2}
         lineDashPattern={[8, 6]}
-        zIndex={1}
+        zIndex={0}
       />
     );
   }
@@ -144,7 +122,7 @@ export function BoostZone({ place }: { place: BoostPlace }) {
       fillColor="rgba(98,240,182,0.13)"
       strokeWidth={2}
       lineDashPattern={[8, 6]}
-      zIndex={1}
+      zIndex={0}
     />
   );
 }
@@ -158,7 +136,7 @@ export function eventWhen(iso: string) {
 }
 
 // ---------- Vista previa al tocar un evento (misma tarjeta de vidrio que los locales) ----------
-export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, onClose }: { solid?: boolean; event: MapEvent; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void }) {
+export function EventPreviewCard({ event, distance, bottomInset, onOpen, onClose }: { event: MapEvent; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void }) {
   const [dy] = useState(() => new Animated.Value(0));
   const cb = useLatest({ onOpen, onClose });
   const [pan] = useState(() =>
@@ -185,9 +163,8 @@ export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, 
   const live = new Date(event.starts_at).getTime() <= openedAt;
   const ticket = event.ticket_points != null ? `Entrada: ${event.ticket_points} Puntos` : event.ticket_price ? `Entradas desde ${event.ticket_price}` : 'Entrada libre';
   return (
-    <MapCardMotion>
     <Animated.View {...pan.panHandlers} style={{ position: 'absolute', left: 12, right: 12, bottom: 12 + bottomInset, transform: [{ translateY: dy }] }}>
-      <Glass solid={solid} className="rounded-[28px]" style={{ overflow: 'hidden', backgroundColor: 'rgba(22,16,31,0.72)' }}>
+      <Glass className="rounded-[28px]" style={{ overflow: 'hidden', backgroundColor: 'rgba(22,16,31,0.72)' }}>
         <Press accessibilityRole="button" accessibilityLabel={`${event.title}. Toca para ver el evento`} accessibilityHint="Desliza hacia abajo para cerrar" onPress={onOpen} className="px-4 pt-4 pb-4">
           <View className="flex-row items-center" style={{ gap: 14, paddingRight: 30 }}>
             <View style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: EVENT_LILAC, overflow: 'hidden', alignItems: 'center' }}>
@@ -223,6 +200,5 @@ export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, 
         </Press>
       </Glass>
     </Animated.View>
-    </MapCardMotion>
   );
 }

@@ -54,12 +54,11 @@ export function Glass({
   className,
   style,
   children,
-  solid = false,
   ...props
-}: ViewProps & { solid?: boolean; className?: string; style?: StyleProp<ViewStyle> }) {
+}: ViewProps & { className?: string; style?: StyleProp<ViewStyle> }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
-  const amount = useGlassStore((s) => (solid ? 0 : s.amount));
+  const amount = useGlassStore((s) => s.amount);
   const on = glassOn(amount);
   const k = crystal(amount);
   const topOnly = className?.match(/rounded-t-\[(\d+)px\]/);

@@ -1,17 +1,6 @@
-import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
-
-const ACircle = Animated.createAnimatedComponent(Circle);
-
-// Un tramo del aro grande: se llena según `k` (0 a 1).
-function Arc({ k, center, r, color, width, opacity }: { k: SharedValue<number>; center: number; r: number; color: string; width: number; opacity: number }) {
-  const c = 2 * Math.PI * r;
-  const props = useAnimatedProps(() => ({ strokeDashoffset: c - k.value * c }));
-  return <ACircle cx={center} cy={center} r={r} stroke={color} strokeOpacity={opacity} strokeWidth={width} fill="none" strokeLinecap="round" strokeDasharray={`${c} ${c}`} animatedProps={props} />;
-}
 
 interface ProgressRingProps {
   size?: number;
@@ -25,8 +14,6 @@ interface ProgressRingProps {
   innerColor?: string;
   innerRadius?: number;
   innerStrokeWidth?: number;
-  // Con volumen (Inicio): el aro grande se ve como un tubo con luz y se llena al abrir. Mismo tamaño y mismos colores.
-  volume?: boolean;
   children?: React.ReactNode;
 }
 
@@ -41,23 +28,12 @@ export function ProgressRing({
   innerColor = '#2CFFAE',
   innerRadius = 80,
   innerStrokeWidth = 7,
-  volume = false,
   children,
 }: ProgressRingProps) {
   const r = radius ?? (size - strokeWidth) / 2;
+  const c = 2 * Math.PI * r;
   const clamped = Math.min(1, Math.max(0, progress));
-  const reduced = useReducedMotion();
-  const k = useSharedValue(volume && !reduced ? 0 : clamped);
-  useEffect(() => {
-    k.set(volume && !reduced ? withTiming(clamped, { duration: 1100, easing: Easing.out(Easing.cubic) }) : clamped);
-  }, [k, clamped, volume, reduced]);
-  // Tubo: del borde oscuro al centro claro, con una línea de luz. Un solo valor animado mueve todas las capas.
-  const tube: [string, number, number, number][] = volume
-    ? [
-        ['#3CC491', strokeWidth, 1, 0], ['#48D29D', strokeWidth - 3, 1, 0.3], ['#55E2A9', strokeWidth - 6, 1, 0.8], [progressColor, strokeWidth - 9, 1, 1.4],
-        ['#74F4C0', strokeWidth - 13, 1, 2.4], ['#86F7CA', strokeWidth - 17, 1, 3.4], ['#9BFBD6', strokeWidth - 21, 1, 4.2],
-      ]
-    : [[progressColor, strokeWidth, 1, 0]];
+  const offset = c - clamped * c;
 
   const hasInner = innerProgress != null;
   const ir = innerRadius;
@@ -71,16 +47,17 @@ export function ProgressRing({
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={trackColor} strokeWidth={strokeWidth} fill="none" />
-        {volume ? (
-          <>
-            {/* Canal hundido por donde corre el aro. */}
-            <Circle cx={size / 2} cy={size / 2} r={r + strokeWidth / 2 - 1} stroke="rgba(0,0,0,0.28)" strokeWidth={2} fill="none" />
-            <Circle cx={size / 2} cy={size / 2} r={r - strokeWidth / 2 + 1} stroke="rgba(255,255,255,0.14)" strokeWidth={1.5} fill="none" />
-          </>
-        ) : null}
-        {clamped > 0 ? tube.map(([color, w, o, dr], i) => (
-          <Arc key={i} k={k} center={size / 2} r={r + dr} color={color} width={w} opacity={o} />
-        )) : null}
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={progressColor}
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${c} ${c}`}
+          strokeDashoffset={offset}
+        />
         {hasInner && (
           <>
             <Circle cx={size / 2} cy={size / 2} r={ir} stroke="rgba(255,255,255,0.12)" strokeWidth={innerStrokeWidth} fill="none" />

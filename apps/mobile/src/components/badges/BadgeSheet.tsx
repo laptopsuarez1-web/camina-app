@@ -20,7 +20,6 @@ const fecha = (iso: string) => {
   const d = new Date(iso);
   return `${d.getDate()} ${MESES[d.getMonth()]}`;
 };
-// Lado oscuro del canto, por nivel.
 const QUE: Record<LevelEvent['source'], string> = {
   canje: 'Canje confirmado',
   visita: 'Visita de la Ruta del mes',

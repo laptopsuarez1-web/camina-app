@@ -7,22 +7,14 @@ import Svg, { Polygon as SvgPolygon } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
-import { City3D, Standing } from '@/components/map3d/City3D';
-import { inCity, MAP_BG } from '@/components/map3d/camera';
+import { WebCityMap } from '@/components/ruta/RutaMiniMap';
 import { useMapReveal } from '@/components/ui/MapReveal';
 import type { BoostPlace } from '@/hooks/useBoosts';
 
 const MINT = '#62F0B6';
 
-// Metros por píxel del mapa a ese zoom y latitud.
+// Metros por píxel del mapa web a ese zoom y latitud.
 const mPerPx = (lat: number, zoom: number) => (156543.03392 * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
-
-// Círculo de la zona x2, en coordenadas.
-function circle(lat: number, lng: number, radius: number): [number, number][] {
-  const dLat = radius / 111320;
-  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
-  return Array.from({ length: 48 }, (_, i) => { const a = (i / 24) * Math.PI; return [lat + dLat * Math.sin(a), lng + dLng * Math.cos(a)]; });
-}
 
 function fitZoom(area: [number, number][], px: number) {
   const lats = area.map((p) => p[0]);
@@ -51,31 +43,38 @@ export function BoostZoneMap({ place, padBottom = 0, zoom: baseZoom = 16, pinSiz
   const zoom = area ? Math.min(baseZoom + 1, fitZoom(area, 220)) : baseZoom;
   // El pin va en el medio de la zona.
   const pin: [number, number] = area
-    ? [(Math.max(...area.map((p) => p[0])) + Math.min(...area.map((p) => p[0]))) / 2, (Math.max(...area.map((p) => p[1])) + Math.min(...area.map((p) => p[1]))) / 2]
+    ? [(Math.min(...area.map((q) => q[0])) + Math.max(...area.map((q) => q[0]))) / 2, (Math.min(...area.map((q) => q[1])) + Math.max(...area.map((q) => q[1]))) / 2]
     : [place.lat, place.lng];
   const mpp = mPerPx(place.lat, zoom);
   // El centro del mapa baja un poco para que la zona quede arriba del texto de la tarjeta.
   const shiftLat = ((padBottom / 2) * mpp) / 111320;
-  const center = { lat: place.lat - shiftLat, lng: place.lng };
-  const { cover, onMapReady, onMapLoaded } = useMapReveal(MAP_BG);
-  if (Platform.OS === 'web' || inCity(place.lat, place.lng)) {
-    // El contorno se dibuja punto por punto sobre el mapa inclinado: la zona queda acostada en el piso.
-    const ring = area ?? circle(place.lat, place.lng, place.radius_m);
+  const center = { lat: pin[0] - shiftLat, lng: pin[1] };
+  const { cover, onMapReady, onMapLoaded } = useMapReveal('#17112a');
+  if (Platform.OS === 'web') {
+    const r = place.radius_m / mpp;
     return (
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
-        <City3D
-          fit={{ points: ring.map(([latitude, longitude]) => ({ latitude, longitude })), pad: { top: 40 + pinSize, right: 56, bottom: Math.max(28, 28 + padBottom), left: 56 }, maxZoom: baseZoom + 1 }}
+        <WebCityMap
+          center={center}
+          zoom={zoom}
           overlay={(project) => {
-            const pts = ring.map(([la, ln]) => { const q = project(la, ln); return `${q.x},${q.y}`; }).join(' ');
+            const p = project(place.lat, place.lng);
+            const pp = project(pin[0], pin[1]);
             return (
               <>
-                <Svg style={{ position: 'absolute', left: 0, top: 0 }} width="100%" height="100%">
-                  <SvgPolygon points={pts} fill="rgba(98,240,182,0.2)" stroke="rgba(98,240,182,0.22)" strokeWidth={10} strokeLinejoin="round" />
-                  <SvgPolygon points={pts} fill="none" stroke="rgba(98,240,182,0.95)" strokeWidth={2} strokeDasharray="8 6" strokeLinejoin="round" />
-                </Svg>
-                <Standing at={project(pin[0], pin[1])} foot={pinSize * 0.3} width={pinSize} height={pinSize + 7}>
+                {area ? (
+                  <Svg style={{ position: 'absolute', left: 0, top: 0 }} width="100%" height="100%">
+                    <SvgPolygon
+                      points={area.map(([la, ln]) => { const q = project(la, ln); return `${q.x},${q.y}`; }).join(' ')}
+                      fill="rgba(98,240,182,0.16)" stroke="rgba(98,240,182,0.85)" strokeWidth={2} strokeDasharray="8 6" strokeLinejoin="round"
+                    />
+                  </Svg>
+                ) : (
+                  <View style={{ position: 'absolute', left: p.x - r, top: p.y - r, width: r * 2, height: r * 2, borderRadius: r, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(98,240,182,0.8)', backgroundColor: 'rgba(98,240,182,0.14)' }} />
+                )}
+                <View style={{ position: 'absolute', left: pp.x - pinSize / 2, top: pp.y - pinSize - 7 }}>
                   <BoostPin size={pinSize} />
-                </Standing>
+                </View>
               </>
             );
           }}

@@ -5,12 +5,13 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 
-// Pieza con volumen de verdad (insignias, moneda): cara, dorso y canto. Gira en 3D sola al aparecer y después con el dedo.
+// Pieza con volumen (insignias): cara, dorso y canto. Gira en 3D sola al aparecer y después con el dedo.
 // Solo Reanimated, en el hilo de UI: no necesita ninguna librería nativa nueva, así que puede ir por OTA.
 // El canto son capas finas entre la cara y el dorso, corridas según el ángulo. Con "reducir movimiento" queda quieta de frente.
 export type SpinShape = 'circle' | 'hex' | 'seal';
 const PERSPECTIVE = 900;
-const LAYERS = 12;
+// Pocas a propósito: con 12 capas trababa la entrada en celulares modestos.
+const LAYERS = 5;
 const HEX = '50,2 92,26 92,74 50,98 8,74 8,26';
 
 function Slice({ shape, size, color }: { shape: SpinShape; size: number; color: string }) {
@@ -33,7 +34,7 @@ function Layer({ i, angle, tilt, thickness, children }: { i: number; angle: Shar
   return <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, style]}>{children}</Animated.View>;
 }
 
-export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.09, turns = 1, rest = 0, drag = true, delay = 0, visit = 0 }: {
+export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.055, turns = 1, rest = 0, drag = true, delay = 0 }: {
   size: number; front: ReactNode; back: ReactNode; shape?: SpinShape;
   // Color claro y oscuro del canto.
   edge: [string, string];
@@ -43,8 +44,6 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
   // Sin `drag` es solo para mirar (festejos): no toma el dedo. `delay`: espera antes de la vuelta de entrada.
   drag?: boolean;
   delay?: number;
-  // Al cambiar, repite la vuelta de entrada (una pantalla que queda montada y a la que se vuelve a entrar).
-  visit?: number;
 }) {
   const reduced = useReducedMotion();
   const angle = useSharedValue(reduced ? 0 : rest - 360 * turns);
@@ -54,7 +53,7 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
     if (reduced) return;
     angle.set(rest - 360 * turns);
     angle.set(withDelay(delay, withTiming(rest, { duration: 700 + 500 * turns, easing: Easing.out(Easing.cubic) })));
-  }, [angle, delay, reduced, rest, turns, visit]);
+  }, [angle, delay, reduced, rest, turns]);
 
   const settle = () => {
     'worklet';
@@ -101,10 +100,10 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
       <View style={{ width: size, height: size }}>
         {Array.from({ length: LAYERS }, (_, i) => (
           <Layer key={i} i={i} angle={angle} tilt={tilt} thickness={thickness}>
-            <Slice shape={shape} size={size} color={i % 3 === 1 ? edge[0] : edge[1]} />
+            <Slice shape={shape} size={size} color={i === 2 ? edge[0] : edge[1]} />
           </Layer>
         ))}
-        <Animated.View style={[face, backStyle]}>{back}{light}</Animated.View>
+        <Animated.View style={[face, backStyle]}>{back}</Animated.View>
         <Animated.View style={[face, frontStyle]}>{front}{light}</Animated.View>
       </View>
   );

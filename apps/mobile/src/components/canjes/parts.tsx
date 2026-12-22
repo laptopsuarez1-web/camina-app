@@ -1,11 +1,9 @@
 // Piezas de la pantalla de Canjes: utilidades (links, distancia, horarios), los pines del mapa y la tarjeta de vista previa.
 // Se separaron de app/(tabs)/canjes/index.tsx para que la pantalla sea más corta y fácil de cambiar.
-import { Standing } from '@/components/map3d/City3D';
 import { useLatest } from '@/hooks/useLatest';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorScheme } from 'nativewind';
-import { View, Animated, PanResponder, StyleSheet, Image, Linking, Platform } from 'react-native';
-import Reanimated, { Easing, FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { View, Animated, PanResponder, Image, Linking, Platform } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Marker } from 'react-native-maps';
@@ -317,13 +315,13 @@ export function usePinVisible(logo: 'wait' | 'ok' | 'none', painted: boolean, fa
 
 // Pines que caerían encimados (locales en la misma cuadra) se separan apenas, en ronda alrededor de su punto medio:
 // quedan pegados y medio superpuestos (como en Pasito), sin desparramarse. Se recalcula con el zoom: al acercarse
-// vuelven a su lugar real. `squash`: cuánto se achica lo alto del mapa por estar inclinado (1 = visto desde arriba).
+// vuelven a su lugar real.
 export const PIN_GAP_PX = 34; // solo se separan los que están MUY juntos en pantalla
 export const PIN_SPACE_PX = 40; // separación al acomodarlos: se ve casi todo el logo de cada uno
 export const MAX_SPREAD_DELTA = 0.06; // zoom máximo (latitudeDelta) hasta donde se separan pines encimados
 export const MAX_RING = 5; // grupos más grandes no se abren en ronda: quedan en su lugar real
 export type LatLng = { latitude: number; longitude: number };
-export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number, squash = 1) {
+export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number) {
   const out = new Map<string, LatLng>();
   if (!items.length || !mapHeightPx) {
     for (const b of items) out.set(b.id, { latitude: b.lat, longitude: b.lng });
@@ -346,7 +344,7 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
     for (let i = 0; i < group.length; i++) {
       for (const o of items) {
         if (seen.has(o.id)) continue;
-        const dy = ((o.lat - group[i].lat) / degPerPx) * squash;
+        const dy = (o.lat - group[i].lat) / degPerPx;
         const dx = ((o.lng - group[i].lng) * cos) / degPerPx;
         if (Math.hypot(dx, dy) < PIN_GAP_PX) {
           group.push(o);
@@ -379,7 +377,7 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
     sorted.forEach((b, i) => {
       const ang = (2 * Math.PI * i) / sorted.length - Math.PI / 2;
       out.set(b.id, {
-        latitude: lat + (rPx * Math.sin(ang) * degPerPx * -1) / squash,
+        latitude: lat + rPx * Math.sin(ang) * degPerPx * -1,
         longitude: lng + (rPx * Math.cos(ang) * degPerPx) / cos,
       });
     });
@@ -393,20 +391,9 @@ export const glassChip = (dark: boolean) => ({ backgroundColor: dark ? 'rgba(255
 export const cardBorder = (b: BusinessT) => (isFeatured(b) ? 2 : 1);
 
 // Vista previa al tocar un local en el mapa: tarjeta corta que se desliza. Hacia arriba (o tocarla) abre la ficha completa; hacia abajo la cierra.
-// Lo que sube desde abajo del mapa (vista previa, lista de locales) entra y sale deslizándose, nunca de golpe.
-export function MapCardMotion({ children }: { children: ReactNode }) {
-  return (
-    <Reanimated.View pointerEvents="box-none" entering={FadeInDown.duration(260).easing(Easing.out(Easing.cubic)).withInitialValues({ opacity: 0, transform: [{ translateY: 70 }] })} exiting={FadeOutDown.duration(180)} style={StyleSheet.absoluteFill}>
-      {children}
-    </Reanimated.View>
-  );
-}
-
 export function MapPreviewCard({
-  business, benefits, openNow, distance, bottomInset, solid, onOpen, onClose,
+  business, benefits, openNow, distance, bottomInset, onOpen, onClose,
 }: {
-  // Sobre el mapa en vivo va sin desenfoque: recalcularlo en cada cuadro del vuelo lo trababa.
-  solid?: boolean;
   business: BusinessT; benefits: { id: string; name: string; cost_points: number; image_url?: string | null }[]; openNow: boolean; distance: number | null; bottomInset: number; onOpen: () => void; onClose: () => void;
 }) {
   const isDarkCard = useColorScheme().colorScheme === 'dark';
@@ -434,14 +421,12 @@ export function MapPreviewCard({
   const featured = isFeatured(business);
   const km = distance != null && distance < MAX_SHOWN_DISTANCE_M ? formatDistance(distance) : null;
   return (
-    <MapCardMotion>
     <Animated.View
       {...pan.panHandlers}
       style={{ position: 'absolute', left: 12, right: 12, bottom: 12 + bottomInset, transform: [{ translateY: dy }] }}
     >
       {/* Vidrio líquido: se ve el mapa a través, con un velo suficiente para que el texto se lea bien. */}
       <Glass
-        solid={solid}
         className="rounded-[28px]"
         style={{ overflow: 'hidden', backgroundColor: isDarkCard ? 'rgba(22,16,31,0.55)' : 'rgba(255,255,255,0.55)', ...(featured ? { borderWidth: 2, borderColor: GOLD, shadowColor: GOLD } : {}) }}
       >
@@ -505,7 +490,6 @@ export function MapPreviewCard({
         </Press>
       </Glass>
     </Animated.View>
-    </MapCardMotion>
   );
 }
 
@@ -544,23 +528,6 @@ export function BusinessMarker({ business, coordinate, onPress }: { business: Bu
         <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
-  );
-}
-
-// El mismo pin, parado sobre el mapa 3D de las vistas quietas (arriba de Premios y "Cómo llegar" de la ficha).
-export function BusinessPin({ business, at }: { business: BusinessT; at: { x: number; y: number } }) {
-  const [painted, setPainted] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const featured = isFeatured(business);
-  const { w, h } = pinSize(featured);
-  const logo = useLogoReady(business.logo_url);
-  const visible = usePinVisible(logo, painted, failed);
-  return (
-    <Standing at={at} width={w} height={h} foot={PIN_PAD} lift={featured ? 40 : 0}>
-      <View style={{ opacity: visible ? 1 : 0 }}>
-        <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
-      </View>
-    </Standing>
   );
 }
 
