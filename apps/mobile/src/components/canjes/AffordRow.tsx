@@ -7,7 +7,7 @@ import { Coin } from '@/components/ui/Coin';
 import { BusinessAvatar } from '@/components/CategoryAvatar';
 import { pickPrizes } from '@/components/home/HomeSections';
 import type { BenefitWithBusiness } from '@/hooks/useBenefits';
-import { GOLD, isFeatured, GoldBadge } from '@/components/ui/Featured';
+import { isFeatured } from '@/components/ui/Featured';
 import { plural } from '@/lib/format';
 import { colors } from '@/theme/tokens';
 import { typo } from '@/theme/type';

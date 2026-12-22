@@ -592,7 +592,7 @@ export default function GroupDetailScreen() {
                 // Cada columna vive en un hueco fijo (View normal con clave por posición): si el ranking cambia mientras
                 // sube la animación, nadie se corre de sitio ni se encima con otro. La animación va adentro.
                 <View key={`slot-${slot}`} style={{ width: 92 }}>
-                <Reanimated.View entering={FadeInDown.delay(120 + (2 - Math.min(rank, 2)) * 130).duration(460).easing(Easing.out(Easing.cubic))} className="items-center" style={{ width: 92 }}>
+                <Reanimated.View entering={FadeInDown.delay(120 + (2 - Math.min(rank, 2)) * 130).duration(460).easing(Easing.out(Easing.cubic))} style={{ width: 92, alignItems: 'center' }}>
                   {rank === 0 && <View importantForAccessibility="no" accessibilityElementsHidden style={{ marginBottom: 3 }}><CrownMark size={44} /></View>}
                   <View style={{ borderRadius: 999, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }}>
                     <PersonAvatar name={m.name} photoUrl={m.photoUrl} size={rank === 0 ? 54 : 46} />

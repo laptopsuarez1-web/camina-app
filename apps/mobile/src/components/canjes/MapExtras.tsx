@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { View, Image, Animated, PanResponder } from 'react-native';
 import { Marker, Circle, Polygon } from 'react-native-maps';
 import { Standing } from '@/components/map3d/City3D';
+import { circleRing } from '@/components/map3d/LiveMap';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
@@ -105,6 +106,21 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
       </View>
     </Marker>
   );
+}
+
+// El medio de la zona x2: el punto cargado puede estar en una esquina, y el pin va siempre en el centro.
+export function boostCenter(place: BoostPlace): { lat: number; lng: number } {
+  if (!place.area || place.area.length < 3) return { lat: place.lat, lng: place.lng };
+  const lats = place.area.map((q) => q[0]);
+  const lngs = place.area.map((q) => q[1]);
+  return { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 };
+}
+
+// Contorno de la zona, para el mapa en vivo.
+export function boostRing(place: BoostPlace): LatLng[] {
+  if (!place.area || place.area.length < 3) return circleRing(place.lat, place.lng, place.radius_m);
+  const ring = place.area.map(([latitude, longitude]) => ({ latitude, longitude }));
+  return [...ring, ring[0]];
 }
 
 export function BoostZone({ place }: { place: BoostPlace }) {

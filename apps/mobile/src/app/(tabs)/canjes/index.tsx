@@ -43,6 +43,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
 import { City3D } from '@/components/map3d/City3D';
 import { CityTiles, MapCredit } from '@/components/map3d/CityTiles';
+import { LiveMap, liveMapReady, type LiveMapRef, type LivePin } from '@/components/map3d/LiveMap';
+import { categoryStyle } from '@/components/CategoryAvatar';
 import { deltaForZoom, googleCamera, inCity, raised, TILT, zoomForDelta } from '@/components/map3d/camera';
 import { CITY_MAP_STYLE, DARK_MAP_STYLE } from '@/constants/map-style';
 import { ProgressRing } from '@/components/ui/ProgressRing';
@@ -77,9 +79,9 @@ import { AffordRow } from '@/components/canjes/AffordRow';
 
 import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
-import { EventMarker, BoostMarker, BoostZone, BoostStanding, EventStanding, EventPreviewCard, EVENT_LILAC } from '@/components/canjes/MapExtras';
+import { EventMarker, BoostMarker, BoostZone, BoostStanding, EventStanding, EventPreviewCard, EVENT_LILAC, boostCenter, boostRing } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
-import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, BusinessPin, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, BusinessPin, pinSize, type BusinessT, type SortBy } from '@/components/canjes/parts';
 import { requestLocationPermission } from '@/lib/location-permission';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
@@ -160,6 +162,9 @@ function computePrizeState(b: BenefitWithBusiness, c: PrizeCtx) {
 
 // Lo alto del mapa inclinado se ve más corto: se tiene en cuenta al separar pines encimados.
 const MAP_SQUASH = Math.cos((TILT * Math.PI) / 180);
+
+// Alto que ocupa la vista previa de un local en el mapa: el pin elegido queda en lo que se ve por encima.
+const MAP_CARD_H = 375;
 
 export default function CanjesScreen() {
   const isDark = useColorScheme().colorScheme === 'dark';
@@ -260,6 +265,9 @@ export default function CanjesScreen() {
   const navPad = useNavBarPad();
   const [mapSearch, setMapSearch] = useState('');
   const fullMapRef = useRef<MapView>(null);
+  // Mapa 3D en vivo (el de la web). Si no se puede en este teléfono o no carga, queda el de Google.
+  const liveMapRef = useRef<LiveMapRef>(null);
+  const [liveOk, setLiveOk] = useState(liveMapReady);
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
   // Desde Inicio: /canjes?negocio=<id> abre directo la ficha de ese local.
   const { negocio, desde } = useLocalSearchParams<{ negocio?: string; desde?: string }>();
@@ -653,11 +661,29 @@ export default function CanjesScreen() {
   const pinItems = useMemo(() => [
     ...pinEntries.map((e) => ({ id: e.key, lat: e.business.lat!, lng: e.business.lng! })),
     ...shownEvents.map((e) => ({ id: `ev:${e.id}`, lat: e.lat, lng: e.lng })),
-    ...shownBoosts.map((p) => ({ id: `x2:${p.id}`, lat: p.lat, lng: p.lng })),
+    ...shownBoosts.map((p) => ({ id: `x2:${p.id}`, ...boostCenter(p) })),
   ], [pinEntries, shownEvents, shownBoosts]);
   const mapInCity = !!mapRegion && inCity(mapRegion.latitude, mapRegion.longitude);
   const previewPins = useMemo(() => spreadPins(pinItems, mapRegion?.latitudeDelta ?? 0.045, 250, MAP_SQUASH), [pinItems, mapRegion]);
   const fullPins = useMemo(() => spreadPins(pinItems, fullDelta, fullMapHeight, MAP_SQUASH), [pinItems, fullDelta, fullMapHeight]);
+  // Los mismos pines, para el mapa en vivo. El x2 queda en el medio de su zona; los demás se corren si se tocan.
+  const livePins = useMemo<LivePin[]>(() => {
+    const at = (id: string, lat: number, lng: number) => ({ id, lat: fullPins.get(id)?.latitude ?? lat, lng: fullPins.get(id)?.longitude ?? lng });
+    return [
+      ...pinEntries.map((e): LivePin => {
+        const featured = isFeatured(e.business);
+        return {
+          ...at(e.key, e.business.lat!, e.business.lng!), nombre: e.business.name, logo: e.business.logo_url,
+          aro: featured ? GOLD : '#ffffff', fondo: categoryStyle(e.business.category).to, lado: pinSize(featured).head,
+          sello: featured ? 'oro' : undefined, capa: featured ? 2 : 1,
+          on: e.bizId === previewBizId && (!previewPlaceId || e.placeId === previewPlaceId),
+        };
+      }),
+      ...shownEvents.map((e): LivePin => ({ ...at(`ev:${e.id}`, e.lat, e.lng), nombre: e.title, clase: 'evento', aro: '#ffffff', fondo: EVENT_LILAC, lado: 44, capa: 3, on: e.id === previewEventId })),
+      ...shownBoosts.map((p): LivePin => ({ id: `x2:${p.id}`, ...boostCenter(p), nombre: p.name, logo: p.logo_url, texto: 'x2', aro: colors.mint, fondo: colors.aquaDeep, lado: 50, sello: p.logo_url ? 'x2' : undefined, capa: 4 })),
+    ];
+  }, [pinEntries, shownEvents, shownBoosts, fullPins, previewBizId, previewPlaceId, previewEventId]);
+  const liveZones = useMemo(() => shownBoosts.map(boostRing), [shownBoosts]);
 
   // "Locales cerca tuyo" abajo del mapa completo: los mismos filtros que los pines, por cercanía y con los destacados
   // entre los primeros según qué tan cerca estén.
@@ -672,6 +698,7 @@ export default function CanjesScreen() {
       },
     }),
   ).current;
+  const live = liveOk && mapInCity;
   const nearbyMap = useMemo(() => {
     const minCost = new Map<string, { min: number; n: number }>();
     for (const b of benefits ?? []) {
@@ -702,7 +729,7 @@ export default function CanjesScreen() {
   // La cámara viaja inclinada: animateToRegion la volvía a poner derecha y se perdía el 3D.
   function flyTo(latitude: number, longitude: number, latitudeDelta: number) {
     const zoom = zoomForDelta(latitudeDelta, fullMapHeight || 800, latitude);
-    fullMapRef.current?.animateCamera(googleCamera({ center: { latitude, longitude }, zoom }), { duration: 700 });
+    (live ? liveMapRef : fullMapRef).current?.animateCamera(googleCamera({ center: { latitude, longitude }, zoom }), { duration: 700 });
   }
   async function centerOnMe() {
     try {
@@ -722,7 +749,31 @@ export default function CanjesScreen() {
 
   function focusBusiness(b: BusinessT) {
     setMapSearch('');
-    flyTo(b.lat!, b.lng!, 0.008);
+    if (live) liveMapRef.current?.flyTo({ latitude: b.lat!, longitude: b.lng! }, MAP_CARD_H + bottomInset);
+    else flyTo(b.lat!, b.lng!, 0.008);
+  }
+
+  // Tocar un pin del mapa en vivo: la cámara vuela hasta su puerta y sale la vista previa.
+  function openMapPin(id: string) {
+    if (id.startsWith('x2:')) {
+      setPreviewBizId(null);
+      setPreviewEventId(null);
+      setBoostSheetId(id.slice(3));
+      return;
+    }
+    const pin = livePins.find((p) => p.id === id);
+    if (pin) liveMapRef.current?.flyTo({ latitude: pin.lat, longitude: pin.lng }, MAP_CARD_H + bottomInset);
+    if (id.startsWith('ev:')) {
+      setPreviewBizId(null);
+      setPreviewEventId(id.slice(3));
+      return;
+    }
+    const entry = pinEntries.find((e) => e.key === id);
+    if (!entry) return;
+    trackMapPin(entry.bizId);
+    setPreviewEventId(null);
+    setPreviewBizId(entry.bizId);
+    setPreviewPlaceId(entry.placeId);
   }
 
   const categories = useMemo(() => {
@@ -1710,7 +1761,29 @@ export default function CanjesScreen() {
               <Spinner color={colors.aqua} accessibilityLabel="Cargando el mapa" />
             </View>
           ) : null}
-          {mapRegion && fullMapReady && (
+          {mapRegion && fullMapReady && live ? (
+            <View style={{ flex: 1 }} onLayout={(e) => setFullMapHeight(e.nativeEvent.layout.height)}>
+              <LiveMap
+                ref={liveMapRef}
+                entrance
+                camera={{ center: mapRegion, zoom: zoomForDelta(mapRegion.latitudeDelta, 800, mapRegion.latitude) }}
+                pins={livePins}
+                zones={liveZones}
+                me={hasGps ? mapRegion : null}
+                top={110}
+                bottom={mapCardOpen ? MAP_CARD_H + bottomInset : nearbyMap.length ? (sheetOpen ? 184 : 64) + bottomInset : 0}
+                onPin={openMapPin}
+                onTap={() => { setPreviewBizId(null); setPreviewEventId(null); }}
+                onMove={(cam) => {
+                  const seen = deltaForZoom(cam.zoom, fullMapHeight || 800, cam.center.latitude);
+                  fullCenter.current = { ...cam.center, latitudeDelta: seen };
+                  setFullDelta((d) => (Math.abs(d - seen) / d > 0.15 ? seen : d));
+                }}
+                onFail={() => setLiveOk(false)}
+              />
+            </View>
+          ) : null}
+          {mapRegion && fullMapReady && !live && (
             <MapView
               ref={fullMapRef}
               provider={PROVIDER_GOOGLE}

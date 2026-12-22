@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Mosaicos del mapa 3D de la app: no cambian (una versión nueva va en otra carpeta), el teléfono los guarda.
       { source: "/app-mapa/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
+      // Calles y letras del mapa de la web, que también usa el mapa en vivo de la app: el teléfono las guarda una semana.
+      { source: "/web/mapa/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // La zona de partners es privada: que Google no la guarde (el link se manda directo por WhatsApp).
       { source: "/partners/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/partners", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
