@@ -30,16 +30,16 @@ const LINKS = [
 ] as const;
 
 // Cómo llega una persona a tu local, con pantallas reales de la app. Cada momento es una pantalla de color.
-// Las 504 personas son de la primera semana (base, 15 al 21 de diciembre de 2026, sin cuentas de prueba).
+// Los 701 son todas las cuentas de Camina; los pasos, de la primera semana (base, 15 al 21 de diciembre de 2026).
 const ESCENAS: Escena[] = [
   {
     id: 'gente',
     color: 'menta',
     contenido: (
       <div className="hm-wrap w-cifra">
-        <b>504</b>
-        <h2>personas salieron a caminar en nuestra primera semana.</h2>
-        <p>Dieron 12.187.321 pasos del 15 al 21 de diciembre. Así llegan a tu puerta.</p>
+        <b>701</b>
+        <h2>personas ya son parte de Camina.</h2>
+        <p>En la primera semana sumaron 12.187.321 pasos. Así llegan a tu puerta.</p>
       </div>
     ),
   },
@@ -57,7 +57,7 @@ const ESCENAS: Escena[] = [
     color: 'lila',
     contenido: (
       <Pantallazo t="Eligen tu premio." d="Ven tus fotos, tu horario, tus redes y los Puntos que cuesta. Tú decides qué ofreces, qué días y a qué hora.">
-        <Phone src={CAP.premiosFripaps} alt="Ficha de Fripap's en Camina con sus premios" className="w-tel" />
+        <Phone src={CAP.premiosRouss} alt="Ficha de Rouss Cafe en Camina con sus premios" className="w-tel" />
       </Pantallazo>
     ),
   },

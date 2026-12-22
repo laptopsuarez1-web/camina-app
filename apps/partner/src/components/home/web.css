@@ -1,7 +1,7 @@
 /* ==========================================================================
    Web pública, versión 3 (diciembre 2026). Se carga después de home.css.
-   Campos de color de la marca: noche morada, menta y lila del relieve, sobre blanco.
-   Lo memorable es la portada (el relieve que se camina); el resto queda quieto.
+   Campos de color de la marca: noche morada, menta y lila, sobre blanco.
+   Lo memorable es la portada (el aro de pasos que se cierra); el resto queda quieto.
    ========================================================================== */
 .hm {
   --night: #150b35;
@@ -128,188 +128,119 @@
   }
 }
 
-/* --- Portada: el relieve -------------------------------------------------- */
+/* --- Portada: el aro ------------------------------------------------------ */
 .w-portada {
+  --baja: 0;
+  --px: 0;
+  --py: 0;
   position: relative;
   overflow: clip;
   isolation: isolate;
+  background: #5b31a3;
 }
 .w-h1 {
-  font-size: clamp(3.4rem, 7.4vw, 6.9rem);
-  font-weight: 740;
-  line-height: 0.93;
-  letter-spacing: -0.04em;
-  max-width: 6.2em;
+  font-size: clamp(3.9rem, 9vw, 9.2rem);
+  font-weight: 760;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
 }
 .w-portada .hm-lead {
-  color: #e3dcf8;
-  max-width: 31em;
-  margin: 22px 0 28px;
-}
-.w-relieve img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.w-camino {
-  position: absolute;
-  inset: 0;
-}
-.w-camino > i {
-  position: absolute;
-  width: var(--pie);
-  height: calc(var(--pie) * 2.05);
-  margin: calc(var(--pie) * -1.02) 0 0 calc(var(--pie) * -0.5);
-  color: rgba(255, 255, 255, 0.42);
-}
-.w-camino > i.is-on {
-  color: var(--mint);
-}
-.w-pueblo {
-  position: absolute;
-  translate: 24px 10%;
-  font-size: 0.875rem;
-  font-weight: 620;
   color: #fff;
-  text-shadow: 0 0 6px #150b35, 0 1px 14px #150b35, 0 0 2px #150b35;
-  white-space: nowrap;
+  max-width: 27em;
+  margin: 24px 0 28px;
 }
-.w-pueblo.is-on {
-  color: var(--mint);
+/* El violeta sigue por debajo de la sección menta mientras esta sube en arco */
+.w-portada {
+  margin-bottom: -24svh;
+  padding-bottom: 24svh;
 }
-.w-pueblo.is-origen {
-  translate: 14px 60%;
-  font-size: 1.0625rem;
+.w-portada + .w-semana {
+  position: relative;
+  z-index: 1;
 }
-.w-mes {
-  position: absolute;
-  translate: calc(-100% - 8px) -150%;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--mint);
-  color: var(--plum);
-  font-weight: 740;
-  font-size: 0.95rem;
-  white-space: nowrap;
-}
-.w-ritmo {
+.w-portada-in {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 16px;
-  padding: 22px 24px 20px;
-  border-radius: 24px;
-  background: var(--night);
-  color: #fff;
 }
-.w-ritmo label {
-  font-weight: 620;
+.w-portada-txt {
+  position: relative;
+  z-index: 2;
 }
-.w-ritmo output {
-  font-size: 1.7rem;
-  font-weight: 740;
-  font-stretch: var(--wide);
-  letter-spacing: -0.02em;
-  color: var(--mint);
+.w-portada-tel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  perspective: 1500px;
 }
-.w-ritmo input,
-.w-ritmo-km,
-.w-ritmo-pts {
-  grid-column: 1 / -1;
+.w-aro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--aro);
+  height: var(--aro);
+  translate: -50% -50%;
+  rotate: -90deg;
+  scale: calc(1 + var(--baja) * 0.35);
+  overflow: visible;
 }
-.w-ritmo-km {
-  color: #ddd5f5;
-  line-height: 1.45;
-  min-height: 2.9em;
+.w-aro circle {
+  fill: none;
+  stroke-width: 46;
 }
-.w-ritmo-km b {
-  color: #fff;
+.w-aro-base {
+  stroke: rgba(255, 255, 255, 0.13);
 }
-.w-ritmo-pts {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  color: #ddd5f5;
+.w-aro-lleno {
+  stroke: var(--mint);
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc(24 - var(--baja) * 24);
 }
-.w-ritmo-pts b {
-  color: var(--mint);
+.w-gira {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc((1 - var(--baja)) * 12deg - var(--py) * 8deg)) rotateY(calc((1 - var(--baja)) * -17deg + var(--px) * 14deg)) rotateZ(calc((1 - var(--baja)) * 5deg))
+    scale(calc(1 + var(--baja) * 0.12));
+  transition: transform 0.18s linear;
 }
-.w-ritmo input {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 44px;
-  margin: 2px 0;
-  background: transparent;
-  cursor: grab;
+.hm .w-gira .hm-phone {
+  animation: none;
+  /* El canto del teléfono se ve por el lado que gira */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    3px 1px 0 #3a3350,
+    6px 2px 0 #2a243c,
+    9px 3px 0 #1d182c,
+    -40px 70px 90px -30px rgba(21, 11, 53, 0.75);
 }
-.w-ritmo input::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--mint) var(--v), rgba(205, 191, 255, 0.26) var(--v));
+@media (prefers-reduced-motion: no-preference) {
+  .w-aro-lleno {
+    animation: w-aro 1.9s cubic-bezier(0.3, 0, 0.1, 1) 0.25s backwards;
+  }
+  .w-portada-tel > .w-gira > .hm-phone {
+    animation: w-sube 1.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
 }
-.w-ritmo input::-moz-range-track {
-  height: 8px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--mint) var(--v), rgba(205, 191, 255, 0.26) var(--v));
+@keyframes w-aro {
+  from {
+    stroke-dashoffset: 100;
+  }
 }
-.w-ritmo input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 30px;
-  height: 30px;
-  margin-top: -11px;
-  border-radius: 50%;
-  border: 5px solid var(--mint);
-  background: var(--plum);
-}
-.w-ritmo input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 5px solid var(--mint);
-  background: var(--plum);
+@keyframes w-sube {
+  from {
+    transform: translateY(70svh) rotateX(-38deg) rotateZ(-14deg);
+  }
 }
 @media (max-width: 899px) {
-  .w-camino-d {
-    display: none;
-  }
   .w-portada {
-    display: flex;
-    flex-direction: column;
-    padding: 104px 0 28px;
+    padding-top: 108px;
   }
-  .hm .w-portada-in {
-    display: contents;
+  .w-portada-tel {
+    --aro: 124vw;
+    margin-top: 54px;
+    padding-bottom: 56px;
   }
-  .w-portada-txt {
-    margin-inline: var(--gut);
-  }
-  .w-relieve {
-    position: relative;
-    order: 1;
-    margin-top: -14vw;
-    aspect-ratio: 1000 / 1400;
-    --pie: 3.5vw;
-    z-index: -1;
-  }
-  .w-relieve::after {
-    content: '';
-    position: absolute;
-    inset: -1px 0 auto;
-    height: 22%;
-    background: linear-gradient(var(--night), rgba(21, 11, 53, 0));
-  }
-  .w-camino {
-    z-index: 1;
-  }
-  .w-ritmo {
-    order: 2;
-    z-index: 2;
-    margin: -8vw var(--gut) 0;
-    padding: 18px 20px 16px;
+  .w-gira .w-tel {
+    --w: min(300px, 70vw);
   }
   .w-portada .w-tienda {
     flex: 1;
@@ -319,53 +250,33 @@
   }
 }
 @media (min-width: 900px) {
-  .w-camino-m {
-    display: none;
-  }
-  .w-portada {
-    --h: clamp(720px, 100svh, 980px);
-    min-height: var(--h);
-    display: grid;
-  }
-  .w-relieve {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: max(100vw, calc(var(--h) * 1.7778));
-    aspect-ratio: 2400 / 1350;
-    --pie: clamp(12px, 1.05vw, 18px);
-    z-index: -1;
-  }
-  .w-relieve::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-      linear-gradient(rgba(21, 11, 53, 0.75), rgba(21, 11, 53, 0) 16%),
-      linear-gradient(90deg, rgba(21, 11, 53, 0.94) 6%, rgba(21, 11, 53, 0.72) 30%, rgba(21, 11, 53, 0) 54%);
-  }
-  .w-camino {
-    z-index: 2;
-  }
   .w-portada-in {
-    display: grid;
-    align-content: center;
-    gap: 32px;
-    padding-top: 96px;
-    padding-bottom: 40px;
+    --h: clamp(680px, 100svh, 1000px);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: center;
+    min-height: var(--h);
+    padding-top: 84px;
+    padding-bottom: 20px;
   }
-  .w-ritmo {
-    width: min(500px, 40vw);
+  .w-portada-tel {
+    --aro: calc(var(--h) * 0.98);
+  }
+  .w-gira .w-tel {
+    --w: calc(var(--h) * 0.37);
   }
 }
-
 @media (min-width: 900px) and (max-width: 1239px) {
-  .w-relieve {
-    right: -150px;
+  .w-portada-tel {
+    --aro: 46vw;
   }
-  .w-ritmo {
-    width: 300px;
+  .w-portada .hm-lead {
+    max-width: 21em;
+  }
+  .w-h1 {
+    font-size: 8vw;
+  }
+  .w-gira .w-tel {
+    --w: min(28vw, calc(var(--h) * 0.37));
   }
 }
 
@@ -897,23 +808,9 @@
   max-width: 28em;
   margin: 22px 0 30px;
 }
-.w-sola-fondo {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: clip;
-}
-.w-sola-fondo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 60%;
-}
-.w-sola-fondo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(21, 11, 53, 0.95) 10%, rgba(21, 11, 53, 0.45) 70%);
+.w-sola.is-violeta {
+  background: #5b31a3;
+  --mut: #e9e0ff;
 }
 .w-sola-qr {
   display: flex;
@@ -1068,11 +965,16 @@
   transition: background-color 0.2s;
 }
 .w-pin img {
+  position: absolute; /* en Safari una imagen vertical estiraba el pin y tapaba su punta */
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   border-radius: calc(12px * var(--z, 1));
   background: #fff;
+}
+.w-pin img.is-alta {
+  object-fit: cover;
 }
 .hm-js .w-mapa .w-pin > span,
 .hm-js .w-mapa .w-pin-yo {
@@ -1266,6 +1168,7 @@
   color: var(--plum);
 }
 .w-fila span {
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -1276,6 +1179,8 @@
   color: var(--plum);
 }
 .w-fila img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

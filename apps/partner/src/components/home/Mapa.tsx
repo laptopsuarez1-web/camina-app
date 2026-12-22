@@ -107,6 +107,8 @@ export default function Mapa({
               const img = document.createElement('img');
               img.src = `/_next/image?url=${encodeURIComponent(p.logo)}&w=128&q=75`;
               img.alt = '';
+              // Las fotos verticales llenan el pin; los logos anchos se ven enteros.
+              img.addEventListener('load', () => img.classList.toggle('is-alta', img.naturalHeight > img.naturalWidth * 1.2));
               c.append(img);
             } else c.textContent = p.nombre.charAt(0);
             b.append(c);

@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import type { Local, Premio } from './data';
-import { miles, puntosPorDia, usePasos } from './ritmo';
+import { miles, PASOS_DIA, puntosPorDia } from './ritmo';
 import { Coin } from './ui';
 
-// Premios activos de la app, con su foto. El tiempo ("te alcanza en 3 días") sale de los pasos elegidos en la portada.
+// Premios activos de la app, con su foto. El tiempo ("te alcanza en 3 días") supone 8.000 pasos al día.
 const RUBROS: [string, RegExp][] = [
   ['Comer y beber', /caf|gastro|salte|restau|juice|bubble|pizza|burger|brunch|reposter|postre|pastel/i],
   ['Belleza y salud', /belleza|est[eé]tica|fisio/i],
@@ -35,8 +35,7 @@ function mezclar(locales: Local[]): Item[] {
 export default function PremiosVivos({ locales }: { locales: Local[] }) {
   const [filtro, setFiltro] = useState('Todos');
   const [todos, setTodos] = useState(false);
-  const pasos = usePasos();
-  const pts = Math.max(1, puntosPorDia(pasos));
+  const pts = Math.max(1, puntosPorDia(PASOS_DIA));
   const items = useMemo(() => mezclar(locales), [locales]);
   const lista = items.filter((p) => {
     if (filtro === 'Todos') return true;
@@ -93,7 +92,7 @@ export default function PremiosVivos({ locales }: { locales: Local[] }) {
             {todos ? 'Ver menos' : `Ver los ${lista.length} premios`}
           </button>
         ) : null}
-        <p>Tiempo calculado con {miles(pasos)} pasos al día. Cada local define sus premios y sus cupos: los vigentes están siempre en la app.</p>
+        <p>Tiempo calculado con {miles(PASOS_DIA)} pasos al día. Cada local define sus premios y sus cupos: los vigentes están siempre en la app.</p>
       </div>
     </div>
   );

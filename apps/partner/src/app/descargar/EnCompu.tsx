@@ -17,10 +17,7 @@ export default function EnCompu() {
     <Shell>
       <Nav links={[...LINKS]} />
       <main id="contenido" className="hm-main">
-        <section className="hm-dark w-sola" data-theme="dark">
-          <div className="w-sola-fondo">
-            <Image src="/web/v3/relieve.webp" alt="" fill sizes="100vw" />
-          </div>
+        <section className="hm-dark w-sola is-violeta" data-theme="dark">
           <div className="hm-wrap">
             <Title as="h1" text="Lleva Camina en tu celular." />
             <p className="hm-lead">Apunta la cámara al código y se abre la tienda de tu teléfono. Es gratis, para iPhone y Android.</p>

@@ -63,7 +63,7 @@ export const CAP = {
   puntos: C('puntos-nuevo-dark'),
   // Capturas nuevas de la app oficial (noviembre 2026), con la barra de estado limpia.
   mapa: '/web/app/mapa-comercios-v2.jpg',
-  premiosFripaps: '/web/app/premios-fripaps.jpg',
+  premiosRouss: '/web/app/premios-rouss.jpg',
   canjes: '/web/app/canjes-v2.jpg',
   fichaLocal: '/web/app/ficha-fripaps.jpg',
   calificar: C('canje-calificar-v3-dark'),

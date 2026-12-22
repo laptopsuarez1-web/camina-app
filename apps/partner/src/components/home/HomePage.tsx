@@ -73,7 +73,7 @@ function PrimeraSemana() {
         </div>
         <div className="w-semana-pie">
           <span>Tarija</span>
-          <p>504 personas dieron 12.187.321 pasos del 15 al 21 de diciembre. Son 9.140 km. La próxima semana puedes sumar los tuyos.</p>
+          <p>Ya somos 701 personas. Del 15 al 21 de diciembre dimos 12.187.321 pasos: 9.140 km. La próxima semana puedes sumar los tuyos.</p>
           <span>La Paz</span>
         </div>
       </div>
