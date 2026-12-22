@@ -61,7 +61,7 @@ export function ImageUpload({
 
   return (
     <div>
-      <span className="block text-[12.5px] font-semibold mb-1.5">{label}</span>
+      <span className="block text-[14px] font-semibold mb-1.5">{label}</span>
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -72,10 +72,10 @@ export function ImageUpload({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt={label} className="w-full h-full object-cover" />
         ) : (
-          <ImagePlus size={18} color="#7C6A9C" />
+          <ImagePlus size={18} color="var(--c-muted)" />
         )}
         {uploading && (
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-[11px]">
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-[12.5px]">
             Subiendo…
           </div>
         )}
@@ -108,7 +108,7 @@ export function ImageUpload({
           }}
         />
       )}
-      {error && <p className="text-warn text-[11.5px] mt-1">{error}</p>}
+      {error && <p className="text-warn text-[13px] mt-1">{error}</p>}
     </div>
   );
 }

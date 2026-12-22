@@ -414,3 +414,13 @@ La huella del logo (izquierda y derecha) es la única grafía decorativa; se usa
 - `/comercios`: el nombre que escribe la persona (`nombre.ts`) aparece en su pin, en el panel y en el cierre. No se guarda ni se envía.
 - Con "reducir movimiento" o dentro de Instagram, las pantallas de color se ven una debajo de otra.
 - Solo capturas reales de la app, en oscuro.
+
+## Panel de comercios v2 (dic 2026)
+
+- Todo el estilo vive en `src/components/biz/biz.css`, bajo `.biz`. Colores: noche `#150b35`, ciruela `#200a52`, menta y lila; claro y oscuro por variables.
+- Letra: Mona Sans variable (`src/lib/fuente.ts`), la misma de la web pública. Texto de trabajo desde 14 px.
+- Una sola superficie fuerte por pantalla: en Inicio, la tarjeta menta que se llena desde abajo; en Canjes y Ruta, el boleto con el código.
+- El código del local siempre se muestra en el boleto (`.biz-boleto` + `.biz-codigo`).
+- Editar algo que ve la gente (ficha, premio, evento) muestra al lado la vista de la app en pantallas de 1100 px o más.
+- Registro e ingreso usan `Puerta`: a la izquierda, el mapa de Tarija con el pin; a la derecha, una sola pregunta por pantalla con barra de progreso. El pin y la ficha se llenan con lo que la persona escribe.
+- Movimiento: solo la tarjeta menta y las barras al cargar. Se apaga con «reducir movimiento».

@@ -18,7 +18,7 @@ interface Item {
   active: boolean;
 }
 
-const input = 'w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]';
+const input = 'w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]';
 
 // Catálogo o menú del local (físico u online): lo que cargues aquí se ve en la ficha de tu local en la app.
 export default function CatalogoPage() {
@@ -130,55 +130,56 @@ export default function CatalogoPage() {
   return (
     <DashboardShell>
       <TopBar title="Catálogo o menú" subtitle="Que tus clientes vean tu catálogo o menú desde la app, sea tu local físico u online." />
-      <div className="max-w-[560px]">
+      <div className="biz-dos es-par">
+        <div className="biz-pila">
         <div className="bg-card border border-line rounded-2xl p-5 mb-5 flex flex-col gap-3">
-          <p className="font-bold text-[14px]">Lo más fácil: tu catálogo ya hecho</p>
-          <p className="text-[12.5px] text-muted leading-5">Pega el link de tu catálogo (WhatsApp, tu web, Drive) o sube tu PDF. En la app sale un botón &ldquo;Ver catálogo&rdquo; en tu ficha.</p>
+          <h2 className="biz-h">Lo más fácil: tu catálogo ya hecho</h2>
+          <p className="text-[14px] text-muted leading-[1.5]">Pega el link de tu catálogo (WhatsApp, tu web, Drive) o sube tu PDF. En la app sale un botón &ldquo;Ver catálogo&rdquo; en tu ficha.</p>
           <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://wa.me/c/591..." className={input} />
           <div className="flex gap-2">
-            <button onClick={() => guardarLink(link)} disabled={link.trim() === (business?.catalog_url ?? '')} className="flex-1 rounded-xl py-2.5 font-semibold text-[13.5px] disabled:opacity-50" style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}>Guardar link</button>
-            <button onClick={() => pdfRef.current?.click()} disabled={subiendo} className="flex-1 rounded-xl py-2.5 font-semibold text-[13.5px] border border-line bg-white">{subiendo ? 'Subiendo…' : 'Subir PDF'}</button>
+            <button onClick={() => guardarLink(link)} disabled={link.trim() === (business?.catalog_url ?? '')} className="biz-btn flex-1">Guardar link</button>
+            <button onClick={() => pdfRef.current?.click()} disabled={subiendo} className="flex-1 rounded-xl py-2.5 font-semibold text-[15px] border border-line bg-white">{subiendo ? 'Subiendo…' : 'Subir PDF'}</button>
           </div>
           <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) subirPdf(f); }} />
-          {business?.catalog_url && <button onClick={() => guardarLink(null)} className="text-[12px] underline text-muted self-start">Quitar catálogo</button>}
-          {linkMsg && <p className="text-[12.5px]">{linkMsg}</p>}
+          {business?.catalog_url && <button onClick={() => guardarLink(null)} className="text-[13px] underline text-muted self-start">Quitar catálogo</button>}
+          {linkMsg && <p className="text-[14px]">{linkMsg}</p>}
         </div>
 
-        <p className="text-[12.5px] font-semibold mb-2">O carga tus productos uno por uno (opcional)</p>
         <div className="bg-card border border-line rounded-2xl p-5 mb-5 flex flex-col gap-3">
+          <h2 className="biz-h">O carga tus productos uno por uno <span className="text-muted font-medium">(opcional)</span></h2>
           <label>
-            <span className="block text-[12.5px] font-semibold mb-1.5">Nombre del producto</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Nombre del producto</span>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Ej: Salteña de pollo" className={input} />
           </label>
           <div className="flex gap-3">
             <label className="flex-1">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Precio en Bs (opcional)</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Precio en Bs (opcional)</span>
               <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="12" className={input} />
             </label>
             <label className="flex-1">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Sección (opcional)</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Sección (opcional)</span>
               <input value={section} onChange={(e) => setSection(e.target.value)} maxLength={40} placeholder="Ej: Bebidas" className={input} />
             </label>
           </div>
           <label>
-            <span className="block text-[12.5px] font-semibold mb-1.5">Descripción (opcional)</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Descripción (opcional)</span>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} className={input} />
           </label>
           {business && (
             <ImageUpload bucket="business-logos" path={`${business.id}/${imgKey}-${items.length}`} value={image} onUploaded={setImage} label="Foto (opcional)" />
           )}
-          {error && <p className="text-warn text-[12.5px]">{error}</p>}
+          {error && <p className="text-warn text-[14px]">{error}</p>}
           <button
             onClick={add}
             disabled={saving || name.trim().length === 0}
-            className="w-full rounded-xl py-3 font-semibold text-[14px] disabled:opacity-50"
-            style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+            className="biz-btn w-full"
           >
             {saving ? 'Guardando…' : 'Agregar al catálogo'}
           </button>
         </div>
 
-        {items.length > 0 && (
+        </div>
+        {items.length > 0 ? (
           <div className="bg-card border border-line rounded-2xl overflow-hidden">
             {items.map((it, i) => (
               <div key={it.id} className={`p-3 flex items-center gap-3 ${i < items.length - 1 ? 'border-b border-line' : ''} ${it.active ? '' : 'opacity-50'}`}>
@@ -189,8 +190,8 @@ export default function CatalogoPage() {
                   <div className="w-14 h-14 rounded-xl bg-white border border-line shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[13.5px] truncate">{it.name}</p>
-                  <p className="text-[11.5px] text-muted truncate">
+                  <p className="font-semibold text-[15px] truncate">{it.name}</p>
+                  <p className="text-[13px] text-muted truncate">
                     {[it.section, it.price_bs != null ? `Bs ${it.price_bs}` : null, it.active ? null : 'Oculto'].filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -202,6 +203,11 @@ export default function CatalogoPage() {
                 </button>
               </div>
             ))}
+          </div>
+        ) : (
+          <div className="biz-card">
+            <h2 className="biz-h">Tus productos</h2>
+            <p className="biz-p mt-1.5">Los que agregues aparecen aquí y en tu ficha de la app.</p>
           </div>
         )}
       </div>

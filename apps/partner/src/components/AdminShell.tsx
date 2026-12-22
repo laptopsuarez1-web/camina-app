@@ -70,8 +70,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="biz-brand">
         <Image src="/camina-logo.png" alt="" width={34} height={34} className="rounded-full" />
         <span className="biz-label">
-          <b>CAMINA</b>
-          <small>ADMIN</small>
+          <b>Camina</b>
+          <small>Administrador</small>
         </span>
       </div>
       <nav className="biz-nav" aria-label="Administrador">
@@ -80,7 +80,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           const active = pathname === item.href;
           return (
             <Link key={item.href} href={item.href} className={`biz-link${active ? ' is-on' : ''}`} aria-current={active ? 'page' : undefined} title={item.label}>
-              <Icon size={17} color={active ? '#62F0B6' : undefined} />
+              <Icon size={20} />
               <span className="biz-label">{item.label}</span>
               {item.href === '/admin/historias' && pendingStories > 0 && (
                 <span className="rounded-full bg-warn text-white text-[11px] font-bold px-1.5 min-w-5 text-center">{pendingStories}</span>
@@ -94,7 +94,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
         </div>
         <button onClick={handleLogout} className="biz-link w-full text-left" title="Cerrar sesión">
-          <LogOut size={17} />
+          <LogOut size={20} />
           <span className="biz-label">Cerrar sesión</span>
         </button>
       </div>

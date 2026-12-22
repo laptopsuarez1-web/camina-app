@@ -12,7 +12,7 @@ export function ResponsiveFrame({
   sidebar,
   children,
   variant,
-  etiqueta = 'COMERCIOS',
+  etiqueta = 'Comercios',
 }: {
   sidebar: React.ReactNode;
   children: React.ReactNode;
@@ -55,25 +55,25 @@ export function ResponsiveFrame({
   return (
     <div className={`flex min-h-screen bg-bg ${biz ? 'biz biz-frame' : ''}`} data-collapsed={biz && plegado ? '1' : undefined}>
       <aside
-        className={`hidden md:flex bg-auth-bg shrink-0 flex-col p-3.5 sticky top-0 h-screen overflow-y-auto transition-[width] duration-200 ${
-          biz ? (plegado ? 'w-[76px]' : 'w-[252px]') : 'w-[220px]'
+        className={`hidden md:flex bg-auth-bg shrink-0 flex-col p-4 sticky top-0 h-screen overflow-y-auto transition-[width] duration-200 ${
+          biz ? (plegado ? 'w-[84px]' : 'w-[272px]') : 'w-[220px]'
         }`}
       >
         {sidebar}
         {biz && (
           <button type="button" className="biz-collapse mt-1" onClick={plegar} aria-label={plegado ? 'Mostrar menú completo' : 'Plegar menú'}>
-            {plegado ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            {plegado ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
             <span className="biz-label">Plegar menú</span>
           </button>
         )}
       </aside>
 
       <div className="flex-1 min-w-0">
-        <header className="md:hidden sticky top-0 z-30 bg-auth-bg flex items-center justify-between pl-4 pr-2 h-14">
+        <header className="md:hidden sticky top-0 z-30 bg-auth-bg flex items-center justify-between pl-4 pr-2 h-[60px]">
           <div className="flex items-center gap-2.5">
             <Image src="/camina-logo.png" alt="Camina" width={30} height={30} className="rounded-full" />
-            <span className="text-white font-bold text-[15px] tracking-wide">CAMINA</span>
-            {biz && <span className="text-mint text-[10.5px] font-bold tracking-[0.16em]">{etiqueta}</span>}
+            <span className="text-white font-extrabold text-[17px] tracking-[-0.01em]" style={{ fontStretch: '118%' }}>Camina</span>
+            {biz && <span className="text-[#cdbfff] text-[14px] font-medium">{etiqueta}</span>}
           </div>
           <button
             type="button"
@@ -88,7 +88,7 @@ export function ResponsiveFrame({
 
         {open && (
           <div className="md:hidden fixed inset-0 z-40 flex" role="dialog" aria-modal="true" aria-label="Menú">
-            <div className="w-[290px] max-w-[85%] bg-auth-bg h-full flex flex-col p-3.5 overflow-y-auto shadow-2xl biz-drawer">
+            <div className="w-[310px] max-w-[86%] bg-auth-bg h-full flex flex-col p-3.5 overflow-y-auto shadow-2xl biz-drawer">
               <button
                 type="button"
                 aria-label="Cerrar menú"
@@ -103,7 +103,7 @@ export function ResponsiveFrame({
           </div>
         )}
 
-        <main className={biz ? 'p-4 sm:p-6 md:p-10 max-w-[1180px] mx-auto' : 'p-4 sm:p-6 md:p-10 max-w-[1100px]'}>{children}</main>
+        <main className={biz ? 'px-4 pt-7 pb-16 sm:p-7 lg:p-10 xl:px-14 xl:py-12 max-w-[1240px] mx-auto' : 'p-4 sm:p-6 md:p-10 max-w-[1100px]'}>{children}</main>
       </div>
     </div>
   );

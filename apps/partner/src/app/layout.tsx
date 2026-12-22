@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import '@/components/biz/biz.css';
 import { AuthRedirect } from '@/components/AuthRedirect';
+import { mona } from '@/lib/fuente';
 import Medicion from '@/components/landing/Medicion';
 
 const jakarta = localFont({
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`h-full antialiased ${jakarta.variable}`} suppressHydrationWarning>
+    <html lang="es" className={`h-full antialiased ${jakarta.variable} ${mona.variable}`} suppressHydrationWarning>
       <head>
         {/* Aplica el tema elegido antes de pintar, para que no parpadee. */}
         <script
