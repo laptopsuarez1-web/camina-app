@@ -12,7 +12,7 @@ import * as Location from 'expo-location';
 import { pickPhoto as pickFromGallery } from '@/lib/pick-photo';
 import { uploadRoutePhoto, useBadgesReady, useMyRoute } from '@/hooks/useBadges';
 import { useAuthStore } from '@/store/useAuthStore';
-import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
@@ -22,14 +22,17 @@ import { LocalCodeSheet } from '@/components/LocalCodeSheet';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { GOLD, RutaPin } from '@/components/ruta/RutaPin';
 import { Coin } from '@/components/ui/Coin';
-import { RutaMiniMap, WebCityMap } from '@/components/ruta/RutaMiniMap';
+import { RutaMiniMap } from '@/components/ruta/RutaMiniMap';
+import { City3D } from '@/components/map3d/City3D';
+import { CityTiles, MapCredit } from '@/components/map3d/CityTiles';
+import { fitCamera, googleCamera, inCity, projector } from '@/components/map3d/camera';
 import { RutaPrizeCard } from '@/components/ruta/RutaPrizeCard';
 import { RutaStopSheet } from '@/components/ruta/RutaStopSheet';
 import { RouteLine, RouteLineWeb, sideBySide } from '@/components/ruta/RouteLine';
 import { RutaShareCard, SHARE_SIZE } from '@/components/ruta/RutaShareCard';
 import { shareCard } from '@/lib/share-image';
 import { useRutaDoneCelebration, useRutaStopCelebration } from '@/components/ruta/useRutaDoneCelebration';
-import { DARK_MAP_STYLE } from '@/constants/map-style';
+import { CITY_MAP_STYLE, DARK_MAP_STYLE } from '@/constants/map-style';
 import { friendlyServerError } from '@/lib/errors';
 import { celebrate } from '@/store/useCelebrationStore';
 import {
@@ -174,13 +177,15 @@ export default function RutaScreen() {
   // Cada pin va en la ubicación real del local. Si en pantalla dos se tocarían, se dibujan lado a lado (offs, en píxeles).
   const P = (s: RutaStop) => ({ latitude: s.lat!, longitude: s.lng! });
   const [offs, setOffs] = useState<Map<string, number>>(new Map());
-  function placePins(r: Region) {
+  async function placePins() {
     settleRef.current?.();
     settleRef.current = null;
+    const cam = await mapRef.current?.getCamera().catch(() => null);
+    if (cam?.zoom == null) return;
+    const at = projector({ center: cam.center, zoom: cam.zoom }, width, height);
     const pts = stops.filter((s) => s.lat != null && s.lng != null).map((s) => ({
       id: s.business_id,
-      x: ((s.lng! - r.longitude) / r.longitudeDelta) * width,
-      y: (-(s.lat! - r.latitude) / r.latitudeDelta) * height,
+      ...at(s.lat!, s.lng!),
     }));
     const next = sideBySide(pts);
     setOffs((prev) => (sameOffs(prev, next) ? prev : next));
@@ -228,7 +233,7 @@ export default function RutaScreen() {
 
   function fitAll(animated = true) {
     const coords = stops.filter((s) => s.lat != null).map(P);
-    if (coords.length) mapRef.current?.fitToCoordinates(coords, { edgePadding: { top: 150, right: 60, bottom: 260, left: 60 }, animated });
+    if (coords.length) mapRef.current?.animateCamera(googleCamera(fitCamera(coords, width, height, FIT_PAD)), { duration: animated ? 900 : 0 });
   }
 
   // Llegada de la ruta, local por local y sin apuros: el mapa viaja al local, se queda quieto, cae el pin animado, en
@@ -245,7 +250,7 @@ export default function RutaScreen() {
       if (!introAlive.current) return;
       const s = steps[i];
       const settled = new Promise<void>((res) => { settleRef.current = res; setTimeout(res, 1700); });
-      mapRef.current?.animateCamera({ center: P(s), zoom: 17 }, { duration: 900 });
+      mapRef.current?.animateCamera(googleCamera({ center: P(s), zoom: 17 }), { duration: 900 });
       await settled;
       await wait(120);
       const pt = await mapRef.current?.pointForCoordinate(P(s)).catch(() => null);
@@ -476,8 +481,8 @@ export default function RutaScreen() {
       <View style={{ position: 'absolute', inset: 0 }}>
         {first && Platform.OS === 'web' ? (
           // Vista web: mismo mapa de la ciudad con teselas, los pines y la línea de la ruta.
-          <WebCityMap
-            {...webView(stops, width, height)}
+          <City3D
+            fit={{ points: stops.filter((x) => x.lat != null).map(P), pad: FIT_PAD }}
             overlay={(project) => {
               const vis = stops.slice(0, shown).filter((s) => s.lat != null);
               const webOffs = sideBySide(vis.map((s) => ({ id: s.business_id, ...project(s.lat!, s.lng!) })));
@@ -509,14 +514,15 @@ export default function RutaScreen() {
             ref={mapRef}
             provider={PROVIDER_GOOGLE}
             style={{ flex: 1 }}
-            customMapStyle={DARK_MAP_STYLE}
-            initialRegion={{ latitude: first.lat!, longitude: first.lng!, latitudeDelta: 0.03, longitudeDelta: 0.03 }}
+            customMapStyle={inCity(first.lat!, first.lng!) ? CITY_MAP_STYLE : DARK_MAP_STYLE}
+            initialCamera={googleCamera({ center: P(first), zoom: 15 })}
             onMapReady={() => { if (intro) runIntro(); else { fitAll(false); setTimeout(() => setLineOn(true), 350); } }}
             onRegionChangeComplete={placePins}
             toolbarEnabled={false}
             pitchEnabled={false}
             rotateEnabled={false}
           >
+            <CityTiles />
             <RouteLine path={path} on={lineOn} />
             {stops.slice(0, shown).filter((s) => s.lat != null).map((s) => {
               const dx = offs.get(s.business_id) ?? 0;
@@ -535,6 +541,7 @@ export default function RutaScreen() {
             })}
           </MapView>
         ) : <View style={{ flex: 1, backgroundColor: '#1d1b2e' }} />}
+        {first && inCity(first.lat!, first.lng!) ? <MapCredit bottom={3} /> : null}
         {drop && <DropPin key={drop.key} stop={drop.stop} n={drop.n} total={stops.length} hidePin={drop.hidePin} star={prize?.sponsor?.id === drop.stop.business_id} x={drop.x + (offs.get(drop.stop.business_id) ?? 0)} y={drop.y} />}
       </View>
 
@@ -877,26 +884,8 @@ function DropPin({ stop, x, y, n, total, hidePin, star = false }: { stop: RutaSt
   );
 }
 
-// Vista web: el mayor zoom en el que entran los 3 locales entre la barra de arriba y el panel de abajo.
-function webView(stops: RutaStop[], w: number, h: number) {
-  const pts = stops.filter((s) => s.lat != null && s.lng != null);
-  const lats = pts.map((s) => s.lat!);
-  const lngs = pts.map((s) => s.lng!);
-  const top = 150, bottom = 330;
-  const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-  let zoom = 17;
-  for (; zoom > 12; zoom--) {
-    const scale = (256 * 2 ** zoom) / (2 * Math.PI);
-    const dx = ((Math.max(...lngs) - Math.min(...lngs)) * Math.PI / 180) * scale;
-    const dy = (merc(Math.max(...lats)) - merc(Math.min(...lats))) * scale;
-    if (dx <= w - 120 && dy <= h - top - bottom - 70) break;
-  }
-  // El centro se corre hacia abajo para que los pines queden en el hueco libre del medio.
-  const scale = (256 * 2 ** zoom) / (2 * Math.PI);
-  const midY = (merc(Math.max(...lats)) + merc(Math.min(...lats))) / 2 - ((bottom - top) / 2) / scale;
-  const lat = (2 * Math.atan(Math.exp(midY)) - Math.PI / 2) * 180 / Math.PI;
-  return { zoom, center: { lat, lng: (Math.max(...lngs) + Math.min(...lngs)) / 2 } };
-}
+// Hueco libre del mapa: entre la barra de arriba y el panel de los locales.
+const FIT_PAD = { top: 190, right: 60, bottom: 330, left: 60 };
 
 function sameOffs(a: Map<string, number>, b: Map<string, number>) {
   if (a.size !== b.size) return false;

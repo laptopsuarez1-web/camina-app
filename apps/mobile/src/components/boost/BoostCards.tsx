@@ -100,7 +100,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
   return (
     <Press accessibilityRole="button" accessibilityLabel={`Pasos dobles en ${place.name}. ${boostWhen(place, now)}`} onPress={onOpen} haptic="light"
       style={{ width, height, borderRadius: 30, overflow: 'hidden', backgroundColor: '#1a1330', borderWidth: mine ? 2 : 1, borderColor: mine ? MINT : 'rgba(255,255,255,0.1)' }}>
-      <BoostZoneMap place={place} padBottom={height * 0.45} pinSize={44} />
+      <BoostZoneMap place={place} padBottom={height * 0.57} pinSize={44} />
       <LinearGradient pointerEvents="none" colors={['rgba(22,17,31,0.05)', 'rgba(22,17,31,0.25)', 'rgba(32,10,82,0.94)', '#200A52']} locations={[0, 0.35, 0.62, 1]} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ position: 'absolute', left: 16, top: 16, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: MINT }}>
         {mine ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: INK }} /> : null}

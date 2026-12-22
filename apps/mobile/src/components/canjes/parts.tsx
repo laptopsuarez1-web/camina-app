@@ -1,5 +1,6 @@
 // Piezas de la pantalla de Canjes: utilidades (links, distancia, horarios), los pines del mapa y la tarjeta de vista previa.
 // Se separaron de app/(tabs)/canjes/index.tsx para que la pantalla sea más corta y fácil de cambiar.
+import { Standing } from '@/components/map3d/City3D';
 import { useLatest } from '@/hooks/useLatest';
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'nativewind';
@@ -315,13 +316,13 @@ export function usePinVisible(logo: 'wait' | 'ok' | 'none', painted: boolean, fa
 
 // Pines que caerían encimados (locales en la misma cuadra) se separan apenas, en ronda alrededor de su punto medio:
 // quedan pegados y medio superpuestos (como en Pasito), sin desparramarse. Se recalcula con el zoom: al acercarse
-// vuelven a su lugar real.
+// vuelven a su lugar real. `squash`: cuánto se achica lo alto del mapa por estar inclinado (1 = visto desde arriba).
 export const PIN_GAP_PX = 34; // solo se separan los que están MUY juntos en pantalla
 export const PIN_SPACE_PX = 40; // separación al acomodarlos: se ve casi todo el logo de cada uno
 export const MAX_SPREAD_DELTA = 0.06; // zoom máximo (latitudeDelta) hasta donde se separan pines encimados
 export const MAX_RING = 5; // grupos más grandes no se abren en ronda: quedan en su lugar real
 export type LatLng = { latitude: number; longitude: number };
-export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number) {
+export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number, squash = 1) {
   const out = new Map<string, LatLng>();
   if (!items.length || !mapHeightPx) {
     for (const b of items) out.set(b.id, { latitude: b.lat, longitude: b.lng });
@@ -344,7 +345,7 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
     for (let i = 0; i < group.length; i++) {
       for (const o of items) {
         if (seen.has(o.id)) continue;
-        const dy = (o.lat - group[i].lat) / degPerPx;
+        const dy = ((o.lat - group[i].lat) / degPerPx) * squash;
         const dx = ((o.lng - group[i].lng) * cos) / degPerPx;
         if (Math.hypot(dx, dy) < PIN_GAP_PX) {
           group.push(o);
@@ -377,7 +378,7 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
     sorted.forEach((b, i) => {
       const ang = (2 * Math.PI * i) / sorted.length - Math.PI / 2;
       out.set(b.id, {
-        latitude: lat + rPx * Math.sin(ang) * degPerPx * -1,
+        latitude: lat + (rPx * Math.sin(ang) * degPerPx * -1) / squash,
         longitude: lng + (rPx * Math.cos(ang) * degPerPx) / cos,
       });
     });
@@ -528,6 +529,23 @@ export function BusinessMarker({ business, coordinate, onPress }: { business: Bu
         <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
+  );
+}
+
+// El mismo pin, parado sobre el mapa 3D de las vistas quietas (arriba de Premios y "Cómo llegar" de la ficha).
+export function BusinessPin({ business, at }: { business: BusinessT; at: { x: number; y: number } }) {
+  const [painted, setPainted] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const featured = isFeatured(business);
+  const { w, h } = pinSize(featured);
+  const logo = useLogoReady(business.logo_url);
+  const visible = usePinVisible(logo, painted, failed);
+  return (
+    <Standing at={at} width={w} height={h} foot={PIN_PAD} lift={featured ? 40 : 0}>
+      <View style={{ opacity: visible ? 1 : 0 }}>
+        <MapMarker name={business.name} category={business.category} logoUrl={logo === 'ok' ? business.logo_url : null} featured={featured} onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
+      </View>
+    </Standing>
   );
 }
 

@@ -124,7 +124,17 @@ export default function InsigniasScreen() {
     {routes.map((r) => {
       const key = `ruta:${r.month}`;
       return (
-        <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
+        <Item key={key} onPress={() => setShow({
+            title: `Ruta de ${rutaMonthName(r.month)}`, sub: `Ruta del mes ${r.month.slice(0, 4)}`, detail: 'Recorriste los 3 locales de la Ruta.',
+            shape: 'circle', ring: ['#9BFFD8', '#62F0B6'], edge: ['#2FB98A', '#1F7A66'], back: ['RUTA COMPLETA', `${rutaMonthName(r.month)} ${r.month.slice(0, 4)}`],
+            // El aro de la Ruta deja aire alrededor: se agranda para que llegue al canto.
+            face: (n) => (
+              <View style={{ width: n, height: n, borderRadius: n / 2, backgroundColor: '#200A52', alignItems: 'center', justifyContent: 'center' }}>
+                <RutaRing size={n * 1.1} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
+              </View>
+            ),
+            action: own ? { label: 'Ver mi álbum', onPress: () => { setShow(null); router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }); } } : undefined,
+          })}
           onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
           label={rutaMonthName(r.month)} sub={r.month.slice(0, 4)} capLabel>
           <RutaRing size={64} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />

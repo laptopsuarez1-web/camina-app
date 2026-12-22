@@ -8,6 +8,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { LEVEL_LOOK, LocalBadge } from '@/components/badges/LocalBadge';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Spin3D } from '@/components/ui/Spin3D';
 import { pickPhoto } from '@/lib/pick-photo';
 import { friendlyServerError } from '@/lib/errors';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
@@ -18,6 +20,8 @@ const fecha = (iso: string) => {
   const d = new Date(iso);
   return `${d.getDate()} ${MESES[d.getMonth()]}`;
 };
+// Lado oscuro del canto, por nivel.
+const EDGE_DARK = { visitante: '#5B31A3', habitual: '#1F7A66', fan: '#9C7214' } as const;
 const QUE: Record<LevelEvent['source'], string> = {
   canje: 'Canje confirmado',
   visita: 'Visita de la Ruta del mes',
@@ -57,7 +61,17 @@ export function BadgeSheet({ badge, own, onClose }: { badge: LocalBadgeT | null;
     <SwipeSheet visible onClose={onClose}>
           <View style={{ padding: 20, paddingTop: 10 }}>
             <View className="items-center">
-              <LocalBadge logoUrl={badge.logo_url} name={badge.name} level={badge.level} size={96} />
+              {/* La insignia con volumen: gira al abrir y con el dedo; atrás dice el nivel. */}
+              <GestureHandlerRootView style={{ width: 132, height: 132, alignItems: 'center', justifyContent: 'center' }}>
+                <Spin3D size={118} turns={1} rest={-20} edge={[LEVEL_LOOK[badge.level].ring[1], EDGE_DARK[badge.level]]}
+                  front={<LocalBadge logoUrl={badge.logo_url} name={badge.name} level={badge.level} size={118} label={false} />}
+                  back={
+                    <View style={{ width: 118, height: 118, borderRadius: 59, borderWidth: 8, borderColor: LEVEL_LOOK[badge.level].ring[1], backgroundColor: '#2A1258', alignItems: 'center', justifyContent: 'center' }}>
+                      <Text allowFontScaling={false} style={{ color: LEVEL_LOOK[badge.level].ring[0], fontSize: 15, fontWeight: '900' }}>{levelLabel(badge.level)}</Text>
+                      <Text allowFontScaling={false} style={{ color: '#fff', fontSize: 11.5, fontWeight: '700' }}>{badge.points} puntos</Text>
+                    </View>
+                  } />
+              </GestureHandlerRootView>
               <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800', marginTop: 14 }} numberOfLines={1}>{badge.name}</Text>
               <Text style={{ color: '#C4B8E8', fontSize: 13.5, marginTop: 2 }}>
                 {own ? `Eres ${levelLabel(badge.level)} · ${badge.points} puntos de nivel` : `${levelLabel(badge.level)} de este local`}

@@ -20,6 +20,9 @@ export default function MapView({ style, children }: { style?: object; children?
     </View>
   );
 }
+export function UrlTile(_props: unknown) {
+  return null;
+}
 export function Polygon(_props: unknown) {
   return null;
 }

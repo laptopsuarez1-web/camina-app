@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { View, Image, Animated, PanResponder } from 'react-native';
 import { Marker, Circle, Polygon } from 'react-native-maps';
+import { Standing } from '@/components/map3d/City3D';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
@@ -34,6 +35,19 @@ export function EventPin() {
       </View>
       <View style={{ marginTop: -2, width: 0, height: 0, borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 9, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#fff' }} />
     </View>
+  );
+}
+
+// Los mismos pines, parados sobre el mapa 3D de la vista previa.
+export function EventStanding({ at }: { at: { x: number; y: number } }) {
+  return <Standing at={at} width={EV_W} height={EV_H} foot={PIN_PAD} lift={60}><EventPin /></Standing>;
+}
+export function BoostStanding({ place, at }: { place: BoostPlace; at: { x: number; y: number } }) {
+  const { w, h } = pinSize(true);
+  return (
+    <Standing at={at} width={w} height={h} foot={PIN_PAD} lift={80}>
+      <MapMarker name={place.name} category="Compras" logoUrl={place.logo_url} featured ringColor={colors.mint} badge="x2" />
+    </Standing>
   );
 }
 
@@ -102,7 +116,7 @@ export function BoostZone({ place }: { place: BoostPlace }) {
         fillColor="rgba(98,240,182,0.16)"
         strokeWidth={2}
         lineDashPattern={[8, 6]}
-        zIndex={0}
+        zIndex={1}
       />
     );
   }
@@ -114,7 +128,7 @@ export function BoostZone({ place }: { place: BoostPlace }) {
       fillColor="rgba(98,240,182,0.13)"
       strokeWidth={2}
       lineDashPattern={[8, 6]}
-      zIndex={0}
+      zIndex={1}
     />
   );
 }

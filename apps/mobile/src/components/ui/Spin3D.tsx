@@ -55,7 +55,7 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
     // Al soltar termina mostrando la cara o el dorso más cercano, nunca de canto.
     angle.set(withSpring(Math.round((angle.value - rest) / 180) * 180 + rest, { damping: 16, stiffness: 90 }));
   };
-  const pan = Gesture.Pan().enabled(drag)
+  const pan = Gesture.Pan().enabled(drag).activeOffsetX([-6, 6])
     .onBegin(() => { start.set(angle.value); })
     .onUpdate((e) => {
       angle.set(start.value + e.translationX * 0.9);
