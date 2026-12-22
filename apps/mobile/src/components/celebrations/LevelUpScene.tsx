@@ -2,10 +2,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Text } from '@/components/ui/Text';
-import { Spin3D } from '@/components/ui/Spin3D';
-import { BadgeBack } from '@/components/badges/BadgeShowcase';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
-import { LEVEL_EDGE, LEVEL_LOOK, LocalBadge } from '@/components/badges/LocalBadge';
+import { LEVEL_LOOK, LocalBadge } from '@/components/badges/LocalBadge';
 import { levelLabel, nextLevel, type LocalLevel } from '@/hooks/useBadges';
 import { buzz } from '@/lib/haptics';
 import { Burst, display, EASE, Eyebrow, MainButton, Reveal, Stage, usePalette, useTimeline } from '@/components/challenge/ChallengeCinematics';
@@ -61,9 +59,7 @@ export function LevelUpScene({ c, onDone }: { c: LevelUpCinematic; onDone: () =>
           </Animated.View>
         ) : null}
         <Animated.View style={[{ position: 'absolute' }, newStyle]}>
-          <Spin3D size={SIZE} edge={[look.ring[1], LEVEL_EDGE[c.to]]} turns={2} rest={-14} drag={false} delay={first ? 0 : 750}
-            front={<LocalBadge logoUrl={c.logoUrl} name={c.businessName} level={c.to} size={SIZE} label={false} />}
-            back={<BadgeBack size={SIZE} s={{ shape: 'circle', ring: look.ring, back: [levelLabel(c.to).toUpperCase(), `${c.points} puntos`] }} />} />
+          <LocalBadge logoUrl={c.logoUrl} name={c.businessName} level={c.to} size={SIZE} />
         </Animated.View>
         <Reveal tl={tl} delay={at + 150} pop from={0.4} style={{ position: 'absolute', right: 2, bottom: -10, width: 64 }}>
           <BaifoMascot pose="festeja" height={92} />

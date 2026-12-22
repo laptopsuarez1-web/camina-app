@@ -54,19 +54,12 @@ function Pager({ slides }: { slides: { key: string; node: ReactNode }[] }) {
   const [page, setPage] = useState(0);
   const count = slides.length;
 
-  // Al final va una copia de la primera: así la vuelta sigue hacia adelante y no retrocede por todas.
-  const loop = count > 1 ? [...slides, { key: 'vuelta', node: slides[0].node }] : slides;
-
   // Se lee en cada scroll y no al terminar: Android y web no siempre avisan el final cuando la mueve la app.
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const x = e.nativeEvent.contentOffset.x;
-    let i = Math.max(0, Math.round(x / width));
-    if (count > 1 && x >= count * width - 1) {
-      i = 0;
-      ref.current?.scrollTo({ x: 0, animated: false });
-    }
+    const i = Math.min(count - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)));
+    if (i === at.current) return;
     at.current = i;
-    setPage(i % count);
+    setPage(i);
   };
 
   // Si desaparece una tarjeta (terminó un evento), se vuelve a la primera en vez de quedar en un hueco.
@@ -80,7 +73,8 @@ function Pager({ slides }: { slides: { key: string; node: ReactNode }[] }) {
     if (Platform.OS !== 'web') AccessibilityInfo.isScreenReaderEnabled().then((on) => { reader = on; }).catch(() => {});
     const id = setInterval(() => {
       if (reader || Date.now() < restUntil.current) return;
-      ref.current?.scrollTo({ x: (at.current + 1) * width, animated: true });
+      // De la última vuelve a la primera. Sin copias de tarjetas: cada una puede traer un mapa y pesan.
+      ref.current?.scrollTo({ x: ((at.current + 1) % count) * width, animated: true });
     }, EVERY_MS);
     return () => clearInterval(id);
   }, [reduced, count, width]));
@@ -101,8 +95,8 @@ function Pager({ slides }: { slides: { key: string; node: ReactNode }[] }) {
         onScroll={onScroll}
         scrollEventThrottle={32}
       >
-        {loop.map((s, i) => (
-          <View key={s.key} style={{ width, height: 176 }} accessibilityElementsHidden={i === count} importantForAccessibility={i === count ? 'no-hide-descendants' : 'auto'}>
+        {slides.map((s) => (
+          <View key={s.key} style={{ width, height: 176 }}>
             {s.node}
           </View>
         ))}
