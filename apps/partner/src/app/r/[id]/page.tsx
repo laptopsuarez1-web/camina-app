@@ -6,8 +6,8 @@ export default async function ReferralPage({ params }: { params: Promise<{ id: s
     <OpenInApp
       path="r"
       id={id}
-      title="Te invitaron a Camina"
-      text="Camina, gana Puntos y canjéalos por premios en comercios de tu ciudad."
+      title="Te invitaron a caminar"
+      text="Sal, muévete y conoce tu ciudad con tus amigos. Cada paso suma Puntos."
     />
   );
 }

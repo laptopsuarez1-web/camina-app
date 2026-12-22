@@ -14,6 +14,7 @@ import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { backSkipping, WIZARD_STEPS } from '@/lib/nav-back';
 import { ChevronLeft, ChevronRight, Share2, MenuIcon, Send, Trophy, Plus, Flame, Check, IconBubble, HandsClapping } from '@/components/icons';
 import { CrownMark } from '@/components/CrownMark';
+import { PersonAvatar } from '@/components/friends/PersonAvatar';
 import { GroupTreeCard } from '@/components/season/GroupTree';
 import { useChristmas } from '@/hooks/useSeason';
 import { celebrate } from '@/store/useCelebrationStore';
@@ -593,15 +594,9 @@ export default function GroupDetailScreen() {
                 <View key={`slot-${slot}`} style={{ width: 92 }}>
                 <Reanimated.View entering={FadeInDown.delay(120 + (2 - Math.min(rank, 2)) * 130).duration(460).easing(Easing.out(Easing.cubic))} className="items-center" style={{ width: 92 }}>
                   {rank === 0 && <View importantForAccessibility="no" accessibilityElementsHidden style={{ marginBottom: 3 }}><CrownMark size={44} /></View>}
-                  <AvatarImage
-                    uri={m.photoUrl}
-                    style={{ width: rank === 0 ? 54 : 46, height: rank === 0 ? 54 : 46, borderRadius: 27, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }}
-                    fallback={
-                      <View style={{ width: rank === 0 ? 54 : 46, height: rank === 0 ? 54 : 46, borderRadius: 27, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }}>
-                        <Text style={{ fontWeight: '900', color: colors.mintDark, fontSize: 18 }}>{m.name[0]?.toUpperCase()}</Text>
-                      </View>
-                    }
-                  />
+                  <View style={{ borderRadius: 999, borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }}>
+                    <PersonAvatar name={m.name} photoUrl={m.photoUrl} size={rank === 0 ? 54 : 46} />
+                  </View>
                   {/* Con foto de portada, el nombre y los pasos van en una burbujita oscura: se leen sobre cualquier foto. */}
                   <View style={bannerUrl ? { marginTop: 4, maxWidth: '100%', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, backgroundColor: 'rgba(12,8,24,0.55)' } : { alignItems: 'center', maxWidth: '100%' }}>
                     <Text className={`text-[12px] text-white ${bannerUrl ? 'font-semibold' : 'mt-1'}`} numberOfLines={1}>{m.id === userId ? 'Tú' : m.name}</Text>

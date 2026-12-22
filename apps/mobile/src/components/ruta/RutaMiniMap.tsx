@@ -84,7 +84,7 @@ function PlacesMap({ places, padBottom, pinSize, route }: { places: Place[]; pad
     return (
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
         <City3D
-          fit={{ points: pts.map((p) => ({ latitude: p.lat!, longitude: p.lng! })), pad: { top: 76, right: 46, bottom: 24 + padBottom, left: 46 }, maxZoom: 16.6 }}
+          fit={{ points: pts.map((p) => ({ latitude: p.lat!, longitude: p.lng! })), pad: { top: 48 + pinSize + 26, right: 46, bottom: 10 + padBottom, left: 46 }, maxZoom: 16.6 }}
           overlay={(project) => {
             const at = pts.map((p) => project(p.lat!, p.lng!));
             const side = sideBySide(at.map((q, i) => ({ id: String(i), ...q })));

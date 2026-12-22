@@ -33,7 +33,7 @@ function Layer({ i, angle, tilt, thickness, children }: { i: number; angle: Shar
   return <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, style]}>{children}</Animated.View>;
 }
 
-export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.09, turns = 1, rest = 0, drag = true, delay = 0 }: {
+export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.09, turns = 1, rest = 0, drag = true, delay = 0, visit = 0 }: {
   size: number; front: ReactNode; back: ReactNode; shape?: SpinShape;
   // Color claro y oscuro del canto.
   edge: [string, string];
@@ -43,14 +43,18 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
   // Sin `drag` es solo para mirar (festejos): no toma el dedo. `delay`: espera antes de la vuelta de entrada.
   drag?: boolean;
   delay?: number;
+  // Al cambiar, repite la vuelta de entrada (una pantalla que queda montada y a la que se vuelve a entrar).
+  visit?: number;
 }) {
   const reduced = useReducedMotion();
   const angle = useSharedValue(reduced ? 0 : rest - 360 * turns);
   const tilt = useSharedValue(0);
   const start = useSharedValue(0);
   useEffect(() => {
-    if (!reduced) angle.set(withDelay(delay, withTiming(rest, { duration: 700 + 500 * turns, easing: Easing.out(Easing.cubic) })));
-  }, [angle, delay, reduced, rest, turns]);
+    if (reduced) return;
+    angle.set(rest - 360 * turns);
+    angle.set(withDelay(delay, withTiming(rest, { duration: 700 + 500 * turns, easing: Easing.out(Easing.cubic) })));
+  }, [angle, delay, reduced, rest, turns, visit]);
 
   const settle = () => {
     'worklet';

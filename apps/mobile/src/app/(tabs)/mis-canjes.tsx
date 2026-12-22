@@ -25,6 +25,9 @@ export default function MisCanjesScreen() {
   const tabSpace = useTabBarSpace();
   const { dark, accentIcon, muted } = useThemeColors();
   const { data: redemptions, isLoading } = useMyRedemptions();
+  // El canje pendiente va siempre primero: es el que hay que mostrar en el local. El resto, por fecha.
+  const rows = redemptions as unknown as RedemptionRow[] | undefined;
+  const ordered = rows && [...rows.filter((r) => r.status === 'pending'), ...rows.filter((r) => r.status !== 'pending')];
   const { data: storyShares } = useMyStoryShares();
   const isAdmin = useIsAdmin();
   const { data: caminaCard } = useCaminaCard();
@@ -46,7 +49,7 @@ export default function MisCanjesScreen() {
           <MyRedemptionsSection
             title={null}
             limit={50}
-            redemptions={redemptions as unknown as RedemptionRow[] | undefined}
+            redemptions={ordered}
             loading={isLoading}
             storyFor={(r) => (storyShares ? storyStateFor(r, storyShares[r.id], undefined, isAdmin) : null)}
             onStory={(r) => story.start({ redemptionId: r.id, businessName: r.business?.name ?? 'el local', benefitName: r.benefit?.name ?? 'Tu canje', businessLogo: r.business?.logo_url ?? null, businessInstagram: r.business?.instagram ?? null, costPoints: r.cost_points })}

@@ -49,13 +49,14 @@ export function BoostZoneMap({ place, padBottom = 0, zoom: baseZoom = 16, pinSiz
   // Una forma exacta (una plaza) es chica: más de cerca para que se vea bien, pero sin pasarse si es larga (un parque):
   // la forma entera tiene que entrar en unos 220 puntos de ancho.
   const zoom = area ? Math.min(baseZoom + 1, fitZoom(area, 220)) : baseZoom;
-  // Con forma, el pin va arriba de la plaza (en el punto más al norte) para no taparla.
-  const pin = area ? area.reduce((a, b) => (b[0] > a[0] ? b : a)) : ([place.lat, place.lng] as [number, number]);
+  // El pin va en el medio de la zona.
+  const pin: [number, number] = area
+    ? [(Math.max(...area.map((p) => p[0])) + Math.min(...area.map((p) => p[0]))) / 2, (Math.max(...area.map((p) => p[1])) + Math.min(...area.map((p) => p[1]))) / 2]
+    : [place.lat, place.lng];
   const mpp = mPerPx(place.lat, zoom);
   // El centro del mapa baja un poco para que la zona quede arriba del texto de la tarjeta.
   const shiftLat = ((padBottom / 2) * mpp) / 111320;
-  // Con forma, el mapa sube un poco más para que el pin de arriba de la plaza también entre.
-  const center = { lat: place.lat - shiftLat + (area ? (Math.max(pinSize * 0.6, 34) * mpp) / 111320 : 0), lng: place.lng };
+  const center = { lat: place.lat - shiftLat, lng: place.lng };
   const { cover, onMapReady, onMapLoaded } = useMapReveal(MAP_BG);
   if (Platform.OS === 'web' || inCity(place.lat, place.lng)) {
     // El contorno se dibuja punto por punto sobre el mapa inclinado: la zona queda acostada en el piso.
@@ -63,7 +64,7 @@ export function BoostZoneMap({ place, padBottom = 0, zoom: baseZoom = 16, pinSiz
     return (
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
         <City3D
-          fit={{ points: [...ring, pin].map(([latitude, longitude]) => ({ latitude, longitude })), pad: { top: 64 + pinSize, right: 56, bottom: Math.max(28, 28 + padBottom), left: 56 }, maxZoom: baseZoom + 1 }}
+          fit={{ points: ring.map(([latitude, longitude]) => ({ latitude, longitude })), pad: { top: 40 + pinSize, right: 56, bottom: Math.max(28, 28 + padBottom), left: 56 }, maxZoom: baseZoom + 1 }}
           overlay={(project) => {
             const pts = ring.map(([la, ln]) => { const q = project(la, ln); return `${q.x},${q.y}`; }).join(' ');
             return (
@@ -72,7 +73,7 @@ export function BoostZoneMap({ place, padBottom = 0, zoom: baseZoom = 16, pinSiz
                   <SvgPolygon points={pts} fill="rgba(98,240,182,0.2)" stroke="rgba(98,240,182,0.22)" strokeWidth={10} strokeLinejoin="round" />
                   <SvgPolygon points={pts} fill="none" stroke="rgba(98,240,182,0.95)" strokeWidth={2} strokeDasharray="8 6" strokeLinejoin="round" />
                 </Svg>
-                <Standing at={project(pin[0], pin[1])} width={pinSize} height={pinSize + 7}>
+                <Standing at={project(pin[0], pin[1])} foot={pinSize * 0.3} width={pinSize} height={pinSize + 7}>
                   <BoostPin size={pinSize} />
                 </Standing>
               </>

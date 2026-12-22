@@ -885,7 +885,7 @@ function DropPin({ stop, x, y, n, total, hidePin, star = false }: { stop: RutaSt
 }
 
 // Hueco libre del mapa: entre la barra de arriba y el panel de los locales.
-const FIT_PAD = { top: 190, right: 60, bottom: 330, left: 60 };
+const FIT_PAD = { top: 175, right: 60, bottom: 215, left: 60 };
 
 function sameOffs(a: Map<string, number>, b: Map<string, number>) {
   if (a.size !== b.size) return false;

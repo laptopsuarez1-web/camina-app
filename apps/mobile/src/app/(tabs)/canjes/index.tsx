@@ -73,6 +73,7 @@ import { friendlyError, friendlyServerError } from '@/lib/errors';
 import { plural } from '@/lib/format';
 import { useThemeColors } from '@/theme/useThemeColors';
 import { Coin } from '@/components/ui/Coin';
+import { AffordRow } from '@/components/canjes/AffordRow';
 
 import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
@@ -1398,6 +1399,12 @@ export default function CanjesScreen() {
           </View>
           <Text className="text-muted-light dark:text-muted-dark mb-4" style={typo.body}>{balanceText} {plural(balance ?? 0, 'Punto disponible', 'Puntos disponibles')}</Text>
           <RedeemLegendCard className="mb-3.5" />
+          {/* Se salta el margen de la pantalla para deslizar de borde a borde. Buscando o filtrando, manda la lista. */}
+          {!searchOpen && !search && category === 'Todos' && !onlyOpen && !onlyAfford && !onlyFavs ? (
+            <View style={{ marginHorizontal: -20 }}>
+              <AffordRow benefits={benefits ?? []} balance={balance ?? 0} pos={hasGps ? mapRegion : null} onOpen={(id) => openBusiness(id, 'lista')} tag={discountTag} />
+            </View>
+          ) : null}
 
           {!profile?.zone && showZonePrompt && (
             <View className="bg-purple-light-light dark:bg-purple-light-dark rounded-2xl p-4 mb-3.5">
@@ -1638,32 +1645,37 @@ export default function CanjesScreen() {
                     style={{ marginTop: 12 }}
                     contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}
                   >
-                    {g.benefits.map((b) => (
+                    {g.benefits.map((b) => {
+                      // Lo que ya alcanza va con el verde lleno; el resto, en vidrio: se lee igual, pero no compite.
+                      const enough = balance === undefined || b.cost_points <= balance;
+                      const ink = enough ? 'text-white' : 'text-text-light dark:text-text-dark';
+                      return (
                       <Press
                         key={b.id}
                         feedback="none"
                         onPress={() => openFromCard(g.business.id)}
                         accessibilityRole="button"
                         accessibilityLabel={`${b.name}${b.with_purchase ? `, ${b.with_purchase}` : ''}${discountTag(b) ? `, ${discountTag(b)} de descuento` : ''}, ${b.cost_points} ${plural(b.cost_points, 'Punto', 'Puntos')}`}
-                        className="flex-row items-center bg-aqua-deep rounded-full"
+                        className={`flex-row items-center rounded-full ${enough ? 'bg-aqua-deep' : 'bg-purple-light-light dark:bg-purple-light-dark'}`}
                         style={{ gap: 6, paddingVertical: 5, paddingLeft: 5, paddingRight: discountTag(b) || b.with_purchase ? 5 : 12 }}
                       >
                         <Coin size={20} />
-                        <Text className="text-[13px] font-extrabold text-white">{b.cost_points}</Text>
-                        <Text className="text-[13px] font-semibold text-white">{b.name}</Text>
+                        <Text className={`text-[13px] font-extrabold ${ink}`}>{b.cost_points}</Text>
+                        <Text className={`text-[13px] font-semibold ${ink}`}>{b.name}</Text>
                         {/* Si es un descuento, se dice cuánto: así nadie cree que el premio es gratis. */}
                         {b.with_purchase ? (
-                          <View className="rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 2, marginRight: discountTag(b) ? 0 : -7 }}>
-                            <Text className="text-[12px] font-extrabold text-white">con tu compra</Text>
+                          <View className="rounded-full" style={{ backgroundColor: enough ? 'rgba(255,255,255,0.2)' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(91,49,163,0.1)', paddingHorizontal: 8, paddingVertical: 2, marginRight: discountTag(b) ? 0 : -7 }}>
+                            <Text className={`text-[12px] font-extrabold ${ink}`}>con tu compra</Text>
                           </View>
                         ) : null}
                         {discountTag(b) ? (
-                          <View className="rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 2 }}>
-                            <Text className="text-[12px] font-extrabold text-white">{discountTag(b)}</Text>
+                          <View className="rounded-full" style={{ backgroundColor: enough ? 'rgba(255,255,255,0.2)' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(91,49,163,0.1)', paddingHorizontal: 8, paddingVertical: 2 }}>
+                            <Text className={`text-[12px] font-extrabold ${ink}`}>{discountTag(b)}</Text>
                           </View>
                         ) : null}
                       </Press>
-                    ))}
+                      );
+                    })}
                   </ScrollView>
                 )}
               </View>

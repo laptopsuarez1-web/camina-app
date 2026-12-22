@@ -40,7 +40,6 @@ export function WeekBars({ days, goal, goalFor, height, selectedKey, onSelect, s
               accessibilityState={{ selected: sel }}
               accessibilityLabel={`${longDayLabel(d.key, d.isToday)}: ${d.steps.toLocaleString('es-BO')} pasos${hit ? ', meta cumplida' : ''}`}
             >
-              {sel ? <Text className="text-[12px] font-bold text-white mb-1">{d.steps.toLocaleString('es-BO')}</Text> : null}
               <GrowIn id="actividad-barras" index={i} count={days.length}>
                 <LinearGradient
                   colors={grad as [string, string]}
@@ -71,6 +70,20 @@ export function WeekBars({ days, goal, goalFor, height, selectedKey, onSelect, s
       {/* Va después de las barras para quedar por encima de ellas. */}
       <View pointerEvents="none" style={{ position: 'absolute', left: GOAL_GUTTER, right: 0, top: 0, bottom: 0 }}>
         <GoalLine lit={streakLit} goal={goal} bottom={20 + (goal / max) * height} />
+        {/* El número del día elegido va encima de la línea de la meta y con su fondo: así la raya no lo tacha. */}
+        <View className="flex-row" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, gap: 8 }}>
+          {days.map((d) => (
+            <View key={d.key} className="flex-1 items-center">
+              {d.key === selectedKey ? (
+                <View style={{ position: 'absolute', bottom: 26 + Math.max(4, (d.steps / max) * height), left: -14, right: -14, alignItems: 'center' }}>
+                  <View style={{ backgroundColor: '#2A1552', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
+                    <Text numberOfLines={1} maxFontSizeMultiplier={1.1} className="text-[12px] font-bold text-white">{d.steps.toLocaleString('es-BO')}</Text>
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );

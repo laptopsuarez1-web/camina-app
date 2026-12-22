@@ -204,26 +204,28 @@ export function NearbyRow({
 // Premios y descuentos: carrusel con los premios de los locales (foto, local, Puntos o % de descuento)
 // ---------------------------------------------------------------------------------------------
 
+// Hasta 2 premios por local (para que se vean varios locales) y 12 en total, con lo más cercano primero.
+export function pickPrizes(benefits: BenefitWithBusiness[], pos: { latitude: number; longitude: number } | null) {
+  const ranked = rankLocales(
+    benefits.map((b) => ({ b, distance: distanceTo(pos, b.business) })),
+    (x) => x.distance, (x) => isFeatured(x.b.business), (x) => `${x.b.business.name} ${x.b.name}`,
+  );
+  const perBiz = new Map<string, number>();
+  const out: typeof ranked = [];
+  for (const x of ranked) {
+    const n = perBiz.get(x.b.business_id) ?? 0;
+    if (n >= 2) continue;
+    perBiz.set(x.b.business_id, n + 1);
+    out.push(x);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
 export function PrizesRow({
   benefits, pos,
 }: { benefits: BenefitWithBusiness[]; pos: { latitude: number; longitude: number } | null }) {
-  const items = useMemo(() => {
-    const ranked = rankLocales(
-      benefits.map((b) => ({ b, distance: distanceTo(pos, b.business) })),
-      (x) => x.distance, (x) => isFeatured(x.b.business), (x) => `${x.b.business.name} ${x.b.name}`,
-    );
-    // Máximo 2 premios por local para que se vean varios locales; los que tienen foto van primero dentro de lo cercano.
-    const perBiz = new Map<string, number>();
-    const out: typeof ranked = [];
-    for (const x of ranked) {
-      const n = perBiz.get(x.b.business_id) ?? 0;
-      if (n >= 2) continue;
-      perBiz.set(x.b.business_id, n + 1);
-      out.push(x);
-      if (out.length >= 12) break;
-    }
-    return out;
-  }, [benefits, pos]);
+  const items = useMemo(() => pickPrizes(benefits, pos), [benefits, pos]);
 
   if (items.length === 0) return null;
   return (
