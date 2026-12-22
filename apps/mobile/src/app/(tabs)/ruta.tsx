@@ -697,7 +697,7 @@ export default function RutaScreen() {
 
       {rulesModal}
 
-      <RutaStopSheet stop={infoFor} onClose={() => setInfoFor(null)} onMark={(st) => { setInfoFor(null); setVisitFor(st); }}
+      <RutaStopSheet stop={infoFor} onClose={() => setInfoFor(null)} onMark={(st) => { setInfoFor(null); setTimeout(() => setVisitFor(st), 350); }}
         protagonist={!!infoFor && prize?.sponsor?.id === infoFor.business_id} prizeTitle={prize?.title ?? null}
         onShare={(st) => { setInfoFor(null); setTimeout(() => shareRoute(st), 350); }}
         onPhoto={photosReady ? (st) => { setInfoFor(null); setTimeout(() => addVisitPhoto(st.business_id), 350); } : undefined}

@@ -121,14 +121,37 @@ export function LocalCodeSheet({
     }
   }, [visible]);
 
+  // En Android, dentro de un Modal (la Ruta del mes), el campo no se puede enfocar mientras la hoja todavía está entrando:
+  // quedaba «enfocado» sin teclado y los toques siguientes no hacían nada. Se espera a que el Modal avise que ya se ve.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- al cerrarse, la próxima apertura vuelve a esperar a que se vea
+    if (!visible) setShown(false);
+  }, [visible]);
+  const canFocus = visible && (inline || shown);
+
+  // Abre el teclado. En Android, si el campo ya estaba enfocado (por ejemplo, la persona lo bajó con «atrás»), focus() no
+  // hace nada: hay que soltarlo y volver a enfocarlo para que el teclado aparezca.
+  function openKeyboard() {
+    const el = input.current;
+    if (!el) return;
+    if (Platform.OS === 'android' && el.isFocused()) {
+      el.blur();
+      setTimeout(() => input.current?.focus(), 60);
+      return;
+    }
+    el.focus();
+  }
+
   // Al volver a 'typing' (inicio o tras un error) se vuelve a abrir el teclado. Antes se enfocaba en el mismo instante en que
   // se cambiaba la fase, con el campo todavía bloqueado: el enfoque se perdía y no se podía volver a escribir.
   useEffect(() => {
-    if (visible && phase === 'typing') {
-      const t = setTimeout(() => input.current?.focus(), 50);
+    if (canFocus && phase === 'typing') {
+      const t = setTimeout(openKeyboard, Platform.OS === 'android' ? 150 : 50);
       return () => clearTimeout(t);
     }
-  }, [visible, phase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- openKeyboard solo usa la ref
+  }, [canFocus, phase]);
 
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
@@ -213,7 +236,7 @@ export function LocalCodeSheet({
               {copy?.body ?? 'Son 4 números. Escríbelos aquí y tu canje se confirma al instante.'}
             </Text>
 
-            <Press accessible={false} feedback="none" onPress={() => input.current?.focus()}>
+            <Press accessible={false} feedback="none" onPress={openKeyboard}>
               <Animated.View style={[{ flexDirection: 'row', gap: 10 }, shakeStyle]}>
                 {Array.from({ length: DIGITS }, (_, i) => (
                   <Cell key={i} index={i} char={code[i] ?? ''} active={phase === 'typing' && i === Math.min(code.length, DIGITS - 1)} phase={phase} />
@@ -231,12 +254,19 @@ export function LocalCodeSheet({
                 }}
                 keyboardType="number-pad"
                 maxLength={DIGITS}
-                autoFocus
+                // En Android el enfoque lo da el efecto de arriba, cuando la hoja ya se ve (autoFocus lo hacía antes de tiempo).
+                autoFocus={Platform.OS !== 'android'}
                 caretHidden
                 textContentType="oneTimeCode"
                 accessibilityLabel="Código del local, 4 números"
                 onSubmitEditing={submit}
-                style={[{ position: 'absolute', top: 0, left: 0, width: 1, height: 1, opacity: 0, color: 'transparent' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+                // En Android el campo invisible tapa las casillas: un toque directo sobre él abre el teclado del sistema aunque falle focus().
+                style={[
+                  Platform.OS === 'android'
+                    ? { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0, color: 'transparent' }
+                    : { position: 'absolute', top: 0, left: 0, width: 1, height: 1, opacity: 0, color: 'transparent' },
+                  Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
+                ]}
               />
             </Press>
 
@@ -289,7 +319,7 @@ export function LocalCodeSheet({
     ) : null;
   }
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} onShow={() => setShown(true)}>
       {content}
     </Modal>
   );
