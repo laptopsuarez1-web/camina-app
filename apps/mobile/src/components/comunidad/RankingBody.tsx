@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
@@ -13,6 +14,7 @@ import { Sliders } from '@/components/icons';
 import { useGlobalRanking, useCommunityAverage, useMyWeeklyRank } from '@/hooks/useGlobalRanking';
 import { useFriendsRanking } from '@/hooks/useFriends';
 import { useAuthStore } from '@/store/useAuthStore';
+import { refreshRankings } from '@/lib/ranking-refresh';
 import { supabase } from '@/lib/supabase';
 import { plural } from '@/lib/format';
 import { colors } from '@/theme/tokens';
@@ -87,6 +89,10 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const { data: myRank } = useMyWeeklyRank();
   const { data: average } = useCommunityAverage();
   const { data: friends, isLoading: friendsLoading, isError: friendsError, refetch: refetchFriends } = useFriendsRanking();
+
+  // Al entrar al ranking se pide de nuevo (los pasos de los demás cambian todo el tiempo).
+  const client = useQueryClient();
+  useFocusEffect(useCallback(() => { refreshRankings(client); }, [client]));
 
   const visible = profile?.ranking_visible !== false;
 

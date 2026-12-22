@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
+import { refreshRankings } from '@/lib/ranking-refresh';
 import { registerDevice } from '@/lib/device';
 import { boliviaStartOfDay } from '@/lib/bolivia';
 
@@ -46,6 +47,7 @@ export function useSyncSteps() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['points-balance', userId] });
+      refreshRankings(queryClient);
     },
   });
 }
