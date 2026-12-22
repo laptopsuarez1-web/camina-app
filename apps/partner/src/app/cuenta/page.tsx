@@ -7,7 +7,7 @@ import { DashboardShell, TopBar } from '@/components/DashboardShell';
 import PasswordInput from '@/components/PasswordInput';
 import { mensajeError } from '@/lib/errors';
 
-const input = 'w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]';
+const input = 'w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]';
 
 export default function CuentaPage() {
   const { session } = useBusinessAuth();
@@ -103,20 +103,20 @@ export default function CuentaPage() {
   return (
     <DashboardShell>
       <TopBar title="Mi cuenta" subtitle="El correo y la contraseña con los que entras al panel." />
-      <div className="flex flex-col gap-5 max-w-[620px]">
+      <div className="biz-dos es-par">
         <form onSubmit={cambiarEmail} className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-3">
-          <p className="font-bold text-[15px]">Correo</p>
-          <p className="text-muted text-[12.5px]">
+          <h2 className="biz-h">Correo</h2>
+          <p className="text-muted text-[14px]">
             Tu correo actual es <b>{emailActual || '…'}</b>.
           </p>
           {verificado !== null && (
             <div className="flex flex-col gap-1.5">
-              <p className={`text-[12.5px] font-semibold ${verificado ? 'text-mint-dark' : 'text-warn'}`}>
-                {verificado ? '✓ Correo verificado' : 'Correo sin verificar'}
+              <p className={`text-[14px] font-semibold ${verificado ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>
+                {verificado ? 'Correo verificado' : 'Correo sin verificar'}
               </p>
               {!verificado && (
                 <>
-                  <p className="text-muted text-[12px]">Escribe el código de 6 números que te mandamos a tu correo.</p>
+                  <p className="text-muted text-[13px]">Escribe el código de 6 números que te mandamos a tu correo.</p>
                   <div className="flex gap-2">
                     <input
                       value={codigo}
@@ -130,29 +130,29 @@ export default function CuentaPage() {
                         }
                       }}
                       placeholder="000000"
-                      className={`${input} tracking-[6px] text-center text-[16px] font-bold max-w-[160px]`}
+                      className={`${input} tracking-[6px] text-center text-[17px] font-bold max-w-[160px]`}
                     />
                     <button
                       type="button"
                       onClick={confirmarCodigo}
                       disabled={codigo.length !== 6}
-                      className="rounded-[10px] px-4 text-[13px] font-semibold disabled:opacity-50"
+                      className="rounded-xl px-4 text-[14.5px] font-semibold disabled:opacity-50"
                       style={{ background: '#62F0B6', color: '#12281f' }}
                     >
                       Verificar
                     </button>
                   </div>
-                  {codigoMsg && <p className={`text-[12px] ${codigoMsg.ok ? 'text-mint-dark' : 'text-warn'}`}>{codigoMsg.texto}</p>}
-                  <button type="button" onClick={reenviarVerificacion} className="self-start text-[12.5px] font-semibold underline text-purple">
+                  {codigoMsg && <p className={`text-[13px] ${codigoMsg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{codigoMsg.texto}</p>}
+                  <button type="button" onClick={reenviarVerificacion} className="self-start text-[14px] font-semibold underline text-purple">
                     Mandar otro código
                   </button>
-                  {reenvio && <p className="text-muted text-[12px]">{reenvio}</p>}
+                  {reenvio && <p className="text-muted text-[13px]">{reenvio}</p>}
                 </>
               )}
             </div>
           )}
           <label className="block">
-            <span className="block text-[12.5px] font-semibold mb-1.5">Correo nuevo</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Correo nuevo</span>
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -162,21 +162,20 @@ export default function CuentaPage() {
               className={input}
             />
           </label>
-          {emailMsg && <p className={`text-[12.5px] ${emailMsg.ok ? 'text-mint-dark' : 'text-warn'}`}>{emailMsg.texto}</p>}
+          {emailMsg && <p className={`text-[14px] ${emailMsg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{emailMsg.texto}</p>}
           <button
             type="submit"
             disabled={emailLoading || !email.trim()}
-            className="rounded-[10px] py-3 font-semibold text-sm disabled:opacity-50"
-            style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+            className="biz-btn"
           >
             {emailLoading ? 'Enviando…' : 'Cambiar correo'}
           </button>
         </form>
 
         <form onSubmit={cambiarClave} className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-3">
-          <p className="font-bold text-[15px]">Contraseña</p>
+          <h2 className="biz-h">Contraseña</h2>
           <label className="block">
-            <span className="block text-[12.5px] font-semibold mb-1.5">Contraseña actual</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Contraseña actual</span>
             <PasswordInput
               value={actual}
               onChange={(e) => setActual(e.target.value)}
@@ -186,7 +185,7 @@ export default function CuentaPage() {
             />
           </label>
           <label className="block">
-            <span className="block text-[12.5px] font-semibold mb-1.5">Contraseña nueva</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Contraseña nueva</span>
             <PasswordInput
               value={nueva}
               onChange={(e) => setNueva(e.target.value)}
@@ -196,12 +195,11 @@ export default function CuentaPage() {
               iconClassName="text-purple"
             />
           </label>
-          {claveMsg && <p className={`text-[12.5px] ${claveMsg.ok ? 'text-mint-dark' : 'text-warn'}`}>{claveMsg.texto}</p>}
+          {claveMsg && <p className={`text-[14px] ${claveMsg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{claveMsg.texto}</p>}
           <button
             type="submit"
             disabled={claveLoading || !actual || !nueva}
-            className="rounded-[10px] py-3 font-semibold text-sm disabled:opacity-50"
-            style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+            className="biz-btn"
           >
             {claveLoading ? 'Guardando…' : 'Cambiar contraseña'}
           </button>

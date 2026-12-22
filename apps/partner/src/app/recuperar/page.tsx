@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { Puerta } from '@/components/biz/piezas';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 
@@ -30,42 +30,30 @@ export default function RecuperarPage() {
   }
 
   return (
-    <div className="min-h-screen bg-auth-bg biz biz-auth flex flex-col items-center justify-center px-6">
-      <Image src="/camina-logo.png" alt="Camina" width={84} height={84} className="rounded-full mb-4.5" />
-      <p className="text-white font-bold text-[22px] mb-1.5">Recuperar contraseña</p>
-
+    <Puerta>
+      <h1>{sent ? 'Revisa tu correo' : 'Recupera tu contraseña'}</h1>
       {sent ? (
-        <p className="text-auth-muted text-[13px] text-center max-w-[300px] mb-7">
-          Si {email.trim()} tiene una cuenta en Camina, te mandamos un link para elegir una contraseña nueva.
-          Revisa tu correo (y la carpeta de spam).
+        <p className="biz-puerta-s">
+          Si <b className="text-text">{email.trim()}</b> tiene una cuenta en Camina, te mandamos un link para elegir una contraseña nueva. Mira también la carpeta de spam.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="w-full max-w-[320px] flex flex-col gap-2.5">
-          <p className="text-auth-muted text-[13px] text-center mb-2">
-            Escribe el email con el que te registraste y te mandamos un link para poner una contraseña nueva.
-          </p>
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            placeholder="Tu email"
-            required
-            className="bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5"
-          />
-          {error && <p className="text-warn text-[12.5px]">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-mint text-mint-dark rounded-xl py-3.5 font-semibold text-sm"
-          >
-            {loading ? 'Enviando…' : 'Mandar link'}
-          </button>
-        </form>
+        <>
+          <p className="biz-puerta-s">Escribe el correo con el que te registraste y te mandamos un link para poner una contraseña nueva.</p>
+          <form onSubmit={handleSubmit} className="mt-8 grid gap-4">
+            <label>
+              <span>Tu correo</span>
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required />
+            </label>
+            {error && <p className="biz-error" role="alert">{error}</p>}
+            <button type="submit" disabled={loading} className="biz-btn !min-h-[56px]">
+              {loading ? 'Enviando…' : 'Mandar link'}
+            </button>
+          </form>
+        </>
       )}
-
-      <Link href="/login" className="text-auth-muted text-[12.5px] text-center mt-4">
-        ‹ Volver a iniciar sesión
+      <Link href="/login" className="biz-enlace inline-block mt-7">
+        Volver a iniciar sesión
       </Link>
-    </div>
+    </Puerta>
   );
 }

@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus } from 'lucide-react';
+import { Check, ChevronRight, Globe, ImagePlus, Minus, PartyPopper, Store } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { fileToSmallDataUrl, uploadLogoFromDataUrl } from '@/lib/logo';
-import { CATEGORIAS } from '@/lib/categories';
+import { Puerta } from '@/components/biz/piezas';
 import CategoryPicker from '@/components/CategoryPicker';
 import { avisarPorCorreo } from '@/lib/email';
 import { mensajeError } from '@/lib/errors';
+import { UbicacionActual, type Punto } from '@/components/UbicacionActual';
 import PasswordInput from '@/components/PasswordInput';
-import { Check } from 'lucide-react';
 import { CUPO_FUNDADOR_ABIERTO, LANZAMIENTO, PAYMENT_QR, PLANS, comprobanteRegistroLink, type PlanPedido } from '@/lib/plans';
 
 const PREFIJOS = [
@@ -24,12 +24,21 @@ const PREFIJOS = [
   ['+598', 'Uruguay'],
 ];
 
+const TIPOS = [
+  { k: 'commerce' as const, virtual: false, icono: Store, t: 'Mi local', d: 'Atiendo en una dirección' },
+  { k: 'commerce' as const, virtual: true, icono: Globe, t: 'Mi tienda online', d: 'Vendo solo por internet' },
+  { k: 'events_only' as const, virtual: true, icono: PartyPopper, t: 'Mis eventos', d: 'Soy productora y publico eventos o sorteos' },
+];
+
+// Los rubros más comunes, para elegir con un toque. El resto se busca. Tienen que existir en CATEGORIAS.
+const COMUNES = ['Café', 'Restaurante', 'Comida rápida', 'Heladería & Postres', 'Panadería', 'Bar', 'Gimnasio', 'Estética & Belleza', 'Barbería', 'Ropa & Accesorios', 'Farmacias', 'Minimarket'];
 
 export default function RegistroPage() {
   const [nombre, setNombre] = useState('');
-  const [categoria, setCategoria] = useState(CATEGORIAS[0]);
+  const [categoria, setCategoria] = useState('');
   const [esVirtual, setEsVirtual] = useState(false);
   const [direccion, setDireccion] = useState('');
+  const [punto, setPunto] = useState<Punto | null>(null);
   const [step, setStep] = useState(1);
   // Plan que elige al registrarse: el cupo fundador (mientras esté abierto), el gratis o uno de pago.
   const [plan, setPlan] = useState<PlanPedido>(CUPO_FUNDADOR_ABIERTO ? 'fundador' : 'paso_firme');
@@ -56,8 +65,6 @@ export default function RegistroPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [awaitingConfirmation] = useState(false);
-  const [resending, setResending] = useState(false);
   const router = useRouter();
   // Si ya entró con Google (o tiene sesión), no se le pide correo ni contraseña: la cuenta es esa.
   const [sesionEmail, setSesionEmail] = useState<string | null>(null);
@@ -76,19 +83,38 @@ export default function RegistroPage() {
       });
   }, []);
 
-  const datosOk = Boolean(nombre.trim() && (esVirtual || kind === 'events_only' || direccion.trim()) && (telefono.trim() === '' || telefono.replace(/\D/g, '').length >= 6));
+  const soloEventos = kind === 'events_only';
+  const conDireccion = !esVirtual && !soloEventos;
+  const telefonoOk = telefono.trim() === '' || telefono.replace(/\D/g, '').length >= 6;
   const cuentaOk = Boolean(sesionEmail || (email.trim() && password.length >= 8));
-  const valido = datosOk && cuentaOk;
   // El teléfono es opcional: si no lo cargan, se guarda vacío (null en la base).
   const telefonoCompleto = telefono.trim() ? `${prefijo} ${telefono.trim()}` : '';
 
-  // Pasos del registro. Un comercio elige su plan (y, si es de pago, paga con el QR) antes de cargar sus datos.
+  // Una pregunta por pantalla. Un comercio elige su plan (y, si es de pago, paga con el QR) antes de cargar sus datos.
   const pagado = plan === 'paso_firme' || plan === 'paso_adelante';
-  const pasos: ('tipo' | 'plan' | 'pago' | 'datos' | 'cuenta')[] =
-    kind === 'commerce' ? ['tipo', 'plan', ...(pagado ? (['pago'] as const) : []), 'datos', 'cuenta'] : ['tipo', 'datos', 'cuenta'];
+  type Paso = 'tipo' | 'plan' | 'pago' | 'nombre' | 'rubro' | 'donde' | 'contacto' | 'cuenta';
+  const pasos: Paso[] = soloEventos
+    ? ['tipo', 'nombre', 'donde', 'contacto', 'cuenta']
+    : ['tipo', 'plan', ...(pagado ? (['pago'] as const) : []), 'nombre', 'rubro', 'donde', 'contacto', 'cuenta'];
   const actual = pasos[Math.min(step, pasos.length) - 1];
-  const siguiente = () => setStep((n) => Math.min(n + 1, pasos.length));
-  const anterior = () => setStep((n) => Math.max(n - 1, 1));
+  const listo: Record<Paso, boolean> = {
+    tipo: true,
+    plan: true,
+    pago: pagoAvisado,
+    nombre: Boolean(nombre.trim()),
+    rubro: Boolean(categoria),
+    donde: !conDireccion || Boolean(direccion.trim()),
+    contacto: telefonoOk,
+    cuenta: cuentaOk,
+  };
+  const valido = pasos.every((p) => listo[p]);
+  const mover = (n: number) => {
+    setError(null);
+    setStep(n);
+    window.scrollTo({ top: 0 });
+  };
+  const siguiente = () => mover(Math.min(step + 1, pasos.length));
+  const anterior = () => mover(Math.max(step - 1, 1));
   const planElegido = PLANS.find((p) => p.id === plan);
   const qr = pagado ? PAYMENT_QR[plan as 'paso_firme' | 'paso_adelante'] : undefined;
 
@@ -103,7 +129,7 @@ export default function RegistroPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (actual !== 'cuenta') {
-      if (actual !== 'datos' || datosOk) siguiente();
+      if (listo[actual]) siguiente();
       return;
     }
     if (!valido) return;
@@ -153,6 +179,7 @@ export default function RegistroPage() {
       name: nombre.trim(),
       category: kind === 'events_only' ? 'Eventos' : categoria,
       address: esVirtual || kind === 'events_only' ? null : direccion.trim(),
+      ...(conDireccion && punto ? { lat: punto.lat, lng: punto.lng } : {}),
       phone: telefonoCompleto || null,
       is_virtual: esVirtual || kind === 'events_only',
       plan: 'primer_paso',
@@ -184,402 +211,279 @@ export default function RegistroPage() {
     router.replace('/inicio');
   }
 
-  // Mientras se espera la confirmación, se prueba entrar solo con los datos que ya puso:
-  // apenas confirma el correo (en esta u otra pestaña) pasa directo al panel, sin volver a escribir nada.
-  useEffect(() => {
-    if (!awaitingConfirmation) return;
-    let activo = true;
-    async function probar() {
-      const { data } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (activo && data.session) router.replace('/');
-    }
-    const timer = setInterval(probar, 12000);
-    const alVolver = () => document.visibilityState === 'visible' && probar();
-    document.addEventListener('visibilitychange', alVolver);
-    return () => {
-      activo = false;
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', alVolver);
-    };
-  }, [awaitingConfirmation, email, password, router]);
-
-  async function resendConfirmation() {
-    setResending(true);
-    const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
-    setResending(false);
-    setError(resendError ? mensajeError(resendError) : null);
+  function elegirTipo(k: 'commerce' | 'events_only', virtual: boolean) {
+    setKind(k);
+    setEsVirtual(virtual);
+    aplicarPlanDeLaWeb();
+    siguiente();
   }
 
-  if (awaitingConfirmation) {
-    return (
-      <div className="min-h-screen bg-auth-bg biz biz-auth flex flex-col items-center justify-center px-6 text-center">
-        <p className="text-white font-bold text-[22px] mb-2">Confirma tu correo</p>
-        <p className="text-auth-muted text-[13px] mb-7 max-w-[300px]">
-          Te mandamos un link a {email}. Ábrelo para activar la cuenta: apenas lo confirmes entras solo al
-          panel, sin volver a escribir nada.
-        </p>
-        {error && <p className="text-warn text-[12.5px] mb-4">{error}</p>}
-        <button
-          onClick={resendConfirmation}
-          disabled={resending}
-          className="bg-mint text-mint-dark rounded-xl py-3 px-6 font-semibold text-sm mb-3"
-        >
-          {resending ? 'Reenviando…' : 'Reenviar correo'}
-        </button>
-        <Link href="/login" className="text-auth-muted text-[12.5px]">
-          Ya confirmé, entrar con mi correo
-        </Link>
-      </div>
-    );
-  }
+  const rubro = soloEventos ? 'Productora de eventos' : categoria;
+  const lugar = soloEventos ? ciudad : esVirtual ? `Tienda online, ${ciudad}` : direccion.trim() ? `${direccion.trim()}, ${ciudad}` : '';
+  // El local aparece en el mapa a medida que contesta.
+  const lado = (
+    <div className="biz-ficha" aria-live="polite">
+      <b className={nombre.trim() ? '' : 'es-vacio'}>{nombre.trim() || 'Tu local aquí'}</b>
+      <span className={rubro ? '' : 'es-vacio'}>{rubro || 'Qué es tu local'}</span>
+      <span className={lugar ? '' : 'es-vacio'}>{lugar || 'Dónde queda'}</span>
+    </div>
+  );
 
-  const input = 'w-full bg-card border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]';
+  const TITULO: Record<Paso, [string, string?]> = {
+    tipo: ['¿Qué quieres sumar a Camina?'],
+    plan: ['Elige tu plan', 'Lo cambias cuando quieras, sin permanencia.'],
+    pago: [`Paga ${planElegido?.name ?? ''}`, 'Escanea el QR con la app de tu banco y manda el comprobante por WhatsApp.'],
+    nombre: [soloEventos ? '¿Cómo se llama tu productora?' : '¿Cómo se llama tu local?', 'Así lo va a ver la gente en la app.'],
+    rubro: ['¿Qué es tu local?', 'Elige lo que más se parece. Así te encuentran al filtrar.'],
+    donde: [conDireccion ? '¿Dónde queda?' : '¿En qué ciudad estás?', conDireccion ? 'Escribe la dirección o usa tu ubicación actual.' : undefined],
+    contacto: ['¿A qué WhatsApp te escriben?', 'Es opcional. Lo ven tus clientes en tu ficha.'],
+    cuenta: [sesionEmail ? 'Todo listo para crear tu local' : 'Crea tu cuenta', sesionEmail ? undefined : 'Con esto entras al panel. Si ya usas la app, pon el mismo correo y la misma contraseña.'],
+  };
+  const [titulo, bajada] = TITULO[actual];
 
   return (
-    <div className="min-h-screen bg-bg flex justify-center biz">
-      <div className="w-full max-w-[460px] px-5 py-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/camina-logo.png" alt="Camina" width={36} height={36} className="rounded-full" />
-          <span className="font-extrabold tracking-wide text-[18px]" style={{ color: 'var(--c-text)' }}>CAMINA</span>
+    <Puerta
+      lado={lado}
+      extra={
+        step === 1 ? (
+          <Link href="/login" className="text-[15px] font-semibold text-[#cdbfff] hover:text-white min-[1000px]:hidden">
+            Ya tengo cuenta
+          </Link>
+        ) : undefined
+      }
+      pin={logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logo} alt="" />
+      ) : (
+        nombre.trim().slice(0, 1).toUpperCase() || <Store size={36} aria-hidden />
+      )}
+    >
+      <form onSubmit={handleSubmit}>
+        <div className="biz-progreso" role="progressbar" aria-label="Avance del registro" aria-valuemin={1} aria-valuemax={pasos.length} aria-valuenow={step} aria-valuetext={`Paso ${step} de ${pasos.length}`}>
+          <i style={{ width: `${(step / pasos.length) * 100}%` }} />
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-card border border-line rounded-2xl p-5 sm:p-6">
-          <p className="text-muted font-semibold text-[13px] mb-1">Paso {step} de {pasos.length}</p>
-          <div className="flex gap-1.5 mb-4">
-            {pasos.map((_, i) => i + 1).map((n) => (
-              <div key={n} className="h-1.5 flex-1 rounded-full" style={{ background: n <= step ? '#62F0B6' : 'var(--c-line)' }} />
-            ))}
-          </div>
+        <div key={actual} className="biz-paso-in">
+          <h1>{titulo}</h1>
+          {bajada && <p className="biz-puerta-s">{bajada}</p>}
 
-          {actual === 'tipo' && (
-            <>
-              <h1 className="text-[22px] font-bold mb-1">¿Cómo quieres usar Camina?</h1>
-              <p className="text-muted text-[13px] mb-5">Elige el tipo de cuenta. Después te pedimos solo los datos que corresponden.</p>
-              <div className="flex flex-col gap-2.5 mb-5">
-                {[
-                  { v: 'commerce' as const, t: 'Soy un comercio', d: 'Publico premios y descuentos para canje' },
-                  { v: 'events_only' as const, t: 'Productora de eventos', d: 'Publica tus eventos o sorteos dentro de la app' },
-                ].map((o) => (
-                  <button
-                    type="button"
-                    key={o.v}
-                    onClick={() => setKind(o.v)}
-                    className="text-left rounded-xl p-3.5 border-2 text-text"
-                    style={{ borderColor: kind === o.v ? 'var(--color-aqua)' : 'var(--c-line)', background: kind === o.v ? 'var(--c-aqua-light)' : 'var(--c-card)' }}
-                  >
-                    <p className="font-bold text-[14px]">{o.t}</p>
-                    <p className="text-muted text-[12px] mt-0.5">{o.d}</p>
+          <div className="mt-8">
+            {actual === 'tipo' && (
+              <>
+                <div className="biz-elige">
+                  {TIPOS.map((o) => {
+                    const Icono = o.icono;
+                    return (
+                      <button type="button" key={o.t} onClick={() => elegirTipo(o.k, o.virtual)} className="biz-op">
+                        <span className="biz-op-i"><Icono size={26} aria-hidden /></span>
+                        <span className="flex-1">
+                          <b>{o.t}</b>
+                          <small>{o.d}</small>
+                        </span>
+                        <ChevronRight size={22} className="text-muted shrink-0" aria-hidden />
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-8 text-[16px] max-[999px]:hidden">
+                  ¿Ya tienes cuenta?{' '}
+                  <Link href="/login" className="biz-enlace !text-[16px]">
+                    Inicia sesión
+                  </Link>
+                </p>
+              </>
+            )}
+
+            {actual === 'plan' && (
+              <div className="biz-elige" role="radiogroup" aria-label="Plan">
+                {CUPO_FUNDADOR_ABIERTO && (
+                  <button type="button" role="radio" aria-checked={plan === 'fundador'} onClick={() => setPlan('fundador')} className="biz-op">
+                    <span className="flex-1">
+                      <b>Cupo fundador: 3 meses gratis de Paso Firme</b>
+                      <small>Para los primeros 20 comercios. Te creas la cuenta y te lo confirmamos al aprobar tu local.</small>
+                    </span>
+                  </button>
+                )}
+                {/* Los de pago primero; el gratis al final. */}
+                {[...PLANS.filter((p) => p.id !== 'primer_paso'), ...PLANS.filter((p) => p.id === 'primer_paso')].map((p) => (
+                  <button type="button" role="radio" aria-checked={plan === p.id} key={p.id} onClick={() => setPlan(p.id)} className="biz-op !block">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <b>{p.name}</b>
+                      <b className="whitespace-nowrap">{p.price}</b>
+                    </span>
+                    <small>
+                      {p.blurb}
+                      {p.id !== 'primer_paso' && ` ${LANZAMIENTO}.`}
+                    </small>
+                    {plan === p.id && (
+                      <span className="mt-3.5 grid gap-2">
+                        {p.features.map((f) => {
+                          const Icono = f.startsWith('Sin ') ? Minus : Check;
+                          return (
+                            <span key={f} className="flex gap-2.5 items-start text-[15px] font-medium leading-[1.4]">
+                              <Icono size={17} strokeWidth={2.8} className="mt-0.5 shrink-0" aria-hidden style={{ color: 'var(--biz-barra)' }} />
+                              {f}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
-              {kind === 'commerce' && (
-                <>
-                  <p className="text-[13px] font-semibold mb-2">¿Tu comercio es físico u online?</p>
-                  <div className="grid grid-cols-2 gap-2.5 mb-5">
-                    {[
-                      { v: false, t: 'Tienda física', d: 'Atiendo en una dirección' },
-                      { v: true, t: 'Solo online', d: 'Vendo únicamente por internet' },
-                    ].map((o) => (
-                      <button
-                        type="button"
-                        key={o.t}
-                        onClick={() => setEsVirtual(o.v)}
-                        className="text-left rounded-xl p-3.5 border-2 text-text"
-                        style={{ borderColor: esVirtual === o.v ? 'var(--color-aqua)' : 'var(--c-line)', background: esVirtual === o.v ? 'var(--c-aqua-light)' : 'var(--c-card)' }}
-                      >
-                        <p className="font-bold text-[14px]">{o.t}</p>
-                        <p className="text-muted text-[12px] mt-0.5">{o.d}</p>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  aplicarPlanDeLaWeb();
-                  siguiente();
-                }}
-                className="rounded-xl px-6 py-3 font-semibold text-sm"
-                style={{ background: '#62F0B6', color: '#12281f' }}
-              >
-                Continuar
-              </button>
-              <p className="text-muted text-[12px] mt-4">
-                ¿Ya tienes cuenta?{' '}
-                <Link href="/login" className="underline">
-                  Inicia sesión
-                </Link>
-              </p>
-            </>
-          )}
+            )}
 
-
-          {actual === 'plan' && (
-            <div className="flex flex-col gap-3">
-              <div>
-                <h1 className="text-[22px] font-bold mb-1">Elige tu plan</h1>
-                <p className="text-muted text-[13px]">Puedes cambiarlo cuando quieras, sin permanencia.</p>
-              </div>
-              {CUPO_FUNDADOR_ABIERTO && (
-                <button
-                  type="button"
-                  onClick={() => setPlan('fundador')}
-                  className="text-left rounded-xl p-3.5 border-2 text-text"
-                  style={{ borderColor: plan === 'fundador' ? '#E0B43A' : 'var(--c-line)', background: plan === 'fundador' ? 'var(--c-warn-light)' : 'var(--c-card)' }}
+            {actual === 'pago' && planElegido && qr && (
+              <div className="grid gap-5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qr.image} alt={`QR de pago de ${planElegido.name}, ${qr.amount}`} className="w-full max-w-[290px] justify-self-center rounded-3xl border border-line" />
+                <a
+                  href={comprobanteRegistroLink(planElegido.name, qr.amount)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setPagoAvisado(true)}
+                  className="biz-btn !min-h-[56px] !bg-[#25D366] !text-[#0b2b17]"
                 >
-                  <p className="font-bold text-[14px]">Cupo fundador · 3 meses gratis de Paso Firme</p>
-                  <p className="text-muted text-[12px] mt-0.5">Para los primeros 20 comercios. Te creas la cuenta y te lo confirmamos al aprobar tu local.</p>
-                </button>
-              )}
-              {/* Los de pago primero; el gratis al final. */}
-              {[...PLANS.filter((p) => p.id !== 'primer_paso'), ...PLANS.filter((p) => p.id === 'primer_paso')].map((p) => (
-                <button
-                  type="button"
-                  key={p.id}
-                  onClick={() => setPlan(p.id)}
-                  className="text-left rounded-xl p-3.5 border-2 text-text"
-                  style={{ borderColor: plan === p.id ? 'var(--color-aqua)' : 'var(--c-line)', background: plan === p.id ? 'var(--c-aqua-light)' : 'var(--c-card)' }}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-bold text-[14px]">{p.name}</p>
-                    <p className="font-bold text-[14px]" style={{ color: 'var(--color-aqua)' }}>{p.price}</p>
-                  </div>
-                  <p className="text-muted text-[12px] mt-0.5">
-                    {p.blurb}
-                    {p.id !== 'primer_paso' ? <span className="font-semibold" style={{ color: 'var(--c-warn-text)' }}> · {LANZAMIENTO}</span> : null}
-                  </p>
-                  {plan === p.id && (
-                    <ul className="mt-2 flex flex-col gap-1">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex gap-1.5 items-start text-[12px]">
-                          <Check size={12} color="#4fc3a8" className="mt-0.5 shrink-0" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </button>
-              ))}
-              <div className="flex gap-2.5 mt-1">
-                <button type="button" onClick={anterior} className="rounded-xl px-5 py-3 font-semibold text-sm border border-line bg-card text-text">
-                  Volver
-                </button>
-                <button type="button" onClick={siguiente} className="flex-1 rounded-xl py-3 font-semibold text-sm" style={{ background: '#62F0B6', color: '#12281f' }}>
-                  {pagado ? 'Continuar al pago' : 'Continuar'}
-                </button>
+                  Mandar el comprobante por WhatsApp
+                </a>
+                <p className="biz-p">
+                  Activamos tu plan cuando revisamos el pago y tu local. Mientras tanto ya puedes armar tu ficha en el panel.
+                </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {actual === 'pago' && planElegido && qr && (
-            <div className="flex flex-col gap-3.5">
-              <div>
-                <h1 className="text-[22px] font-bold mb-1">Paga {planElegido.name}</h1>
-                <p className="text-muted text-[13px]">Escanea el QR con la app de tu banco y manda el comprobante por WhatsApp.</p>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr.image} alt={`QR de pago de ${planElegido.name}, ${qr.amount}`} className="w-full max-w-[280px] self-center rounded-xl border border-line" />
-              <a
-                href={comprobanteRegistroLink(planElegido.name, qr.amount)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setPagoAvisado(true)}
-                className="text-center rounded-xl py-3 font-semibold text-sm"
-                style={{ background: '#25D366', color: 'var(--c-card)' }}
-              >
-                Mandar el comprobante por WhatsApp
-              </a>
-              <p className="text-muted text-[12px] leading-[18px]">
-                Activamos tu plan cuando revisamos el pago y tu local. Mientras tanto ya puedes armar tu ficha en el panel.
-              </p>
-              <div className="flex gap-2.5">
-                <button type="button" onClick={anterior} className="rounded-xl px-5 py-3 font-semibold text-sm border border-line bg-card text-text">
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  disabled={!pagoAvisado}
-                  onClick={siguiente}
-                  className="flex-1 rounded-xl py-3 font-semibold text-sm disabled:opacity-50"
-                  style={{ background: '#62F0B6', color: '#12281f' }}
-                >
-                  Ya lo mandé, crear mi cuenta
-                </button>
-              </div>
-              {!pagoAvisado && <p className="text-muted text-[11.5px] -mt-1.5">Primero manda el comprobante por WhatsApp.</p>}
-            </div>
-          )}
-
-          {actual === 'datos' && (
-            <div className="flex flex-col gap-4">
-              <div>
-                <h1 className="text-[22px] font-bold mb-1">Crea tu comercio</h1>
-                <p className="text-muted text-[13px]">Completa los datos del comercio.</p>
-              </div>
-
-              <div>
-                <span className="block text-[12.5px] font-semibold mb-1.5">Logo del comercio</span>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="w-full flex items-center gap-3.5 text-left rounded-xl p-3.5 border-2 border-dashed border-line bg-bg"
-                >
-                  <div className="w-[60px] h-[60px] shrink-0 rounded-full bg-card border border-line flex items-center justify-center overflow-hidden">
+            {actual === 'nombre' && (
+              <div className="grid gap-6">
+                <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus autoComplete="organization" aria-label={titulo} placeholder={soloEventos ? 'Ej: Producciones del Sur' : 'Ej: Café Tarija'} className="!text-[20px] !min-h-[64px]" />
+                <div className="flex items-center gap-4">
+                  <button type="button" onClick={() => fileRef.current?.click()} aria-label={logo ? 'Cambiar logo' : 'Subir logo'} className="w-[76px] h-[76px] shrink-0 rounded-[22px] bg-purple-light text-purple grid place-items-center overflow-hidden">
                     {logo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={logo} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <ImagePlus size={24} color="#4fc3a8" />
+                      <ImagePlus size={28} aria-hidden />
                     )}
+                  </button>
+                  <div>
+                    <button type="button" onClick={() => fileRef.current?.click()} className="biz-enlace !text-[17px]">
+                      {logo ? 'Cambiar logo' : 'Subir tu logo'}
+                    </button>
+                    <p className="biz-p">Opcional, lo puedes subir después.</p>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-[14px]">{logo ? 'Cambiar imagen' : 'Subir imagen'}</p>
-                    <p className="text-muted text-[12px]">Opcional. La puedes subir después desde tu Perfil, antes de publicarte en la app.</p>
-                  </div>
-                </button>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/png,image/jpeg"
-                  className="hidden"
-                  onChange={(e) => e.target.files?.[0] && pickLogo(e.target.files[0])}
-                />
-              </div>
-
-              <Field label="Nombre comercial">
-                <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Café Tarija" className={input} />
-              </Field>
-              {kind === 'commerce' && (
-                <div>
-                  <span className="block text-[12.5px] font-semibold mb-1.5">Tipo de comercio</span>
-                  <CategoryPicker value={categoria} onChange={setCategoria} className="bg-card" />
-                </div>
-              )}
-              <Field label="Ciudad">
-                <select value={ciudad} onChange={(e) => setCiudad(e.target.value)} className={input}>
-                  {ciudades.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </Field>
-              {!esVirtual && kind === 'commerce' && (
-                <Field label="Dirección principal">
-                  <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Ej: Calle Bolívar 123" className={input} />
-                </Field>
-              )}
-              <div>
-                <span className="block text-[12.5px] font-semibold mb-1.5">
-                  Teléfono / WhatsApp <span className="text-muted font-normal">(opcional)</span>
-                </span>
-                <div className="flex gap-2">
-                  <select value={prefijo} onChange={(e) => setPrefijo(e.target.value)} className={`${input} !w-[150px] shrink-0`}>
-                    {PREFIJOS.map(([p, n]) => (
-                      <option key={p} value={p}>
-                        {p} {n}
-                      </option>
-                    ))}
-                  </select>
                   <input
-                    value={telefono}
-                    onChange={(e) => setTelefono(e.target.value.replace(/[^\d ]/g, ''))}
-                    inputMode="tel"
-                    placeholder="7 000 0000"
-                    className={`${input} min-w-0`}
+                    ref={fileRef}
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    className="hidden"
+                    onChange={(e) => e.target.files?.[0] && pickLogo(e.target.files[0])}
                   />
                 </div>
               </div>
+            )}
 
-              {error && <p className="text-warn text-[12.5px]">{error}</p>}
+            {actual === 'rubro' && (
+              <div className="grid gap-6">
+                <div className="biz-chips">
+                  {COMUNES.map((c) => (
+                    <button type="button" key={c} aria-pressed={categoria === c} onClick={() => setCategoria(c)}>
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <span className="biz-etq">¿No está? Búscalo</span>
+                  <CategoryPicker value={categoria} onChange={setCategoria} />
+                </div>
+              </div>
+            )}
+
+            {actual === 'donde' && (
+              <div className="grid gap-5">
+                <label>
+                  <span>Ciudad</span>
+                  <select value={ciudad} onChange={(e) => setCiudad(e.target.value)}>
+                    {ciudades.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                {conDireccion && (
+                  <>
+                  <label>
+                    <span>Dirección</span>
+                    <input value={direccion} onChange={(e) => setDireccion(e.target.value)} autoFocus autoComplete="street-address" placeholder="Ej: Calle Bolívar 123" />
+                  </label>
+                    <UbicacionActual punto={punto} onPunto={setPunto} direccion={direccion} onDireccion={setDireccion} />
+                  </>
+                )}
+              </div>
+            )}
+
+            {actual === 'contacto' && (
               <div className="flex gap-2.5">
-                <button type="button" onClick={anterior} className="rounded-xl px-5 py-3 font-semibold text-sm border border-line bg-card text-text">
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  disabled={!datosOk}
-                  onClick={() => {
-                    setError(null);
-                    siguiente();
-                  }}
-                  className="flex-1 rounded-xl py-3 font-semibold text-sm disabled:opacity-50"
-                  style={{ background: '#62F0B6', color: '#12281f' }}
-                >
-                  Continuar
-                </button>
+                <select value={prefijo} onChange={(e) => setPrefijo(e.target.value)} aria-label="País" className="!w-[160px] max-sm:!w-[128px] shrink-0">
+                  {PREFIJOS.map(([p, n]) => (
+                    <option key={p} value={p}>
+                      {p} {n}
+                    </option>
+                  ))}
+                </select>
+                <input value={telefono} onChange={(e) => setTelefono(e.target.value.replace(/[^\d ]/g, ''))} autoFocus inputMode="tel" autoComplete="tel-national" aria-label="Número de WhatsApp" placeholder="7 000 0000" className="min-w-0" />
               </div>
-            </div>
-          )}
+            )}
 
-          {actual === 'cuenta' && (
-            <div className="flex flex-col gap-4">
-              <div>
-                <h1 className="text-[22px] font-bold mb-1">Tu cuenta</h1>
-                <p className="text-muted text-[13px]">Con estos datos vas a entrar al panel.</p>
-              </div>
-              {sesionEmail ? (
-                <p className="text-[13.5px] rounded-xl border border-line bg-card p-3.5">
-                  Vas a entrar con <strong>{sesionEmail}</strong>. No hace falta elegir contraseña.
+            {actual === 'cuenta' && (
+              <div className="grid gap-5">
+                {sesionEmail ? (
+                  <p className="text-[17px] leading-[1.5]">
+                    Vas a entrar con <strong>{sesionEmail}</strong>. No hace falta elegir contraseña.
+                  </p>
+                ) : (
+                  <>
+                    <label>
+                      <span>Correo</span>
+                      <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="tucomercio@correo.com" />
+                    </label>
+                    <label>
+                      <span>Contraseña</span>
+                      <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
+                    </label>
+                  </>
+                )}
+                <p className="biz-p">
+                  Revisamos tu comercio antes de que aparezca en la app. Al crear la cuenta aceptas los{' '}
+                  <a href="/terminos#comercios" target="_blank" rel="noopener noreferrer" className="biz-enlace underline">
+                    Términos para comercios
+                  </a>
+                  .
                 </p>
-              ) : (
-                <>
-              <Field label="Email de trabajo">
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="tucomercio@email.com" className={input} />
-              </Field>
-              <Field label="Contraseña">
-                <PasswordInput
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 8 caracteres"
-                  autoComplete="new-password"
-                  className={input}
-                  iconClassName="text-purple"
-                />
-              </Field>
-                </>
-              )}
-
-              {error && <p className="text-warn text-[12.5px]">{error}</p>}
-
-              <p className="text-muted text-[12px] leading-[18px]">
-                Después de crear la cuenta, el equipo de Camina revisa tu comercio antes de que aparezca en la app.
-                El <strong>logo</strong> y la <strong>foto de portada</strong> son opcionales, pero te recomendamos cargarlos en Perfil: sin logo, en el mapa sales con el ícono de tu categoría.
-              </p>
-
-              <div className="flex gap-2.5">
-                <button type="button" onClick={anterior} className="rounded-xl px-5 py-3 font-semibold text-sm border border-line bg-card text-text">
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  disabled={!valido || loading}
-                  className="flex-1 rounded-xl py-3 font-semibold text-sm disabled:opacity-50"
-                  style={{ background: '#62F0B6', color: '#12281f' }}
-                >
-                  {loading ? 'Creando cuenta…' : 'Crear cuenta'}
-                </button>
               </div>
-              <p className="text-muted text-[11.5px] text-center">
-                Al crear la cuenta aceptas los{' '}
-                <a href="/terminos#comercios" target="_blank" rel="noopener noreferrer" className="underline font-semibold">
-                  Términos para comercios
-                </a>
-                .
-              </p>
-            </div>
-          )}
-        </form>
-      </div>
-    </div>
-  );
-}
+            )}
+          </div>
+        </div>
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-[12.5px] font-semibold mb-1.5">{label}</span>
-      {children}
-    </label>
+        {error && <p className="biz-error mt-5" role="alert">{error}</p>}
+
+        {actual !== 'tipo' && (
+          <div className="biz-acciones">
+            <button type="button" onClick={anterior} className="biz-btn is-quieto">
+              Volver
+            </button>
+            <button type="submit" disabled={!listo[actual] || loading} className="biz-btn">
+              {actual === 'cuenta'
+                ? loading ? 'Creando tu local…' : 'Crear mi local'
+                : actual === 'plan' && pagado
+                  ? 'Continuar al pago'
+                  : actual === 'pago'
+                    ? 'Ya lo mandé, continuar'
+                    : actual === 'contacto' && !telefono.trim()
+                      ? 'Seguir sin WhatsApp'
+                      : 'Continuar'}
+            </button>
+          </div>
+        )}
+        {actual === 'pago' && !pagoAvisado && <p className="biz-p mt-3 text-center">Primero manda el comprobante por WhatsApp.</p>}
+      </form>
+    </Puerta>
   );
 }

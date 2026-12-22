@@ -56,24 +56,24 @@ export function GuiaContent() {
           {PASOS.map((p, i) => (
             <li key={p.t} className="flex gap-3 bg-white border border-line rounded-xl p-3.5 break-inside-avoid">
               <span
-                className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-[14px]"
-                style={{ background: '#62F0B6', color: '#241748' }}
+                className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-[15.5px]"
+                style={{ background: 'var(--c-btn-bg, #200a52)', color: 'var(--c-btn-text, #fff)' }}
               >
                 {i + 1}
               </span>
               <div>
-                <p className="font-bold text-[14px]">{p.t}</p>
-                <p className="text-muted text-[13px] leading-5 mt-0.5">{p.d}</p>
+                <p className="font-bold text-[15.5px]">{p.t}</p>
+                <p className="text-muted text-[14.5px] leading-[1.5] mt-0.5">{p.d}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="font-bold text-[14px] mt-5 mb-2">Si algo no sale</p>
+        <p className="font-bold text-[15.5px] mt-5 mb-2">Si algo no sale</p>
         <div className="flex flex-col gap-2">
           {SI_FALLA.map(([t, d]) => (
             <div key={t} className="bg-white border border-line rounded-xl px-3.5 py-3 break-inside-avoid">
-              <p className="font-semibold text-[13.5px]">{t}</p>
-              <p className="text-muted text-[12.5px] leading-5">{d}</p>
+              <p className="font-semibold text-[15px]">{t}</p>
+              <p className="text-muted text-[14px] leading-[1.5]">{d}</p>
             </div>
           ))}
         </div>
@@ -83,8 +83,8 @@ export function GuiaContent() {
         <ul className="flex flex-col gap-2 list-none p-0 m-0">
           {REGLAS.map(([t, d]) => (
             <li key={t} className="bg-white border border-line rounded-xl px-3.5 py-3 break-inside-avoid">
-              <p className="font-semibold text-[13.5px]">{t}</p>
-              <p className="text-muted text-[12.5px] leading-5">{d}</p>
+              <p className="font-semibold text-[15px]">{t}</p>
+              <p className="text-muted text-[14px] leading-[1.5]">{d}</p>
             </li>
           ))}
         </ul>
@@ -94,8 +94,8 @@ export function GuiaContent() {
         <div className="flex flex-col gap-2">
           {FAQ.map(([t, d]) => (
             <div key={t} className="bg-white border border-line rounded-xl px-3.5 py-3 break-inside-avoid">
-              <p className="font-semibold text-[13.5px]">{t}</p>
-              <p className="text-muted text-[12.5px] leading-5">{d}</p>
+              <p className="font-semibold text-[15px]">{t}</p>
+              <p className="text-muted text-[14px] leading-[1.5]">{d}</p>
             </div>
           ))}
         </div>

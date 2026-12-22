@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { Puerta } from '@/components/biz/piezas';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
@@ -57,37 +57,24 @@ export default function ActualizarClavePage() {
   }
 
   return (
-    <div className="min-h-screen bg-auth-bg biz biz-auth flex flex-col items-center justify-center px-6">
-      <Image src="/camina-logo.png" alt="Camina" width={84} height={84} className="rounded-full mb-4.5" />
-      <p className="text-white font-bold text-[22px] mb-1.5">Elige una contraseña nueva</p>
-
+    <Puerta>
+      <h1>Elige una contraseña nueva</h1>
       {done ? (
-        <p className="text-auth-muted text-[13px] text-center">Listo, te llevamos a tu panel…</p>
+        <p className="biz-puerta-s">Listo, te llevamos a tu panel…</p>
       ) : !ready ? (
-        <p className="text-auth-muted text-[13px] text-center max-w-[300px]">
-          Abre esta página desde el link que te mandamos por correo — este link solo funciona una vez y por poco
-          tiempo.
-        </p>
+        <p className="biz-puerta-s">Abre esta página desde el link que te mandamos por correo. Funciona una sola vez y por poco tiempo.</p>
       ) : (
-        <form onSubmit={handleSubmit} className="w-full max-w-[320px] flex flex-col gap-2.5">
-          <PasswordInput
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Contraseña nueva (mínimo 8 caracteres)"
-            autoComplete="new-password"
-            required
-            className="bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5"
-          />
-          {error && <p className="text-warn text-[12.5px]">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-mint text-mint-dark rounded-xl py-3.5 font-semibold text-sm"
-          >
+        <form onSubmit={handleSubmit} className="mt-8 grid gap-4">
+          <label>
+            <span>Contraseña nueva</span>
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" autoComplete="new-password" required />
+          </label>
+          {error && <p className="biz-error" role="alert">{error}</p>}
+          <button type="submit" disabled={loading} className="biz-btn !min-h-[56px]">
             {loading ? 'Guardando…' : 'Guardar y entrar'}
           </button>
         </form>
       )}
-    </div>
+    </Puerta>
   );
 }

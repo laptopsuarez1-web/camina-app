@@ -105,18 +105,18 @@ export function BienvenidaGuia({ cajero }: { cajero: boolean }) {
           <Image src="/camina-logo.png" alt="Camina" width={88} height={88} className="mx-auto rounded-full mb-4" priority />
         ) : (
           <div className="mx-auto w-[72px] h-[72px] rounded-full flex items-center justify-center mb-4" style={{ background: 'var(--c-aqua-light)' }}>
-            <Icon size={32} color="#4FC3A8" />
+            <Icon size={32} color="var(--c-ok-text)" />
           </div>
         )}
-        <p className="text-[11.5px] font-bold uppercase tracking-wider text-muted mb-1">
+        <p className="text-[13px] font-bold uppercase tracking-wider text-muted mb-1">
           Paso {i + 1} de {pasos.length}
         </p>
         <h2 id="guia-titulo" className="text-[20px] font-extrabold text-text m-0 mb-2">
           {p.t}
         </h2>
-        <p className="text-[14px] text-muted leading-5 mb-5">{p.d}</p>
+        <p className="text-[15.5px] text-muted leading-[1.5] mb-5">{p.d}</p>
         {p.href && (
-          <Link href={p.href} onClick={cerrar} className="inline-block text-[13px] font-semibold underline underline-offset-2 mb-5" style={{ color: 'var(--c-ok-text)' }}>
+          <Link href={p.href} onClick={cerrar} className="inline-block text-[14.5px] font-semibold underline underline-offset-2 mb-5" style={{ color: 'var(--c-ok-text)' }}>
             {p.ir}
           </Link>
         )}
@@ -127,18 +127,18 @@ export function BienvenidaGuia({ cajero }: { cajero: boolean }) {
         </div>
         <div className="flex gap-2">
           {i > 0 ? (
-            <button type="button" onClick={() => setI(i - 1)} className="flex-1 rounded-[12px] py-3 text-[14px] font-semibold border border-line text-text">
+            <button type="button" onClick={() => setI(i - 1)} className="flex-1 rounded-[12px] py-3 text-[15.5px] font-semibold border border-line text-text">
               Atrás
             </button>
           ) : (
-            <button type="button" onClick={cerrar} className="flex-1 rounded-[12px] py-3 text-[14px] font-semibold text-muted">
+            <button type="button" onClick={cerrar} className="flex-1 rounded-[12px] py-3 text-[15.5px] font-semibold text-muted">
               Saltar
             </button>
           )}
           <button
             type="button"
             onClick={() => (ultimo ? cerrar() : setI(i + 1))}
-            className="flex-1 rounded-[12px] py-3 text-[14px] font-bold"
+            className="flex-1 rounded-[12px] py-3 text-[15.5px] font-bold"
             style={{ background: '#62F0B6', color: '#241748' }}
           >
             {ultimo ? '¡Empezar!' : 'Siguiente'}

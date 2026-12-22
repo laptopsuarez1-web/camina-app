@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import PasswordInput from '@/components/PasswordInput';
+import { Puerta } from '@/components/biz/piezas';
 
 // Página para cajeros: crean su cuenta con el correo con el que los invitó el comercio.
 export default function UnirmePage() {
@@ -56,40 +57,41 @@ export default function UnirmePage() {
     setDone(true);
   }
 
-  const input = 'w-full bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5';
 
   return (
-    <div className="min-h-screen bg-auth-bg biz biz-auth flex flex-col items-center justify-center px-6 text-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/camina-logo.png" alt="Camina" width={72} height={72} className="rounded-full mb-4" />
-      <p className="text-white font-bold text-[22px] mb-1.5">Soy cajero</p>
+    <Puerta>
       {done ? (
         <>
-          <p className="text-auth-muted text-[13px] mb-6 max-w-[300px]">
-            <strong className="block text-white text-[15px] mb-2">Revisa tu correo</strong>
-            Te mandamos un link a {email}. Tócalo y entras directo a los canjes de tu comercio, sin iniciar sesión.
-            <br />
-            <span className="text-[12px]">Si no lo ves, mira en Spam.</span>
+          <h1>Revisa tu correo</h1>
+          <p className="biz-puerta-s">
+            Te mandamos un link a <b className="text-text">{email}</b>. Tócalo y entras directo a los canjes de tu comercio, sin iniciar sesión. Si no lo ves, mira en Spam.
           </p>
         </>
       ) : (
         <>
-          <p className="text-auth-muted text-[13px] mb-6 max-w-[300px]">
-            Crea tu cuenta con el <strong>mismo correo</strong> con el que te invitó el comercio.
+          <h1>Soy cajero</h1>
+          <p className="biz-puerta-s">
+            Crea tu cuenta con el <b className="text-text">mismo correo</b> con el que te invitó el comercio.
           </p>
-          <form onSubmit={submit} className="w-full max-w-[320px] flex flex-col gap-3">
-            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Tu correo" required className={input} />
-            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña (mínimo 8)" autoComplete="new-password" minLength={8} required className={input} />
-            {error && <p className="text-warn text-[12.5px]">{error}</p>}
-            <button type="submit" disabled={loading} className="bg-mint text-mint-dark rounded-xl py-3.5 font-semibold text-sm">
+          <form onSubmit={submit} className="mt-8 grid gap-4">
+            <label>
+              <span>Tu correo</span>
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required />
+            </label>
+            <label>
+              <span>Contraseña</span>
+              <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" autoComplete="new-password" minLength={8} required />
+            </label>
+            {error && <p className="biz-error" role="alert">{error}</p>}
+            <button type="submit" disabled={loading} className="biz-btn !min-h-[56px]">
               {loading ? 'Creando…' : 'Crear mi cuenta'}
             </button>
-            <Link href="/login" className="text-auth-muted text-[12.5px]">
-              Ya tengo cuenta, iniciar sesión
-            </Link>
           </form>
+          <Link href="/login" className="biz-enlace inline-block mt-7">
+            Ya tengo cuenta, iniciar sesión
+          </Link>
         </>
       )}
-    </div>
+    </Puerta>
   );
 }

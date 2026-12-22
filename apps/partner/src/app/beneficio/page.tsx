@@ -5,6 +5,7 @@ import { Gift, Star, Plus, Pencil, Trash2, ChevronLeft } from 'lucide-react';
 import { supabase, type Benefit, type Business, type OnlineChannel } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
+import { PasoCabecera } from '@/components/biz/piezas';
 import { ImageUpload } from '@/components/ImageUpload';
 import { TimeSelect } from '@/components/TimeSelect';
 import { mensajeError } from '@/lib/errors';
@@ -32,13 +33,10 @@ const INICIOS = [
 ];
 
 // Botones de elegir (Gratis/Descuento, % u otro): se leen bien en claro y en oscuro.
-function choiceStyle(on: boolean, tone: 'aqua' | 'purple' | 'gold', locked = false): React.CSSProperties {
+function choiceStyle(on: boolean, locked = false): React.CSSProperties {
   if (locked) return { borderColor: 'var(--c-line)', background: 'var(--c-card)', color: 'var(--c-muted)', opacity: 0.45 };
-  if (!on) return { borderColor: 'var(--c-line)', background: 'var(--c-card)', color: 'var(--c-muted)' };
-  if (tone === 'gold') return { borderColor: '#E0B43A', background: 'var(--c-warn-light)', color: 'var(--c-warn-text)', boxShadow: 'inset 0 0 0 1px #E0B43A' };
-  return tone === 'aqua'
-    ? { borderColor: '#4FC3A8', background: 'var(--c-aqua-light)', color: 'var(--c-ok-text)', boxShadow: 'inset 0 0 0 1px #4FC3A8' }
-    : { borderColor: '#8B4FD1', background: 'var(--c-purple-light)', color: 'var(--c-purple-text)', boxShadow: 'inset 0 0 0 1px #8B4FD1' };
+  if (!on) return { borderColor: 'var(--c-line)', background: 'var(--c-card)', color: 'var(--c-text)' };
+  return { borderColor: 'var(--biz-sel)', background: 'var(--c-purple-light)', color: 'var(--c-text)', boxShadow: 'inset 0 0 0 1px var(--biz-sel)' };
 }
 
 // Bs con coma decimal solo si hace falta: 25 → «Bs 25», 25.5 → «Bs 25,50».
@@ -145,89 +143,89 @@ export default function BeneficioPage() {
     <DashboardShell>
       <TopBar title="Mis premios" subtitle="Los premios que ofreces. Así los ven los clientes en la app." />
 
-      {isFree && (
-        <div className="flex items-start gap-3 bg-purple-light rounded-2xl px-4 py-3.5 mb-5">
-          <Star size={16} color="#8B4FD1" className="mt-0.5 shrink-0" />
-          <p className="text-[13px] leading-snug text-text">
-            <strong>Plan gratis: 1 premio gratis y, con él, hasta 2 más.</strong>{' '}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+        <button
+          type="button"
+          onClick={() => !atFreeLimit && setEditingId('new')}
+          disabled={atFreeLimit}
+          title={atFreeLimit ? 'Con el plan Primer Paso tienes 1 premio gratis y 2 más' : ''}
+          className="biz-btn shrink-0"
+        >
+          <Plus size={20} aria-hidden /> Crear premio
+        </button>
+        {isFree && (
+          <p className="biz-p max-w-[62ch]">
+            <strong className="text-text">Plan gratis: 1 premio gratis y, con él, hasta 2 más.</strong>{' '}
             {hasGratis
               ? hasDescuento
                 ? 'Ya los tienes. Pasa a un plan de pago para sumar más.'
-                : (numOtros === 1 ? 'Puedes sumar un tercer premio: regalo con compra, descuento, 2x1 o combo.' : 'Ya puedes sumar hasta 2 premios más: regalo con compra, descuento, 2x1 o combo.')
+                : numOtros === 1
+                  ? 'Puedes sumar un tercer premio: regalo con compra, descuento, 2x1 o combo.'
+                  : 'Ya puedes sumar hasta 2 premios más: regalo con compra, descuento, 2x1 o combo.'
               : 'Empieza con un premio gratis (sin compra): después se habilitan los otros dos.'}
           </p>
-        </div>
-      )}
+        )}
+      </div>
 
-      <button
-        onClick={() => !atFreeLimit && setEditingId('new')}
-        disabled={atFreeLimit}
-        title={atFreeLimit ? 'Con el plan Primer Paso tienes 1 premio gratis y 2 más' : ''}
-        className="flex items-center gap-2 rounded-full px-5 py-3 font-bold text-[14px] mb-5 disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
-      >
-        <Plus size={16} /> Crear premio
-      </button>
-
-      {loading && <p className="text-muted text-[13px]">Cargando…</p>}
+      {loading && benefits.length === 0 && <p className="biz-p">Cargando…</p>}
 
       {!loading && benefits.length === 0 && (
-        <div className="bg-card border border-line rounded-2xl p-8 text-center max-w-[480px]">
-          <p className="font-semibold text-[15px] mb-1">Todavía no tienes premios</p>
-          <p className="text-[13.5px] text-muted">Toca «Crear premio» para hacer el primero. Así tu local aparece en el mapa de la app.</p>
+        <div className="biz-cerrado">
+          <h2>Tu primer premio te pone en el mapa</h2>
+          <p>Crea uno simple, como un café o un descuento. Apenas lo publiques, tu local aparece en Premios y en el mapa de la app.</p>
+          <button type="button" onClick={() => setEditingId('new')} className="biz-btn">
+            Crear mi primer premio
+          </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 max-w-[860px]">
+      <div className="biz-premios">
         {benefits.map((b) => (
-          <div key={b.id} className="bg-card border border-line rounded-2xl p-4 flex gap-4">
-            {b.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.image_url} alt={b.name} className="w-[76px] h-[76px] rounded-2xl object-cover shrink-0" />
-            ) : (
-              <div className="w-[76px] h-[76px] rounded-2xl bg-purple-light shrink-0 flex items-center justify-center"><Gift size={26} color="#8B4FD1" /></div>
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-[15px] truncate">{b.name || 'Sin nombre'}</p>
-                <span
-                  className="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0"
-                  style={{
-                    background: b.active ? 'var(--c-aqua-light)' : 'var(--c-purple-light)',
-                    color: b.active ? 'var(--c-ok-text)' : 'var(--c-purple-text)',
-                  }}
-                >
-                  {b.active ? 'Activo' : 'Desactivado'}
-                </span>
-              </div>
-              <p className="text-[13px] text-muted mt-0.5">
-                {b.combo_price_bs != null ? `Combo a ${bs(Number(b.combo_price_bs))}` : b.with_purchase ? `De regalo ${b.with_purchase}` : b.type === 'gratis' ? 'Gratis' : b.discount_detail || 'Descuento'} · {b.cost_points} Puntos{b.new_customers_only ? ' · Solo clientes nuevos' : ''}
+          <article key={b.id} className={`biz-premio${b.active ? '' : ' is-off'}`}>
+            <div className="biz-premio-foto">
+              {b.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={b.image_url} alt="" />
+              ) : (
+                <Gift size={46} strokeWidth={1.6} aria-hidden />
+              )}
+              <span className={`biz-pill ${b.active ? 'is-ok' : 'is-off'}`}>{b.active ? 'Activo' : 'Desactivado'}</span>
+              <span className="biz-puntos" aria-label={`${b.cost_points} Puntos`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/partners/coin.png" alt="" width={26} height={26} className="rounded-full" />
+                {b.cost_points}
+              </span>
+            </div>
+            <div className="biz-premio-c">
+              <h2 className="biz-h">{b.name || 'Sin nombre'}</h2>
+              <p className="text-[15.5px] font-semibold mt-1" style={{ color: 'var(--c-purple-text)' }}>
+                {b.combo_price_bs != null ? `Combo a ${bs(Number(b.combo_price_bs))}` : b.with_purchase ? `De regalo ${b.with_purchase}` : b.type === 'gratis' ? 'Gratis' : b.discount_detail || 'Descuento'}
               </p>
-              <p className="text-xs text-muted mt-0.5">
+              <p className="biz-p mt-1.5">
                 {b.online
-                  ? `Online por ${CANALES_ONLINE.find((c) => c.id === b.online_channel)?.label ?? 'redes'} · ${b.online_channel === 'web' ? 'con tus cupones' : b.online_quota == null ? 'cupos ilimitados' : `${b.online_quota} cupos en total`}`
-                  : b.daily_quota == null ? 'Cupones ilimitados' : `${b.daily_quota} cupones por día`}{b.weekly_quota != null ? ` · ${b.weekly_quota} por semana` : ''}{b.monthly_quota != null ? ` · ${b.monthly_quota} por mes` : ''}
+                  ? `Online por ${CANALES_ONLINE.find((c) => c.id === b.online_channel)?.label ?? 'redes'}, ${b.online_channel === 'web' ? 'con tus cupones' : b.online_quota == null ? 'cupos ilimitados' : `${b.online_quota} cupos en total`}`
+                  : [b.daily_quota != null && `${b.daily_quota} cupones por día`, b.weekly_quota != null && `${b.weekly_quota} por semana`, b.monthly_quota != null && `${b.monthly_quota} por mes`].filter(Boolean).join(', ') || 'Cupones ilimitados'}
+                {b.new_customers_only ? '. Solo clientes nuevos' : ''}
+                {b.fans_only ? '. Solo Fans' : ''}
+                {!b.online && donde[b.id] ? `. Solo en ${donde[b.id]}` : ''}
               </p>
-              {!b.online && donde[b.id] && <p className="text-xs text-muted mt-0.5">Solo en {donde[b.id]}</p>}
-              <div className="flex gap-2 mt-3">
-                <button
-                  onClick={() => setEditingId(b.id)}
-                  className="flex items-center gap-1.5 text-[12.5px] font-semibold rounded-full px-3.5 py-1.5 bg-aqua-light"
-                  style={{ color: '#2E9E7C' }}
-                >
-                  <Pencil size={12} /> Editar
+              <div className="flex gap-2.5 mt-auto pt-4">
+                <button type="button" onClick={() => setEditingId(b.id)} className="biz-btn is-chico is-quieto flex-1">
+                  <Pencil size={16} aria-hidden /> Editar
                 </button>
                 <button
-                  onClick={() => handleDelete(b.id)}
+                  type="button"
+                  onClick={() => window.confirm(`¿Borrar «${b.name || 'este premio'}»? Deja de salir en la app y no se puede recuperar.`) && handleDelete(b.id)}
                   disabled={deletingId === b.id}
-                  className="flex items-center gap-1.5 text-[12.5px] font-semibold rounded-full px-3.5 py-1.5 disabled:opacity-50"
-                  style={{ color: '#D4537E', background: 'var(--c-danger-light)' }}
+                  aria-label={`Borrar ${b.name || 'premio'}`}
+                  title="Borrar"
+                  className="biz-btn is-chico is-quieto !px-3.5"
                 >
-                  <Trash2 size={12} /> {deletingId === b.id ? 'Borrando…' : 'Borrar'}
+                  <Trash2 size={18} aria-hidden />
                 </button>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </DashboardShell>
@@ -549,27 +547,34 @@ function BeneficioForm({
 
   // Tarjeta del premio como la ve una persona en la app (en vivo mientras se carga).
   const tarjetaPremio = (
-              <div className="rounded-2xl border border-line overflow-hidden bg-bg">
-                {imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={imageUrl} alt="" className="w-full h-[170px] object-cover" />
-                ) : (
-                  <div className="w-full h-[120px] bg-purple-light flex items-center justify-center"><Gift size={38} color="#8B4FD1" /></div>
-                )}
-                <div className="p-4">
-                  <p className="text-[16px] font-bold leading-tight">{nombre.trim() || 'Sin nombre'}</p>
-                  <p className="text-[13.5px] font-semibold mt-1" style={{ color: 'var(--c-ok-text)' }}>{ofertaTexto}</p>
-                  {descripcion.trim() && <p className="text-[12.5px] text-muted mt-1.5 leading-5">{descripcion.trim()}</p>}
-                  <p className="text-[12.5px] mt-2.5"><b>{Number(costo) || 0} Puntos</b> para canjearlo</p>
-                </div>
-              </div>
+    <div className="biz-premio !bg-[#1b1042] text-white">
+      <div className="biz-premio-foto !bg-[#2b1b5c] !text-[#cdbfff]">
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="" />
+        ) : (
+          <Gift size={50} strokeWidth={1.5} aria-hidden />
+        )}
+        <span className="biz-puntos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/partners/coin.png" alt="" width={26} height={26} className="rounded-full" />
+          {Number(costo) || 0}
+        </span>
+      </div>
+      <div className="biz-premio-c">
+        <p className="text-[22px] font-bold leading-tight tracking-[-0.02em]">{nombre.trim() || 'Tu premio'}</p>
+        <p className="text-[16px] font-semibold mt-1 text-[#62f0b6]">{ofertaTexto}</p>
+        {descripcion.trim() && <p className="text-[15px] text-[#cfc3f0] mt-2 leading-[1.5]">{descripcion.trim()}</p>}
+        <p className="text-[15px] text-[#cfc3f0] mt-3">{online ? 'Se canjea online' : `Vale ${resumenCuando}`}</p>
+      </div>
+    </div>
   );
 
   return (
     <DashboardShell>
       <button
         onClick={onCancel}
-        className="flex items-center gap-1.5 text-[13px] font-semibold text-muted mb-3"
+        className="biz-enlace inline-flex items-center gap-1.5 mb-4"
       >
         <ChevronLeft size={16} /> Volver a mis premios
       </button>
@@ -580,28 +585,29 @@ function BeneficioForm({
 
       {isFree && (
         <div className="flex items-center gap-2.5 bg-purple-light rounded-xl px-3.5 py-2.5 mb-4.5">
-          <Star size={15} color="#8B4FD1" />
-          <p className="text-[12.5px] text-text">
+          <Star size={15} color="var(--c-purple-text)" />
+          <p className="text-[14px] text-text">
             {freeHasGratis
-              ? '🔓 Ya tienes tu premio gratis: este puede ser uno de tus otros 2 premios (regalo con compra, descuento, 2x1 o combo).'
-              : '🔒 Empieza con un premio gratis (sin compra): así se habilitan los otros dos.'}
+              ? 'Ya tienes tu premio gratis: este puede ser uno de tus otros 2 premios (regalo con compra, descuento, 2x1 o combo).'
+              : 'Empieza con un premio gratis (sin compra): así se habilitan los otros dos.'}
           </p>
         </div>
       )}
 
-      <div className="max-w-[540px]">
-        <PasoCabecera paso={paso} total={4} titulos={TITULOS_PASO} ayuda={AYUDA_PASO} onIr={irAPaso} />
+      <div className="biz-dos es-vista">
+      <div>
+        <PasoCabecera paso={paso} titulos={TITULOS_PASO} ayuda={AYUDA_PASO} onIr={irAPaso} />
 
         {paso === 1 && (
           <>
         <Paso title="¿Qué le das a la persona?" hint="Elige una opción.">
-          <div className={`grid gap-2 ${comboReady ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          <div className={`grid gap-2 ${comboReady ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             {(
               [
-                { id: 'gratis', t: 'Gratis', d: 'Se lo lleva sin pagar', tone: 'aqua', locked: gratisLocked },
-                { id: 'regalo', t: 'Regalo con compra', d: 'Si compra algo más', tone: 'aqua', locked: descuentoLocked },
-                { id: 'descuento', t: 'Descuento', d: 'Paga menos', tone: 'purple', locked: descuentoLocked },
-                ...(comboReady ? [{ id: 'combo' as const, t: 'Combo Camina', d: 'Un combo a precio especial', tone: 'gold' as const, locked: descuentoLocked }] : []),
+                { id: 'gratis', t: 'Gratis', d: 'Se lo lleva sin pagar', locked: gratisLocked },
+                { id: 'regalo', t: 'Regalo con compra', d: 'Si compra algo más', locked: descuentoLocked },
+                { id: 'descuento', t: 'Descuento', d: 'Paga menos', locked: descuentoLocked },
+                ...(comboReady ? [{ id: 'combo' as const, t: 'Combo Camina', d: 'Un combo a precio especial', locked: descuentoLocked }] : []),
               ] as const
             ).map((o) => (
               <button
@@ -610,40 +616,40 @@ function BeneficioForm({
                 disabled={o.locked}
                 title={o.locked ? (o.id === 'gratis' ? 'Ya tienes tu premio gratis: este puede ser uno de los otros 2' : freeHasDescuento ? 'Con Primer Paso tienes un premio gratis y dos más' : 'Empieza con un premio gratis (sin compra)') : ''}
                 onClick={() => elegirModo(o.id)}
-                className="rounded-xl border px-2 py-2.5 text-center disabled:cursor-not-allowed"
-                style={choiceStyle(modo === o.id, o.tone, o.locked)}
+                className="rounded-2xl border px-4 py-4 text-left disabled:cursor-not-allowed"
+                style={choiceStyle(modo === o.id, o.locked)}
               >
-                <span className="block text-[13px] font-bold leading-tight">{o.t}</span>
-                <span className="block text-[11px] mt-0.5 opacity-80 leading-tight">{o.d}</span>
+                <span className="block text-[17px] font-bold leading-tight">{o.t}</span>
+                <span className="block text-[14px] mt-1 text-muted leading-snug">{o.d}</span>
               </button>
             ))}
           </div>
 
           {modo === 'regalo' && (
             <div className="mt-4">
-              <span className="block text-[12.5px] font-semibold mb-1.5">¿Cómo lo dices?</span>
+              <span className="block text-[14px] font-semibold mb-1.5">¿Cómo lo dices?</span>
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {INICIOS.map((op) => (
                   <button
                     key={op.inicio}
                     type="button"
                     onClick={() => setInicio(op.inicio)}
-                    className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold border"
+                    className="rounded-full px-3 py-1.5 text-[14px] font-semibold border"
                     style={inicio === op.inicio
-                      ? { background: '#2E9E7C', borderColor: '#2E9E7C', color: '#fff' }
+                      ? { background: 'var(--c-btn-bg)', borderColor: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }
                       : { background: 'var(--c-card)', borderColor: 'var(--c-line)', color: 'var(--c-muted)' }}
                   >
                     {op.label}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center bg-white border border-line rounded-[10px] px-3">
-                {inicio ? <span className="text-[13.5px] font-semibold mr-1.5 whitespace-nowrap" style={{ color: 'var(--c-ok-text)' }}>{cap(inicio)}</span> : null}
+              <div className="flex items-center bg-white border border-line rounded-xl px-3">
+                {inicio ? <span className="text-[15px] font-semibold mr-1.5 whitespace-nowrap" style={{ color: 'var(--c-ok-text)' }}>{cap(inicio)}</span> : null}
                 <input
                   value={compra}
                   onChange={(e) => setCompra(e.target.value.slice(0, 60 - (inicio ? inicio.length + 1 : 0)))}
                   placeholder={INICIOS.find((o) => o.inicio === inicio)?.ejemplo}
-                  className="flex-1 min-w-0 bg-transparent py-2.5 text-[13.5px] outline-none"
+                  className="flex-1 min-w-0 bg-transparent py-2.5 text-[15px] outline-none"
                 />
               </div>
               <Vista>«De regalo {compra.trim() ? frase : joinFrase(inicio, INICIOS.find((o) => o.inicio === inicio)?.ejemplo ?? '')}»</Vista>
@@ -667,20 +673,20 @@ function BeneficioForm({
                 «{nombre.trim() || 'Combo Camina'} · {Number(comboPrecio) > 0 ? bs(Number(comboPrecio)) : 'Bs 25'}
                 {Number(comboNormal) > Number(comboPrecio) ? ` (antes ${bs(Number(comboNormal))})` : ''}»
               </Vista>
-              <p className="text-[11.5px] text-muted mt-1 leading-4">La persona paga el combo en tu local.</p>
+              <p className="text-[13px] text-muted mt-1 leading-[1.45]">La persona paga el combo en tu local.</p>
             </div>
           )}
 
           {modo === 'descuento' && (
             <div className="mt-4">
               <div className="flex gap-2 mb-3">
-                <button type="button" onClick={() => setDescuentoModo('porcentaje')} className="flex-1 py-2 rounded-[10px] border text-[12.5px] font-semibold" style={choiceStyle(descuentoModo === 'porcentaje', 'purple')}>
+                <button type="button" onClick={() => setDescuentoModo('porcentaje')} className="flex-1 py-2 rounded-xl border text-[14px] font-semibold" style={choiceStyle(descuentoModo === 'porcentaje')}>
                   % de descuento
                 </button>
-                <button type="button" onClick={() => setDescuentoModo('2x1')} className="flex-1 py-2 rounded-[10px] border text-[12.5px] font-semibold" style={choiceStyle(descuentoModo === '2x1', 'purple')}>
+                <button type="button" onClick={() => setDescuentoModo('2x1')} className="flex-1 py-2 rounded-xl border text-[14px] font-semibold" style={choiceStyle(descuentoModo === '2x1')}>
                   2x1
                 </button>
-                <button type="button" onClick={() => setDescuentoModo('texto')} className="flex-1 py-2 rounded-[10px] border text-[12.5px] font-semibold" style={choiceStyle(descuentoModo === 'texto', 'purple')}>
+                <button type="button" onClick={() => setDescuentoModo('texto')} className="flex-1 py-2 rounded-xl border text-[14px] font-semibold" style={choiceStyle(descuentoModo === 'texto')}>
                   Otro (Bs fijos…)
                 </button>
               </div>
@@ -691,13 +697,13 @@ function BeneficioForm({
                     onChange={(e) => setDescuentoPorcentaje(e.target.value.replace(/\D/g, '').slice(0, 3))}
                     placeholder="20"
                     aria-label="Porcentaje de descuento"
-                    className="w-20 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                    className="w-20 bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                   />
-                  <span className="text-[13.5px] text-muted">% de descuento</span>
+                  <span className="text-[15px] text-muted">% de descuento</span>
                 </div>
               ) : descuentoModo === '2x1' ? (
                 <>
-                  <p className="text-[12.5px] text-muted leading-4">Se lleva 2 y paga 1. Ideal para que la persona venga con un amigo: tú ganas dos clientes.</p>
+                  <p className="text-[14px] text-muted leading-[1.45]">Se lleva 2 y paga 1. Ideal para que la persona venga con un amigo: tú ganas dos clientes.</p>
                   <Vista>«2x1 en {nombre.trim() || 'tu premio'}»</Vista>
                 </>
               ) : (
@@ -741,7 +747,7 @@ function BeneficioForm({
         <Paso title="Cuánto cuesta" hint="En Puntos de Camina. Como guía: 2,5 Puntos equivalen a Bs 1 (algo de Bs 10 son unos 25 Puntos).">
           {modo === 'descuento' && (
             <div className="mb-3">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Tu descuento</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Tu descuento</span>
               {descuentoModo === 'porcentaje' ? (
                 <div className="flex items-center gap-2">
                   <input
@@ -750,16 +756,16 @@ function BeneficioForm({
                     placeholder="20"
                     aria-label="Porcentaje de tu descuento"
                     inputMode="numeric"
-                    className="w-20 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                    className="w-20 bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                   />
-                  <span className="text-[13.5px] text-muted">% de descuento sobre lo que cuesta en tu local</span>
+                  <span className="text-[15px] text-muted">% de descuento sobre lo que cuesta en tu local</span>
                 </div>
               ) : descuentoModo === '2x1' ? (
-                <p className="text-[13.5px] text-muted">2x1: se lleva 2 y paga 1.</p>
+                <p className="text-[15px] text-muted">2x1: se lleva 2 y paga 1.</p>
               ) : (
                 <input value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="Ej.: Bs 20 menos" aria-label="Detalle del descuento" className={INPUT} />
               )}
-              <p className="text-[11.5px] text-muted mt-1 leading-4">Esto es lo que gana la persona. Los Puntos de abajo son lo que le cuesta canjearlo.</p>
+              <p className="text-[13px] text-muted mt-1 leading-[1.45]">Esto es lo que gana la persona. Los Puntos de abajo son lo que le cuesta canjearlo.</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
@@ -774,43 +780,43 @@ function BeneficioForm({
           </div>
           {modo !== 'descuento' && (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-[12.5px] text-muted">Recomendación (opcional): ¿cuánto vale en Bs?</span>
+            <span className="text-[14px] text-muted">Recomendación (opcional): ¿cuánto vale en Bs?</span>
             <input
               value={valorBs}
               onChange={(e) => setValorBs(e.target.value.replace(/[^\d.]/g, ''))}
               placeholder="Bs"
               aria-label="Valor en Bs"
               inputMode="decimal"
-              className="w-20 bg-white border border-line rounded-[10px] px-3 py-2 text-[13.5px]"
+              className="w-20 bg-white border border-line rounded-xl px-3 py-2 text-[15px]"
             />
             {puntosSugeridos !== null ? (
-              <button type="button" onClick={() => setCosto(String(puntosSugeridos))} className="text-[12.5px] font-semibold text-purple">
+              <button type="button" onClick={() => setCosto(String(puntosSugeridos))} className="text-[14px] font-semibold text-purple">
                 Usar {puntosSugeridos} Puntos
               </button>
             ) : (
-              <span className="text-[11.5px] text-muted">y te sugerimos los Puntos (2,5 Puntos = Bs 1). Tú decides cuántos Puntos cuesta.</span>
+              <span className="text-[13px] text-muted">y te sugerimos los Puntos (2,5 Puntos = Bs 1). Tú decides cuántos Puntos cuesta.</span>
             )}
           </div>
           )}
           {!isFree && !online && (
             <div className="mt-4">
-              <span className="block text-[12.5px] font-semibold mb-1.5">¿Cuántos cupones das?</span>
-              <div className="grid grid-cols-4 gap-1.5">
+              <span className="block text-[14px] font-semibold mb-1.5">¿Cuántos cupones das?</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {([['ilimitado', 'Sin tope'], ['dia', 'Por día'], ['semana', 'Por semana'], ['mes', 'Por mes']] as [TipoCupo, string][]).map(([t, txt]) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => elegirTipoCupo(t)}
                     aria-pressed={tipoCupo === t}
-                    className="py-2 rounded-[10px] border text-[12px] font-semibold"
-                    style={tipoCupo === t ? { background: '#2E9E7C', borderColor: '#2E9E7C', color: '#fff' } : { background: 'var(--c-card)', borderColor: 'var(--c-line)', color: 'var(--c-muted)', opacity: 0.6, textDecoration: 'line-through' }}
+                    className="py-2 rounded-xl border text-[13px] font-semibold"
+                    style={tipoCupo === t ? { background: 'var(--c-btn-bg)', borderColor: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' } : { background: 'var(--c-card)', borderColor: 'var(--c-line)', color: 'var(--c-muted)' }}
                   >
                     {txt}
                   </button>
                 ))}
               </div>
               {tipoCupo === 'ilimitado' ? (
-                <p className="text-[11.5px] text-muted mt-1.5 leading-4">Sin límite de cupones. Si prefieres poner un tope, elige día, semana o mes.</p>
+                <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">Sin límite de cupones. Si prefieres poner un tope, elige día, semana o mes.</p>
               ) : (
                 <div className="mt-2.5 flex items-center gap-2">
                   <input
@@ -824,9 +830,9 @@ function BeneficioForm({
                     placeholder="3"
                     inputMode="numeric"
                     aria-label={`Cupones ${tipoCupo === 'dia' ? 'por día' : tipoCupo === 'semana' ? 'por semana' : 'por mes'}`}
-                    className="w-24 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                    className="w-24 bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                   />
-                  <span className="text-[13.5px] text-muted">cupones {tipoCupo === 'dia' ? 'por día' : tipoCupo === 'semana' ? 'por semana' : 'por mes'}</span>
+                  <span className="text-[15px] text-muted">cupones {tipoCupo === 'dia' ? 'por día' : tipoCupo === 'semana' ? 'por semana' : 'por mes'}</span>
                 </div>
               )}
             </div>
@@ -843,7 +849,7 @@ function BeneficioForm({
         {paso === 3 && (
           <>
         <Paso title="Cuándo vale" hint="Si no tocas nada, vale todos los días a toda hora.">
-          <span className="block text-[12.5px] font-semibold mb-1.5">Días</span>
+          <span className="block text-[14px] font-semibold mb-1.5">Días</span>
           <div className="flex gap-1.5 mb-4">
             {DIAS.map((d, i) => {
               const on = !!(diasMask & (1 << i));
@@ -852,11 +858,11 @@ function BeneficioForm({
                   key={i}
                   type="button"
                   onClick={() => toggleDia(i)}
-                  className="w-9 h-9 rounded-full text-[12px] font-bold"
+                  className="w-11 h-11 rounded-full text-[15px] font-bold"
                   style={{
-                    background: on ? '#4FC3A8' : 'var(--c-card)',
-                    color: on ? '#fff' : 'var(--c-muted)',
-                    border: `1px solid ${on ? '#4FC3A8' : 'var(--c-line)'}`,
+                    background: on ? 'var(--c-btn-bg)' : 'var(--c-card)',
+                    color: on ? 'var(--c-btn-text)' : 'var(--c-muted)',
+                    border: `1px solid ${on ? 'var(--c-btn-bg)' : 'var(--c-line)'}`,
                   }}
                 >
                   {d}
@@ -891,7 +897,7 @@ function BeneficioForm({
             </Opcion>
           )}
           <Opcion on={online} onToggle={() => setOnline((v) => !v)} title="Premio online" hint="Se canjea sin ir al local: por WhatsApp, redes o tu página." first={online}>
-            <p className="text-[12.5px] font-semibold mb-1.5">¿Por dónde te escriben para cobrar?</p>
+            <p className="text-[14px] font-semibold mb-1.5">¿Por dónde te escriben para cobrar?</p>
             <div className="flex flex-wrap gap-1.5">
               {CANALES_ONLINE.map((c) => {
                 const ok = c.tiene(business);
@@ -903,11 +909,11 @@ function BeneficioForm({
                     disabled={!ok}
                     title={ok ? '' : c.falta}
                     onClick={() => setOnlineChannel(c.id)}
-                    className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold border disabled:cursor-not-allowed"
+                    className="rounded-full px-3 py-1.5 text-[14px] font-semibold border disabled:cursor-not-allowed"
                     style={{
-                      background: on ? '#4FC3A8' : 'var(--c-card)',
-                      color: !ok ? 'var(--c-line)' : on ? '#fff' : 'var(--c-muted)',
-                      borderColor: on ? '#4FC3A8' : 'var(--c-line)',
+                      background: on ? 'var(--c-btn-bg)' : 'var(--c-card)',
+                      color: !ok ? 'var(--c-line)' : on ? 'var(--c-btn-text)' : 'var(--c-muted)',
+                      borderColor: on ? 'var(--c-btn-bg)' : 'var(--c-line)',
                     }}
                   >
                     {c.label}
@@ -916,7 +922,7 @@ function BeneficioForm({
               })}
             </div>
             {!canalOk && (
-              <p className="text-warn text-[12px] mt-2">
+              <p className="text-warn text-[13px] mt-2">
                 Elige un canal. Si no ves el tuyo, cárgalo primero en <a href="/perfil" className="underline">Perfil</a>.
               </p>
             )}
@@ -931,14 +937,14 @@ function BeneficioForm({
                     className={`${INPUT} font-mono`}
                   />
                 </Field>
-                <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+                <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
                   Cada persona que canjea recibe uno distinto y lo pega al pagar en tu página. No hay nada que confirmar en Camina.
                 </p>
-                <p className="text-[12px] font-semibold mt-2" style={{ color: 'var(--c-ok-text)' }}>
+                <p className="text-[13px] font-semibold mt-2" style={{ color: 'var(--c-ok-text)' }}>
                   {codigosLibres} sin usar · {codigosEntregados} entregados
                   {codigosNuevos.length > 0 ? ` · se van a sumar ${codigosNuevos.length} al guardar` : ''}
                 </p>
-                {codigosLibres + codigosNuevos.length === 0 && <p className="text-warn text-[12px] mt-1">Carga al menos un cupón para guardar.</p>}
+                {codigosLibres + codigosNuevos.length === 0 && <p className="text-warn text-[13px] mt-1">Carga al menos un cupón para guardar.</p>}
               </div>
             ) : (
               <div className="mt-3 flex items-center gap-2.5">
@@ -946,9 +952,9 @@ function BeneficioForm({
                   value={onlineQuota}
                   onChange={(e) => setOnlineQuota(e.target.value.replace(/\D/g, '').slice(0, 4))}
                   aria-label="Cupos en total"
-                  className="w-20 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                  className="w-20 bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                 />
-                <span className="text-[12px] text-muted leading-4">cupos en total. La persona te manda un código de 6 números y lo confirmas en Canjes (dura 7 días).</span>
+                <span className="text-[13px] text-muted leading-[1.45]">cupos en total. La persona te manda un código de 6 números y lo confirmas en Canjes (dura 7 días).</span>
               </div>
             )}
           </Opcion>
@@ -967,12 +973,14 @@ function BeneficioForm({
 
         {paso === 4 && (
           <>
-            <Paso title="Así lo van a ver" hint="Revisa que todo esté bien antes de guardar.">
+            <div className="biz-solo-angosto">
+            <Paso title="Así lo van a ver" hint="Revisa que todo esté bien antes de publicar.">
               {tarjetaPremio}
-              <p className="text-[11.5px] text-muted mt-2">Vista aproximada de cómo lo ve una persona en Camina.</p>
+              <p className="text-[13px] text-muted mt-2">Vista aproximada de cómo lo ve una persona en Camina.</p>
             </Paso>
+            </div>
             <Paso title="Resumen">
-              <ul className="text-[13px] leading-6 flex flex-col">
+              <ul className="text-[14.5px] leading-6 flex flex-col">
                 <li><b>Qué da:</b> {ofertaTexto}</li>
                 <li><b>Cuándo vale:</b> {resumenCuando}</li>
                 <li><b>Cupones:</b> {resumenCupos}</li>
@@ -993,13 +1001,12 @@ function BeneficioForm({
             first
           />
           <div className="mt-4">
-            {error && <p className="text-warn text-[12.5px] mb-3">{error}</p>}
-            {saved && <p className="text-aqua text-[12.5px] mb-3">Guardado.</p>}
+            {error && <p className="text-warn text-[14px] mb-3">{error}</p>}
+            {saved && <p className="text-aqua text-[14px] mb-3">Guardado.</p>}
             <button
               onClick={handleSave}
               disabled={saving || !nombre.trim() || !canalOk || !cuposOnlineOk}
-              className="w-full rounded-[10px] py-3.5 font-semibold text-sm disabled:opacity-50"
-              style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+              className="biz-btn w-full"
             >
               {saving ? 'Guardando…' : active ? 'Publicar premio' : 'Guardar premio (pausado)'}
             </button>
@@ -1008,58 +1015,45 @@ function BeneficioForm({
           </>
         )}
 
-        {pasoError && <p className="text-warn text-[12.5px] mb-3">{pasoError}</p>}
+        {pasoError && <p className="text-warn text-[14px] mb-3">{pasoError}</p>}
         <div className="flex gap-2.5 mb-8">
           {paso > 1 ? (
-            <button type="button" onClick={() => irAPaso(paso - 1)} className="rounded-[10px] px-5 py-3.5 font-semibold text-sm bg-white border border-line">
+            <button type="button" onClick={() => irAPaso(paso - 1)} className="biz-btn is-quieto">
               Atrás
             </button>
           ) : (
-            <button type="button" onClick={onCancel} className="rounded-[10px] px-5 py-3.5 font-semibold text-sm bg-white border border-line">
+            <button type="button" onClick={onCancel} className="biz-btn is-quieto">
               Cancelar
             </button>
           )}
           {paso < 4 && (
-            <button type="button" onClick={continuar} className="flex-1 rounded-[10px] py-3.5 font-semibold text-sm" style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}>
+            <button type="button" onClick={continuar} className="biz-btn flex-1">
               Continuar
             </button>
           )}
         </div>
       </div>
+        <aside className="biz-vista biz-pega" aria-label="Vista previa">
+          <p className="biz-vista-t">Así lo ven en la app</p>
+          {tarjetaPremio}
+        </aside>
+      </div>
     </DashboardShell>
   );
 }
 
-const INPUT = 'w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]';
+const INPUT = 'w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]';
 
 // Cada parte del formulario es una tarjeta numerada: se llena de arriba hacia abajo.
 function Paso({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="bg-card border border-line rounded-2xl p-5 mb-3.5">
       <div className="mb-4">
-        <h2 className="text-[15px] font-bold leading-6 m-0">{title}</h2>
-        {hint && <p className="text-[12px] text-muted leading-4">{hint}</p>}
+        <h3 className="biz-h">{title}</h3>
+        {hint && <p className="text-[13px] text-muted leading-[1.45]">{hint}</p>}
       </div>
       {children}
     </section>
-  );
-}
-
-function PasoCabecera({ paso, total, titulos, ayuda, onIr }: { paso: number; total: number; titulos: string[]; ayuda: string[]; onIr: (n: number) => void }) {
-  return (
-    <div className="mb-4">
-      <div className="flex gap-1.5 mb-2.5" role="list" aria-label="Pasos">
-        {titulos.map((t, i) => (
-          <button key={t} type="button" role="listitem" onClick={() => onIr(i + 1)} aria-label={`Paso ${i + 1}: ${t}`} aria-current={i + 1 === paso ? 'step' : undefined} className="flex-1 text-left">
-            <span className="block h-1.5 rounded-full" style={{ background: i + 1 <= paso ? '#62F0B6' : 'var(--c-line)' }} />
-            <span className={`block text-[11px] mt-1 truncate ${i + 1 === paso ? 'font-bold text-text' : 'text-muted'}`}>{t}</span>
-          </button>
-        ))}
-      </div>
-      <p className="text-[12px] text-muted font-semibold">Paso {paso} de {total}</p>
-      <h2 className="text-[19px] font-bold m-0">{titulos[paso - 1]}</h2>
-      <p className="text-[13px] text-muted mt-0.5">{ayuda[paso - 1]}</p>
-    </div>
   );
 }
 
@@ -1069,8 +1063,8 @@ function Opcion({ on, onToggle, title, hint, first, children }: { on: boolean; o
     <div className={first ? '' : 'border-t border-line mt-3.5 pt-3.5'}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[13.5px] font-semibold">{title}</p>
-          {hint && <p className="text-[11.5px] text-muted leading-4">{hint}</p>}
+          <p className="text-[15px] font-semibold">{title}</p>
+          {hint && <p className="text-[13px] text-muted leading-[1.45]">{hint}</p>}
         </div>
         <button
           type="button"
@@ -1079,7 +1073,7 @@ function Opcion({ on, onToggle, title, hint, first, children }: { on: boolean; o
           aria-label={title}
           onClick={onToggle}
           className="w-11 h-6 rounded-full relative shrink-0"
-          style={{ background: on ? '#4FC3A8' : 'var(--c-line)' }}
+          style={{ background: on ? 'var(--c-btn-bg)' : 'var(--c-line)' }}
         >
           <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ left: on ? '22px' : '2px' }} />
         </button>
@@ -1091,7 +1085,7 @@ function Opcion({ on, onToggle, title, hint, first, children }: { on: boolean; o
 
 function Vista({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[12px] text-muted mt-2">
+    <p className="text-[13px] text-muted mt-2">
       En la app se ve: <b style={{ color: 'var(--c-ok-text)' }}>{children}</b>
     </p>
   );
@@ -1100,7 +1094,7 @@ function Vista({ children }: { children: React.ReactNode }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[12.5px] font-semibold mb-1.5">{label}</span>
+      <span className="block text-[14px] font-semibold mb-1.5">{label}</span>
       {children}
     </label>
   );

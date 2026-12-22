@@ -80,5 +80,5 @@ export function MapPicker({
     syncRef.current();
   }, [value?.lat, value?.lng]);
 
-  return <div ref={el} className="w-full h-[260px] rounded-[10px] border border-line overflow-hidden z-0" />;
+  return <div ref={el} className="w-full h-[260px] rounded-xl border border-line overflow-hidden z-0" />;
 }

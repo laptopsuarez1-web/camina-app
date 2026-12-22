@@ -58,7 +58,7 @@ export function GalleryUpload({
 
   return (
     <div>
-      <span className="block text-[12.5px] font-semibold mb-1.5">{label}</span>
+      <span className="block text-[14px] font-semibold mb-1.5">{label}</span>
       <div className="flex flex-wrap gap-2.5">
         {photos.map((url) => (
           <div key={url} className="relative w-24 h-24 rounded-xl overflow-hidden border border-line bg-[#241748]">
@@ -79,9 +79,9 @@ export function GalleryUpload({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="w-24 h-24 rounded-xl border border-dashed border-line bg-white flex flex-col items-center justify-center gap-1 text-[11px] text-muted"
+            className="w-24 h-24 rounded-xl border border-dashed border-line bg-white flex flex-col items-center justify-center gap-1 text-[12.5px] text-muted"
           >
-            <ImagePlus size={18} color="#7C6A9C" />
+            <ImagePlus size={18} color="var(--c-muted)" />
             {uploading ? 'Subiendo…' : 'Agregar'}
           </button>
         )}
@@ -97,10 +97,10 @@ export function GalleryUpload({
           e.target.value = '';
         }}
       />
-      <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+      <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
         {hint ?? `Hasta ${MAX_FOTOS} fotos: el local, el ambiente, tus productos. Se ven completas, sin recortar. Los clientes las ven tocando la portada en la app y las pueden agrandar.`}
       </p>
-      {error && <p className="text-warn text-[11.5px] mt-1">{error}</p>}
+      {error && <p className="text-warn text-[13px] mt-1">{error}</p>}
     </div>
   );
 }

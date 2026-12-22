@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { Puerta } from '@/components/biz/piezas';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import PasswordInput from '@/components/PasswordInput';
@@ -104,55 +104,41 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!listo) return <div className="min-h-screen bg-auth-bg biz biz-auth" />;
+  if (!listo) return <div className="min-h-screen bg-auth-bg biz" />;
 
   return (
-    <div className="min-h-screen bg-auth-bg biz biz-auth flex flex-col items-center justify-center px-6">
-      <Image src="/camina-logo.png" alt="Camina" width={84} height={84} className="rounded-full mb-4.5" />
-      <p className="text-white font-bold text-[22px] mb-1.5">Panel de comercios</p>
-      <p className="text-auth-muted text-[13px] mb-7 text-center max-w-[280px]">
-        Gestiona tu beneficio, tus canjes y tu plan en Camina.
-      </p>
-      <form onSubmit={handleLogin} className="w-full max-w-[320px] flex flex-col gap-2.5">
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          type="email"
-          inputMode="email"
-          autoCapitalize="none"
-          autoCorrect="off"
-          autoComplete="email"
-          placeholder="Email del comercio"
-          required
-          className="bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5"
-        />
-        <PasswordInput
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Contraseña"
-          autoComplete="current-password"
-          required
-          className="bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5"
-        />
-        {error && <p className="text-warn text-[12.5px]">{error}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-mint text-mint-dark rounded-xl py-3.5 font-semibold text-sm"
-        >
+    <Puerta>
+      <h1>Entra a tu panel</h1>
+      <p className="biz-puerta-s">Tus premios, tus canjes y tu plan en Camina.</p>
+      <form onSubmit={handleLogin} className="mt-8 grid gap-4">
+        <label>
+          <span>Correo del comercio</span>
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            autoComplete="email"
+            placeholder="tucomercio@correo.com"
+            required
+          />
+        </label>
+        <div>
+          <label>
+            <span>Contraseña</span>
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          <Link href="/recuperar" className="biz-enlace inline-block mt-2.5">
+            Olvidé mi contraseña
+          </Link>
+        </div>
+        {error && <p className="biz-error" role="alert">{error}</p>}
+        <button type="submit" disabled={loading} className="biz-btn !min-h-[56px]">
           {loading ? 'Ingresando…' : 'Iniciar sesión'}
         </button>
-        <div className="flex items-center gap-3 my-1">
-          <div className="flex-1 h-px bg-white/15" />
-          <span className="text-auth-muted text-[12px]">o</span>
-          <div className="flex-1 h-px bg-white/15" />
-        </div>
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={loading}
-          className="bg-white text-[#291C47] rounded-xl py-3.5 font-semibold text-sm flex items-center justify-center gap-2.5"
-        >
+        <button type="button" onClick={handleGoogle} disabled={loading} className="biz-btn is-quieto !min-h-[56px]">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
             <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
@@ -161,24 +147,21 @@ export default function LoginPage() {
           </svg>
           Entrar con Google
         </button>
-        <Link href="/recuperar" className="text-auth-muted text-[12.5px] text-center mt-1.5">
-          ¿Olvidaste tu contraseña?
-        </Link>
-        <Link href="/registro" className="text-auth-muted text-[12.5px] text-center">
-          ¿Todavía no tienes cuenta? Sumar mi comercio
-        </Link>
-        <Link href="/unirme" className="text-auth-muted text-[12.5px] text-center">
+      </form>
+      <div className="mt-9 pt-6 border-t border-line grid gap-3 justify-items-start text-[16px]">
+        <p>
+          ¿Todavía no tienes cuenta?{' '}
+          <Link href="/registro" className="biz-enlace !text-[16px]">
+            Sumar mi comercio
+          </Link>
+        </p>
+        <Link href="/unirme" className="biz-enlace">
           Soy cajero de un comercio
         </Link>
-        <a
-          href={SOPORTE_WHATSAPP}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 text-mint text-[13px] font-semibold text-center border border-mint/40 rounded-xl py-2.5"
-        >
-          ¿Dudas? Escríbenos por WhatsApp
+        <a href={SOPORTE_WHATSAPP} target="_blank" rel="noopener noreferrer" className="biz-enlace">
+          Escribirnos por WhatsApp
         </a>
-      </form>
-    </div>
+      </div>
+    </Puerta>
   );
 }

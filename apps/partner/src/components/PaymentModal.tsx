@@ -13,12 +13,12 @@ export function PaymentModal({
         <button
           onClick={onClose}
           aria-label="Cerrar"
-          className="absolute top-3 right-3 w-7 h-7 rounded-full bg-bg text-muted flex items-center justify-center text-[15px]"
+          className="absolute top-3 right-3 w-7 h-7 rounded-full bg-bg text-muted flex items-center justify-center text-[16.5px]"
         >
           ✕
         </button>
-        <p className="font-bold text-[15px] mb-1">Pasar a {planName}</p>
-        <p className="text-muted text-[12.5px] mb-4">
+        <p className="font-bold text-[16.5px] mb-1">Pasar a {planName}</p>
+        <p className="text-muted text-[14px] mb-4">
           Escanea el código con tu app del banco y transfiere el monto exacto ({qr.amount}).
           Después mándanos el comprobante por WhatsApp y activamos tu plan.
         </p>
@@ -29,14 +29,14 @@ export function PaymentModal({
           href={whatsappLink(planName, qr.amount)}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full rounded-[10px] py-2.5 font-semibold text-[13px] mb-2"
+          className="block w-full rounded-xl py-2.5 font-semibold text-[14.5px] mb-2"
           style={{ background: '#25D366', color: '#fff' }}
         >
           Enviar comprobante por WhatsApp
         </a>
         <button
           onClick={onClose}
-          className="w-full bg-bg text-muted border border-line rounded-[10px] py-2.5 font-semibold text-[13px]"
+          className="w-full bg-bg text-muted border border-line rounded-xl py-2.5 font-semibold text-[14.5px]"
         >
           {doneLabel}
         </button>

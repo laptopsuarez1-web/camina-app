@@ -11,7 +11,7 @@ function firstOpen(w: WeekHours) {
 // Horario por día (con horario partido). Lo usan el panel del comercio y el Admin.
 export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSemana: React.Dispatch<React.SetStateAction<WeekHours>> }) {
   return (
-    <div className="bg-white border border-line rounded-[10px] p-3 flex flex-col gap-2">
+    <div className="bg-white border border-line rounded-xl p-3 flex flex-col gap-2">
       {DAY_NAMES.map((name, i) => {
         const d = semana[String(i)];
         const set = (cambio: { from?: string; to?: string; from2?: string; to2?: string }) =>
@@ -19,7 +19,7 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
         const sel = 'border border-line rounded-[8px] px-2 py-1.5';
         return (
           <div key={name} className="flex flex-col gap-1.5 py-1.5 border-b border-line last:border-b-0">
-            <div className="flex items-center gap-2 text-[13px]">
+            <div className="flex items-center gap-2 text-[14.5px]">
               <label className="flex items-center gap-2 w-[112px] shrink-0">
                 <input
                   type="checkbox"
@@ -37,11 +37,11 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
                   <TimeSelect value={d.to} onChange={(v) => set({ to: v })} className={sel} />
                 </>
               ) : (
-                <span className="text-muted text-[12.5px]">Cerrado</span>
+                <span className="text-muted text-[14px]">Cerrado</span>
               )}
             </div>
             {d && (
-              <div className="flex flex-wrap items-center gap-2 text-[13px] pl-[120px]">
+              <div className="flex flex-wrap items-center gap-2 text-[14.5px] pl-[120px]">
                 {d.from2 && d.to2 ? (
                   <>
                     <TimeSelect value={d.from2} onChange={(v) => set({ from2: v })} className={sel} />
@@ -49,7 +49,7 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
                     <TimeSelect value={d.to2} onChange={(v) => set({ to2: v })} className={sel} />
                     <button
                       type="button"
-                      className="text-[12px] text-muted underline whitespace-nowrap"
+                      className="text-[13px] text-muted underline whitespace-nowrap"
                       onClick={(e) => {
                         e.preventDefault();
                         setSemana((w) => ({ ...w, [String(i)]: { from: d.from, to: d.to } }));
@@ -61,7 +61,7 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
                 ) : (
                   <button
                     type="button"
-                    className="text-[12px] text-purple font-semibold"
+                    className="text-[13px] text-purple font-semibold"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -78,7 +78,7 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
           </div>
         );
       })}
-      <div className="flex flex-wrap gap-3 pt-1 text-[12px]">
+      <div className="flex flex-wrap gap-3 pt-1 text-[13px]">
         <button
           type="button"
           className="text-purple font-semibold"
@@ -108,7 +108,7 @@ export function HorarioEditor({ semana, setSemana }: { semana: WeekHours; setSem
           Todos los días igual
         </button>
       </div>
-      <p className="text-[11.5px] text-muted leading-4">
+      <p className="text-[13px] text-muted leading-[1.45]">
         Los clientes ven estos días y horarios al tocar tu local en la app. Resumen:{' '}
         <b>{summarizeWeek(semana) || 'todavía sin horario'}</b>
       </p>

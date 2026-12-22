@@ -54,59 +54,53 @@ export default function RutaPage() {
         subtitle={resumen ? `${mesLargo(resumen.month)}. Todo lo de la Ruta para tu local.` : 'Todo lo de la Ruta para tu local.'}
       />
 
-      <div className="max-w-[520px]">
-        <div className="rounded-2xl p-5 mb-5" style={{ background: '#241748', color: '#fff' }}>
-          <p className="text-[13px] font-bold tracking-[0.08em]" style={{ color: '#62F0B6' }}>CÓDIGO DE LA RUTA</p>
-          <p className="text-[48px] font-extrabold tracking-[0.3em] leading-tight mt-1">{codigo ?? '····'}</p>
-          <p className="text-[15px] leading-snug mt-1" style={{ color: '#E4DDF7' }}>
-            Dáselo a quien viene por la Ruta cuando paga. La persona lo escribe en la app, estando en tu local.
-          </p>
-          <p className="text-[13px] mt-2" style={{ color: '#C4B8E8' }}>No es el mismo que el código de Canjes.</p>
-          <button
-            onClick={cambiarCodigo}
-            disabled={!codigo}
-            className="mt-4 rounded-xl px-4 py-2.5 text-[14px] font-semibold"
-            style={{ background: 'rgba(255,255,255,0.12)' }}
-          >
-            Cambiar código
-          </button>
-          {error && <p className="text-[14px] mt-2" style={{ color: '#F2985C' }}>{error}</p>}
+      <div className="biz-dos">
+        <div className="biz-pila">
+          <section className="biz-boleto">
+            <div>
+              <h2 className="biz-boleto-t">Código de la Ruta</h2>
+              <span className="biz-codigo es-lila">{codigo ?? '····'}</span>
+              <p className="biz-boleto-d !max-w-[54ch]">
+                Dáselo a quien viene por la Ruta cuando paga. La persona lo escribe en la app, estando en tu local. No es el mismo que el código de Canjes.
+              </p>
+              <button type="button" onClick={cambiarCodigo} disabled={!codigo} className="biz-boleto-a">Cambiar código</button>
+              {error && <p className="mt-2.5 text-[15px] text-[#f8c08d]">{error}</p>}
+            </div>
+            {resumen && (
+              <div className="flex items-center gap-5">
+                <span className="text-[52px] font-extrabold leading-none tracking-[-0.03em]">{resumen.in_route}</span>
+                <p className="text-[17px] font-semibold leading-snug max-w-[24ch]">
+                  {resumen.in_route === 1 ? 'persona tiene' : 'personas tienen'} tu local en su Ruta este mes
+                </p>
+              </div>
+            )}
+          </section>
+          {business && <RutaVisitas businessId={business.id} />}
         </div>
 
-        {resumen && (
-          <div className="bg-card border border-line rounded-2xl p-5 mb-5 flex items-center gap-4">
-            <p className="text-[40px] font-extrabold leading-none">{resumen.in_route}</p>
-            <p className="text-[15px] font-semibold leading-snug">
-              {resumen.in_route === 1 ? 'persona tiene' : 'personas tienen'} tu local en su Ruta este mes
-            </p>
-          </div>
-        )}
-
-        {business && <RutaVisitas businessId={business.id} />}
-
-        {resumen?.is_featured && (
-          <div className="rounded-2xl p-5 mb-5 border" style={{ background: '#FFF4D6', borderColor: '#E2B33C', color: '#5C4306' }}>
-            <p className="font-bold text-[16px]">Tu local es el protagonista de este mes</p>
-            <p className="text-[14px] mt-1">Se ve con marco dorado en el mapa de la Ruta para todas las personas.</p>
-          </div>
-        )}
-
-        {resumen?.prize_title && (
-          <div className="bg-card border border-line rounded-2xl p-5 mb-5">
-            <p className="text-muted text-[13px] font-bold tracking-[0.06em]">PREMIO DEL MES</p>
-            <p className="font-bold text-[17px] mt-1">{resumen.prize_title}</p>
-            {resumen.prize_detail && <p className="text-muted text-[14px] mt-1">{resumen.prize_detail}</p>}
-          </div>
-        )}
-
-        <div className="bg-card border border-line rounded-2xl p-5 mb-5">
-          <p className="font-bold text-[16px] mb-3">Cómo funciona</p>
-          <ol className="text-[14.5px] leading-relaxed list-decimal pl-5 space-y-1.5">
-            <li>Cada mes las personas arman su Ruta con locales y la recorren.</li>
-            <li>Cuando llegan a tu local, tú les das el código de la Ruta al pagar.</li>
-            <li>La persona lo escribe en la app estando en tu local y su visita queda confirmada al instante.</li>
-            <li>Dale el código solo a quien compró. Es una venta normal: no das descuento ni Puntos.</li>
-          </ol>
+        <div className="biz-pila">
+          {resumen?.is_featured && (
+            <section className="rounded-3xl p-6 bg-[#f6cf6b] text-[#3d2a00]">
+              <h2 className="biz-h">Tu local es el protagonista de este mes</h2>
+              <p className="text-[15px] mt-1.5">Se ve con marco dorado en el mapa de la Ruta para todas las personas.</p>
+            </section>
+          )}
+          {resumen?.prize_title && (
+            <section className="biz-card">
+              <h2 className="text-[15px] text-muted font-medium">Premio del mes</h2>
+              <p className="biz-h mt-1">{resumen.prize_title}</p>
+              {resumen.prize_detail && <p className="biz-p mt-1.5 whitespace-pre-line">{resumen.prize_detail}</p>}
+            </section>
+          )}
+          <section className="biz-card">
+            <h2 className="biz-h mb-3">Cómo funciona</h2>
+            <ol className="text-[15.5px] leading-[1.5] list-decimal pl-5 grid gap-2.5 marker:font-bold">
+              <li>Cada mes las personas arman su Ruta con locales y la recorren.</li>
+              <li>Cuando llegan a tu local, tú les das el código de la Ruta al pagar.</li>
+              <li>La persona lo escribe en la app estando en tu local y su visita queda confirmada al instante.</li>
+              <li>Dale el código solo a quien compró. Es una venta normal: no das descuento ni Puntos.</li>
+            </ol>
+          </section>
         </div>
       </div>
     </DashboardShell>

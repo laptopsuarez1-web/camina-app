@@ -1,19 +1,10 @@
-import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { mona } from '@/lib/fuente';
 import './home.css';
 import './web.css';
 import HomeMotion from './HomeMotion';
 
 // Base común de las páginas públicas nuevas (portada y /comercios): tipografía, arranque del movimiento y salto al contenido.
-
-// Una sola familia: Mona Sans (variable en peso y ancho). Titulares anchos, texto en ancho normal.
-const mona = localFont({
-  src: '../../fonts/MonaSans-Variable.woff2',
-  weight: '200 900',
-  variable: '--hm-sans',
-  display: 'swap',
-  declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
-});
 
 // Marca .hm-js en <html> antes de pintar (solo si se permite movimiento), para que lo que se revela no parpadee.
 // Si el director de movimiento no arranca en 4 s, se quita y todo queda visible.

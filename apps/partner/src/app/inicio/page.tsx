@@ -83,165 +83,137 @@ export default function InicioPage() {
 
   return (
     <DashboardShell>
-      <TopBar title={`Hola, ${business?.name ?? ''}`} subtitle="Tus códigos y cómo viene tu local." />
+      <TopBar title={`Hola, ${business?.name ?? ''}`} />
 
-      {/* Lo que te trajo Camina: lo primero que ve el dueño, en una frase. Solo números que registramos (sin inventar plata). */}
-      {resumen && resumen.personas > 0 ? (
-        <div className="rounded-2xl px-5 py-4 mb-5" style={{ background: 'var(--c-aqua-light)' }}>
-          <p className="text-[12px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--c-ok-text)' }}>
-            Lo que te trajo Camina {mes ? `en ${mes}` : 'este mes'}
-          </p>
-          <p className="text-[15px] leading-6 text-text">
-            <b className="text-[20px]">{resumen.personas} {resumen.personas === 1 ? 'persona' : 'personas'}</b> llegaron a tu local por Camina
-            {resumen.nuevos > 0 ? (
+      <div className="biz-pila">
+        <div className="biz-dos es-alto">
+          {/* Lo que te trajo Camina: lo primero que ve el dueño, en un número. Solo lo que registramos (sin inventar plata). */}
+          <section className="biz-llena order-2 min-[1100px]:order-1" aria-busy={!resumen}>
+            <h2>Lo que te trajo Camina {mes ? `en ${mes}` : 'este mes'}</h2>
+            {resumen && resumen.personas > 0 ? (
               <>
-                : <b>{resumen.nuevos} {resumen.nuevos === 1 ? 'nueva' : 'nuevas'}</b>
-                {resumen.volvieron > 0 ? (
-                  <>
-                    {' '}y <b>{resumen.volvieron}</b> que {resumen.volvieron === 1 ? 'volvió' : 'volvieron'}
-                  </>
-                ) : null}
-              </>
-            ) : null}
-            .
-            {resumen.compraron_extra > 0 ? (
-              <>
-                {' '}
-                <b>{resumen.compraron_extra}</b> {resumen.compraron_extra === 1 ? 'compró' : 'compraron'} algo más además del premio.
-              </>
-            ) : null}
-          </p>
-        </div>
-      ) : resumen ? (
-        <div className="rounded-2xl px-5 py-4 mb-5 border border-line bg-card">
-          <p className="text-[14px] text-text">
-            <b>Lo que te trajo Camina:</b> cuando lleguen tus primeros clientes caminando, aquí vas a ver cuántos son, cuántos son nuevos y cuántos vuelven.
-          </p>
-        </div>
-      ) : null}
-
-      {/* Los dos códigos que el local le da al cliente, siempre a la vista. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
-        <CodeCard
-          titulo="Código del local"
-          codigo={localCode}
-          texto="Díselo al cliente cuando canjea su premio. Lo escribe en la app, estando en tu local."
-          href="/canjes"
-          link="Ver canjes o cambiar el código"
-        />
-        <CodeCard
-          titulo="Código de la Ruta"
-          codigo={rutaCode}
-          texto="Díselo a quien viene por la Ruta del mes cuando paga."
-          href="/ruta"
-          link="Ver la Ruta o cambiar el código"
-        />
-      </div>
-
-      {/* Solo tres números, sin palabras raras. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5">
-        <StatCard label={mes ? `Canjes en ${mes}` : 'Canjes este mes'} value={resumen ? resumen.canjes : '—'} accent="var(--c-text)" />
-        <StatCard label="Visitas de la Ruta del mes" value={resumen ? resumen.ruta : '—'} accent="var(--c-text)" />
-        {todayQuotaTotal != null && (
-          <StatCard label="Cupones que quedan hoy" value={`${todayQuotaLeft ?? 0} de ${todayQuotaTotal}`} accent="#4FC3A8" />
-        )}
-      </div>
-
-      {business && business.account_kind !== 'events_only' && <CanjesInicio business={business} />}
-
-      {news.length > 0 && (
-        <div className="bg-card border border-line rounded-2xl mb-5 overflow-hidden">
-          <p className="font-bold text-[14px] px-4 pt-3.5 pb-2">
-            Novedades{sinNoticias > 0 && <span className="ml-2 text-[11px] font-bold bg-mint text-auth-bg rounded-full px-2 py-0.5">{sinNoticias} nuevas</span>}
-          </p>
-          {news.map((n) => (
-            <div key={n.id} className="px-4 py-2.5 border-t border-line">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="font-semibold text-[13px]">{n.title}</p>
-                <p className="text-muted text-[11px] whitespace-nowrap">
-                  {new Date(n.created_at).toLocaleString('es-BO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                </p>
-              </div>
-              <p className="text-muted text-[12.5px] leading-[18px]">{n.body}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="bg-card border border-line rounded-2xl p-4.5 mb-5">
-        <div className="flex items-center justify-between mb-3.5">
-          <p className="font-semibold text-sm">Últimos canjes</p>
-          {redemptions.length > 0 && <Link href="/canjes" className="text-[12.5px] font-semibold text-purple">Ver todos ›</Link>}
-        </div>
-        <div className="flex flex-col">
-          {redemptions.map((r, i) => (
-            <div
-              key={r.id}
-              className={`flex justify-between items-center gap-3 py-2.5 ${i < redemptions.length - 1 ? 'border-b border-line' : ''}`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-[30px] h-[30px] rounded-full bg-aqua-light flex items-center justify-center shrink-0">
-                  <Ticket size={13} color="#4FC3A8" />
+                <div>
+                  <span className="biz-llena-n">{resumen.personas}</span>
+                  <p className="biz-llena-p mt-5">{resumen.personas === 1 ? 'persona llegó' : 'personas llegaron'} a tu local por Camina</p>
                 </div>
-                <span className="text-[13px] font-medium truncate">
-                  {r.benefit?.name ?? 'Canje'} <span className="text-muted font-normal">· {r.confirmed_via === 'local_code' ? 'código del local' : `código ${r.code}`}</span>
+                <div className="biz-llena-d">
+                  {resumen.nuevos > 0 && <span>{resumen.nuevos} {resumen.nuevos === 1 ? 'nueva' : 'nuevas'}</span>}
+                  {resumen.volvieron > 0 && <span>{resumen.volvieron} {resumen.volvieron === 1 ? 'volvió' : 'volvieron'}</span>}
+                  {resumen.compraron_extra > 0 && <span>{resumen.compraron_extra} {resumen.compraron_extra === 1 ? 'compró' : 'compraron'} algo más</span>}
+                </div>
+              </>
+            ) : (
+              <p className="biz-llena-p !max-w-[26ch] !text-[clamp(22px,2.4vw,32px)] !font-bold !leading-[1.15] tracking-[-0.02em]">
+                {resumen ? 'Cuando lleguen tus primeros clientes caminando, aquí ves cuántos son y cuántos vuelven.' : ' '}
+              </p>
+            )}
+          </section>
+
+          {/* Los dos códigos que el local le da al cliente, siempre a la vista. */}
+          <section className="biz-boleto order-1 min-[1100px]:order-2 h-full" aria-label="Tus códigos">
+            <div>
+              <h2 className="biz-boleto-t">Código del local</h2>
+              <span className="biz-codigo">{localCode ?? '····'}</span>
+              <p className="biz-boleto-d">Díselo al cliente cuando canjea su premio. Lo escribe en la app, estando en tu local.</p>
+              <Link href="/canjes" className="biz-boleto-a">Ver canjes o cambiar el código</Link>
+            </div>
+            <div>
+              <h2 className="biz-boleto-t">Código de la Ruta</h2>
+              <span className="biz-codigo es-lila es-medio">{rutaCode ?? '····'}</span>
+              <p className="biz-boleto-d">Díselo a quien viene por la Ruta del mes cuando paga.</p>
+              <Link href="/ruta" className="biz-boleto-a">Ver la Ruta o cambiar el código</Link>
+            </div>
+          </section>
+        </div>
+
+        <dl className="biz-cifras">
+          <div>
+            <dt>{mes ? `Canjes en ${mes}` : 'Canjes este mes'}</dt>
+            <dd>{resumen ? resumen.canjes : '—'}</dd>
+          </div>
+          <div>
+            <dt>Visitas de la Ruta del mes</dt>
+            <dd>{resumen ? resumen.ruta : '—'}</dd>
+          </div>
+          {todayQuotaTotal != null && (
+            <div>
+              <dt>Cupones que quedan hoy</dt>
+              <dd>
+                {todayQuotaLeft ?? 0} <span className="text-[0.55em] text-muted font-semibold tracking-normal">de {todayQuotaTotal}</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div className="biz-dos">
+          <div className="biz-pila">
+            {business && business.account_kind !== 'events_only' && <CanjesInicio business={business} />}
+            {news.length > 0 && (
+              <section className="biz-card">
+                <h2 className="biz-h mb-2 flex items-center gap-2.5">
+                  Novedades
+                  {sinNoticias > 0 && <span className="biz-pill is-ok">{sinNoticias} {sinNoticias === 1 ? 'nueva' : 'nuevas'}</span>}
+                </h2>
+                {news.map((n) => (
+                  <div key={n.id} className="biz-fila">
+                    <div className="biz-fila-t">
+                      <b>{n.title}</b>
+                      <span>{n.body}</span>
+                    </div>
+                    <span className="biz-fila-d">{new Date(n.created_at).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' })}</span>
+                  </div>
+                ))}
+              </section>
+            )}
+          </div>
+
+          <section className="biz-card">
+            <div className="flex items-baseline justify-between gap-3 mb-2">
+              <h2 className="biz-h">Últimos canjes</h2>
+              {redemptions.length > 0 && <Link href="/canjes" className="biz-enlace">Ver todos</Link>}
+            </div>
+            {redemptions.map((r) => (
+              <div key={r.id} className="biz-fila">
+                <span className="biz-fila-i"><Ticket size={20} aria-hidden /></span>
+                <div className="biz-fila-t">
+                  <b>{r.benefit?.name ?? 'Canje'}</b>
+                  <span>{r.confirmed_via === 'local_code' ? 'Con el código del local' : `Código ${r.code}`}</span>
+                </div>
+                <span className="biz-fila-d">
+                  {new Date(r.created_at).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' })}
+                  <br />
+                  {new Date(r.created_at).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false })}
                 </span>
               </div>
-              <span className="text-xs text-muted whitespace-nowrap">
-                {new Date(r.created_at).toLocaleDateString('es-BO')} ·{' '}
-                {new Date(r.created_at).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false })}
-              </span>
-            </div>
-          ))}
-          {redemptions.length === 0 && <p className="text-muted text-[13px] py-2">Todavía no hay canjes. Cuando alguien use un premio, lo ves aquí.</p>}
+            ))}
+            {redemptions.length === 0 && <p className="biz-p py-2">Todavía no hay canjes. Cuando alguien use un premio, lo ves aquí.</p>}
+          </section>
         </div>
+
+        {/* El detalle sigue disponible, pero cerrado: no abruma al entrar. */}
+        {business && resumen && (
+          <details className="biz-abre">
+            <summary className="biz-card !py-5">
+              <span className="biz-h">{mes ? `Ver el resumen completo de ${mes}` : 'Ver el resumen completo del mes'}</span>
+              <ChevronRight size={22} aria-hidden />
+            </summary>
+            <div className="mt-3.5">
+              <ResumenMes businessId={business.id} datos={resumen} />
+            </div>
+          </details>
+        )}
+        {business && (
+          <details className="biz-abre">
+            <summary className="biz-card !py-5">
+              <span className="biz-h">Mis clientes más fieles</span>
+              <ChevronRight size={22} aria-hidden />
+            </summary>
+            <div className="mt-3.5">
+              <ClientesFieles businessId={business.id} />
+            </div>
+          </details>
+        )}
       </div>
-
-      {/* El detalle sigue disponible, pero cerrado: no abruma al entrar. */}
-      {business && resumen && (
-        <details className="group mb-5">
-          <summary className="cursor-pointer list-none flex items-center justify-between bg-card border border-line rounded-2xl px-4.5 py-3.5 text-sm font-semibold">
-            {mes ? `Ver el resumen completo de ${mes}` : "Ver el resumen completo del mes"}
-            <ChevronRight size={16} className="transition-transform group-open:rotate-90" />
-          </summary>
-          <div className="mt-3.5">
-            <ResumenMes businessId={business.id} datos={resumen} />
-          </div>
-        </details>
-      )}
-      {business && (
-        <details className="group">
-          <summary className="cursor-pointer list-none flex items-center justify-between bg-card border border-line rounded-2xl px-4.5 py-3.5 text-sm font-semibold">
-            Mis clientes más fieles
-            <ChevronRight size={16} className="transition-transform group-open:rotate-90" />
-          </summary>
-          <div className="mt-3.5">
-            <ClientesFieles businessId={business.id} />
-          </div>
-        </details>
-      )}
     </DashboardShell>
-  );
-}
-
-function StatCard({ label, value, accent }: { label: string; value: string | number; accent: string }) {
-  return (
-    <div className="bg-card border border-line rounded-2xl p-4.5 flex-1">
-      <p className="text-[12.5px] text-muted mb-2">{label}</p>
-      <p className="text-[26px] font-bold leading-none" style={{ color: accent }}>
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function CodeCard({ titulo, codigo, texto, href, link }: { titulo: string; codigo: string | null; texto: string; href: string; link: string }) {
-  return (
-    <div className="rounded-2xl p-5 bg-auth-bg">
-      <p className="text-[12px] font-bold tracking-[0.08em] text-mint">{titulo.toUpperCase()}</p>
-      <p className="text-[44px] font-extrabold tracking-[0.25em] leading-tight mt-1 text-white">{codigo ?? '····'}</p>
-      <p className="text-[13.5px] leading-snug mt-1 text-[#E4DDF7]">{texto}</p>
-      <Link href={href} className="inline-block text-[12.5px] font-semibold text-mint mt-3">{link} ›</Link>
-    </div>
   );
 }
