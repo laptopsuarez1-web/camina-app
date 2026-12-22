@@ -3,32 +3,53 @@ import Link from 'next/link';
 import Nav from './Nav';
 import Shell from './Shell';
 import Footer from './Footer';
-import Steps from './Steps';
-import Comunidad from './Comunidad';
-import RouteMap from './RouteMap';
-import Video from './Video';
-import Comercios from './Comercios';
-import Carrusel from './Carrusel';
-import HeroPhone from './HeroPhone';
+import Portada from './Portada';
+import Tiendas from './Tiendas';
 import LogoScene from './LogoScene';
-import ActividadCard from './ActividadCard';
-import StoreLink from '../StoreLink';
-import { Phone, Title, Icon, Coin } from './ui';
-import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, TIENDAS, VID_RUTA } from './data';
+import Comunidad from './Comunidad';
+import Escenas, { Pantallazo, type Escena } from './Escenas';
+import MapaLocales from './MapaLocales';
+import MapaRuta from './MapaRuta';
+import Video from './Video';
+import PremiosVivos from './PremiosVivos';
+import { Phone, Title } from './ui';
+import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, VID_RUTA } from './data';
+import { localesPublicos } from '@/lib/locales-publicos';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const locales = await localesPublicos();
   return (
     <Shell>
       <Nav />
       <main id="contenido" className="hm-main">
-        <Hero />
+        <Portada>
+          <h1 id="hm-h1" className="w-h1">
+            Cada paso cuenta.
+          </h1>
+          <p className="hm-lead">Camina cuenta tus pasos, te muestra cuánto avanzas y te anima a salir también mañana. De regalo, los comercios de tu ciudad te premian.</p>
+          <Tiendas lugar="portada" qr />
+        </Portada>
+        <PrimeraSemana />
+        <AsiFunciona />
         <LogoScene />
-        <SalirACaminar />
-        <ComoFunciona />
-        <Actividad />
-        <ComunidadSec />
+        <Habito />
         <Ruta />
-        <Premios />
+        <section className="hm-sec" id="premios" data-theme="light">
+          <div className="hm-wrap">
+            <header className="w-cab">
+              <Title text="Y por el camino, un premio." />
+              <p className="hm-lead">El empujón extra: descuentos y regalos de los comercios de Tarija, tal como están hoy en la app.</p>
+            </header>
+            <PremiosVivos locales={locales} />
+          </div>
+        </section>
+        <section className="hm-dark w-ciudad-sec" id="locales" data-theme="dark">
+          <div className="hm-wrap w-ciudad-cab">
+            <Title text="Tarija, local por local." />
+            <p className="hm-lead">Toca un logo y vuela hasta su puerta. Acerca, gira y recorre las calles.</p>
+          </div>
+          <MapaLocales locales={locales} />
+        </section>
         <Origen />
         <Dudas />
         <Cierre />
@@ -38,185 +59,95 @@ export default function HomePage() {
   );
 }
 
-function Tiendas() {
+// La primera semana de Camina, dibujada: 10 idas de Tarija a La Paz y la número 11 a medio camino.
+// Datos de la base del 15 al 21 de diciembre de 2026, sin cuentas de prueba: 12.187.321 pasos x 0,75 m = 9.140 km; 9.140 / 878 = 10,4.
+function PrimeraSemana() {
   return (
-    <div className="hm-stores">
-      {TIENDAS.map((s) =>
-        s.url ? (
-          <StoreLink key={s.nombre} className="hm-store" href={s.url} medir={`descargar_${s.nombre}`}>
-            <small>Descárgala en</small>
-            {s.nombre}
-          </StoreLink>
-        ) : (
-          <span key={s.nombre} className="hm-store is-soon" aria-disabled="true">
-            <small>Próximamente en</small>
-            {s.nombre}
-          </span>
-        ),
-      )}
-    </div>
+    <section className="hm-sec w-semana" data-theme="mint">
+      <div className="hm-wrap">
+        <Title text="En nuestra primera semana caminamos de Tarija a La Paz 10 veces." />
+        <div className="w-vueltas" role="img" aria-label="Diez filas de huellas completas de Tarija a La Paz y una más a medio camino" data-reveal>
+          {Array.from({ length: 11 }, (_, i) => (
+            <i key={i} style={{ ['--i' as string]: i }} className={i === 10 ? 'is-parcial' : ''} />
+          ))}
+        </div>
+        <div className="w-semana-pie">
+          <span>Tarija</span>
+          <p>Ya somos 701 personas. Del 15 al 21 de diciembre dimos 12.187.321 pasos: 9.140 km. La próxima semana puedes sumar los tuyos.</p>
+          <span>La Paz</span>
+        </div>
+      </div>
+    </section>
   );
 }
 
-// 1. Héroe: titular, una frase, dos acciones y un teléfono que recorre la app real.
-function Hero() {
+const PASOS: Escena[] = [
+  {
+    id: 'caminar',
+    color: 'violeta',
+    contenido: (
+      <Pantallazo t="Sal a caminar." d="Al trabajo, a clases o a la plaza. Camina lee los pasos de tu celular y cada 1.000 son 1 Punto.">
+        <Phone src="/web/v3/inicio.webp" alt="Pantalla Inicio de Camina con los pasos de hoy y los Puntos ganados" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'cerca',
+    color: 'lila',
+    contenido: (
+      <Pantallazo t="Mira qué tienes cerca." d="El mapa te muestra los locales de tu zona y lo que ofrece cada uno.">
+        <Phone src="/web/v3/mapa.webp" alt="Mapa de Camina con los comercios de Tarija" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'canjear',
+    color: 'menta',
+    contenido: (
+      <Pantallazo t="Canjea tus Puntos." d="Elige un premio, ve al local y escribe su código en la app. Listo al instante.">
+        <Phone src="/web/v3/premios.webp" alt="Pantalla Premios de Camina con los comercios y sus premios" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+];
+
+function AsiFunciona() {
   return (
-    <section className="hm-hero hm-dark" data-theme="dark" aria-labelledby="hm-h1">
-      <div className="hm-wrap hm-hero-grid">
-        <div className="hm-hero-copy">
-          <Title as="h1" id="hm-h1" text="Cada paso|cuenta." className="hm-h1" />
-          <p className="hm-hero-sub" data-reveal>
-            Tu mejor hábito empieza con un paso.
-          </p>
-          <p className="hm-lead hm-hero-lead" data-reveal>
-            Puedes moverte más y cambiar tu rutina, un paso a la vez. Camina es el empujón para ponerte las zapatillas y salir; y como regalo, los comercios de tu ciudad te premian.
-          </p>
-          <div className="hm-cta" data-reveal>
-            <a className="hm-btn" href="#sal-a-caminar" data-medir="inicio_conoce">
-              Conoce Camina
-            </a>
-            <a className="hm-btn hm-btn-ghost" href="#como-funciona" data-medir="inicio_como_funciona">
-              Cómo funciona
-            </a>
+    <>
+      <Escenas escenas={PASOS} id="como-funciona" etiqueta="Cómo funciona Camina" />
+      <section className="hm-sec w-reglas-sec" data-theme="light" aria-label="Reglas de los Puntos">
+        <div className="hm-wrap">
+        <dl className="w-reglas">
+          <div>
+            <dt>Hasta 20 Puntos por día</dt>
+            <dd>Los alcanzas con 20.000 pasos.</dd>
           </div>
-        </div>
-        <HeroPhone />
-      </div>
-    </section>
-  );
-}
-
-// 2. Cómo funciona.
-// 1b. Mensaje de fondo: salir a caminar siempre es buena idea, con o sin Camina.
-function SalirACaminar() {
-  return (
-    <section className="hm-sec hm-soft" id="sal-a-caminar" data-theme="light">
-      <div className="hm-wrap">
-        <header className="hm-head">
-          <Title text="Sal a caminar.|Siempre es buena idea." />
-          <p className="hm-lead" data-reveal>
-            No necesitas una meta enorme: solo salir. Con Camina o sin Camina, ponerte las zapatillas y pisar la calle siempre vale la pena. Camina está para acompañarte, animarte cuando cuesta y celebrar cada paso que das.
-          </p>
-        </header>
-        <ul className="hm-rules4 hm-salir" data-reveal>
-          <li>
-            <b>Ponte las zapatillas</b> y sal, aunque sea un rato
-          </li>
-          <li>
-            <b>Conoce tu ciudad</b> y descubre lugares nuevos
-          </li>
-          <li>
-            <b>No te quedes encerrado</b>: muévete con tu gente
-          </li>
-          <li>
-            <b>Hazlo hábito</b>: cada paso cuenta
-          </li>
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-// 2. Cómo funciona.
-function ComoFunciona() {
-  return (
-    <section className="hm-sec" id="como-funciona" data-theme="light">
-      <div className="hm-wrap">
-        <header className="hm-head">
-          <Title text="Así de simple." />
-          <p className="hm-lead" data-reveal>Cuatro momentos, todos dentro de la app. Lo único que pones tú son las ganas de salir.</p>
-        </header>
-        <Steps />
-      </div>
-    </section>
-  );
-}
-
-// 3. Tu actividad: la regla de los Puntos, con números que cuentan.
-function Actividad() {
-  return (
-    <section className="hm-sec hm-dark" id="actividad" data-theme="dark">
-      <div className="hm-wrap hm-act">
-        <div className="hm-act-copy">
-          <Title text="Tus pasos|valen." />
-          <p className="hm-lead" data-reveal>
-            Cada día cuenta. Camina lee tus pasos desde Salud o Health Connect y te muestra tu semana, tu mes y tu racha para que sigas en movimiento.
-          </p>
-          <div className="hm-conv" data-conv aria-label="10.000 pasos son 10 Puntos">
-            <div>
-              <b data-conv-pasos>10.000</b>
-              <small>pasos</small>
-            </div>
-            <span className="hm-conv-arrow" aria-hidden="true">
-              <i />
-            </span>
-            <div className="hm-conv-pts">
-              <b>
-                <Coin size={40} />
-                <span data-conv-pts>10</span>
-              </b>
-              <small>Puntos</small>
-            </div>
+          <div>
+            <dt>Abre la app cada día</dt>
+            <dd>Así los pasos de ese día suman.</dd>
           </div>
-          <ul className="hm-rules4" data-reveal>
-            <li>
-              <b>1.000 pasos</b> = 1 Punto
-            </li>
-            <li>
-              <b>20 Puntos</b> como máximo por día
-            </li>
-            <li>
-              <b>90 días</b> dura cada Punto
-            </li>
-            <li>
-              <b>Abre la app</b> cada día para que tus pasos sumen
-            </li>
-          </ul>
+          <div>
+            <dt>Tus Puntos duran 90 días</dt>
+            <dd>Tienes tiempo para elegir bien.</dd>
+          </div>
+          <div>
+            <dt>Vuelve cada 14 días</dt>
+            <dd>Es la espera para canjear en el mismo local.</dd>
+          </div>
+        </dl>
         </div>
-        <div className="hm-act-card" data-reveal>
-          <ActividadCard />
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
-// 4. Premios y comercios: los comercios son protagonistas; Fripap's muestra cómo se ve un premio.
-function Premios() {
-  return (
-    <section className="hm-sec" id="premios" data-theme="light">
-      <div className="hm-wrap">
-        <header className="hm-head hm-head-split">
-          <Title text="Y por el camino,|un premio." />
-          <p className="hm-lead" data-reveal>Los comercios de Tarija te dan un empujón extra con descuentos y premios gratis. Cada local elige qué ofrece y cuántos Puntos cuesta.</p>
-        </header>
-
-        <Carrusel />
-
-        <div className="hm-shops-head" data-reveal>
-          <h3>Comercios que confían en nosotros</h3>
-          <p>Toca uno para ver sus premios.</p>
-        </div>
-        <Comercios />
-
-
-        <p className="hm-note hm-prem-note">
-          Vuelves a canjear en el mismo local cada 14 días. La Tarjeta de fidelidad llega próximamente.
-        </p>
-
-      </div>
-    </section>
-  );
-}
-
-// 5. Comunidad.
-function ComunidadSec() {
+function Habito() {
   return (
     <section className="hm-sec hm-soft" id="comunidad" data-theme="light">
       <div className="hm-wrap">
-        <header className="hm-head hm-head-split">
-          <Title text="Caminar rinde más|con otros." />
-          <p className="hm-lead" data-reveal>Rankings, grupos, insignias y eventos: razones para salir a caminar también mañana.</p>
+        <header className="w-cab">
+          <Title text="Lo difícil es volver a salir mañana." />
+          <p className="hm-lead">Por eso Camina te da razones para repetir. También hay eventos y desafíos con comercios de la ciudad.</p>
         </header>
         <Comunidad />
         <p className="hm-note">Pantallas de la app con personas de ejemplo.</p>
@@ -225,86 +156,64 @@ function ComunidadSec() {
   );
 }
 
-// 6. Ruta del mes: el mapa real de la app y la grabación.
 function Ruta() {
   const pasos = [
-    ['Toca Participar', 'Te tocan 3 locales sorpresa y la app dibuja el camino a pie entre ellos.'],
-    ['Visítalos', 'En el orden que quieras. Compras lo que quieras: en la Ruta no se usan Puntos ni descuentos.'],
-    ['Marca tu visita', 'Al pagar, escribes el código del local y el local confirma que estuviste ahí.'],
+    ['Toca Participar', 'Te tocan 3 locales sorpresa y el camino a pie entre ellos.'],
+    ['Visítalos', 'En el orden que quieras. Compras lo que quieras, sin usar Puntos.'],
+    ['Marca tu visita', 'Al pagar, escribes el código de la Ruta que te da el local.'],
   ] as const;
   return (
     <section className="hm-sec hm-dark" id="ruta" data-theme="dark">
       <div className="hm-wrap">
-        <header className="hm-head hm-head-split">
-          <Title text="La Ruta|del mes." />
-          <p className="hm-lead" data-reveal>Cada mes, 3 locales sorpresa de tu ciudad y el camino a pie para visitarlos. Una excusa perfecta para salir a caminar.</p>
+        <header className="w-cab">
+          <Title text="Cada mes, una ruta para salir a explorar." />
+          <p className="hm-lead">La Ruta del mes te lleva a pie por 3 locales de tu ciudad que quizás todavía no conoces.</p>
         </header>
-        <div className="hm-ruta">
-          <div className="hm-ruta-main" data-reveal>
-            <RouteMap />
-            <ol className="hm-ruta-pasos hm-seq" data-seq>
-              {pasos.map(([t, d], i) => (
-                <li key={t}>
-                  <span>{i + 1}</span>
-                  <div>
-                    <b>{t}</b>
-                    {d}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="hm-ruta-phone" data-reveal>
-            <Phone className="hm-phone-video">
-              <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta del mes con sus 3 locales y el camino a pie" />
-            </Phone>
-            <p className="hm-note">Grabación de la app real.</p>
-          </div>
+        <div className="w-ruta">
+          <MapaRuta />
+          <Phone className="hm-phone-video w-tel">
+            <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta del mes con sus 3 locales y el camino a pie" />
+          </Phone>
+          <ol className="w-ruta-pasos">
+            {pasos.map(([t, d], i) => (
+              <li key={t}>
+                <span>{i + 1}</span>
+                <b>{t}</b>
+                {d}
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="hm-ruta-gana">
-          <h3>Completas los 3 locales y ganas:</h3>
+        <div className="w-ruta-gana">
+          <h3>Si completas los 3, ganas</h3>
           <ul>
-            {RUTA_PREMIOS.map(([s, t, d]) => (
-              <li key={t} data-reveal>
-                <span className="hm-ruta-ico" aria-hidden="true">
-                  {s === 'x2' ? <span className="hm-x2">×2</span> : <Icon name={s} />}
-                </span>
-                <div>
-                  <b>{t}</b>
-                  {d}
-                </div>
+            {RUTA_PREMIOS.map(([, t, d]) => (
+              <li key={t}>
+                <b>{t}</b>
+                {d}
               </li>
             ))}
           </ul>
-          <p className="hm-note">Cada mes hay un sorteo entre quienes completan la Ruta. En diciembre de 2026, con 1 visita a un local de tu Ruta ya entras al sorteo. El premio de cada mes se muestra en la app, en Eventos, apenas está confirmado.</p>
         </div>
       </div>
     </section>
   );
 }
 
-// 7. Eventos y desafíos.
-// 8. Origen: por qué Tarija.
 function Origen() {
   return (
     <section className="hm-sec hm-soft" id="origen" data-theme="light">
-      <div className="hm-wrap">
-        <div className="hm-origen">
-          <figure className="hm-origen-img" data-reveal>
-            <Image src="/web/tarija.jpg" alt="Letras de Tarija junto al río Guadalquivir" width={700} height={467} sizes="(max-width: 760px) 94vw, 560px" />
-          </figure>
-          <div className="hm-origen-copy">
-            <Title text="Hecha en Tarija,|para caminarla." />
-            <p className="hm-lead" data-reveal>
-              Camina nace en Tarija con una idea simple: que salir a caminar sea más fácil y más lindo, y que moverte por tu ciudad tenga su recompensa en los comercios de tu zona. Empezamos en Tarija; después vienen Santa Cruz, La Paz y Cochabamba.
-            </p>
-          </div>
-        </div>
-        <div className="hm-biz" data-reveal>
-          <div>
-            <h3>¿Tienes un comercio?</h3>
-            <p>Suma tu local a Camina y recibe personas que ya caminan por tu zona.</p>
-          </div>
+      <div className="hm-wrap w-origen">
+        <figure>
+          <Image src="/web/tarija.jpg" alt="Letras de Tarija junto al río Guadalquivir" width={700} height={467} sizes="(max-width: 900px) 94vw, 620px" />
+          <figcaption>
+            <h2>Hecha en Tarija, para caminarla.</h2>
+            <p>Camina nace aquí con una idea simple: que salir a caminar sea más fácil y más lindo. Después vienen Santa Cruz, La Paz y Cochabamba.</p>
+          </figcaption>
+        </figure>
+        <div className="w-biz">
+          <h2>¿Tienes un comercio?</h2>
+          <p>Suma tu local gratis y recibe a la gente que ya camina por tu zona.</p>
           <div className="hm-cta">
             <Link className="hm-btn" href={RUTAS.comercios} data-medir="inicio_ver_comercios">
               Ver cómo sumarme
@@ -324,7 +233,7 @@ function Dudas() {
     <section className="hm-sec" id="dudas" data-theme="light">
       <div className="hm-wrap hm-faq">
         <div>
-          <Title text="Preguntas|frecuentes." />
+          <Title text="Preguntas frecuentes" />
           <p className="hm-faq-contact">
             ¿Otra duda? Escríbenos por <a href={CONTACTO.whatsapp}>WhatsApp</a> o a <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>.
           </p>
@@ -345,17 +254,16 @@ function Dudas() {
   );
 }
 
-// 9. Cierre.
 function Cierre() {
   return (
-    <section className="hm-sec hm-dark hm-final" id="descargar" data-theme="dark">
-      <div className="hm-wrap hm-final-in">
-        <div className="hm-final-baifo" data-reveal>
-          <Image src="/web/baifo/camina.webp" alt="Baifo, la cabrita de Camina, caminando" width={284} height={420} sizes="150px" />
+    <section className="hm-sec hm-dark w-cierre" id="descargar" data-theme="dark">
+      <div className="hm-wrap">
+        <div className="w-cierre-txt">
+          <Title text="Sal a caminar. Siempre es buena idea." />
+          <p className="hm-lead">Con Camina o sin Camina, ponte las zapatillas. Y si la llevas contigo, cada paso además suma.</p>
+          <Tiendas lugar="cierre" qr />
         </div>
-        <Title text="Tu próximo paso|ya puede sumar." className="hm-final-title" />
-        <p className="hm-lead" data-reveal>Camina ya está disponible, gratis, en App Store y Google Play. Descárgala y sal a caminar.</p>
-        <Tiendas />
+        <Image className="w-cierre-baifo" src="/web/baifo/camina.webp" alt="Baifo, la cabrita de Camina, caminando" width={284} height={420} sizes="(max-width: 900px) 40vw, 300px" />
       </div>
     </section>
   );

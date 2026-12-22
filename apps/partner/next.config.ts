@@ -19,6 +19,8 @@ const SUPABASE_ANON_KEY =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Logos y fotos de premios que suben los locales (los muestra la portada).
+  images: { remotePatterns: [{ protocol: "https", hostname: new URL(SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }] },
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_ANON_KEY,

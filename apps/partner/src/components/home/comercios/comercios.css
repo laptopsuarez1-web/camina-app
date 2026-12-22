@@ -13,14 +13,6 @@
     min-height: min(720px, calc(100svh - 160px));
   }
 }
-.cx-kick {
-  margin-bottom: 18px;
-  color: var(--mint);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
 .cx-h1 {
   font-size: clamp(2.7rem, 5.2vw, 4.6rem);
   line-height: 0.92;
@@ -941,25 +933,6 @@
     -webkit-mask-image: radial-gradient(54% 58% at 55% 50%, #000 56%, transparent 100%);
     mask-image: radial-gradient(54% 58% at 55% 50%, #000 56%, transparent 100%);
   }
-}
-
-/* ---------- Qué te llevas ---------- */
-.cx-roi {
-  margin-bottom: 28px;
-  padding: 22px 26px;
-  border-radius: var(--r);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-}
-.cx-roi h3 {
-  font-size: 1.1rem;
-  margin: 0 0 12px;
-}
-.cx-roi ul {
-  display: grid;
-  gap: 10px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 /* Mapa real de la app (casi cuadrado): borde difuminado más suave para que se vean todos los pines */

@@ -2,11 +2,16 @@
 
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import { LOCALES, type Local } from './data';
+import type { Local } from './data';
 import { Coin } from './ui';
 
+// Logo del local; si todavía no subió uno, su inicial.
+function Logo({ local }: { local: Local }) {
+  return local.logo ? <Image src={local.logo} alt="" width={96} height={96} sizes="96px" /> : <i className="w-inicial">{local.nombre.charAt(0)}</i>;
+}
+
 // Comercios participantes: logos cuadrados como los del mapa de la app. Al tocar uno se abren sus premios.
-export default function Comercios() {
+export default function Comercios({ locales }: { locales: Local[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [sel, setSel] = useState<Local | null>(null);
 
@@ -19,14 +24,13 @@ export default function Comercios() {
   return (
     <>
       <ul className="hm-shops" data-stagger>
-        {LOCALES.map((l, i) => (
+        {locales.map((l, i) => (
           <li key={l.id} style={{ ['--i' as string]: i }}>
             <button type="button" className="hm-shop" onClick={() => abrir(l)} aria-haspopup="dialog">
               <span className="hm-shop-logo">
-                <Image src={l.logo} alt="" width={96} height={96} sizes="96px" />
+                <Logo local={l} />
               </span>
               <b>{l.nombre}</b>
-              <small>{l.premios.length ? `${l.premios.length} ${l.premios.length === 1 ? 'premio' : 'premios'}` : 'Pronto con premios'}</small>
             </button>
           </li>
         ))}
@@ -42,7 +46,7 @@ export default function Comercios() {
             </button>
             <div className="hm-shop-head">
               <span className="hm-shop-logo">
-                <Image src={sel.logo} alt="" width={96} height={96} sizes="64px" />
+                <Logo local={sel} />
               </span>
               <div>
                 <h2 id="hm-shop-t">{sel.nombre}</h2>
@@ -54,7 +58,7 @@ export default function Comercios() {
             {sel.premios.length ? (
               <ul className="hm-shop-prem">
                 {sel.premios.map((p) => (
-                  <li key={p.nombre}>
+                  <li key={`${p.nombre}-${p.puntos}`}>
                     <span>
                       <b>{p.nombre}</b>
                       {p.detalle ? <small>{p.detalle}</small> : null}
