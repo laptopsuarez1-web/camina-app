@@ -73,7 +73,7 @@ export function OpenInApp({ path, id, title, text }: { path: string; id: string;
             )}
             {isGroup && (
               <p className="text-auth-muted text-[12.5px] leading-[18px] mt-4">
-                Con la app instalada, ve a Grupos, escribe el código y toca Unirme.
+                Con la app instalada, ve a Comunidad, escribe el código y toca Unirme.
               </p>
             )}
           </div>

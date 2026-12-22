@@ -3,33 +3,39 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Alert, Modal, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, FadeOutUp, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { pickPhoto as pickFromGallery } from '@/lib/pick-photo';
 import { uploadRoutePhoto, useBadgesReady, useMyRoute } from '@/hooks/useBadges';
 import { useAuthStore } from '@/store/useAuthStore';
-import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 import { Press } from '@/components/ui/Press';
 import { ChevronLeft, Share2 } from '@/components/icons';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
+import { useDrawer } from '@/components/ruta/useDrawer';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { GOLD, RutaPin } from '@/components/ruta/RutaPin';
 import { Coin } from '@/components/ui/Coin';
-import { RutaMiniMap, WebCityMap } from '@/components/ruta/RutaMiniMap';
+import { RutaMiniMap } from '@/components/ruta/RutaMiniMap';
+import { City3D } from '@/components/map3d/City3D';
+import { LiveMap, liveMapReady, type LiveMapRef } from '@/components/map3d/LiveMap';
+import { categoryStyle } from '@/components/CategoryAvatar';
+import { CityTiles, MapCredit } from '@/components/map3d/CityTiles';
+import { fitCamera, googleCamera, inCity, projector } from '@/components/map3d/camera';
 import { RutaPrizeCard } from '@/components/ruta/RutaPrizeCard';
 import { RutaStopSheet } from '@/components/ruta/RutaStopSheet';
 import { RouteLine, RouteLineWeb, sideBySide } from '@/components/ruta/RouteLine';
 import { RutaShareCard, SHARE_SIZE } from '@/components/ruta/RutaShareCard';
 import { shareCard } from '@/lib/share-image';
 import { useRutaDoneCelebration, useRutaStopCelebration } from '@/components/ruta/useRutaDoneCelebration';
-import { DARK_MAP_STYLE } from '@/constants/map-style';
+import { CITY_MAP_STYLE, DARK_MAP_STYLE } from '@/constants/map-style';
 import { friendlyServerError } from '@/lib/errors';
 import { celebrate } from '@/store/useCelebrationStore';
 import {
@@ -123,24 +129,20 @@ export default function RutaScreen() {
   const mark = useMarkRutaVisit();
   const pickDay = usePickDoubleDay();
   const [showRules, setShowRules] = useState(false);
-  // Alturas del panel de abajo: 'mid' = solo los 3 locales (al entrar), 'full' = todo, 'min' = una fila.
-  const [panel, setPanel] = useState<'min' | 'mid' | 'full'>('mid');
-  const panelPan = useMemo(() => Gesture.Pan()
-    .activeOffsetY([-12, 12])
-    .failOffsetX([-24, 24])
-    .runOnJS(true)
-    .onEnd((e) => {
-      const up = e.translationY < -30 || e.velocityY < -500;
-      const down = e.translationY > 30 || e.velocityY > 500;
-      if (up) setPanel((v) => (v === 'min' ? 'mid' : 'full'));
-      else if (down) setPanel((v) => (v === 'full' ? 'mid' : 'min'));
-    }), []);
+  // Panel de abajo: sigue al dedo y se acomoda en una de sus tres alturas (una fila, los 3 locales, todo).
+  const drawer = useDrawer(height - insets.top - insets.bottom - 110);
   const [visitFor, setVisitFor] = useState<RutaStop | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
   const [swapOut, setSwapOut] = useState<string | null>(null);
   const [swapIn, setSwapIn] = useState<string | null>(null);
   const options = useRutaSwapOptions(swapOpen);
-  const mapRef = useRef<MapView>(null);
+  // Uno de los dos: el mapa 3D en vivo (el de la web) o, si no se puede en este teléfono, el de Google.
+  const googleRef = useRef<MapView>(null);
+  const liveRef = useRef<LiveMapRef>(null);
+  const [liveOk, setLiveOk] = useState(liveMapReady);
+  const sheetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(sheetTimer.current), []);
+  const theMap = () => liveRef.current ?? googleRef.current;
   // Animación de llegada: la cámara va a cada local, cae su pin y al final se ven los 3 unidos.
   // `intro` es local (no depende de que el parámetro de la URL llegue a tiempo): desde que se toca Participar,
   // no se muestra ningún local hasta que cae su pin en el mapa.
@@ -174,14 +176,15 @@ export default function RutaScreen() {
   // Cada pin va en la ubicación real del local. Si en pantalla dos se tocarían, se dibujan lado a lado (offs, en píxeles).
   const P = (s: RutaStop) => ({ latitude: s.lat!, longitude: s.lng! });
   const [offs, setOffs] = useState<Map<string, number>>(new Map());
-  function placePins(r: Region) {
+  async function placePins() {
     settleRef.current?.();
     settleRef.current = null;
-    const pts = stops.filter((s) => s.lat != null && s.lng != null).map((s) => ({
-      id: s.business_id,
-      x: ((s.lng! - r.longitude) / r.longitudeDelta) * width,
-      y: (-(s.lat! - r.latitude) / r.latitudeDelta) * height,
-    }));
+    const cam = await theMap()?.getCamera().catch(() => null);
+    if (cam?.zoom == null) return;
+    const at = projector({ center: cam.center, zoom: cam.zoom }, width, height);
+    // El mapa en vivo se puede girar: ahí se le pregunta a él dónde quedó cada local.
+    const spot = async (s: RutaStop) => (liveRef.current ? await liveRef.current.pointForCoordinate(P(s)).catch(() => null) : null) ?? at(s.lat!, s.lng!);
+    const pts = await Promise.all(stops.filter((s) => s.lat != null && s.lng != null).map(async (s) => ({ id: s.business_id, ...(await spot(s)) })));
     const next = sideBySide(pts);
     setOffs((prev) => (sameOffs(prev, next) ? prev : next));
   }
@@ -211,7 +214,7 @@ export default function RutaScreen() {
 
   // Vista web (sin cámara que viaje): los pines caen uno por uno en el mapa fijo y después se dibuja la línea.
   useEffect(() => {
-    if (Platform.OS !== 'web' || !intro || !stops.length) return;
+    if (Platform.OS !== 'web' || liveOk || !intro || !stops.length) return;
     const ts: ReturnType<typeof setTimeout>[] = [];
     stops.forEach((_, i) => ts.push(setTimeout(() => setShown(i + 1), 500 + i * 1900)));
     ts.push(setTimeout(() => { setLineOn(true); setIntro(false); router.setParams({ nueva: undefined }); }, 500 + stops.length * 1900 + 300));
@@ -228,7 +231,7 @@ export default function RutaScreen() {
 
   function fitAll(animated = true) {
     const coords = stops.filter((s) => s.lat != null).map(P);
-    if (coords.length) mapRef.current?.fitToCoordinates(coords, { edgePadding: { top: 150, right: 60, bottom: 260, left: 60 }, animated });
+    if (coords.length) theMap()?.animateCamera(googleCamera(fitCamera(coords, width, height, FIT_PAD)), { duration: animated ? 900 : 0 });
   }
 
   // Llegada de la ruta, local por local y sin apuros: el mapa viaja al local, se queda quieto, cae el pin animado, en
@@ -245,10 +248,10 @@ export default function RutaScreen() {
       if (!introAlive.current) return;
       const s = steps[i];
       const settled = new Promise<void>((res) => { settleRef.current = res; setTimeout(res, 1700); });
-      mapRef.current?.animateCamera({ center: P(s), zoom: 17 }, { duration: 900 });
+      theMap()?.animateCamera(liveRef.current ? { center: P(s), zoom: 17.4, pitch: 60, heading: -24 + i * 24 } : googleCamera({ center: P(s), zoom: 17 }), { duration: 900 });
       await settled;
       await wait(120);
-      const pt = await mapRef.current?.pointForCoordinate(P(s)).catch(() => null);
+      const pt = await theMap()?.pointForCoordinate(P(s)).catch(() => null);
       if (!introAlive.current) return;
       if (pt) setDrop({ stop: s, x: pt.x, y: pt.y, key: i, n: i + 1, hidePin: false });
       // El pin animado tarda 560 ms en caer: al tocar el piso aparece el del mapa debajo, y el animado se apaga.
@@ -470,14 +473,38 @@ export default function RutaScreen() {
 
   // ---------- Con ruta: mapa, mis 3 locales, visita y premios ----------
   const first = stops.find((s) => s.lat != null);
+  const live = liveOk && !!first && inCity(first.lat!, first.lng!);
   const canSwap = state.swaps_left > 0 && !state.completed_at && stops.some((s) => !s.visit);
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
       <View style={{ position: 'absolute', inset: 0 }}>
-        {first && Platform.OS === 'web' ? (
+        {first && live ? (
+          <LiveMap
+            ref={liveRef}
+            camera={intro ? { center: P(first), zoom: 15 } : fitCamera(stops.filter((s) => s.lat != null).map(P), width, height, FIT_PAD)}
+            entrance={!intro}
+            fov={30}
+            pins={stops.slice(0, shown).filter((s) => s.lat != null).map((s) => ({
+              id: s.business_id, nombre: s.name, lat: s.lat!, lng: s.lng!, lejos: [offs.get(s.business_id) ?? 0, 0], punto: !!offs.get(s.business_id), logo: s.logo_url,
+              aro: prize?.sponsor?.id === s.business_id ? GOLD : MINT, fondo: categoryStyle(s.category).to, lado: 46, sello: prize?.sponsor?.id === s.business_id ? 'oro' : 'ruta', on: infoFor?.business_id === s.business_id,
+            }))}
+            line={lineOn ? path : undefined}
+            onPin={(id) => {
+              const s = stops.find((x) => x.business_id === id);
+              if (!s) return;
+              // Primero se ve el vuelo hasta la puerta y después sube la ficha del local.
+              liveRef.current?.flyTo(P(s), 200);
+              clearTimeout(sheetTimer.current);
+              sheetTimer.current = setTimeout(() => setInfoFor(s), 1900);
+            }}
+            onMove={placePins}
+            onReady={() => { if (intro) runIntro(); else setTimeout(() => setLineOn(true), 1200); }}
+            onFail={() => setLiveOk(false)}
+          />
+        ) : first && Platform.OS === 'web' ? (
           // Vista web: mismo mapa de la ciudad con teselas, los pines y la línea de la ruta.
-          <WebCityMap
-            {...webView(stops, width, height)}
+          <City3D
+            fit={{ points: stops.filter((x) => x.lat != null).map(P), pad: FIT_PAD }}
             overlay={(project) => {
               const vis = stops.slice(0, shown).filter((s) => s.lat != null);
               const webOffs = sideBySide(vis.map((s) => ({ id: s.business_id, ...project(s.lat!, s.lng!) })));
@@ -506,17 +533,18 @@ export default function RutaScreen() {
           />
         ) : first ? (
           <MapView
-            ref={mapRef}
+            ref={googleRef}
             provider={PROVIDER_GOOGLE}
             style={{ flex: 1 }}
-            customMapStyle={DARK_MAP_STYLE}
-            initialRegion={{ latitude: first.lat!, longitude: first.lng!, latitudeDelta: 0.03, longitudeDelta: 0.03 }}
+            customMapStyle={inCity(first.lat!, first.lng!) ? CITY_MAP_STYLE : DARK_MAP_STYLE}
+            initialCamera={googleCamera({ center: P(first), zoom: 15 })}
             onMapReady={() => { if (intro) runIntro(); else { fitAll(false); setTimeout(() => setLineOn(true), 350); } }}
             onRegionChangeComplete={placePins}
             toolbarEnabled={false}
             pitchEnabled={false}
             rotateEnabled={false}
           >
+            <CityTiles />
             <RouteLine path={path} on={lineOn} />
             {stops.slice(0, shown).filter((s) => s.lat != null).map((s) => {
               const dx = offs.get(s.business_id) ?? 0;
@@ -535,6 +563,7 @@ export default function RutaScreen() {
             })}
           </MapView>
         ) : <View style={{ flex: 1, backgroundColor: '#1d1b2e' }} />}
+        {first && inCity(first.lat!, first.lng!) ? <MapCredit bottom={3} /> : null}
         {drop && <DropPin key={drop.key} stop={drop.stop} n={drop.n} total={stops.length} hidePin={drop.hidePin} star={prize?.sponsor?.id === drop.stop.business_id} x={drop.x + (offs.get(drop.stop.business_id) ?? 0)} y={drop.y} />}
       </View>
 
@@ -578,18 +607,19 @@ export default function RutaScreen() {
 
       {/* Mientras caen los pines el panel no se muestra: el mapa queda libre para la animación. */}
       {!intro && (
-      <Animated.View layout={LinearTransition.duration(240)} style={{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, maxHeight: height * 0.5, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }}>
-        {/* Panel en 3 alturas: bajito (solo los 3 locales, al entrar), entero (premio, cambiar, compartir) o mínimo (una fila).
-            Se desliza con el dedo hacia arriba o abajo, o se toca la barrita. Así el mapa queda libre. */}
-        <GestureDetector gesture={panelPan}>
-          <View>
-            <Press accessibilityRole="button" accessibilityLabel={panel === 'full' ? 'Bajar el panel' : 'Subir el panel'} onPress={() => setPanel((v) => (v === 'full' ? 'mid' : v === 'mid' ? 'full' : 'mid'))} feedback="none" hitSlop={8}
-              style={{ alignItems: 'center', paddingTop: 8, paddingBottom: panel === 'min' ? 10 : 6 }}>
+      <Animated.View style={[{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }, drawer.boxStyle]}>
+        {/* Entra bajito, solo con los 3 locales, para que se vea el mapa. Deslizando hacia arriba sale todo (premio, cambiar,
+            compartir) y hacia abajo se vuelve a guardar. También se puede tocar la barrita. */}
+        <GestureDetector gesture={drawer.headPan}>
+          <View onLayout={drawer.onHead}>
+            <Press accessibilityRole="button" accessibilityLabel={drawer.at === 'full' ? 'Bajar el panel' : 'Subir el panel'} onPress={drawer.toggle} feedback="none" hitSlop={8}
+              style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 6 }}>
               <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#5c4f80' }} />
-              {panel === 'min' ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5, marginTop: 8 }}>Tus 3 locales · {done} de 3 ▴</Text> : null}
             </Press>
-            {panel !== 'min' ? (
-            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: 14, paddingBottom: panel === 'full' ? 0 : 14 }}>
+            <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: 21, alignItems: 'center' }, drawer.rowStyle]}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5 }}>Tus 3 locales · {done} de 3</Text>
+            </Animated.View>
+            <Animated.View pointerEvents={drawer.at === 'min' ? 'none' : 'auto'} style={[{ paddingHorizontal: 14, paddingBottom: 14 }, drawer.headStyle]}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {stops.map((s, i) => {
                 // Mientras cae cada pin, los locales que todavía no salieron se ven como sorpresa.
@@ -599,7 +629,7 @@ export default function RutaScreen() {
                 const star = !hidden && prize?.sponsor?.id === s.business_id;
                 return (
                   <View key={s.business_id} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18, backgroundColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.09)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.35)' : 'rgba(255,255,255,0.07)' }}>
-                    <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={() => setInfoFor(s)} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
+                    <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={drawer.tap(() => setInfoFor(s))} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
                       {/* Cuadrado redondeado, como los pines del mapa (no círculo). */}
                       {/* El color del estado es un marco por fuera; adentro el logo ocupa todo, sin filo blanco. */}
                       <View style={{ width: 56, height: 56, borderRadius: 17, padding: star ? 3 : 2.5, backgroundColor: star ? GOLD : ring, ...(star ? { shadowColor: GOLD, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } : null) }}>
@@ -629,7 +659,7 @@ export default function RutaScreen() {
                       <Text style={{ color: MUTED, fontWeight: '800', fontSize: 11, marginTop: 4 }}>...</Text>
                     ) : st === 'go' ? (
                       // Acción directa: estando en el local, se marca la visita sin abrir la ficha.
-                      <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={() => setVisitFor(s)} haptic="light" hitSlop={6}
+                      <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={drawer.tap(() => setVisitFor(s))} haptic="light" hitSlop={6}
                         style={{ marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: MINT }}>
                         <Text allowFontScaling={false} style={{ color: '#14093a', fontWeight: '800', fontSize: 11 }}>Marcar visita</Text>
                       </Press>
@@ -641,15 +671,14 @@ export default function RutaScreen() {
               })}
             </View>
             </Animated.View>
-            ) : null}
           </View>
         </GestureDetector>
-        {panel === 'full' ? (
-        <Animated.View entering={FadeIn.duration(220)} style={{ flexShrink: 1 }}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 0 }} showsVerticalScrollIndicator={false}>
+        <GestureDetector gesture={drawer.bodyPan}>
+        <Animated.View pointerEvents={drawer.at === 'full' ? 'auto' : 'none'} accessibilityElementsHidden={drawer.at !== 'full'} importantForAccessibility={drawer.at === 'full' ? 'auto' : 'no-hide-descendants'} style={[{ flex: 1 }, drawer.bodyStyle]}>
+        <ScrollView scrollEnabled={drawer.scrolls} onContentSizeChange={drawer.onBody} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14 }} showsVerticalScrollIndicator={false}>
           {/* Compartir y cambiar, en una sola fila para que el panel no tape el mapa. */}
           {shown >= stops.length && (stops.some((x) => x.visit) || canSwap) ? (
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               {stops.some((x) => x.visit) ? (
                 <Press accessibilityRole="button" onPress={() => shareRoute()} haptic="light"
                   style={{ flex: 1, borderRadius: 14, paddingVertical: 10, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
@@ -700,7 +729,7 @@ export default function RutaScreen() {
           }} />}
         </ScrollView>
         </Animated.View>
-        ) : null}
+        </GestureDetector>
       </Animated.View>
       )}
 
@@ -877,26 +906,8 @@ function DropPin({ stop, x, y, n, total, hidePin, star = false }: { stop: RutaSt
   );
 }
 
-// Vista web: el mayor zoom en el que entran los 3 locales entre la barra de arriba y el panel de abajo.
-function webView(stops: RutaStop[], w: number, h: number) {
-  const pts = stops.filter((s) => s.lat != null && s.lng != null);
-  const lats = pts.map((s) => s.lat!);
-  const lngs = pts.map((s) => s.lng!);
-  const top = 150, bottom = 330;
-  const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-  let zoom = 17;
-  for (; zoom > 12; zoom--) {
-    const scale = (256 * 2 ** zoom) / (2 * Math.PI);
-    const dx = ((Math.max(...lngs) - Math.min(...lngs)) * Math.PI / 180) * scale;
-    const dy = (merc(Math.max(...lats)) - merc(Math.min(...lats))) * scale;
-    if (dx <= w - 120 && dy <= h - top - bottom - 70) break;
-  }
-  // El centro se corre hacia abajo para que los pines queden en el hueco libre del medio.
-  const scale = (256 * 2 ** zoom) / (2 * Math.PI);
-  const midY = (merc(Math.max(...lats)) + merc(Math.min(...lats))) / 2 - ((bottom - top) / 2) / scale;
-  const lat = (2 * Math.atan(Math.exp(midY)) - Math.PI / 2) * 180 / Math.PI;
-  return { zoom, center: { lat, lng: (Math.max(...lngs) + Math.min(...lngs)) / 2 } };
-}
+// Hueco libre del mapa: entre la barra de arriba y el panel de los locales.
+const FIT_PAD = { top: 175, right: 60, bottom: 215, left: 60 };
 
 function sameOffs(a: Map<string, number>, b: Map<string, number>) {
   if (a.size !== b.size) return false;

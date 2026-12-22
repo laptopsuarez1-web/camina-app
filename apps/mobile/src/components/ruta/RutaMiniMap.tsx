@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
 import { MysteryPin, RutaPin } from './RutaPin';
+import { sideBySide } from './RouteLine';
+import { City3D, Standing } from '@/components/map3d/City3D';
+import { inCity, MAP_BG } from '@/components/map3d/camera';
 import { useMapReveal } from '@/components/ui/MapReveal';
 
 type Place = { name: string; logo_url: string | null; lat: number | null; lng: number | null };
@@ -21,53 +24,16 @@ function cityCenter(places: Place[]) {
   return far ? { lat, lng } : CITY_CENTER;
 }
 
-// Vista previa web: el mapa de la ciudad con teselas de OpenStreetMap oscurecidas (en el celular es el mapa de Google).
-export function WebCityMap({ center, zoom = 15, overlay }: {
-  center: { lat: number; lng: number }; zoom?: number;
-  // Dibuja encima (pines, línea): recibe una función que pasa de lat/lng a píxeles del mapa.
-  overlay?: (project: (lat: number, lng: number) => { x: number; y: number }) => React.ReactNode;
-}) {
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const n = 2 ** zoom;
-  const fx = ((center.lng + 180) / 360) * n;
-  const rad = (center.lat * Math.PI) / 180;
-  const fy = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
-  const tiles: { x: number; y: number; left: number; top: number }[] = [];
-  if (size.w) {
-    const x0 = Math.floor(fx - size.w / 512) - 1;
-    const x1 = Math.floor(fx + size.w / 512) + 1;
-    const y0 = Math.floor(fy - size.h / 512) - 1;
-    const y1 = Math.floor(fy + size.h / 512) + 1;
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-      tiles.push({ x, y, left: size.w / 2 + (x - fx) * 256, top: size.h / 2 + (y - fy) * 256 });
-    }
-  }
-  return (
-    <View style={{ position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: '#17112a' }} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {tiles.map((t) => (
-        <Image key={`${t.x}-${t.y}`} source={{ uri: `https://tile.openstreetmap.org/${zoom}/${t.x}/${t.y}.png` }} style={{ position: 'absolute', left: t.left, top: t.top, width: 256, height: 256, filter: 'grayscale(1) brightness(0.42) contrast(1.15) sepia(1) hue-rotate(215deg) saturate(2.6)' } as never} />
-      ))}
-      {size.w && overlay
-        ? overlay((lat, lng) => {
-            const r = (lat * Math.PI) / 180;
-            const x = ((lng + 180) / 360) * n;
-            const y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
-            return { x: size.w / 2 + (x - fx) * 256, y: size.h / 2 + (y - fy) * 256 };
-          })
-        : null}
-    </View>
-  );
-}
-
 // Mapa sorpresa: la ciudad de fondo, centrada en el centro, con 9 pines "?" repartidos donde no tapan
 // los botones de arriba ni el texto de abajo. No dice qué locales participan.
 function MysteryMap({ places, padBottom, pinSize }: { places: Place[]; padBottom: number; pinSize: number }) {
   const c = cityCenter(places);
-  const { cover, onMapReady, onMapLoaded } = useMapReveal('#17112a');
+  const city = Platform.OS === 'web' || inCity(c.lat, c.lng);
+  const { cover, onMapReady, onMapLoaded } = useMapReveal(MAP_BG);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
-      {Platform.OS === 'web' ? (
-        <WebCityMap center={c} />
+      {city ? (
+        <City3D camera={{ center: { latitude: c.lat, longitude: c.lng }, zoom: 15.6 }} />
       ) : (
         <MapView
           provider={PROVIDER_GOOGLE}
@@ -84,7 +50,7 @@ function MysteryMap({ places, padBottom, pinSize }: { places: Place[]; padBottom
           liteMode={Platform.OS === 'android'}
         />
       )}
-      {Platform.OS === 'web' ? null : cover}
+      {city ? null : cover}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: padBottom }}>
         {SPOTS.map(([x, y], i) => (
           <View key={i} style={{ position: 'absolute', left: `${4 + x * 82}%`, top: `${14 + y * 110}%` }}>
@@ -107,16 +73,36 @@ function PlacesMap({ places, padBottom, pinSize, route }: { places: Place[]; pad
   const [tracks, setTracks] = useState(true);
   const real = places.filter((p) => p.lat != null && p.lng != null);
   const pts = real;
-  const { cover, onMapReady, onMapLoaded } = useMapReveal('#17112a');
+  const { cover, onMapReady, onMapLoaded } = useMapReveal(MAP_BG);
   useEffect(() => {
     const t = setTimeout(() => setTracks(false), 2500);
     return () => clearTimeout(t);
   }, []);
 
+  // Los locales sobre la ciudad en 3D, con el pin parado en la puerta de cada uno.
+  if (pts.length && pts.every((p) => inCity(p.lat!, p.lng!))) {
+    return (
+      <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
+        <City3D
+          fit={{ points: pts.map((p) => ({ latitude: p.lat!, longitude: p.lng! })), pad: { top: 48 + pinSize + 26, right: 46, bottom: 10 + padBottom, left: 46 }, maxZoom: 16.6 }}
+          overlay={(project) => {
+            const at = pts.map((p) => project(p.lat!, p.lng!));
+            const side = sideBySide(at.map((q, i) => ({ id: String(i), ...q })));
+            return pts.map((p, i) => (
+              <Standing key={i} at={{ x: at[i].x + (side.get(String(i)) ?? 0), y: at[i].y }} width={pinSize + 16} height={pinSize + 26} foot={9}>
+                <RutaPin name={p.name} logoUrl={p.logo_url} size={pinSize} route={route} />
+              </Standing>
+            ));
+          }}
+        />
+      </View>
+    );
+  }
+
   if (Platform.OS === 'web' || pts.length === 0) {
     const list = places.slice(0, SPOTS.length);
     return (
-      <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: '#17112a' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: MAP_BG }}>
         {list.map((l, i) => (
           <View key={i} style={{ position: 'absolute', left: `${SPOTS[i][0] * 100}%`, top: `${SPOTS[i][1] * 100}%` }}>
             <RutaPin name={l.name} logoUrl={l.logo_url} size={pinSize} route={route} />

@@ -3,8 +3,10 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Text } from '@/components/ui/Text';
 import { Coin } from '@/components/ui/Coin';
+import { Spin3D } from '@/components/ui/Spin3D';
+import { BadgeBack } from '@/components/badges/BadgeShowcase';
 import { BaifoMascot } from '@/components/ui/BaifoMascot';
-import { PioneerBadge, PIONEER_LOOK } from '@/components/badges/PioneerBadge';
+import { PioneerBadge, PIONEER_EDGE, PIONEER_LOOK } from '@/components/badges/PioneerBadge';
 import { buzz } from '@/lib/haptics';
 import { Burst, display, Eyebrow, FlyingCoin, LinkButton, MainButton, Reveal, Stage, Stamp, usePalette, useTimeline } from '@/components/challenge/ChallengeCinematics';
 
@@ -42,7 +44,9 @@ export function PioneerScene({ c, onDone }: { c: PioneerCinematic; onDone: () =>
       <View style={{ width: SIZE + 140, height: SIZE + 50, alignItems: 'center', justifyContent: 'center', marginTop: 18 }}>
         <Burst tl={tl} delay={stampAt + 120} palette={SPARKS} count={20} radius={130} style={{ left: '50%', top: '44%' }} />
         <Stamp tl={tl} delay={stampAt}>
-          <PioneerBadge size={SIZE} />
+          <Spin3D size={SIZE} shape="seal" edge={PIONEER_EDGE} turns={2} rest={-14} drag={false} delay={stampAt}
+            front={<PioneerBadge size={SIZE} label={false} glow={false} />}
+            back={<BadgeBack size={SIZE} s={{ shape: 'seal', ring: [PIONEER_LOOK.ring[0], PIONEER_LOOK.ring[1]], back: ['PIONERO', 'Diciembre 2026'] }} />} />
         </Stamp>
         <Reveal tl={tl} delay={stampAt + 320} pop from={0.4} style={{ position: 'absolute', right: -4, bottom: -12, width: 66 }}>
           <BaifoMascot pose="festeja" height={94} />

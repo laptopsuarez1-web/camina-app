@@ -91,6 +91,8 @@ export default function TabsLayout() {
       tabBar={(props) => <GlassTabBar {...(props as unknown as React.ComponentProps<typeof GlassTabBar>)} />}
       screenOptions={{
         headerShown: false,
+        // Una pestaña se funde con la otra en vez de cortar de golpe.
+        animation: 'fade',
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Inicio', tabBarIcon: HomeIcon }} />

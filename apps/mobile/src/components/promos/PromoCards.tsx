@@ -113,7 +113,8 @@ export function EventCard({ p, onPress, size }: { p: PromotionItem; onPress: () 
       <PromoBackground p={p} clear style={{ width: size, height: size, borderRadius: 28, padding: 16, justifyContent: 'space-between' }}>
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="flex-row items-start justify-between">
           <BusinessAvatar logoUrl={p.business?.logo_url} category={p.business?.category} size={46} />
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center' }}>
+          {/* Fondo oscuro: la fecha se lee igual aunque la foto del evento sea clara. */}
+          <View style={{ backgroundColor: 'rgba(20,10,40,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center' }}>
             <Text style={{ color: '#fff', fontSize: 24, lineHeight: 27, fontWeight: '800' }}>{d.day}</Text>
             <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>{months[d.month]}</Text>
           </View>

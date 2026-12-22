@@ -11,6 +11,9 @@ export const PODIUM_LOOK: Record<PodiumPos, { ring: [string, string]; ink: strin
   3: { ring: ['#F3C9A4', '#C9824E'], ink: '#5a2d0c', num: '#F3C9A4' },
 };
 
+// Canto de la insignia cuando gira en 3D: claro y oscuro del mismo metal.
+export const PODIUM_EDGE: Record<PodiumPos, [string, string]> = { 1: ['#E2B33C', '#9C7214'], 2: ['#AEB6C4', '#737C8C'], 3: ['#C9824E', '#8A4F27'] };
+
 // Insignia del podio del ranking global semanal: el mismo círculo con aro y etiqueta abajo que las de los locales,
 // con el puesto en grande adentro. El oro brilla. `times` > 1 suma una marca "×2" arriba a la derecha.
 // `locked` = todavía no la ganó (aro apagado, sin etiqueta).

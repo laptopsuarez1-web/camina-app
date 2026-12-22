@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { PULL_SCROLL } from '@/store/useRefreshStore';
 import { PullBaifo } from '@/components/ui/PullBaifo';
@@ -8,7 +8,7 @@ import { View, ScrollView, AccessibilityInfo, Platform } from 'react-native';
 import { shareText } from '@/lib/share';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Share2, Users, Trophy, Activity, Gift, IconBubble } from '@/components/icons';
@@ -27,6 +27,7 @@ import { DarkHeader } from '@/components/ui/DarkHeader';
 import { CoinHalo } from '@/components/ui/CoinHalo';
 import { typo } from '@/theme/type';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
+import { Spin3D } from '@/components/ui/Spin3D';
 import { Coin } from '@/components/ui/Coin';
 
 function useMovimientos() {
@@ -93,6 +94,9 @@ function useMovimientos() {
 }
 
 export default function PuntosScreen() {
+  // La moneda gira cada vez que se entra a la pantalla.
+  const [visit, setVisit] = useState(0);
+  useFocusEffect(useCallback(() => { setVisit((v) => v + 1); }, []));
   const pull = usePullToRefresh();
   const tabSpace = useTabBarSpace();
   const profile = useAuthStore((s) => s.profile);
@@ -131,7 +135,7 @@ export default function PuntosScreen() {
 
         <View className="flex-row items-center gap-3">
           <CoinHalo size={58}>
-            <Coin size={58} />
+            <Spin3D visit={visit} size={58} thickness={7} turns={2} edge={['#2FA885', '#156650']} front={<Coin size={58} />} back={<Coin size={58} />} />
           </CoinHalo>
           <View>
             {balanceError && balance === undefined ? (

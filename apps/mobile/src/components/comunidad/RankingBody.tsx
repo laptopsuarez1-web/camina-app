@@ -8,6 +8,7 @@ import { ActionSheet } from '@/components/ActionSheet';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonGroup, SkeletonRow } from '@/components/ui/Skeleton';
 import { PersonAvatar } from '@/components/friends/PersonAvatar';
+import { WeekPodium } from '@/components/comunidad/WeekPodium';
 import { Sliders } from '@/components/icons';
 import { useGlobalRanking, useCommunityAverage, useMyWeeklyRank } from '@/hooks/useGlobalRanking';
 import { useFriendsRanking } from '@/hooks/useFriends';
@@ -114,6 +115,12 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
   const moreGlobal = (global?.length ?? 0) >= shown && shown < 1000;
   const moreFriends = friendRows.length > shown;
   const myPosition = view === 'global' ? (myRank ? myRank.position : null) : myFriendRow ? myFriendRow.position : null;
+  const mySteps = view === 'global' ? myRank?.steps : myFriendRow?.steps;
+  // Con cuatro personas o más, las tres primeras van en el podio y la lista sigue desde el 4.º.
+  const globalPodium = globalRows.length > 3;
+  const friendsPodium = friendRows.length > 3;
+  const globalList = globalPodium ? globalRows.slice(3) : globalRows;
+  const friendsList = friendRows.slice(friendsPodium ? 3 : 0, shown);
   const myScope = view === 'global' ? 'de todo Camina' : `de ${friendRows.length} en tu círculo`;
 
   const chip = (key: 'global' | 'amigos', label: string) => (
@@ -157,9 +164,15 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
             <View className="flex-1">
               <Text className="text-[17px] font-bold" style={{ color: text }} numberOfLines={1}>{myName}</Text>
               <Text className="text-[14px]" style={{ color: muted }} numberOfLines={1}>
-                {myPosition ? `#${myPosition.toLocaleString('es-BO')} ${myScope}` : 'Camina para entrar al ranking de la semana'}
+                {myPosition ? `${myPosition.toLocaleString('es-BO')}.º ${myScope}` : 'Camina para entrar al ranking de la semana'}
               </Text>
             </View>
+            {mySteps ? (
+              <View className="items-end">
+                <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 20, fontWeight: '800', color: dark ? colors.mint : colors.aquaInk, fontVariant: ['tabular-nums'] }}>{mySteps.toLocaleString('es-BO')}</Text>
+                <Text className="text-[12px]" style={{ color: muted }}>esta semana</Text>
+              </View>
+            ) : null}
           </View>
         </Glass>
 
@@ -183,9 +196,10 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
             {!globalLoading && !globalError && globalRows.length === 0 && (
               <EmptyState title="Todavía nadie caminó esta semana" text="Sé la primera persona en sumar pasos: el ranking arranca cada lunes." />
             )}
+            {globalPodium ? <WeekPodium top={globalRows} /> : null}
             {globalRows.length > 0 && (
               <Glass className="rounded-3xl overflow-hidden">
-                {globalRows.map((r, i) => <RankingRow key={r.id} r={r} last={(i === globalRows.length - 1 && !myExtra) || !!globalRows[i + 1]?.me} />)}
+                {globalList.map((r, i) => <RankingRow key={r.id} r={r} last={(i === globalList.length - 1 && !myExtra) || !!globalList[i + 1]?.me} />)}
                 {myExtra && (
                   <>
                     {/* Si no estás entre los cargados, tu puesto queda fijo al final, separado por «···». */}
@@ -216,9 +230,10 @@ export function RankingBody({ initialView = 'global', embedded = false, onInvite
                 />
               </View>
             )}
+            {friendsPodium ? <WeekPodium top={friendRows} /> : null}
             {friendRows.length > 1 && (
               <Glass className="rounded-3xl overflow-hidden">
-                {friendRows.slice(0, shown).map((r, i, arr) => <RankingRow key={r.id} r={r} last={i === arr.length - 1 || !!arr[i + 1]?.me} />)}
+                {friendsList.map((r, i, arr) => <RankingRow key={r.id} r={r} last={i === arr.length - 1 || !!arr[i + 1]?.me} />)}
               </Glass>
             )}
             {friendRows.length > 1 && moreFriends ? verMas : null}

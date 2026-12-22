@@ -15,9 +15,10 @@ import { ChevronLeft } from '@/components/icons';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { LocalBadge } from '@/components/badges/LocalBadge';
-import { PodiumBadge } from '@/components/badges/PodiumBadge';
+import { PODIUM_EDGE, PODIUM_LOOK, PodiumBadge } from '@/components/badges/PodiumBadge';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
-import { PioneerBadge } from '@/components/badges/PioneerBadge';
+import { PIONEER_EDGE, PIONEER_LOOK, PioneerBadge } from '@/components/badges/PioneerBadge';
+import { BadgeShowcase, type Showcase } from '@/components/badges/BadgeShowcase';
 import { TreeBadge } from '@/components/badges/TreeBadge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge, useUserBadges, MAX_PROFILE_BADGES, type LocalBadgeT } from '@/hooks/useBadges';
@@ -47,6 +48,7 @@ export default function InsigniasScreen() {
   const podiumMonth = data?.podium_month;
   const [sheet, setSheet] = useState<LocalBadgeT | null>(null);
   const [ordering, setOrdering] = useState(false);
+  const [show, setShow] = useState<Showcase | null>(null);
 
   // Elegidas para el perfil, en orden (hasta 5). Mantener presionada pone o saca una.
   const chosen = chosenKeys(data?.featured);
@@ -79,7 +81,11 @@ export default function InsigniasScreen() {
       {(podiumMonth ?? []).map((p) => {
         const key = `mes:${p.month}`;
         return (
-          <Item key={key} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
+          <Item key={key} onPress={() => setShow({
+            title: `${p.position}.º del mes`, sub: `${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`, detail: 'Del ranking global de todo el mes.',
+            shape: 'hex', ring: PODIUM_LOOK[p.position].ring, edge: PODIUM_EDGE[p.position], back: [`${p.position}.º DEL MES`, `${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`],
+            face: (n) => <MonthPodiumBadge position={p.position} month={p.month} size={n} label={false} />,
+          })} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
             label={`${p.position}.º del mes`} sub={`${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`} capSub>
             <MonthPodiumBadge position={p.position} month={p.month} size={60} />
           </Item>
@@ -88,7 +94,12 @@ export default function InsigniasScreen() {
       {(podium ?? []).map((p) => {
         const key = `podio:${p.position}`;
         return (
-          <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }) : undefined)}
+          <Item key={key} onPress={() => setShow({
+            title: `${p.position}.º de la semana`, sub: 'Ranking semanal', detail: `Semana del ${podiumWeekLabel(p.last_week)}.${p.times > 1 ? ` La ganaste ${p.times} veces.` : ''}`,
+            shape: 'circle', ring: PODIUM_LOOK[p.position].ring, edge: PODIUM_EDGE[p.position], back: [`${p.position}.º SEMANAL`, podiumWeekLabel(p.last_week)],
+            face: (n) => <PodiumBadge position={p.position} size={n} label={false} />,
+            action: own ? { label: 'Ver el ranking', onPress: () => { setShow(null); router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }); } } : undefined,
+          })}
             onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
             label={`${p.position}.º semanal`} sub={p.times > 1 ? `${p.times} veces` : podiumWeekLabel(p.last_week)}>
             <PodiumBadge position={p.position} times={p.times} size={60} />
@@ -110,7 +121,17 @@ export default function InsigniasScreen() {
     {routes.map((r) => {
       const key = `ruta:${r.month}`;
       return (
-        <Item key={key} onPress={() => (own ? router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }) : undefined)}
+        <Item key={key} onPress={() => setShow({
+            title: `Ruta de ${rutaMonthName(r.month)}`, sub: `Ruta del mes ${r.month.slice(0, 4)}`, detail: 'Recorriste los 3 locales de la Ruta.',
+            shape: 'circle', ring: ['#9BFFD8', '#62F0B6'], edge: ['#2FB98A', '#1F7A66'], back: ['RUTA COMPLETA', `${rutaMonthName(r.month)} ${r.month.slice(0, 4)}`],
+            // El aro de la Ruta deja aire alrededor: se agranda para que llegue al canto.
+            face: (n) => (
+              <View style={{ width: n, height: n, borderRadius: n / 2, backgroundColor: '#200A52', alignItems: 'center', justifyContent: 'center' }}>
+                <RutaRing size={n * 1.1} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
+              </View>
+            ),
+            action: own ? { label: 'Ver mi álbum', onPress: () => { setShow(null); router.push({ pathname: '/(tabs)/ruta-mes', params: { m: r.month } }); } } : undefined,
+          })}
           onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
           label={rutaMonthName(r.month)} sub={r.month.slice(0, 4)} capLabel>
           <RutaRing size={64} done={3} month={rutaMonthShort(r.month)} themeMonth={r.month} glow={false} />
@@ -138,7 +159,12 @@ export default function InsigniasScreen() {
   const ordered = [...sections.filter((x) => x.has), ...sections.filter((x) => !x.has)];
   const especial = (
     data?.pioneer ? (
-    <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}>
+    <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}
+      onPress={() => setShow({
+        title: 'Pionero de Camina', sub: 'Especial', detail: 'Desde antes del lanzamiento oficial. Ya no se puede ganar.',
+        shape: 'seal', ring: [PIONEER_LOOK.ring[0], PIONEER_LOOK.ring[1]], edge: PIONEER_EDGE, back: ['PIONERO', 'Diciembre 2026'],
+        face: (n) => <PioneerBadge size={n} label={false} glow={false} />,
+      })}>
       <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(98,240,182,0.4)', borderWidth: 1.5 }}>
         <View>
           <PioneerBadge size={64} />
@@ -199,6 +225,7 @@ export default function InsigniasScreen() {
       {especial}
 
       {sheet ? <BadgeSheet badge={sheet} own={own} onClose={() => setSheet(null)} /> : null}
+      {show ? <BadgeShowcase s={show} onClose={() => setShow(null)} /> : null}
       {ordering && data ? <BadgeOrderSheet badges={data} onClose={() => setOrdering(false)} /> : null}
     </ScrollView>
   );

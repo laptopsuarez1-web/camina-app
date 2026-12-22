@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonGroup, SkeletonRow } from '@/components/ui/Skeleton';
 import { PersonAvatar } from '@/components/friends/PersonAvatar';
 import { ChevronRight, Share2, Users } from '@/components/icons';
+import { IllArt } from '@/components/ui/IllustratedIcons';
 import { useFriends, useFriendRequests, useFriendActions } from '@/hooks/useFriends';
 import { useAuthStore } from '@/store/useAuthStore';
 import { celebrate } from '@/store/useCelebrationStore';
@@ -98,9 +99,12 @@ export function AmigosBody() {
                 <PersonAvatar name={f.full_name} photoUrl={f.photo_url} size={42} />
                 <View className="flex-1">
                   <Text className="text-[14.5px] font-semibold text-text-light dark:text-text-dark" numberOfLines={1}>{f.full_name}</Text>
-                  <Text className="text-[12.5px] text-muted-light dark:text-muted-dark" numberOfLines={1}>
-                    {f.streak > 0 ? `Racha de ${f.streak} ${f.streak === 1 ? 'día' : 'días'}` : 'Sin racha'}
-                  </Text>
+                  {f.streak > 0 ? (
+                    <View className="flex-row items-center" style={{ gap: 4, marginTop: 1 }}>
+                      <IllArt kind="flame" size={14} />
+                      <Text className="text-[12.5px] text-muted-light dark:text-muted-dark" numberOfLines={1}>{f.streak} {f.streak === 1 ? 'día' : 'días'} de racha</Text>
+                    </View>
+                  ) : null}
                 </View>
                 <View className="items-end">
                   <Text className="text-aqua-ink dark:text-mint" style={{ fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{f.week_steps.toLocaleString('es-BO')}</Text>
