@@ -1,6 +1,7 @@
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './home.css';
+import './web.css';
 import HomeMotion from './HomeMotion';
 
 // Base común de las páginas públicas nuevas (portada y /comercios): tipografía, arranque del movimiento y salto al contenido.

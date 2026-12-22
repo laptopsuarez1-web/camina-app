@@ -402,3 +402,15 @@ La huella del logo (izquierda y derecha) es la única grafía decorativa; se usa
 - **Don't** usar otra grafía decorativa que las huellas del logo, ni iconos de librería: los iconos funcionales se dibujan con trazo 1.75 redondeado.
 - **Don't** representar los Puntos con un icono dibujado, un punto de color o un símbolo; siempre la moneda de la app.
 - **Don't** dibujar interfaces de la app ni mostrar mockups en modo claro, salvo el comparador claro/oscuro, que existe para mostrar ambos modos.
+
+## Web pública v3 (diciembre 2026)
+
+- Aplica a `/`, `/comercios`, `/descargar` y el 404. Estilos en `src/components/home/web.css` (prefijo `.w-`), que se carga después de `home.css` y manda sobre él.
+- Colores: noche `#150b35`, noche 2 `#221350`, menta de marca, lila `#cdbfff`, blanco. Titulares de un solo color.
+- Portada: el aro de pasos de la app, enorme, detrás del teléfono real sobre violeta `#5b31a3`. Se dibuja al abrir y se cierra al bajar. Marcos descartó el mapa en relieve de Tarija a La Paz (22 dic 2026): no volver a ponerlo.
+- Locales y premios salen de la base con `locales_web()` (migración 0176) y se refrescan cada hora. Si no responde, se usa `src/lib/locales-respaldo.json`.
+- Mapa 3D (`Mapa.tsx`, MapLibre): calles de OpenStreetMap guardadas en `public/web/mapa` (sin claves ni servicios externos; la atribución debe quedar visible). Lo usan la sección Locales, la Ruta y el héroe de `/comercios`.
+- `Escenas.tsx`: pantallas de color; el siguiente sale desde abajo en un círculo, como el resumen del mes de la app. Violeta `#5b31a3`, lila, menta, uva `#7a3fc4`.
+- `/comercios`: el nombre que escribe la persona (`nombre.ts`) aparece en su pin, en el panel y en el cierre. No se guarda ni se envía.
+- Con "reducir movimiento" o dentro de Instagram, las pantallas de color se ven una debajo de otra.
+- Solo capturas reales de la app, en oscuro.

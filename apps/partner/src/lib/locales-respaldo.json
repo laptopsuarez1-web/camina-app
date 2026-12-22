@@ -1,0 +1,602 @@
+[
+ {
+  "id": "a3f1c9b0-0000-4000-8000-000000000001",
+  "name": "Bloom",
+  "category": "Belleza",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/a3f1c9b0-0000-4000-8000-000000000001/logo.jpeg?t=1791752155554",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/a3f1c9b0-0000-4000-8000-000000000001/cover.jpeg?t=1791752001179",
+  "benefits": [
+   {
+    "name": "Diseño y perfilado de cejas",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 25,
+    "cost_points": 25,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/a3f1c9b0-0000-4000-8000-000000000001/a87db5e0-a1e8-4d78-811e-7c0e568f20da-photo.jpeg?t=1791752360925",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Retirado de gel / acrílico",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 35,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/a3f1c9b0-0000-4000-8000-000000000001/new-photo.jpeg?t=1791752472223",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Manicura o pedicura tradicional",
+    "type": "descuento",
+    "discount_detail": "20bs de descuento",
+    "discount_percent": null,
+    "cost_points": 50,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/a3f1c9b0-0000-4000-8000-000000000001/e6b9ee1f-cc4f-4052-a998-f67ba5c43380-photo.jpeg?t=1791752260241",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5321212,
+  "lng": -64.7378739
+ },
+ {
+  "id": "23e8f136-13ec-412f-9a9d-26488c28cd19",
+  "name": "Fripap's",
+  "category": "Gastronomía",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/23e8f136-13ec-412f-9a9d-26488c28cd19/logo.jpeg?t=1792984131394",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/23e8f136-13ec-412f-9a9d-26488c28cd19/cover.jpeg?t=1792983924848",
+  "benefits": [],
+  "lat": -21.536165,
+  "lng": -64.731528
+ },
+ {
+  "id": "33bfd05f-2335-4ec2-bf3d-5a0fceb69f45",
+  "name": "Salteñería La Galera",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/logo.png?t=1794357737540",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/cover.jpg?t=1794357744795",
+  "benefits": [
+   {
+    "name": "20% de descuento por la compra de 6 salteñas",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 20,
+    "cost_points": 20,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/new-photo.jpg?t=1796000857216",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "2 salteñas gratis",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 25,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/new-photo.jpg?t=1796001175241",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.537339,
+  "lng": -64.723836
+ },
+ {
+  "id": "4276a032-5298-4489-8a38-7ee45652827c",
+  "name": "Cancheritos F.C",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/4276a032-5298-4489-8a38-7ee45652827c/logo.png?t=1792961670536",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/4276a032-5298-4489-8a38-7ee45652827c/cover.jpeg?t=1792962439786",
+  "benefits": [],
+  "lat": -21.5409689,
+  "lng": -64.7308237
+ },
+ {
+  "id": "27458285-e944-4d29-af2a-4d4d6cece62e",
+  "name": "Viviana",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/27458285-e944-4d29-af2a-4d4d6cece62e/logo.jpg?t=1793236396620",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/27458285-e944-4d29-af2a-4d4d6cece62e/cover.jpg?t=1793236460589",
+  "benefits": [
+   {
+    "name": "Lavado y planchado",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 150,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/27458285-e944-4d29-af2a-4d4d6cece62e/new-photo.jpg?t=1793236338724",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.536514,
+  "lng": -64.721557
+ },
+ {
+  "id": "fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383",
+  "name": "Fisioterapia Luz de Vida",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383/logo.jpg?t=1795471980885",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383/cover.jpg?t=1795472965018",
+  "benefits": [
+   {
+    "name": "Ozonoterapia",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 25,
+    "cost_points": 80,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Masaje de descarga",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 50,
+    "cost_points": 100,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Sesión de fisioterapia",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 180,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Plasma rico en plaquetas",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 25,
+    "cost_points": 200,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5274375,
+  "lng": -64.7218125
+ },
+ {
+  "id": "6c94b598-eae4-45bd-a493-ff73ecc682ff",
+  "name": "Sabor y Vida",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6c94b598-eae4-45bd-a493-ff73ecc682ff/logo.jpg?t=1794533080343",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6c94b598-eae4-45bd-a493-ff73ecc682ff/cover.jpg?t=1794533164976",
+  "benefits": [],
+  "lat": -21.531688,
+  "lng": -64.730187
+ },
+ {
+  "id": "4283aa8e-90ab-49d1-9284-ee54b119a462",
+  "name": "Army Box Tarija",
+  "category": "",
+  "address": "",
+  "logo_url": null,
+  "cover_url": null,
+  "benefits": [],
+  "lat": -21.541938,
+  "lng": -64.723062
+ },
+ {
+  "id": "8d016f53-4267-4ec5-801b-b2500a9ed8a2",
+  "name": "Mush",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/8d016f53-4267-4ec5-801b-b2500a9ed8a2/logo.jpg?t=1795747234765",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/8d016f53-4267-4ec5-801b-b2500a9ed8a2/cover.jpg?t=1795747480110",
+  "benefits": [
+   {
+    "name": "Müsh jugo",
+    "type": "descuento",
+    "discount_detail": "2 bs",
+    "discount_percent": null,
+    "cost_points": 8,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/8d016f53-4267-4ec5-801b-b2500a9ed8a2/5a87b565-bd13-44dd-866f-4a2b27889a84-photo.jpg?t=1797047533646",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Frappé Müsh",
+    "type": "descuento",
+    "discount_detail": "1",
+    "discount_percent": null,
+    "cost_points": 10,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/8d016f53-4267-4ec5-801b-b2500a9ed8a2/new-photo.jpg?t=1797047735228",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5360499,
+  "lng": -64.7318748
+ },
+ {
+  "id": "2e3c7a74-cd42-4140-8cf1-36f6ca5a114f",
+  "name": "Elite Team",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/2e3c7a74-cd42-4140-8cf1-36f6ca5a114f/logo.jpg?t=1795530817816",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/2e3c7a74-cd42-4140-8cf1-36f6ca5a114f/cover.jpg?t=1795530886735",
+  "benefits": [
+   {
+    "name": "Día de entrenamiento",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 75,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/2e3c7a74-cd42-4140-8cf1-36f6ca5a114f/new-photo.jpg?t=1795531254049",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.537755,
+  "lng": -64.719486
+ },
+ {
+  "id": "995f749f-fb7d-40cd-8710-4ca5edab9414",
+  "name": "Káva Eco Coffee",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/995f749f-fb7d-40cd-8710-4ca5edab9414/logo.jpg?t=1796302956447",
+  "cover_url": null,
+  "benefits": [
+   {
+    "name": "Combo Camina",
+    "type": "descuento",
+    "discount_detail": "Combo a Bs 23",
+    "discount_percent": null,
+    "cost_points": 58,
+    "image_url": null,
+    "combo_items": "Café americano y brownie de chocolate",
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.540938,
+  "lng": -64.727812
+ },
+ {
+  "id": "d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5",
+  "name": "ChaCha",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5/logo.jpg?t=1795810545777",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5/cover.jpg?t=1797452262966",
+  "benefits": [
+   {
+    "name": "Combo ChaCha",
+    "type": "descuento",
+    "discount_detail": "Combo a Bs 35",
+    "discount_percent": null,
+    "cost_points": 13,
+    "image_url": null,
+    "combo_items": "Matcha strawberry + sandwich de pernil",
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.534813,
+  "lng": -64.732938
+ },
+ {
+  "id": "180c061e-8281-430f-82da-f07415de2786",
+  "name": "Ulu",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/180c061e-8281-430f-82da-f07415de2786/logo.jpg?t=1795887137060",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/180c061e-8281-430f-82da-f07415de2786/cover.jpg?t=1795887496457",
+  "benefits": [
+   {
+    "name": "Macarons",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 16,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/180c061e-8281-430f-82da-f07415de2786/new-photo.jpg?t=1795889787258",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.531313,
+  "lng": -64.739312
+ },
+ {
+  "id": "02b06dac-01a6-42ea-97d7-aa01a3e0793a",
+  "name": "Hey Bubble!",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/02b06dac-01a6-42ea-97d7-aa01a3e0793a/logo.png?t=1796263000590",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/02b06dac-01a6-42ea-97d7-aa01a3e0793a/cover.jpg?t=1796263749561",
+  "benefits": [
+   {
+    "name": "Combo Camina",
+    "type": "descuento",
+    "discount_detail": "Combo a Bs 35",
+    "discount_percent": null,
+    "cost_points": 18,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/02b06dac-01a6-42ea-97d7-aa01a3e0793a/new-photo.jpg?t=1796267407155",
+    "combo_items": "Disfruta de 2 deliciosas limonadas que cambian de color + bobas!",
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5348125,
+  "lng": -64.7328125
+ },
+ {
+  "id": "0efbaf38-e72a-499d-862c-f878442ee108",
+  "name": "Billarmania",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0efbaf38-e72a-499d-862c-f878442ee108/logo.jpg?t=1796180253959",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0efbaf38-e72a-499d-862c-f878442ee108/cover.jpg?t=1796180088399",
+  "benefits": [
+   {
+    "name": "20% de descuento en cerveza",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 20,
+    "cost_points": 12,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "25% de descuento desde la 4.ª hora",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 25,
+    "cost_points": 20,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "1 hora gratis",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 45,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "2 horas gratis",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 80,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "3 horas gratis",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 110,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5375625,
+  "lng": -64.7193125
+ },
+ {
+  "id": "f8a8bf89-ed23-4766-89f0-10c8afe5a5d5",
+  "name": "KÁVA ECO COFFEE Sucursal Senac",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/f8a8bf89-ed23-4766-89f0-10c8afe5a5d5/logo.jpg?t=1796308827601",
+  "cover_url": null,
+  "benefits": [
+   {
+    "name": "Combo Camina",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 45,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.539087,
+  "lng": -64.745391
+ },
+ {
+  "id": "66c4f0c7-f31f-495c-8829-f69196fb170a",
+  "name": "BEFIT GYM",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66c4f0c7-f31f-495c-8829-f69196fb170a/logo.jpg?t=1797895522259",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66c4f0c7-f31f-495c-8829-f69196fb170a/cover.jpg?t=1797895746593",
+  "benefits": [
+   {
+    "name": "Clase de Zumba",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 5,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Mensualidad del Gym",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 45,
+    "cost_points": 50,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.52978,
+  "lng": -64.72065
+ },
+ {
+  "id": "0431b0cc-6918-42c8-9015-cf83a46ccc37",
+  "name": "Bros FC",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0431b0cc-6918-42c8-9015-cf83a46ccc37/logo.jpg?t=1796480821731",
+  "cover_url": null,
+  "benefits": [],
+  "lat": -21.541688,
+  "lng": -64.704437
+ },
+ {
+  "id": "c9a437cd-60d2-44c5-9306-70379f868531",
+  "name": "Pitza",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/c9a437cd-60d2-44c5-9306-70379f868531/logo.png?t=1797294092143",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/c9a437cd-60d2-44c5-9306-70379f868531/cover.jpg?t=1797294498168",
+  "benefits": [],
+  "lat": -21.534563,
+  "lng": -64.733688
+ },
+ {
+  "id": "66263891-465a-410c-adf7-884fb7242c72",
+  "name": "Burgershop",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66263891-465a-410c-adf7-884fb7242c72/logo.jpg?t=1797294228094",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66263891-465a-410c-adf7-884fb7242c72/cover.jpg?t=1797294426525",
+  "benefits": [],
+  "lat": -21.544563,
+  "lng": -64.723812
+ },
+ {
+  "id": "da4037be-1961-47d2-8086-3784ddafcd39",
+  "name": "SPORTLINE",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/da4037be-1961-47d2-8086-3784ddafcd39/logo.jpg?t=1796954398451",
+  "cover_url": null,
+  "benefits": [],
+  "lat": -21.534063,
+  "lng": -64.732188
+ },
+ {
+  "id": "fb1db84e-c498-4810-8d1d-b5c7fbc82389",
+  "name": "Rouss Cafe",
+  "category": "",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fb1db84e-c498-4810-8d1d-b5c7fbc82389/logo.jpg?t=1797026959093",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fb1db84e-c498-4810-8d1d-b5c7fbc82389/cover.jpg?t=1797027027900",
+  "benefits": [
+   {
+    "name": "Frappuccino",
+    "type": "descuento",
+    "discount_detail": null,
+    "discount_percent": 30,
+    "cost_points": 40,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/fb1db84e-c498-4810-8d1d-b5c7fbc82389/new-photo.jpg?t=1797028301447",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Flat White",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 40,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/fb1db84e-c498-4810-8d1d-b5c7fbc82389/305d25a5-e65d-4e05-86a3-43c75165dfee-photo.jpg?t=1797252507701",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Combo Coffee Walk",
+    "type": "descuento",
+    "discount_detail": "Combo a Bs 25",
+    "discount_percent": null,
+    "cost_points": 85,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/fb1db84e-c498-4810-8d1d-b5c7fbc82389/new-photo.jpg?t=1797254108851",
+    "combo_items": "Cappuccino + Waffles",
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5384375,
+  "lng": -64.7388125
+ },
+ {
+  "id": "6bae2d95-5925-4370-82e3-391ee5d5be5d",
+  "name": "Mimo",
+  "category": "Repostería",
+  "address": "",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6bae2d95-5925-4370-82e3-391ee5d5be5d/logo.jpg?t=1797342225560",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6bae2d95-5925-4370-82e3-391ee5d5be5d/cover.jpg?t=1797342323761",
+  "benefits": [
+   {
+    "name": "Alfajor Mimo",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 30,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/6bae2d95-5925-4370-82e3-391ee5d5be5d/new-photo.jpg?t=1797342637618",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": null,
+  "lng": null
+ },
+ {
+  "id": "9a0ac312-2b98-4741-b248-a44d87add86e",
+  "name": "CAPRICHO",
+  "category": "Postres & Pastelería",
+  "address": "Plaza Lizardi, Iglesia Catedral",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/9a0ac312-2b98-4741-b248-a44d87add86e/logo.jpg?t=1797420820013",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/9a0ac312-2b98-4741-b248-a44d87add86e/cover.jpg?t=1797420836909",
+  "benefits": [
+   {
+    "name": "Mini Rolls",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 30,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/9a0ac312-2b98-4741-b248-a44d87add86e/new-photo.jpg?t=1797422400353",
+    "combo_items": null,
+    "with_purchase": "llevando Roll"
+   },
+   {
+    "name": "Rolls",
+    "type": "descuento",
+    "discount_detail": "2x1",
+    "discount_percent": null,
+    "cost_points": 40,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/9a0ac312-2b98-4741-b248-a44d87add86e/new-photo.jpg?t=1797422229246",
+    "combo_items": null,
+    "with_purchase": null
+   },
+   {
+    "name": "Rolls",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 50,
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/9a0ac312-2b98-4741-b248-a44d87add86e/new-photo.jpg?t=1797421660208",
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.533221,
+  "lng": -64.735133
+ }
+]

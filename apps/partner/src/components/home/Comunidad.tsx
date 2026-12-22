@@ -4,13 +4,13 @@ import Image from 'next/image';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { COMUNIDAD } from './data';
 
-// Comunidad: cuatro funciones en pestañas, cada una con su pantalla real a buen tamaño.
+// Razones para volver a salir mañana. Escritorio: lista a la izquierda y el teléfono cambia. Celular: pestañas arriba.
 export default function Comunidad() {
   const [act, setAct] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKey = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
     const n = (act + d + COMUNIDAD.length) % COMUNIDAD.length;
@@ -19,8 +19,8 @@ export default function Comunidad() {
   };
 
   return (
-    <div className="hm-com" style={{ ['--k' as string]: act }}>
-      <div className="hm-tabs" role="tablist" aria-label="Comunidad" onKeyDown={onKey}>
+    <div className="w-com">
+      <div className="w-com-lista" role="tablist" aria-label="Hábito y comunidad" onKeyDown={onKey}>
         {COMUNIDAD.map((g, i) => (
           <button
             key={g.id}
@@ -31,30 +31,24 @@ export default function Comunidad() {
             type="button"
             id={`tab-${g.id}`}
             aria-selected={act === i}
-            aria-controls={`panel-${g.id}`}
+            aria-controls="w-com-panel"
             tabIndex={act === i ? 0 : -1}
             onClick={() => setAct(i)}
           >
-            {g.tab}
+            <b>{g.tab}</b>
+            <span>{g.d}</span>
           </button>
         ))}
-        <span className="hm-tabs-pill" aria-hidden="true" />
       </div>
-
-      <div className="hm-com-stage">
-        {COMUNIDAD.map((g, i) => (
-          <div key={g.id} role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} className={`hm-com-panel${act === i ? ' is-on' : ''}`} hidden={act !== i}>
-            <div className="hm-com-copy">
-              <h3>{g.t}</h3>
-              <p>{g.d}</p>
-            </div>
-            <div className="hm-phone hm-com-phone">
-              <div className="hm-phone-screen">
-                <Image src={g.img} alt={g.alt} width={780} height={1688} sizes="(max-width: 760px) 72vw, 340px" />
-              </div>
-            </div>
+      <div className="w-com-panel" id="w-com-panel" role="tabpanel" aria-labelledby={`tab-${COMUNIDAD[act].id}`}>
+        <p className="w-com-txt">{COMUNIDAD[act].d}</p>
+        <div className="hm-phone w-tel">
+          <div className="hm-phone-screen">
+            {COMUNIDAD.map((g, i) => (
+              <Image key={g.id} src={g.img} alt={act === i ? g.alt : ''} aria-hidden={act !== i} className={act === i ? 'is-on' : ''} width={640} height={1451} sizes="(max-width: 900px) 70vw, 340px" />
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );

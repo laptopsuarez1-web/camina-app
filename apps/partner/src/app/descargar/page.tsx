@@ -1,10 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Copy, ExternalLink } from 'lucide-react';
 import { ANDROID_INSTALL_URL, IOS_INSTALL_URL } from '@/lib/app-links';
 import { esNavegadorInterno, linkNavegadorExterno, linkTiendaInterno } from '@/lib/in-app';
 import StoreLink from '@/components/StoreLink';
+
+// Solo se carga en computadora: en el celular esta página debe abrir la tienda cuanto antes.
+const EnCompu = dynamic(() => import('./EnCompu'), { ssr: false });
 
 const PAGINA = 'https://caminaapp.com/descargar';
 
@@ -39,6 +43,8 @@ export default function DescargarPage() {
   }, []);
 
   if (interno && (os === 'ios' || os === 'android')) return <VistaInterna os={os} />;
+
+  if (os === 'other') return <EnCompu />;
 
   const btn = 'rounded-xl py-3.5 px-8 font-bold text-[15px] block w-full max-w-[300px] mx-auto';
 

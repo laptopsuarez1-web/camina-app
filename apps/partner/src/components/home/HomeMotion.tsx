@@ -77,6 +77,7 @@ export default function HomeMotion() {
     // 3) Barra superior: fondo según la sección que tiene debajo y versión compacta al bajar.
     const nav = root.querySelector<HTMLElement>('[data-nav]');
     const secciones = Array.from(root.querySelectorAll<HTMLElement>('[data-theme]'));
+    const frases = Array.from(root.querySelectorAll<HTMLElement>('[data-enciende] > *'));
     let raf = 0;
     const onScroll = () => {
       if (raf) return;
@@ -89,6 +90,8 @@ export default function HomeMotion() {
         });
         nav.dataset.theme = s?.dataset.theme ?? 'light';
         nav.classList.toggle('is-scrolled', window.scrollY > 24);
+        // Frases grandes: se enciende la que pasa por el centro y las que ya se leyeron.
+        frases.forEach((li) => li.classList.toggle('is-lit', li.getBoundingClientRect().top < window.innerHeight * 0.66));
         // Lo que ya quedó por encima (salto con un enlace) se muestra igual.
         reveal.forEach((el) => {
           if (!el.classList.contains('is-in') && el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
@@ -162,12 +165,21 @@ export default function HomeMotion() {
             );
           });
 
-          // Secciones oscuras: entran como una pantalla que se abre (de tarjeta redondeada a pantalla completa).
-          gsap.utils.toArray<HTMLElement>('.hm-sec.hm-dark').forEach((sec) => {
+          // Secciones de color: el color sale desde abajo como un círculo enorme y va llenando la pantalla.
+          gsap.utils.toArray<HTMLElement>('.hm-sec.hm-dark, .hm-sec.w-semana').forEach((sec) => {
             gsap.fromTo(
               sec,
-              { clipPath: 'inset(0% 3% 0% 3% round 44px)' },
-              { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 25%', scrub: true } },
+              { clipPath: 'ellipse(42% 100% at 50% 100%)' },
+              { clipPath: 'ellipse(260% 100% at 50% 100%)', ease: 'power1.in', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 48%', scrub: true }, onComplete: () => void (sec.style.clipPath = 'none') },
+            );
+          });
+
+          // El panel de comercios se levanta desde el piso hasta quedar de frente.
+          gsap.utils.toArray<HTMLElement>('[data-levanta]').forEach((el) => {
+            gsap.fromTo(
+              el,
+              { transformPerspective: 1400, rotateX: 34, scale: 0.86, y: 70, transformOrigin: '50% 100%' },
+              { rotateX: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 30%', scrub: true } },
             );
           });
 

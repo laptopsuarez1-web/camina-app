@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
+import { useNombre } from './nombre';
+
 // El panel de comercios (pantalla Inicio de caminaapp.com/inicio), hecho para la web y en vivo: cada pocos segundos
 // entra un canje nuevo, sube "Lo que te trajo Camina", sube "Canjes este mes" y bajan los cupones de hoy.
 // Mismos textos, colores y orden que el panel real (app/inicio/page.tsx). Local, premios y números de ejemplo.
@@ -13,6 +15,7 @@ type Canje = { id: number; premio: string; t: number };
 
 export default function PanelLive() {
   const root = useRef<HTMLDivElement>(null);
+  const nombre = useNombre().trim();
   const [n, setN] = useState(0); // canjes que llegaron mientras se mira
   const [lista, setLista] = useState<Canje[]>([
     { id: -1, premio: PREMIOS[1], t: 6 },
@@ -76,7 +79,7 @@ export default function PanelLive() {
         </aside>
         <div className="cx-panel-main">
           <div className="cx-panel-top">
-            <b>Hola, Tu local</b>
+            <b>Hola, {nombre || 'Tu local'}</b>
             <small>Tus códigos y cómo viene tu local.</small>
           </div>
           <div className="cx-panel-trajo">

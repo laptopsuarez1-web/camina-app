@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 // Piezas visuales compartidas de la portada. Server components: el movimiento lo pone HomeMotion.
@@ -43,12 +44,12 @@ export function Title({ text, as: Tag = 'h2', className = '', id }: { text: stri
   );
 }
 
-// Llamado a la acción principal: lleva a los botones de las tiendas.
+// Llamado a la acción principal: /descargar abre la tienda del celular; en computadora muestra el QR.
 export function CtaAvisame({ medir, label = 'Descargar Camina', className = '' }: { medir: string; label?: string; className?: string }) {
   return (
-    <a className={`hm-btn ${className}`} href="#descargar" data-medir={medir}>
+    <Link className={`hm-btn ${className}`} href="/descargar" data-medir={medir}>
       {label}
-    </a>
+    </Link>
   );
 }
 
