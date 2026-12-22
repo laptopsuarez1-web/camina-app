@@ -629,7 +629,7 @@
   font-size: clamp(92px, 12vw, 178px);
   font-weight: 800;
   font-stretch: 118%;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   line-height: 0.82;
 }
 .biz-llena-p {
