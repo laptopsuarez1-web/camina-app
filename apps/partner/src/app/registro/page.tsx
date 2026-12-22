@@ -10,6 +10,7 @@ import { Puerta } from '@/components/biz/piezas';
 import CategoryPicker from '@/components/CategoryPicker';
 import { avisarPorCorreo } from '@/lib/email';
 import { mensajeError } from '@/lib/errors';
+import { UbicacionActual, type Punto } from '@/components/UbicacionActual';
 import PasswordInput from '@/components/PasswordInput';
 import { CUPO_FUNDADOR_ABIERTO, LANZAMIENTO, PAYMENT_QR, PLANS, comprobanteRegistroLink, type PlanPedido } from '@/lib/plans';
 
@@ -37,6 +38,7 @@ export default function RegistroPage() {
   const [categoria, setCategoria] = useState('');
   const [esVirtual, setEsVirtual] = useState(false);
   const [direccion, setDireccion] = useState('');
+  const [punto, setPunto] = useState<Punto | null>(null);
   const [step, setStep] = useState(1);
   // Plan que elige al registrarse: el cupo fundador (mientras esté abierto), el gratis o uno de pago.
   const [plan, setPlan] = useState<PlanPedido>(CUPO_FUNDADOR_ABIERTO ? 'fundador' : 'paso_firme');
@@ -177,6 +179,7 @@ export default function RegistroPage() {
       name: nombre.trim(),
       category: kind === 'events_only' ? 'Eventos' : categoria,
       address: esVirtual || kind === 'events_only' ? null : direccion.trim(),
+      ...(conDireccion && punto ? { lat: punto.lat, lng: punto.lng } : {}),
       phone: telefonoCompleto || null,
       is_virtual: esVirtual || kind === 'events_only',
       plan: 'primer_paso',
@@ -232,7 +235,7 @@ export default function RegistroPage() {
     pago: [`Paga ${planElegido?.name ?? ''}`, 'Escanea el QR con la app de tu banco y manda el comprobante por WhatsApp.'],
     nombre: [soloEventos ? '¿Cómo se llama tu productora?' : '¿Cómo se llama tu local?', 'Así lo va a ver la gente en la app.'],
     rubro: ['¿Qué es tu local?', 'Elige lo que más se parece. Así te encuentran al filtrar.'],
-    donde: [conDireccion ? '¿Dónde queda?' : '¿En qué ciudad estás?', conDireccion ? 'Después marcas el punto exacto en el mapa.' : undefined],
+    donde: [conDireccion ? '¿Dónde queda?' : '¿En qué ciudad estás?', conDireccion ? 'Escribe la dirección o usa tu ubicación actual.' : undefined],
     contacto: ['¿A qué WhatsApp te escriben?', 'Es opcional. Lo ven tus clientes en tu ficha.'],
     cuenta: [sesionEmail ? 'Todo listo para crear tu local' : 'Crea tu cuenta', sesionEmail ? undefined : 'Con esto entras al panel. Si ya usas la app, pon el mismo correo y la misma contraseña.'],
   };
@@ -405,10 +408,13 @@ export default function RegistroPage() {
                   </select>
                 </label>
                 {conDireccion && (
+                  <>
                   <label>
                     <span>Dirección</span>
                     <input value={direccion} onChange={(e) => setDireccion(e.target.value)} autoFocus autoComplete="street-address" placeholder="Ej: Calle Bolívar 123" />
                   </label>
+                    <UbicacionActual punto={punto} onPunto={setPunto} direccion={direccion} onDireccion={setDireccion} />
+                  </>
                 )}
               </div>
             )}

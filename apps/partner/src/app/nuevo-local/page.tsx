@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
 import CategoryPicker from '@/components/CategoryPicker';
+import { UbicacionActual, type Punto } from '@/components/UbicacionActual';
 import { CATEGORIAS } from '@/lib/categories';
 import { MAX_LOCALES, guardarLocal, puedeAgregarLocal } from '@/lib/locales';
 import { avisarPorCorreo } from '@/lib/email';
@@ -19,6 +20,7 @@ export default function NuevoLocalPage() {
   const [nombre, setNombre] = useState('');
   const [categoria, setCategoria] = useState(CATEGORIAS[0]);
   const [direccion, setDireccion] = useState('');
+  const [punto, setPunto] = useState<Punto | null>(null);
   const [telefono, setTelefono] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +39,7 @@ export default function NuevoLocalPage() {
         name: nombre.trim(),
         category: categoria,
         address: direccion.trim(),
+        ...(punto ? { lat: punto.lat, lng: punto.lng } : {}),
         phone: telefono.trim() || null,
         is_virtual: false,
         plan: 'primer_paso',
@@ -83,6 +86,7 @@ export default function NuevoLocalPage() {
               <span className="block text-[14px] font-semibold mb-1.5">Dirección</span>
               <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Ej: Calle Bolívar 123" className={input} />
             </label>
+            <UbicacionActual punto={punto} onPunto={setPunto} direccion={direccion} onDireccion={setDireccion} />
             <label className="block">
               <span className="block text-[14px] font-semibold mb-1.5">
                 Teléfono / WhatsApp <span className="text-muted font-normal">(opcional)</span>
