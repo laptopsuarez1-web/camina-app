@@ -32,6 +32,7 @@ import { syncStreakReminders } from '@/lib/streak-reminders';
 import { useWeeklyGoalReto } from '@/hooks/useRetos';
 import { useMyWeeklyRank } from '@/hooks/useGlobalRanking';
 import { useFriendRequests } from '@/hooks/useFriends';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { colors } from '@/theme/tokens';
 import { HIDDEN_SPINNER, PULL_SCROLL } from '@/store/useRefreshStore';
@@ -439,6 +440,7 @@ export default function HomeScreen() {
           ))}
           <ProgressRing
             size={250}
+            volume
             strokeWidth={26}
             radius={108}
             progress={pct}
@@ -447,7 +449,10 @@ export default function HomeScreen() {
           >
             <View className="items-center">
               {/* El número se achica según los dígitos para que nunca toque el aro fino de Puntos. */}
-              <Text
+              <AnimatedNumber
+                id="inicio-pasos"
+                value={steps}
+                ready={live}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
@@ -461,9 +466,7 @@ export default function HomeScreen() {
                   width: 128,
                   textAlign: 'center',
                 }}
-              >
-                {stepsText}
-              </Text>
+              />
               <Text className="text-auth-muted text-[13px] mt-1">pasos hoy</Text>
               <Animated.View
                 ref={chipRef}

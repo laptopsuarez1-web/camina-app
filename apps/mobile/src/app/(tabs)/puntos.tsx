@@ -27,6 +27,7 @@ import { DarkHeader } from '@/components/ui/DarkHeader';
 import { CoinHalo } from '@/components/ui/CoinHalo';
 import { typo } from '@/theme/type';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
+import { Spin3D } from '@/components/ui/Spin3D';
 import { Coin } from '@/components/ui/Coin';
 
 function useMovimientos() {
@@ -131,7 +132,7 @@ export default function PuntosScreen() {
 
         <View className="flex-row items-center gap-3">
           <CoinHalo size={58}>
-            <Coin size={58} />
+            <Spin3D size={58} thickness={7} turns={2} edge={['#2FA885', '#156650']} front={<Coin size={58} />} back={<Coin size={58} />} />
           </CoinHalo>
           <View>
             {balanceError && balance === undefined ? (
