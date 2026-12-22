@@ -49,11 +49,9 @@ import { boliviaDay, boliviaHour } from '@/lib/bolivia';
 import { AvatarImage } from '@/components/ui/AvatarImage';
 import { MIN_DAILY_GOAL, DEFAULT_DAILY_GOAL } from '@/constants/business-rules';
 import { ChevronRight, Users, UserPlus, Trophy, Target, Gift, Check, IconBubble, type IconProps } from '@/components/icons';
-import { HomeAdBanner, HomePromoSections } from '@/components/home/HomePromos';
+import { HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
-import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
-import { BoostHomeSlot } from '@/components/boost/BoostSlots';
-import { AguinaldoCard } from '@/components/season/AguinaldoCard';
+import { HomeBanner } from '@/components/home/HomeBanner';
 import { letItSnow } from '@/components/season/Snowfall';
 import { pointsForSteps, useChristmas, useDoubleToday } from '@/hooks/useSeason';
 import { DeviceBlockedBanner } from '@/components/home/DeviceBlockedBanner';
@@ -575,12 +573,8 @@ export default function HomeScreen() {
         ) : null}
         <DeviceBlockedBanner />
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
-        {/* Navidad: el Aguinaldo (25 de diciembre, día doble para todos). */}
-        <AguinaldoCard />
-        {/* Pasos dobles: desde 2 días antes y el mismo día (y mientras está activo). */}
-        <BoostHomeSlot />
-        {/* El evento del mes, siempre a mano en Inicio. */}
-        {ruta && ruta.eligible_count >= 3 ? <RutaHomeCard state={ruta} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} /> : null}
+        {/* Pasos dobles, anuncios, la Ruta, el Aguinaldo e Instagram: un solo banner que se desliza. */}
+        <HomeBanner ruta={ruta} />
         {expiring && expiring.amount > 0 && expiring.days <= 14 ? (
           <Press
             accessibilityRole="button"
@@ -600,7 +594,6 @@ export default function HomeScreen() {
             <ChevronRight size={16} color={isDark ? '#E0BC63' : '#9A6A08'} />
           </Press>
         ) : null}
-        <HomeAdBanner />
         <NearbyRow benefits={benefits ?? []} pos={pos} loading={benefitsLoading} />
         <PrizesRow benefits={benefits ?? []} pos={pos} />
         <HomePromoSections />

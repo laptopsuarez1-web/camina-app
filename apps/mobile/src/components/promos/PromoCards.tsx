@@ -135,9 +135,9 @@ function openLink(url: string | null) {
   if (url && /^https:\/\//.test(url)) Linking.openURL(url).catch(() => {});
 }
 
-// Anuncio de una marca (con sitio web) arriba de Inicio: fijo, con foto/banner de fondo. Al tocarlo va directo
+// Anuncio de una marca (con sitio web) en el banner de Inicio, con foto/banner de fondo. Al tocarlo va directo
 // al link que eligió la marca. No lleva ninguna etiqueta que lo nombre como publicidad.
-export function AdBanner({ p }: { p: PromotionItem }) {
+export function AdBanner({ p, height }: { p: PromotionItem; height: number }) {
   return (
     <Press
       accessibilityRole="link"
@@ -145,7 +145,7 @@ export function AdBanner({ p }: { p: PromotionItem }) {
       accessibilityHint="Abre el link de la marca"
       onPress={() => openLink(p.cta_url)}
     >
-      <PromoBackground p={p} soft style={{ borderRadius: 24, minHeight: 132, padding: 14, justifyContent: 'flex-end' }}>
+      <PromoBackground p={p} soft style={{ borderRadius: 26, height, padding: 14, justifyContent: 'flex-end' }}>
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <View className="flex-row items-center" style={{ gap: 8, marginBottom: 6 }}>
             <BusinessAvatar logoUrl={p.business?.logo_url} category={p.business?.category} size={30} />

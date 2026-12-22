@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, ScrollView, Alert, AccessibilityInfo, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SectionHeader } from '@/components/home/HomeSections';
-import { AdBanner, ChallengeCard, EventCard, PromoSheet } from '@/components/promos/PromoCards';
+import { ChallengeCard, EventCard, PromoSheet } from '@/components/promos/PromoCards';
 import { usePromotions, useJoinPromotion, type PromotionItem } from '@/hooks/usePromotions';
 import { friendlyServerError } from '@/lib/errors';
 
@@ -25,18 +25,6 @@ function usePromoSheet() {
   }
   const open = (promos ?? []).find((p) => p.id === openId) ?? null;
   return { promos, sheet: <PromoSheet p={open} onClose={() => setOpenId(null)} onJoin={onJoin} joining={join.isPending} />, setOpenId };
-}
-
-// Anuncios de marcas arriba de Inicio: fijos (no se cierran mientras estén vigentes) y con link directo.
-export function HomeAdBanner() {
-  const { promos } = usePromos();
-  const ads = promos.filter((p) => p.kind === 'publicidad' && p.cta_url).slice(0, 2);
-  if (ads.length === 0) return null;
-  return (
-    <View className="px-5 mt-4 mb-4" style={{ gap: 8 }}>
-      {ads.map((ad) => <AdBanner key={ad.id} p={ad} />)}
-    </View>
-  );
 }
 
 // "Desafíos destacados" y "Eventos" de Inicio.
