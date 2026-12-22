@@ -4,7 +4,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { rankLocales, sinPremiosAlFondo } from '@/lib/rank-locales';
 import { CaminaHeart } from '@/components/ui/CaminaHeart';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { GrowFromCard, type CardOrigin, type GrowHandle } from '@/components/canjes/GrowFromCard';
 import { RecycledCard, useCardWindow } from '@/components/canjes/RecycledCard';
 import { useColorScheme } from 'nativewind';
@@ -14,7 +14,7 @@ import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
+import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage, StyleSheet } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
@@ -80,7 +80,7 @@ import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
 import { EventMarker, BoostMarker, BoostZone, BoostStanding, EventStanding, EventPreviewCard, EVENT_LILAC, boostCenter, boostRing } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
-import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, BusinessPin, pinSize, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, MapCardMotion, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, BusinessPin, pinSize, type BusinessT, type SortBy } from '@/components/canjes/parts';
 import { requestLocationPermission } from '@/lib/location-permission';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
@@ -1991,6 +1991,7 @@ export default function CanjesScreen() {
           </View>
           {/* Locales cerca tuyo: hoja abajo del mapa. Se achica tocando la barrita o deslizando hacia abajo y se esconde mientras hay un local abierto. */}
           {mapCardOpen || !nearbyMap.length ? null : (
+            <MapCardMotion>
             <View {...sheetPan.panHandlers} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: bottomInset + 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: '#1d1530', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
               <Press accessibilityRole="button" accessibilityLabel={sheetOpen ? 'Achicar la lista de locales' : 'Ver locales cerca tuyo'} onPress={() => setSheetOpen((v) => !v)} feedback="none"
                 style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 6 }}>
@@ -2032,6 +2033,7 @@ export default function CanjesScreen() {
                 </ScrollView>
               ) : null}
             </View>
+            </MapCardMotion>
           )}
           {/* Tocar el logo de Google (abajo a la izquierda) abre Google Maps en la zona que se está viendo. */}
           {!mapCardOpen && nearbyMap.length ? null : <Press
@@ -2045,6 +2047,7 @@ export default function CanjesScreen() {
           />}
           {/* Con un local seleccionado se oculta: la hoja de vista previa ocupa ese lugar. */}
           {mapCardOpen ? null : (
+          <Animated.View entering={FadeIn.delay(160).duration(200)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           <Press
             accessibilityRole="button"
             accessibilityLabel="Centrar el mapa en dónde estás"
@@ -2054,6 +2057,7 @@ export default function CanjesScreen() {
           >
             <Locate size={22} color={colors.aquaDeep} />
           </Press>
+          </Animated.View>
           )}
           {/* Ficha de un lugar de Pasos dobles: encima del mapa (no otro panel, en iPhone dos paneles juntos se traban). */}
           {boostSheetPlace ? (

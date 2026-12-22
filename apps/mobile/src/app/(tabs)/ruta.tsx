@@ -3,9 +3,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Alert, Modal, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, FadeOutUp, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
@@ -19,6 +19,7 @@ import { heavy } from '@/components/ruta/heavy';
 import { Press } from '@/components/ui/Press';
 import { ChevronLeft, Share2 } from '@/components/icons';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
+import { useDrawer } from '@/components/ruta/useDrawer';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { GOLD, RutaPin } from '@/components/ruta/RutaPin';
 import { Coin } from '@/components/ui/Coin';
@@ -128,18 +129,8 @@ export default function RutaScreen() {
   const mark = useMarkRutaVisit();
   const pickDay = usePickDoubleDay();
   const [showRules, setShowRules] = useState(false);
-  // Alturas del panel de abajo: 'mid' = solo los 3 locales (al entrar), 'full' = todo, 'min' = una fila.
-  const [panel, setPanel] = useState<'min' | 'mid' | 'full'>('mid');
-  const panelPan = useMemo(() => Gesture.Pan()
-    .activeOffsetY([-12, 12])
-    .failOffsetX([-24, 24])
-    .runOnJS(true)
-    .onEnd((e) => {
-      const up = e.translationY < -30 || e.velocityY < -500;
-      const down = e.translationY > 30 || e.velocityY > 500;
-      if (up) setPanel((v) => (v === 'min' ? 'mid' : 'full'));
-      else if (down) setPanel((v) => (v === 'full' ? 'mid' : 'min'));
-    }), []);
+  // Panel de abajo: sigue al dedo y se acomoda en una de sus tres alturas (una fila, los 3 locales, todo).
+  const drawer = useDrawer(height - insets.top - insets.bottom - 110);
   const [visitFor, setVisitFor] = useState<RutaStop | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
   const [swapOut, setSwapOut] = useState<string | null>(null);
@@ -616,18 +607,19 @@ export default function RutaScreen() {
 
       {/* Mientras caen los pines el panel no se muestra: el mapa queda libre para la animación. */}
       {!intro && (
-      <Animated.View layout={LinearTransition.duration(240)} style={{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, maxHeight: height * 0.5, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }}>
-        {/* Panel en 3 alturas: bajito (solo los 3 locales, al entrar), entero (premio, cambiar, compartir) o mínimo (una fila).
-            Se desliza con el dedo hacia arriba o abajo, o se toca la barrita. Así el mapa queda libre. */}
-        <GestureDetector gesture={panelPan}>
-          <View>
-            <Press accessibilityRole="button" accessibilityLabel={panel === 'full' ? 'Bajar el panel' : 'Subir el panel'} onPress={() => setPanel((v) => (v === 'full' ? 'mid' : v === 'mid' ? 'full' : 'mid'))} feedback="none" hitSlop={8}
-              style={{ alignItems: 'center', paddingTop: 8, paddingBottom: panel === 'min' ? 10 : 6 }}>
+      <Animated.View style={[{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, borderRadius: 26, backgroundColor: 'rgba(26,20,38,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.11)', overflow: 'hidden' }, drawer.boxStyle]}>
+        {/* Entra bajito, solo con los 3 locales, para que se vea el mapa. Deslizando hacia arriba sale todo (premio, cambiar,
+            compartir) y hacia abajo se vuelve a guardar. También se puede tocar la barrita. */}
+        <GestureDetector gesture={drawer.headPan}>
+          <View onLayout={drawer.onHead}>
+            <Press accessibilityRole="button" accessibilityLabel={drawer.at === 'full' ? 'Bajar el panel' : 'Subir el panel'} onPress={drawer.toggle} feedback="none" hitSlop={8}
+              style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 6 }}>
               <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#5c4f80' }} />
-              {panel === 'min' ? <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5, marginTop: 8 }}>Tus 3 locales · {done} de 3 ▴</Text> : null}
             </Press>
-            {panel !== 'min' ? (
-            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: 14, paddingBottom: panel === 'full' ? 0 : 14 }}>
+            <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: 21, alignItems: 'center' }, drawer.rowStyle]}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5 }}>Tus 3 locales · {done} de 3</Text>
+            </Animated.View>
+            <Animated.View pointerEvents={drawer.at === 'min' ? 'none' : 'auto'} style={[{ paddingHorizontal: 14, paddingBottom: 14 }, drawer.headStyle]}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {stops.map((s, i) => {
                 // Mientras cae cada pin, los locales que todavía no salieron se ven como sorpresa.
@@ -637,7 +629,7 @@ export default function RutaScreen() {
                 const star = !hidden && prize?.sponsor?.id === s.business_id;
                 return (
                   <View key={s.business_id} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18, backgroundColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.09)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: st === 'ok' && !hidden ? 'rgba(98,240,182,0.35)' : 'rgba(255,255,255,0.07)' }}>
-                    <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={() => setInfoFor(s)} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
+                    <Press accessibilityRole="button" accessibilityLabel={hidden ? 'Local por descubrir' : `Ver la ficha de ${s.name}`} disabled={hidden} onPress={drawer.tap(() => setInfoFor(s))} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
                       {/* Cuadrado redondeado, como los pines del mapa (no círculo). */}
                       {/* El color del estado es un marco por fuera; adentro el logo ocupa todo, sin filo blanco. */}
                       <View style={{ width: 56, height: 56, borderRadius: 17, padding: star ? 3 : 2.5, backgroundColor: star ? GOLD : ring, ...(star ? { shadowColor: GOLD, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } : null) }}>
@@ -667,7 +659,7 @@ export default function RutaScreen() {
                       <Text style={{ color: MUTED, fontWeight: '800', fontSize: 11, marginTop: 4 }}>...</Text>
                     ) : st === 'go' ? (
                       // Acción directa: estando en el local, se marca la visita sin abrir la ficha.
-                      <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={() => setVisitFor(s)} haptic="light" hitSlop={6}
+                      <Press accessibilityRole="button" accessibilityLabel={`Marcar visita en ${s.name}`} onPress={drawer.tap(() => setVisitFor(s))} haptic="light" hitSlop={6}
                         style={{ marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: MINT }}>
                         <Text allowFontScaling={false} style={{ color: '#14093a', fontWeight: '800', fontSize: 11 }}>Marcar visita</Text>
                       </Press>
@@ -679,15 +671,14 @@ export default function RutaScreen() {
               })}
             </View>
             </Animated.View>
-            ) : null}
           </View>
         </GestureDetector>
-        {panel === 'full' ? (
-        <Animated.View entering={FadeIn.duration(220)} style={{ flexShrink: 1 }}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 0 }} showsVerticalScrollIndicator={false}>
+        <GestureDetector gesture={drawer.bodyPan}>
+        <Animated.View pointerEvents={drawer.at === 'full' ? 'auto' : 'none'} accessibilityElementsHidden={drawer.at !== 'full'} importantForAccessibility={drawer.at === 'full' ? 'auto' : 'no-hide-descendants'} style={[{ flex: 1 }, drawer.bodyStyle]}>
+        <ScrollView scrollEnabled={drawer.scrolls} onContentSizeChange={drawer.onBody} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 14 }} showsVerticalScrollIndicator={false}>
           {/* Compartir y cambiar, en una sola fila para que el panel no tape el mapa. */}
           {shown >= stops.length && (stops.some((x) => x.visit) || canSwap) ? (
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               {stops.some((x) => x.visit) ? (
                 <Press accessibilityRole="button" onPress={() => shareRoute()} haptic="light"
                   style={{ flex: 1, borderRadius: 14, paddingVertical: 10, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
@@ -738,7 +729,7 @@ export default function RutaScreen() {
           }} />}
         </ScrollView>
         </Animated.View>
-        ) : null}
+        </GestureDetector>
       </Animated.View>
       )}
 

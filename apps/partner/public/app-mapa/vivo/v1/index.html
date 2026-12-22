@@ -9,11 +9,11 @@
 <style>
   html, body, #m { margin: 0; height: 100%; background: #1f1250; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   .pin { --z: 1; cursor: pointer; font: 800 20px system-ui, sans-serif; }
-  .pin.on { z-index: 9 !important; }
+  .pin.on, .pin.quedo { z-index: 9 !important; }
   /* El tamaño según el acercamiento va aparte y sin transición: junto con el del pin elegido, en pleno vuelo se atrasaba y temblaba. */
   .esc { transform-origin: 50% 100%; transform: scale(var(--z)); }
   .in { position: relative; transform-origin: 50% 100%; padding-bottom: 8px; transition: transform .28s cubic-bezier(.2,.8,.3,1), opacity .2s; }
-  .pin.on .in { transform: scale(1.32); }
+  .pin.on .in, .pin.quedo .in { transform: scale(1.32); }
   /* Con un local elegido, los que quedarían encima de él se apagan. */
   .pin.tapa { pointer-events: none; }
   .pin.tapa .in { opacity: 0; }
@@ -64,7 +64,7 @@
       m = new maplibregl.Map(Object.assign({
         container: 'm', style: Estilo.estilo(location.origin), minZoom: 11, maxZoom: 19, maxPitch: 70,
         maxBounds: Estilo.LIMITES, attributionControl: false, pixelRatio: Math.min(2, window.devicePixelRatio),
-        canvasContextAttributes: { antialias: !/android/i.test(navigator.userAgent) }, fadeDuration: 150,
+        canvasContextAttributes: { antialias: false }, fadeDuration: 150,
       }, llega));
     } catch (e) { decir({ t: 'error' }); return; }
     // La Ruta encuadra sus locales con el ángulo de visión del mapa de Google (30°); sin pedirlo queda el de la web, más profundo.
@@ -73,7 +73,7 @@
     abajo = o.abajo || 0;
     if (arriba || abajo) m.setPadding({ top: arriba, left: 0, right: 0, bottom: abajo });
     var escala = function () {
-      document.body.style.setProperty('--z', Math.min(1.08, Math.max(0.68, 0.68 + (m.getZoom() - 12.8) * 0.13)).toFixed(3));
+      document.body.style.setProperty('--z', Math.min(1.08, Math.max(0.68, 0.68 + (m.getZoom() - 12.8) * 0.13)).toFixed(2));
       correr();
     };
     m.on('zoom', escala);
@@ -83,6 +83,21 @@
     };
     m.on('move', despejar);
     m.on('moveend', avisar);
+    // Teléfono lento: si un movimiento no llega a unos 40 cuadros por segundo, baja la definición del mapa y no la vuelve a subir.
+    var cuadros = 0, suma = 0, ultimo = 0;
+    m.on('movestart', function () { cuadros = suma = ultimo = 0; });
+    m.on('move', function () {
+      var t = performance.now(), d = t - ultimo;
+      // Un dedo quieto sobre el mapa no es un mapa lento.
+      if (ultimo && d < 150) { cuadros++; suma += d; }
+      ultimo = t;
+    });
+    m.on('moveend', function () {
+      var pr = m.getPixelRatio();
+      if (listo && cuadros > 12 && suma / cuadros > 25 && pr > 1) m.setPixelRatio(Math.max(1, pr - 0.5));
+    });
+    // Al cerrar un local todo queda como estaba. Recién cuando la persona se aleja, su pin vuelve al tamaño y lugar de siempre.
+    m.on('zoom', function () { if (quedo && m.getZoom() < quedo.zoom - 0.4) soltar(); });
     m.on('click', function () { decir({ t: 'toque' }); });
     m.on('load', function () {
       var nada = { type: 'FeatureCollection', features: [] };
@@ -147,7 +162,7 @@
   // El elegido va siempre en su lugar exacto. Un cambio de separación se hace de a poco, nunca de golpe.
   function lugar(q, t) {
     var p = q.p, x = 0, y = 0;
-    if (!p.on && p.lejos) {
+    if (!p.on && !(quedo && quedo.id === p.id) && p.lejos) {
       var c = p.cerca || p.lejos, k = p.z0 ? Math.min(1, Math.max(0, (m.getZoom() + 1 - p.z0) / (18 - p.z0))) : 0;
       x = p.lejos[0] + (c[0] - p.lejos[0]) * k;
       y = p.lejos[1] + (c[1] - p.lejos[1]) * k;
@@ -165,9 +180,19 @@
     if (sigue) corre = requestAnimationFrame(correr);
   }
 
+  // El último local abierto: al cerrar su tarjeta el mapa no se toca, ni el pin ni los vecinos.
+  var quedo = null;
+  function soltar() {
+    var q = quedo && pines[quedo.id];
+    quedo = null;
+    if (q) { q.el.classList.remove('quedo'); q.de = q.xy; q.t0 = performance.now(); }
+    correr();
+    despejar();
+  }
+
   function despejar() {
     var on = null;
-    for (var k in pines) if (pines[k].p.on) on = pines[k];
+    for (var k in pines) if (pines[k].p.on || (quedo && quedo.id === k)) on = pines[k];
     var o = on && m.project([on.p.lng, on.p.lat]);
     for (k in pines) {
       var q = pines[k], tapa = false;
@@ -181,7 +206,13 @@
   }
 
   function ponerPines(lista) {
-    var van = {};
+    var van = {}, abre = null, cierra = null;
+    lista.forEach(function (p) {
+      if (p.on) abre = p.id;
+      else if (pines[p.id] && pines[p.id].p.on) cierra = p.id;
+    });
+    if (abre) { if (quedo && quedo.id !== abre) soltar(); quedo = null; }
+    else if (cierra) quedo = { id: cierra, zoom: m.getZoom() };
     lista.forEach(function (p) {
       van[p.id] = 1;
       var firma = [p.nombre, p.texto, p.logo, p.aro, p.lado, p.sello].join('|');
@@ -196,6 +227,7 @@
       if (JSON.stringify([q.p.on, q.p.lejos, q.p.cerca]) !== JSON.stringify([p.on, p.lejos, p.cerca])) { q.de = q.xy; q.t0 = performance.now(); }
       q.p = p;
       q.el.classList.toggle('on', !!p.on);
+      q.el.classList.toggle('quedo', !!quedo && quedo.id === p.id);
       // En la Ruta, un puntito marca el lugar exacto del pin corrido.
       if (p.punto && !p.on && !q.punto) {
         var d = document.createElement('div');

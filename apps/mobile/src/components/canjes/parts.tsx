@@ -2,9 +2,10 @@
 // Se separaron de app/(tabs)/canjes/index.tsx para que la pantalla sea más corta y fácil de cambiar.
 import { Standing } from '@/components/map3d/City3D';
 import { useLatest } from '@/hooks/useLatest';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'nativewind';
-import { View, Animated, PanResponder, Image, Linking, Platform } from 'react-native';
+import { View, Animated, PanResponder, StyleSheet, Image, Linking, Platform } from 'react-native';
+import Reanimated, { Easing, FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Marker } from 'react-native-maps';
@@ -392,6 +393,15 @@ export const glassChip = (dark: boolean) => ({ backgroundColor: dark ? 'rgba(255
 export const cardBorder = (b: BusinessT) => (isFeatured(b) ? 2 : 1);
 
 // Vista previa al tocar un local en el mapa: tarjeta corta que se desliza. Hacia arriba (o tocarla) abre la ficha completa; hacia abajo la cierra.
+// Lo que sube desde abajo del mapa (vista previa, lista de locales) entra y sale deslizándose, nunca de golpe.
+export function MapCardMotion({ children }: { children: ReactNode }) {
+  return (
+    <Reanimated.View pointerEvents="box-none" entering={FadeInDown.duration(260).easing(Easing.out(Easing.cubic)).withInitialValues({ opacity: 0, transform: [{ translateY: 70 }] })} exiting={FadeOutDown.duration(180)} style={StyleSheet.absoluteFill}>
+      {children}
+    </Reanimated.View>
+  );
+}
+
 export function MapPreviewCard({
   business, benefits, openNow, distance, bottomInset, solid, onOpen, onClose,
 }: {
@@ -424,6 +434,7 @@ export function MapPreviewCard({
   const featured = isFeatured(business);
   const km = distance != null && distance < MAX_SHOWN_DISTANCE_M ? formatDistance(distance) : null;
   return (
+    <MapCardMotion>
     <Animated.View
       {...pan.panHandlers}
       style={{ position: 'absolute', left: 12, right: 12, bottom: 12 + bottomInset, transform: [{ translateY: dy }] }}
@@ -494,6 +505,7 @@ export function MapPreviewCard({
         </Press>
       </Glass>
     </Animated.View>
+    </MapCardMotion>
   );
 }
 

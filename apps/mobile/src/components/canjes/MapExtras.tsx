@@ -13,7 +13,7 @@ import { ChevronRight, X, Ticket, MapPin } from '@/components/icons';
 import { colors } from '@/theme/tokens';
 import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
-import { MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
+import { MapCardMotion, MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
@@ -185,6 +185,7 @@ export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, 
   const live = new Date(event.starts_at).getTime() <= openedAt;
   const ticket = event.ticket_points != null ? `Entrada: ${event.ticket_points} Puntos` : event.ticket_price ? `Entradas desde ${event.ticket_price}` : 'Entrada libre';
   return (
+    <MapCardMotion>
     <Animated.View {...pan.panHandlers} style={{ position: 'absolute', left: 12, right: 12, bottom: 12 + bottomInset, transform: [{ translateY: dy }] }}>
       <Glass solid={solid} className="rounded-[28px]" style={{ overflow: 'hidden', backgroundColor: 'rgba(22,16,31,0.72)' }}>
         <Press accessibilityRole="button" accessibilityLabel={`${event.title}. Toca para ver el evento`} accessibilityHint="Desliza hacia abajo para cerrar" onPress={onOpen} className="px-4 pt-4 pb-4">
@@ -222,5 +223,6 @@ export function EventPreviewCard({ event, distance, bottomInset, solid, onOpen, 
         </Press>
       </Glass>
     </Animated.View>
+    </MapCardMotion>
   );
 }
