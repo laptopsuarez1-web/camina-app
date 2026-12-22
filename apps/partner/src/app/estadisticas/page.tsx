@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
+import { Barras } from '@/components/biz/Barras';
+import { PlanCerrado } from '@/components/biz/piezas';
 
 interface Row {
   id: string;
@@ -17,26 +18,6 @@ interface Row {
 
 const PERIODOS = [7, 30, 90] as const;
 type Periodo = (typeof PERIODOS)[number];
-
-function Bars({ items, height = 90 }: { items: { label: string; value: number }[]; height?: number }) {
-  const max = Math.max(1, ...items.map((i) => i.value));
-  // Con muchas barras no entran todas las etiquetas en el celular: se muestra una sí y una no.
-  const step = items.length > 10 ? 2 : 1;
-  return (
-    <div className="flex items-end gap-1 w-full overflow-hidden" style={{ height: height + 22 }}>
-      {items.map((i, idx) => (
-        <div key={i.label} className="flex-1 basis-0 min-w-0 flex flex-col items-center justify-end gap-1">
-          <span className="text-[10px] text-muted leading-none">{i.value > 0 ? i.value : ''}</span>
-          <div
-            className="w-full rounded-t-[6px] biz-bar"
-            style={{ height: Math.max(3, (i.value / max) * height), background: i.value > 0 ? 'var(--biz-mint)' : 'var(--c-line)' }}
-          />
-          <span className="text-[9.5px] text-muted leading-none whitespace-nowrap h-[10px]">{idx % step === 0 ? i.label : ''}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function EstadisticasPage() {
   const { business } = useBusinessAuth();
@@ -117,73 +98,71 @@ export default function EstadisticasPage() {
       <TopBar title="Estadísticas" subtitle="Cómo te va con Camina. Solo cuentan los canjes confirmados." />
 
       {locked ? (
-        <div className="bg-card border border-line rounded-2xl p-6 max-w-[520px]">
-          <p className="font-bold text-[15px] mb-1.5">Las estadísticas son del plan Paso Firme</p>
-          <p className="text-muted text-[13px] leading-5 mb-4">
-            Con Paso Firme ves cuántos canjes tuviste por día, a qué hora te visitan más, cuál es tu premio favorito
-            y cuántos clientes compraron algo más.
-          </p>
-          <Link href="/plan" className="inline-block bg-mint text-mint-dark rounded-[10px] px-4 py-2.5 font-semibold text-[13px]">
-            Ver planes
-          </Link>
-        </div>
+        <PlanCerrado titulo="Las estadísticas vienen con Paso Firme">
+          Ves cuántos canjes tuviste por día, a qué hora te visitan más, cuál es tu premio favorito y cuántos clientes compraron algo más.
+        </PlanCerrado>
       ) : loading ? (
-        <p className="text-muted text-[13.5px]">Cargando…</p>
+        <p className="biz-p">Cargando…</p>
       ) : (
-        <div className="max-w-[980px]">
-          <div className="biz-seg mb-5" role="group" aria-label="Período">
+        <div className="biz-pila">
+          <div className="biz-seg justify-self-start" role="group" aria-label="Período">
             {PERIODOS.map((p) => (
               <button key={p} type="button" aria-pressed={periodo === p} className={periodo === p ? 'is-on' : ''} onClick={() => setPeriodo(p)}>
-                Últimos {p} días
+                {p} días
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5">
-            <div className="bg-card border border-line rounded-2xl p-4">
-              <p className="text-muted text-[12px]">Canjes confirmados</p>
-              <p className="text-[28px] font-extrabold">{stats.total}</p>
+          <dl className="biz-cifras">
+            <div>
+              <dt>Canjes confirmados</dt>
+              <dd>{stats.total}</dd>
             </div>
-            <div className="bg-card border border-line rounded-2xl p-4">
-              <p className="text-muted text-[12px]">Compraron algo más</p>
-              <p className="text-[28px] font-extrabold">{stats.pct === null ? '—' : `${stats.pct}%`}</p>
-              <p className="text-muted text-[11px]">{stats.answered} respuestas</p>
+            <div>
+              <dt>Compraron algo más</dt>
+              <dd>
+                {stats.pct === null ? '—' : `${stats.pct}%`}
+                <small>{stats.answered} {stats.answered === 1 ? 'respuesta' : 'respuestas'}</small>
+              </dd>
             </div>
-            <div className="bg-card border border-line rounded-2xl p-4">
-              <p className="text-muted text-[12px]">Premio más canjeado</p>
-              <p className="text-[15px] font-bold mt-1.5 leading-5">{stats.top ? `${stats.top[0]} (${stats.top[1]})` : '—'}</p>
+            <div>
+              <dt>Premio más canjeado</dt>
+              <dd className="es-texto">
+                {stats.top ? stats.top[0] : '—'}
+                {stats.top && <small>{stats.top[1]} {stats.top[1] === 1 ? 'canje' : 'canjes'}</small>}
+              </dd>
             </div>
-          </div>
+          </dl>
 
-          <div className="bg-card border border-line rounded-2xl p-5 mb-5 overflow-hidden">
-            <p className="font-bold text-[14px] mb-3">{periodo === 90 ? 'Canjes por semana (últimos 90 días)' : `Canjes por día (últimos ${periodo} días)`}</p>
-            {stats.total === 0 ? <Vacio /> : <Bars items={stats.days} height={120} />}
-          </div>
+          <section className="biz-card">
+            <h2 className="biz-h mb-5">{periodo === 90 ? 'Canjes por semana' : 'Canjes por día'}</h2>
+            {stats.total === 0 ? <Vacio /> : <Barras items={stats.days} alto={200} titulo={`${stats.total} canjes en los últimos ${periodo} días`} />}
+          </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-card border border-line rounded-2xl p-5 overflow-hidden">
-              <p className="font-bold text-[14px] mb-3">Horas con más visitas</p>
-              {stats.total === 0 ? <Vacio /> : <Bars items={stats.hours} />}
-            </div>
-            <div className="bg-card border border-line rounded-2xl p-5">
-              <p className="font-bold text-[14px] mb-3">Premios más canjeados</p>
+          <div className="biz-dos es-par">
+            <section className="biz-card">
+              <h2 className="biz-h mb-5">Horas con más visitas</h2>
+              {stats.total === 0 ? <Vacio /> : <Barras items={stats.hours} titulo="Canjes por hora del día" />}
+            </section>
+            <section className="biz-card">
+              <h2 className="biz-h mb-5">Premios más canjeados</h2>
               {stats.ranking.length === 0 ? (
                 <Vacio />
               ) : (
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-5">
                   {stats.ranking.map(([nombre, n]) => (
                     <li key={nombre}>
-                      <div className="flex justify-between gap-3 text-[13px] mb-1">
+                      <div className="flex justify-between gap-3 text-[16px] mb-2">
                         <span className="font-semibold truncate">{nombre}</span>
                         <span className="text-muted whitespace-nowrap">{n} {n === 1 ? 'canje' : 'canjes'}</span>
                       </div>
-                      <div className="h-2 rounded-full bg-bg overflow-hidden">
-                        <div className="h-full rounded-full biz-bar" style={{ width: `${(n / stats.ranking[0][1]) * 100}%`, background: 'var(--biz-mint)' }} />
+                      <div className="h-3 rounded-full bg-bg overflow-hidden">
+                        <div className="h-full rounded-full biz-bar es-x" style={{ width: `${(n / stats.ranking[0][1]) * 100}%` }} />
                       </div>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
+            </section>
           </div>
         </div>
       )}
@@ -193,5 +172,5 @@ export default function EstadisticasPage() {
 
 // Sin canjes confirmados en el período: se dice claro, sin gráficos vacíos.
 function Vacio() {
-  return <p className="text-muted text-[13px] py-6 text-center">Todavía no hay canjes confirmados en este período.</p>;
+  return <p className="biz-p py-4">Todavía no hay canjes confirmados en este período.</p>;
 }

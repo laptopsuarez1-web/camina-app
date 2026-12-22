@@ -80,22 +80,22 @@ export function resumenSucursales(lugares: LugarPremio[] | null, r: ReglasPremio
 
 export function SucursalesPremio({ businessName, lugares, reglas, setReglas }: { businessName: string; lugares: LugarPremio[]; reglas: ReglasPremio; setReglas: (r: ReglasPremio) => void }) {
   const boton = (activo: boolean) =>
-    activo ? { background: '#2E9E7C', borderColor: '#2E9E7C', color: '#fff' } : { background: 'var(--c-card)', borderColor: 'var(--c-line)', color: 'var(--c-muted)' };
+    activo ? { background: 'var(--c-btn-bg)', borderColor: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' } : { background: 'var(--c-card)', borderColor: 'var(--c-line)', color: 'var(--c-muted)' };
   return (
     <div className="mt-4">
-      <span className="block text-[12.5px] font-semibold mb-1.5">¿En qué sucursales vale?</span>
+      <span className="block text-[14px] font-semibold mb-1.5">¿En qué sucursales vale?</span>
       <div className="grid grid-cols-2 gap-1.5">
-        <button type="button" aria-pressed={!reglas.soloAlgunas} onClick={() => setReglas({ ...reglas, soloAlgunas: false })} className="py-2 rounded-[10px] border text-[12px] font-semibold" style={boton(!reglas.soloAlgunas)}>
+        <button type="button" aria-pressed={!reglas.soloAlgunas} onClick={() => setReglas({ ...reglas, soloAlgunas: false })} className="py-2 rounded-xl border text-[13px] font-semibold" style={boton(!reglas.soloAlgunas)}>
           En todas
         </button>
-        <button type="button" aria-pressed={reglas.soloAlgunas} onClick={() => setReglas({ ...reglas, soloAlgunas: true })} className="py-2 rounded-[10px] border text-[12px] font-semibold" style={boton(reglas.soloAlgunas)}>
+        <button type="button" aria-pressed={reglas.soloAlgunas} onClick={() => setReglas({ ...reglas, soloAlgunas: true })} className="py-2 rounded-xl border text-[13px] font-semibold" style={boton(reglas.soloAlgunas)}>
           Elegir sucursales
         </button>
       </div>
       {!reglas.soloAlgunas ? (
-        <p className="text-[11.5px] text-muted mt-1.5 leading-4">Vale igual en tus {lugares.length} sucursales, con los cupones de arriba.</p>
+        <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">Vale igual en tus {lugares.length} sucursales, con los cupones de arriba.</p>
       ) : (
-        <div className="mt-2.5 bg-white border border-line rounded-[10px] divide-y divide-[var(--c-line)]">
+        <div className="mt-2.5 bg-white border border-line rounded-xl divide-y divide-[var(--c-line)]">
           {lugares.map((l) => {
             const e = reglas.elegidas[l.key] ?? { on: false, cupos: '' };
             const set = (cambio: Partial<typeof e>) => setReglas({ ...reglas, elegidas: { ...reglas.elegidas, [l.key]: { ...e, ...cambio } } });
@@ -103,7 +103,7 @@ export function SucursalesPremio({ businessName, lugares, reglas, setReglas }: {
               <div key={l.key} className="flex items-center gap-3 px-3 py-2.5">
                 <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
                   <input type="checkbox" checked={e.on} onChange={(ev) => set({ on: ev.target.checked })} />
-                  <span className="text-[13px] font-semibold truncate">{businessName} {l.label}</span>
+                  <span className="text-[14.5px] font-semibold truncate">{businessName} {l.label}</span>
                 </label>
                 {e.on && (
                   <span className="flex items-center gap-1.5 shrink-0">
@@ -113,9 +113,9 @@ export function SucursalesPremio({ businessName, lugares, reglas, setReglas }: {
                       placeholder="Sin tope"
                       inputMode="numeric"
                       aria-label={`Cupones por día en ${l.label}`}
-                      className="w-[84px] bg-white border border-line rounded-[8px] px-2 py-1.5 text-[13px] text-center"
+                      className="w-[84px] bg-white border border-line rounded-[8px] px-2 py-1.5 text-[14.5px] text-center"
                     />
-                    <span className="text-[11.5px] text-muted">por día</span>
+                    <span className="text-[13px] text-muted">por día</span>
                   </span>
                 )}
               </div>
@@ -124,7 +124,7 @@ export function SucursalesPremio({ businessName, lugares, reglas, setReglas }: {
         </div>
       )}
       {reglas.soloAlgunas && (
-        <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+        <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
           Los cupones por día de cada sucursal son aparte. Vacío = sin tope propio en esa sucursal (igual vale el tope total de arriba).
         </p>
       )}

@@ -67,34 +67,24 @@ export default function EquipoPage() {
   return (
     <DashboardShell>
       <TopBar title="Mi equipo" subtitle="Dale acceso a tus cajeros para que vean el código del local y atiendan canjes sin usar tu contraseña." />
-      <div className="max-w-[560px]">
-        <div className="bg-card border border-line rounded-2xl p-4 mb-5 text-[13px] leading-5">
-          <p className="font-bold mb-1">Cómo funciona</p>
-          <ol className="text-muted list-decimal pl-4 flex flex-col gap-0.5">
-            <li>Escribe el correo de tu empleado y toca &ldquo;Invitar&rdquo;.</li>
-            <li>Tu empleado entra a <strong>caminaapp.com/unirme</strong>, crea su cuenta con ese correo y confirma el mail.</li>
-            <li>Al entrar, ve <strong>solo la pantalla de canjes</strong>: escribe el código y confirma. No ve estadísticas ni planes.</li>
-          </ol>
-          <p className="text-muted mt-1.5">Puedes tener hasta 5 cajeros y sacarles el acceso cuando quieras.</p>
-        </div>
-
-        <div className="bg-card border border-line rounded-2xl p-5 mb-5">
+      <div className="biz-dos">
+        <div className="biz-pila">
+                <div className="bg-card border border-line rounded-2xl p-5 mb-5">
           <label className="block mb-3">
-            <span className="block text-[12.5px] font-semibold mb-1.5">Correo del empleado</span>
+            <span className="block text-[14px] font-semibold mb-1.5">Correo del empleado</span>
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               type="email"
               placeholder="empleado@correo.com"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </label>
-          {msg && <p className={`text-[12.5px] mb-3 ${msg.ok ? 'text-mint-dark' : 'text-warn'}`}>{msg.text}</p>}
+          {msg && <p className={`text-[14px] mb-3 ${msg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{msg.text}</p>}
           <button
             onClick={add}
             disabled={saving || !email.includes('@')}
-            className="w-full rounded-xl py-3 font-semibold text-[14px] disabled:opacity-50"
-            style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+            className="biz-btn w-full"
           >
             {saving ? 'Invitando…' : 'Invitar'}
           </button>
@@ -105,18 +95,28 @@ export default function EquipoPage() {
             {staff.map((s, i) => (
               <div key={s.id} className={`p-4 flex items-center justify-between gap-3 ${i < staff.length - 1 ? 'border-b border-line' : ''}`}>
                 <div className="min-w-0">
-                  <p className="font-semibold text-[13.5px] truncate">{s.email}</p>
-                  <p className="text-[11.5px]" style={{ color: s.user_id ? '#2E9E7C' : 'var(--c-warn-text)' }}>
+                  <p className="font-semibold text-[15px] truncate">{s.email}</p>
+                  <p className="text-[13px]" style={{ color: s.user_id ? 'var(--c-ok-text)' : 'var(--c-warn-text)' }}>
                     {s.user_id ? 'Activo' : 'Invitado · falta que cree su cuenta'}
                   </p>
                 </div>
-                <button onClick={() => remove(s.id)} className="text-[12px] font-semibold border border-line rounded-lg px-3 py-1.5 bg-white shrink-0">
+                <button onClick={() => remove(s.id)} className="biz-btn is-quieto is-chico">
                   Quitar
                 </button>
               </div>
             ))}
           </div>
         )}
+        </div>
+        <div className="bg-card border border-line rounded-2xl p-4 text-[14.5px] leading-[1.5]">
+          <h2 className="biz-h mb-2.5">Cómo funciona</h2>
+          <ol className="text-muted list-decimal pl-4 flex flex-col gap-0.5">
+            <li>Escribe el correo de tu empleado y toca &ldquo;Invitar&rdquo;.</li>
+            <li>Tu empleado entra a <strong>caminaapp.com/unirme</strong>, crea su cuenta con ese correo y confirma el mail.</li>
+            <li>Al entrar, ve <strong>solo la pantalla de canjes</strong>: escribe el código y confirma. No ve estadísticas ni planes.</li>
+          </ol>
+          <p className="text-muted mt-1.5">Puedes tener hasta 5 cajeros y sacarles el acceso cuando quieras.</p>
+        </div>
       </div>
     </DashboardShell>
   );

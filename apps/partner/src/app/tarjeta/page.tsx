@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase, type Benefit } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
+import { PlanCerrado } from '@/components/biz/piezas';
 import { mensajeError } from '@/lib/errors';
 
 interface Waiting {
@@ -77,33 +78,26 @@ export default function TarjetaPage() {
     <DashboardShell>
       <TopBar title="Tarjeta de fidelidad" subtitle={`Cada canje confirmado suma un sello. Con ${goal} sellos, la persona elige un premio entre los comercios que participan.`} />
 
-      <div className="bg-aqua-light border border-line rounded-2xl p-4 max-w-[860px] mb-4">
-        <p className="font-bold text-[14.5px]">Próximamente</p>
-        <p className="text-muted text-[12.5px] mt-0.5">La tarjeta de fidelidad se habilitará muy pronto. Por ahora no se puede elegir premio ni los clientes pueden completarla.</p>
+      <div className="bg-aqua-light border border-line rounded-2xl p-5 mb-5">
+        <p className="font-bold text-[15.5px]">Próximamente</p>
+        <p className="text-muted text-[14px] mt-0.5">La tarjeta de fidelidad se habilitará muy pronto. Por ahora no se puede elegir premio ni los clientes pueden completarla.</p>
       </div>
 
       {locked ? (
-        <div className="bg-card border border-line rounded-2xl p-6 max-w-[520px]">
-          <p className="font-bold text-[15px] mb-1.5">La tarjeta de fidelidad es de Paso Firme y Paso Adelante</p>
-          <p className="text-muted text-[13px] leading-5 mb-4">
-            Con Paso Firme (Bs 99/mes) o Paso Adelante (Bs 299/mes) tu premio aparece entre las opciones de quienes completan su tarjeta de {goal} canjes
-            en cualquier comercio. Más visibilidad y más gente que llega a tu local.
-          </p>
-          <Link href="/plan" className="inline-block bg-mint text-mint-dark rounded-[10px] px-4 py-2.5 font-semibold text-[13px]">
-            Ver planes
-          </Link>
-        </div>
+        <PlanCerrado titulo="La tarjeta de fidelidad viene con Paso Firme y Paso Adelante">
+          Con Paso Firme (Bs 99/mes) o Paso Adelante (Bs 299/mes) tu premio aparece entre las opciones de quienes completan su tarjeta de {goal} canjes en cualquier comercio. Más visibilidad y más gente que llega a tu local.
+        </PlanCerrado>
       ) : (
-        <div className="max-w-[860px]">
+        <div>
           <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-4 mb-5">
             <div className="bg-card border border-line rounded-2xl p-5">
-              <p className="font-bold text-[16px] mb-1">¿Qué premio regalas a quienes completan su tarjeta?</p>
-              <p className="text-muted text-[12.5px] mb-3.5 leading-[18px]">
+              <p className="font-bold text-[17px] mb-1">¿Qué premio regalas a quienes completan su tarjeta?</p>
+              <p className="text-muted text-[14px] mb-3.5 leading-[18px]">
                 Elige uno de tus premios activos: es el que verán todos los clientes de Camina al completar su tarjeta. El premio lo pones tú, como siempre; Camina no le descuenta Puntos al cliente en ese canje.
                 Si lo cambias, quienes ya lo eligieron conservan el anterior hasta que venza su tarjeta.
               </p>
               {benefits.length === 0 ? (
-                <p className="text-[13px] text-muted">
+                <p className="text-[14.5px] text-muted">
                   Primero crea un premio en <Link href="/beneficio" className="underline font-semibold">Mis premios</Link>.
                 </p>
               ) : (
@@ -111,12 +105,12 @@ export default function TarjetaPage() {
                   {benefits.map((b) => (
                     <label
                       key={b.id}
-                      className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 cursor-pointer ${elegido === b.id ? 'border-[#1F7A66] bg-aqua-light' : 'border-line'}`}
+                      className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 cursor-pointer ${elegido === b.id ? 'border-[var(--biz-sel)] bg-aqua-light' : 'border-line'}`}
                     >
                       <input type="radio" name="premio" checked={elegido === b.id} onChange={() => setElegido(b.id)} disabled />
                       <span className="flex-1 min-w-0">
-                        <span className="block font-semibold text-[14px] truncate">{b.name}</span>
-                        <span className="block text-muted text-[12px]">
+                        <span className="block font-semibold text-[15.5px] truncate">{b.name}</span>
+                        <span className="block text-muted text-[13px]">
                           {b.type === 'descuento' ? b.discount_detail ?? 'Descuento' : 'Gratis'} · hoy cuesta {b.cost_points} Puntos
                         </span>
                       </span>
@@ -124,18 +118,18 @@ export default function TarjetaPage() {
                   ))}
                   {esDueno && (
                     <div className="flex items-center gap-3 mt-2">
-                      <button onClick={guardar} disabled className="opacity-50 cursor-not-allowed bg-auth-bg text-mint rounded-[10px] px-5 py-2.5 font-semibold text-[13.5px]">
+                      <button onClick={guardar} disabled className="opacity-50 cursor-not-allowed bg-auth-bg text-mint rounded-xl px-5 py-2.5 font-semibold text-[15px]">
                         {saving ? 'Guardando…' : 'Guardar'}
                       </button>
                       {false && elegido && (
-                        <button onClick={() => setElegido(null)} className="text-muted text-[12.5px] underline">
+                        <button onClick={() => setElegido(null)} className="text-muted text-[14px] underline">
                           No ofrecer tarjeta
                         </button>
                       )}
                     </div>
                   )}
-                  {msg && <p className={`text-[12.5px] mt-1 ${msg.ok ? 'text-[#1A6555]' : 'text-warn'}`}>{msg.text}</p>}
-                  <p className="text-muted text-[12px] mt-2">
+                  {msg && <p className={`text-[14px] mt-1 ${msg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{msg.text}</p>}
+                  <p className="text-muted text-[13px] mt-2">
                     Sellos para completar: <b>{goal}</b> · Días para canjear el premio: <b>{overview?.days ?? 30}</b> desde que se completa la tarjeta. La persona lo canjea en tu local con tu código del local.
                   </p>
                 </div>
@@ -149,7 +143,7 @@ export default function TarjetaPage() {
                 ['Premios entregados en total', overview?.delivered_total ?? 0],
               ].map(([label, n]) => (
                 <div key={label as string} className="bg-card border border-line rounded-2xl p-4">
-                  <p className="text-muted text-[12px] leading-4">{label}</p>
+                  <p className="text-muted text-[13px] leading-[1.45]">{label}</p>
                   <p className="text-[30px] font-extrabold">{n as number}</p>
                 </div>
               ))}
@@ -158,14 +152,14 @@ export default function TarjetaPage() {
 
           <div className="bg-card border border-line rounded-2xl p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-              <p className="font-bold text-[16px]">Clientes que eligieron tu premio</p>
-              <p className="text-muted text-[12px]">Solo nombre de pila: no mostramos teléfonos ni correos.</p>
+              <p className="font-bold text-[17px]">Clientes que eligieron tu premio</p>
+              <p className="text-muted text-[13px]">Solo nombre de pila: no mostramos teléfonos ni correos.</p>
             </div>
             {overview?.waiting && overview.waiting.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-[13.5px]">
+                <table className="w-full text-[15px]">
                   <thead>
-                    <tr className="text-muted text-[11.5px] text-left">
+                    <tr className="text-muted text-[13px] text-left">
                       <th className="py-2 pr-3 font-semibold">Cliente</th>
                       <th className="py-2 pr-3 font-semibold">Premio</th>
                       <th className="py-2 font-semibold">Puede canjearlo hasta</th>
@@ -183,7 +177,7 @@ export default function TarjetaPage() {
                 </table>
               </div>
             ) : (
-              <p className="text-muted text-[13px] py-3">Todavía nadie eligió tu premio. Cuando alguien lo elija con su tarjeta completa, aparece aquí con la fecha límite para canjearlo.</p>
+              <p className="text-muted text-[14.5px] py-3">Todavía nadie eligió tu premio. Cuando alguien lo elija con su tarjeta completa, aparece aquí con la fecha límite para canjearlo.</p>
             )}
           </div>
         </div>

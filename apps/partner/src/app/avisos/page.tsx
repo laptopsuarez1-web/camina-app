@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
+import { PlanCerrado } from '@/components/biz/piezas';
 import { mensajeError } from '@/lib/errors';
 
 interface Campaign {
@@ -19,8 +19,8 @@ interface Campaign {
 
 const STATUS: Record<Campaign['status'], { label: string; cls: string }> = {
   pending: { label: 'En revisión', cls: 'text-warn bg-warn-light' },
-  sent: { label: 'Enviado', cls: 'text-mint-dark bg-mint/15' },
-  rejected: { label: 'No aprobado', cls: 'text-[#a1382f] bg-[#fdecec]' },
+  sent: { label: 'Enviado', cls: 'text-[var(--c-ok-text)] bg-aqua-light' },
+  rejected: { label: 'No aprobado', cls: 'text-[var(--c-warn-text)] bg-warn-light' },
 };
 
 // Plantillas listas con el nombre del local; se pueden editar antes de pedir el aviso.
@@ -87,60 +87,54 @@ export default function AvisosPage() {
       <TopBar title="Avisos cercanos" subtitle="Manda una notificación a quienes caminan cerca de tu local." />
 
       {locked ? (
-        <div className="bg-card border border-line rounded-2xl p-6 max-w-[520px]">
-          <p className="font-bold text-[15px] mb-1.5">Los avisos cercanos son del plan Paso Adelante</p>
-          <p className="text-muted text-[13px] leading-5 mb-4">
-            Con Paso Adelante puedes avisar a las personas que están cerca de tu local, por ejemplo cuando tienes una promoción del día.
-          </p>
-          <Link href="/plan" className="inline-block bg-mint text-mint-dark rounded-[10px] px-4 py-2.5 font-semibold text-[13px]">
-            Ver planes
-          </Link>
-        </div>
+        <PlanCerrado titulo="Los avisos cercanos vienen con Paso Adelante">
+          Avisa a las personas que están cerca de tu local, por ejemplo cuando tienes una promoción del día.
+        </PlanCerrado>
       ) : (
-        <div className="max-w-[560px]">
+        <div className="biz-dos">
           <div className="bg-card border border-line rounded-2xl p-5 mb-5">
-            <p className="text-[12.5px] font-semibold mb-2">Elige un mensaje listo (lo puedes cambiar)</p>
+            <p className="text-[14px] font-semibold mb-2">Elige un mensaje listo (lo puedes cambiar)</p>
             <div className="flex flex-col gap-2 mb-4">
               {plantillas(business?.name ?? '').map((t) => (
                 <button
                   key={t.title}
                   type="button"
                   onClick={() => { setTitle(t.title); setBody(t.body); }}
-                  className={`text-left border rounded-xl px-3 py-2 ${title === t.title ? 'border-mint bg-mint/10' : 'border-line bg-white'}`}
+                  className={`text-left border rounded-xl px-3 py-2 ${title === t.title ? 'border-[var(--biz-sel)] bg-purple-light' : 'border-line bg-white'}`}
                 >
-                  <span className="block font-semibold text-[13px]">{t.title}</span>
-                  <span className="block text-[12px] text-muted">{t.body}</span>
+                  <span className="block font-semibold text-[14.5px]">{t.title}</span>
+                  <span className="block text-[13px] text-muted">{t.body}</span>
                 </button>
               ))}
             </div>
             <label className="block mb-3.5">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Título (máx. 40 letras)</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Título (máx. 40 letras)</span>
               <input
                 value={title}
                 maxLength={40}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ej: ¡Hoy 2x1 en cafés! ☕"
-                className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
               />
             </label>
             <label className="block mb-3.5">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Mensaje (máx. 120 letras)</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Mensaje (máx. 120 letras)</span>
               <textarea
                 value={body}
                 maxLength={120}
                 rows={3}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Muestra tu código de Camina en el local hasta las 19:00."
-                className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
               />
-              <span className="text-[11px] text-muted">{body.length}/120</span>
+              <span className="text-[12.5px] text-muted">{body.length}/120</span>
             </label>
             <label className="block mb-4">
-              <span className="block text-[12.5px] font-semibold mb-1.5">A cuánta distancia de tu local</span>
+              <span className="block text-[14px] font-semibold mb-1.5">A cuánta distancia de tu local</span>
               <select
                 value={radius}
                 onChange={(e) => setRadius(Number(e.target.value))}
-                className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
               >
                 <option value={0.5}>500 metros</option>
                 <option value={1}>1 km</option>
@@ -151,21 +145,21 @@ export default function AvisosPage() {
 
             {(title || body) && (
               <div className="bg-bg border border-line rounded-xl p-3 mb-4">
-                <p className="text-[11px] text-muted mb-1">Así lo van a ver:</p>
-                <p className="font-bold text-[13.5px]">{title || 'Título'}</p>
-                <p className="text-[12.5px] text-muted">{body || 'Mensaje'}</p>
+                <p className="text-[12.5px] text-muted mb-1">Así lo van a ver:</p>
+                <p className="font-bold text-[15px]">{title || 'Título'}</p>
+                <p className="text-[14px] text-muted">{body || 'Mensaje'}</p>
               </div>
             )}
 
             <button
               onClick={submit}
               disabled={sending || title.trim().length < 3 || body.trim().length < 5}
-              className="w-full bg-auth-bg text-mint rounded-xl py-3 font-semibold text-[14px] disabled:opacity-50"
+              className="biz-btn w-full"
             >
               {sending ? 'Enviando…' : 'Pedir el aviso'}
             </button>
-            {msg && <p className={`text-[12.5px] mt-3 ${msg.ok ? 'text-mint-dark' : 'text-[#a1382f]'}`}>{msg.text}</p>}
-            <p className="text-[11.5px] text-muted mt-3 leading-4">
+            {msg && <p className={`text-[14px] mt-3 ${msg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{msg.text}</p>}
+            <p className="text-[13px] text-muted mt-3 leading-[1.45]">
               Reglas: hasta 3 avisos por mes. Cada aviso se revisa antes de salir y solo llega a quienes los tienen activados,
               entre las 8:00 y las 21:00, con un máximo de 1 aviso por persona por semana.
             </p>
@@ -176,13 +170,13 @@ export default function AvisosPage() {
               {list.map((c, i) => (
                 <div key={c.id} className={`p-4 ${i < list.length - 1 ? 'border-b border-line' : ''}`}>
                   <div className="flex items-center justify-between gap-3 mb-1">
-                    <p className="font-semibold text-[13.5px]">{c.title}</p>
-                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${STATUS[c.status].cls}`}>
+                    <p className="font-semibold text-[15px]">{c.title}</p>
+                    <span className={`rounded-full px-2.5 py-1 text-[12.5px] font-bold whitespace-nowrap ${STATUS[c.status].cls}`}>
                       {STATUS[c.status].label}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-muted">{c.body}</p>
-                  <p className="text-[11px] text-muted mt-1">
+                  <p className="text-[14px] text-muted">{c.body}</p>
+                  <p className="text-[12.5px] text-muted mt-1">
                     {new Date(c.created_at).toLocaleDateString('es-BO')} · {c.radius_km} km
                     {c.status === 'sent' && c.sent_count != null ? ` · llegó a ${c.sent_count} personas` : ''}
                   </p>

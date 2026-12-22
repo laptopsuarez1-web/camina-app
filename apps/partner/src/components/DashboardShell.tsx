@@ -4,18 +4,18 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Gift, Receipt, Store, Stamp, CreditCard, LogOut, BarChart3, BellRing, BookOpen, LifeBuoy, PartyPopper, UsersRound, Lock, ChevronDown, UserCog, Route, ShoppingBag, Building2 } from 'lucide-react';
+import { Check, Home, Gift, Receipt, Store, Stamp, CreditCard, LogOut, BarChart3, BellRing, BookOpen, LifeBuoy, PartyPopper, UsersRound, Lock, ChevronDown, UserCog, Route, ShoppingBag, Building2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { ResponsiveFrame } from '@/components/ResponsiveFrame';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BienvenidaGuia } from '@/components/BienvenidaGuia';
 import '@/components/biz/biz.css';
-import { faltantesParaPublicar, faltantesObligatorios, listaEnCastellano, sugerenciaBeneficio } from '@/lib/readiness';
+import { faltantesParaPublicar, faltantesObligatorios, sugerenciaBeneficio, type Requisito } from '@/lib/readiness';
 import { avisarPorCorreo } from '@/lib/email';
 import { adminVe, puedeAgregarLocal } from '@/lib/locales';
 import { PLAN_NOMBRE, fechaCorta, vencimientoPlan } from '@/lib/plans';
-import type { BusinessPlan } from '@/lib/supabase';
+import type { Business, BusinessPlan } from '@/lib/supabase';
 
 type NavItem = {
   href: string;
@@ -139,24 +139,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <div className="biz-brand">
         <Image src="/camina-logo.png" alt="" width={34} height={34} className="rounded-full" />
         <span className="biz-label">
-          <b>CAMINA</b>
-          <small>COMERCIOS</small>
+          <b>Camina</b>
+          <small>Comercios</small>
         </span>
       </div>
 
       <Link href={role === 'owner' ? '/perfil' : '/canjes'} className="biz-local" title={business.name ?? undefined}>
         <span className="biz-local-logo">
-          {business.logo_url ? <Image src={business.logo_url} alt="" width={34} height={34} unoptimized /> : (business.name ?? 'C').slice(0, 1).toUpperCase()}
+          {business.logo_url ? <Image src={business.logo_url} alt="" width={42} height={42} unoptimized /> : (business.name ?? 'C').slice(0, 1).toUpperCase()}
         </span>
         <span className="biz-label min-w-0">
           <b>{business.name}</b>
-          <span>{role === 'cashier' ? 'Cajero' : business.approved ? 'Publicado en Camina' : 'En revisión'}</span>
+          <span className={business.approved ? 'is-ok' : undefined}>{role === 'cashier' ? 'Cajero' : business.approved ? 'Publicado en Camina' : 'En revisión'}</span>
         </span>
       </Link>
 
       {viendoComo && (
         <div className="biz-label px-3 pb-2 flex flex-col gap-1.5">
-          <span className="text-[11.5px] font-bold text-warn">Modo admin: estás en el panel de este comercio</span>
+          <span className="text-[13px] font-bold text-warn">Modo admin: estás en el panel de este comercio</span>
           <select
             aria-label="Cambiar de comercio"
             value={business.id}
@@ -164,7 +164,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               adminVe(e.target.value);
               window.location.href = '/inicio';
             }}
-            className="w-full rounded-lg border border-line bg-card text-text text-[12.5px] font-semibold px-2 py-1.5"
+            className="w-full rounded-xl border-0 bg-[#221350] !text-white text-[14px] font-semibold px-3 py-2.5"
           >
             {todos.length === 0 && <option value={business.id}>{business.name}</option>}
             {todos.map((l) => (
@@ -179,7 +179,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               adminVe(null);
               window.location.href = '/admin';
             }}
-            className="text-left text-[12px] font-semibold text-[#1F7A66] underline"
+            className="biz-aparte text-left"
           >
             ← Volver a Admin
           </button>
@@ -187,7 +187,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       )}
       {isAdmin && !viendoComo && (
         <div className="biz-label px-3 pb-2">
-          <Link href="/admin" className="text-[12px] font-semibold text-[#1F7A66] underline">
+          <Link href="/admin" className="biz-aparte">
             Ir a Admin
           </Link>
         </div>
@@ -199,7 +199,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label="Cambiar de local"
               value={business.id}
               onChange={(e) => session && cambiarLocal(session.user.id, e.target.value)}
-              className="w-full rounded-lg border border-line bg-card text-text text-[12.5px] font-semibold px-2 py-1.5"
+              className="w-full rounded-xl border-0 bg-[#221350] !text-white text-[14px] font-semibold px-3 py-2.5"
             >
               {locales.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -209,8 +209,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </select>
           )}
           {puedeAgregarLocal(locales) && (
-            <Link href="/nuevo-local" className="text-[12px] font-semibold text-[#1F7A66] underline">
-              + Agregar otro local
+            <Link href="/nuevo-local" className="biz-aparte">
+              Agregar otro local
             </Link>
           )}
         </div>
@@ -224,7 +224,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <>
             <button type="button" onClick={() => setMasAbierto(!masAbierto)} aria-expanded={masAbierto} className="biz-sec flex items-center justify-between w-full text-left">
               <span className="biz-label">Más herramientas</span>
-              <ChevronDown size={14} className={masAbierto ? 'rotate-180 transition-transform' : 'transition-transform'} />
+              <ChevronDown size={17} className={masAbierto ? 'rotate-180 transition-transform' : 'transition-transform'} />
             </button>
             {masAbierto && navMas.map((item) => <NavLink key={item.href} item={item} active={pathname === item.href} plan={business.plan} />)}
           </>
@@ -236,7 +236,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <Link href="/plan" className="biz-plan biz-hide-collapsed">
             <small>Plan actual</small>
             <b>{PLAN_NOMBRE[business.plan]}</b>
-            {vence && <span>{vence.fecha ? `${vence.gratis ? 'Gratis hasta el' : 'Próximo pago:'} ${fechaCorta(vence.fecha)}` : 'Gratis: empieza cuando salga la app'}</span>}
+            {vence && <span>{vence.fecha ? `${vence.gratis ? 'Gratis hasta el' : 'Próximo pago:'} ${fechaCorta(vence.fecha)}` : 'Fundador: con meses gratis'}</span>}
           </Link>
         )}
         <div className="biz-hide-collapsed">
@@ -247,14 +247,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           target="_blank"
           rel="noopener noreferrer"
           className="biz-link"
-          style={{ color: 'var(--biz-mint)' }}
           title="Ayuda y soporte por WhatsApp"
         >
-          <LifeBuoy size={17} />
+          <LifeBuoy size={20} />
           <span className="biz-label">Ayuda y soporte</span>
         </a>
         <button onClick={handleLogout} className="biz-link w-full text-left" title="Cerrar sesión">
-          <LogOut size={17} />
+          <LogOut size={20} />
           <span className="biz-label">Cerrar sesión</span>
         </button>
       </div>
@@ -264,14 +263,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <ResponsiveFrame sidebar={sidebar} variant="biz">
       {!business.approved && role === 'owner' && business.rejected_at && (
-        <div className="rounded-xl px-4 py-3 mb-6 text-[13px]" style={{ background: 'var(--c-warn-light)', color: 'var(--c-warn-text)' }}>
-          <p className="font-bold mb-1">Revisamos tu comercio y todavía no lo podemos publicar.</p>
-          <p className="mb-2.5">
+        <div className="biz-aviso">
+          <p className="text-[18px] font-bold mb-1">Revisamos tu comercio y todavía no lo podemos publicar</p>
+          <p className="mb-1.5">
             <strong>Motivo:</strong> {business.rejection_reason}
           </p>
-          <p className="mb-2.5">
-            Corrígelo desde <Link href="/perfil" className="underline font-semibold">Perfil</Link> y después toca el botón
-            para que lo volvamos a revisar.
+          <p className="mb-3.5">
+            Corrígelo en <Link href="/perfil" className="underline font-semibold">Mi local</Link> y después toca el botón para que lo volvamos a revisar.
           </p>
           <button
             disabled={resending}
@@ -281,57 +279,39 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               if (session) await refreshBusiness(session.user.id, session.user.email);
               setResending(false);
             }}
-            className="rounded-[8px] px-3.5 py-2 text-[12.5px] font-bold disabled:opacity-50"
-            style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+            className="biz-btn is-chico"
           >
             {resending ? 'Enviando…' : 'Ya lo corregí, volver a enviar'}
           </button>
         </div>
       )}
-      {!business.approved && role === 'owner' && !business.rejected_at && (
-        <div className="bg-warn-light rounded-xl px-4 py-3 mb-6 text-[13px]" style={{ color: 'var(--c-warn-text)' }}>
-          <p className="font-bold mb-1">Tu comercio todavía no está publicado.</p>
+      {!business.approved && role === 'owner' && !business.rejected_at && pathname === '/inicio' && beneficiosActivos != null && (
+        <EnRevision business={business} faltan={faltan} premios={beneficiosActivos} />
+      )}
+      {!business.approved && role === 'owner' && !business.rejected_at && pathname !== '/inicio' && (
+        <p className="biz-aviso !py-3">
+          Tu comercio todavía no está publicado.{' '}
           {faltan.length > 0 ? (
             <>
-              <p className="mb-2">
-                Camina puede aprobarlo igual, pero todavía falta cargar{' '}
-                <strong>{listaEnCastellano(faltan.map((f) => f.texto))}</strong>.
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {faltan.map((f) => (
-                  <Link
-                    key={f.id}
-                    href={f.href}
-                    className="rounded-full bg-white px-3 py-1 text-[12px] font-semibold underline-offset-2 hover:underline"
-                  >
-                    Cargar {f.texto}
-                  </Link>
-                ))}
-              </div>
+              Falta cargar{' '}
+              {faltan.map((f, i) => (
+                <span key={f.id}>
+                  {i > 0 && (i === faltan.length - 1 ? ' y ' : ', ')}
+                  <Link href={f.href} className="font-semibold underline">{f.texto}</Link>
+                </span>
+              ))}
+              .
             </>
-          ) : beneficiosActivos == null ? null : (
-            <>
-              <p>Ya tienes todo lo necesario. El equipo de Camina lo está revisando y te avisamos por correo apenas esté publicado.</p>
-              {sugerenciaBeneficio(business, beneficiosActivos) && (
-                <p className="mt-1.5">
-                  Cuando cargues tu primer{' '}
-                  <Link href="/beneficio" className="font-semibold underline">
-                    premio
-                  </Link>
-                  , tu local va a aparecer también en Premios y en el mapa.
-                </p>
-              )}
-            </>
+          ) : (
+            'El equipo de Camina lo está revisando y te avisamos por correo.'
           )}
-        </div>
+        </p>
       )}
       {sinVerificar && pathname !== '/cuenta' && (
-        <Link
-          href="/cuenta"
-          className="block mb-4 rounded-xl border border-line bg-card px-4 py-3 text-[13px]"
-        >
-          <b>Verifica tu correo.</b> Te mandamos un código de 6 números: escríbelo en Mi cuenta. <span className="underline">Ir ahora</span>
-        </Link>
+        <p className="biz-aviso !py-3">
+          <b>Verifica tu correo.</b> Te mandamos un código de 6 números.{' '}
+          <Link href="/cuenta" className="font-semibold underline">Escribirlo ahora</Link>
+        </p>
       )}
       {children}
       {pathname !== '/elegir-plan' && <BienvenidaGuia cajero={role === 'cashier'} />}
@@ -351,16 +331,52 @@ function NavLink({ item, active, plan }: { item: NavItem; active: boolean; plan:
   const bloqueado = item.planes && !item.planes.includes(plan);
   return (
     <Link href={item.href} className={`biz-link${active ? ' is-on' : ''}`} aria-current={active ? 'page' : undefined} title={item.label}>
-      <Icon size={17} color={active ? '#62F0B6' : undefined} />
+      <Icon size={20} />
       <span className="biz-label">{item.label}</span>
-      {bloqueado && <Lock size={12} className="biz-label" style={{ flex: 'none', opacity: 0.55 }} aria-label="No incluido en tu plan" />}
+      {bloqueado && <Lock size={14} className="biz-label" style={{ flex: 'none', opacity: 0.55 }} aria-label="No incluido en tu plan" />}
     </Link>
   );
 }
 
-// Encabezado de cada sección: fecha de hoy, título, bajada y el comercio (lleva a Mi local).
+// Mientras el local no está publicado: qué ya está, qué falta y a dónde ir para completarlo.
+function EnRevision({ business, faltan, premios }: { business: Business; faltan: Requisito[]; premios: number }) {
+  const eventos = business.account_kind === 'events_only';
+  const falta = (id: Requisito['id']) => faltan.some((f) => f.id === id);
+  const pasos = [
+    { t: 'Logo', href: '/perfil', ok: !falta('logo') },
+    { t: 'Foto de portada', href: '/perfil', ok: !falta('portada') },
+    ...(eventos || business.is_virtual ? [] : [{ t: 'Ubicación en el mapa', href: '/perfil', ok: !falta('ubicacion') }]),
+    ...(eventos ? [] : [{ t: 'Primer premio', href: '/beneficio', ok: !sugerenciaBeneficio(business, premios) }]),
+  ];
+  const listos = pasos.filter((p) => p.ok).length;
+  return (
+    <section className="biz-falta">
+      <h2 className="text-[clamp(22px,2.4vw,30px)] font-[750] leading-[1.1]">
+        {listos === pasos.length ? 'Ya tienes todo listo' : `Llevas ${listos} de ${pasos.length} para salir en Camina`}
+      </h2>
+      <p className="mt-2 text-[16px] leading-[1.5] max-w-[62ch]">
+        {listos === pasos.length
+          ? 'El equipo de Camina está revisando tu local. Te avisamos por correo apenas esté publicado.'
+          : 'Estamos revisando tu local. Podemos aprobarlo igual, pero con esto completo la gente te encuentra y te reconoce.'}
+      </p>
+      <ul>
+        {pasos.map((p) => {
+          const dentro = (
+            <>
+              <i>{p.ok && <Check size={15} strokeWidth={3.2} aria-hidden />}</i>
+              {p.t}
+              {p.ok && <span className="sr-only">, listo</span>}
+            </>
+          );
+          return <li key={p.t}>{p.ok ? <span>{dentro}</span> : <Link href={p.href}>{dentro}</Link>}</li>;
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// Encabezado de cada sección: título, bajada y la fecha de hoy.
 export function TopBar({ title, subtitle }: { title: string; subtitle?: string }) {
-  const { business, role } = useBusinessAuth();
   const [hoy] = useState(() => {
     const t = new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' });
     return t.charAt(0).toUpperCase() + t.slice(1);
@@ -368,18 +384,10 @@ export function TopBar({ title, subtitle }: { title: string; subtitle?: string }
   return (
     <div className="biz-top">
       <div className="min-w-0">
-        <p className="biz-top-date" suppressHydrationWarning>{hoy || ' '}</p>
         <h1>{title}</h1>
         {subtitle && <p className="biz-top-sub">{subtitle}</p>}
       </div>
-      {business && (
-        <Link href={role === 'owner' ? '/perfil' : '/canjes'} className="biz-chip" title="Ver mi local">
-          <span className="biz-local-logo">
-            {business.logo_url ? <Image src={business.logo_url} alt="" width={30} height={30} unoptimized /> : (business.name ?? 'C').slice(0, 1).toUpperCase()}
-          </span>
-          <span className="truncate">{business.name}</span>
-        </Link>
-      )}
+      <p className="biz-top-date" suppressHydrationWarning>{hoy}</p>
     </div>
   );
 }

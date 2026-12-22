@@ -23,7 +23,7 @@ function Cambio({ now, prev, mes }: { now: number; prev: number; mes: string }) 
   const d = now - prev;
   if (prev === 0 && now === 0) return null;
   const color = d > 0 ? '#1F7A66' : d < 0 ? '#B4542F' : '#8E82AE';
-  return <span className="text-[11px] font-semibold" style={{ color }}>{d === 0 ? `igual que ${mes}` : `${d > 0 ? '+' : ''}${d} vs. ${mes}`}</span>;
+  return <span className="text-[12.5px] font-semibold" style={{ color }}>{d === 0 ? `igual que ${mes}` : `${d > 0 ? '+' : ''}${d} vs. ${mes}`}</span>;
 }
 
 // Resumen del mes (0090): cuánta gente te trajo Camina, cuántos son nuevos y cuántos volvieron.
@@ -40,18 +40,18 @@ export function ResumenMes({ businessId, datos }: { businessId: string; datos?: 
   const total = r.canjes + r.ruta;
   return (
     <div className="rounded-2xl p-5 mb-5" style={{ background: 'linear-gradient(140deg, #2A1A55 0%, #1A1033 100%)', color: '#fff' }}>
-      <p className="text-[11px] font-bold tracking-[0.12em]" style={{ color: '#62F0B6' }}>TU RESUMEN DE {mes.toUpperCase()}</p>
+      <p className="text-[12.5px] font-bold tracking-[0.12em]" style={{ color: '#62F0B6' }}>TU RESUMEN DE {mes.toUpperCase()}</p>
       <p className="text-[22px] font-extrabold leading-tight mt-1">
         {r.personas === 0 ? 'Este mes todavía no vino nadie por Camina' : `Camina te trajo ${r.personas} ${r.personas === 1 ? 'persona' : 'personas'}`}
       </p>
       {r.personas > 0 && (
-        <p className="text-[13px] mt-1" style={{ color: '#C4B8E8' }}>
+        <p className="text-[14.5px] mt-1" style={{ color: '#C4B8E8' }}>
           {r.nuevos} {r.nuevos === 1 ? 'nueva' : 'nuevas'} · {r.volvieron} {r.volvieron === 1 ? 'volvió' : 'volvieron'} · <Cambio now={r.personas} prev={r.personas_prev} mes={prevMes} />
         </p>
       )}
 
       {(r.en_rutas ?? 0) > 0 && (
-        <p className="text-[13px] mt-2 rounded-xl px-3 py-2" style={{ background: 'rgba(98,240,182,0.12)', color: '#62F0B6' }}>
+        <p className="text-[14.5px] mt-2 rounded-xl px-3 py-2" style={{ background: 'rgba(98,240,182,0.12)', color: '#62F0B6' }}>
           Este mes tu local le tocó a <strong>{r.en_rutas} {r.en_rutas === 1 ? 'persona' : 'personas'}</strong> en su Ruta del mes: pueden venir en cualquier momento hasta fin de mes.
         </p>
       )}
@@ -63,7 +63,7 @@ export function ResumenMes({ businessId, datos }: { businessId: string; datos?: 
         ].map(([t, n, p]) => (
           <div key={t as string} className="rounded-xl py-3 px-3" style={{ background: 'rgba(255,255,255,0.07)' }}>
             <p className="text-[22px] font-extrabold leading-none" style={{ color: '#62F0B6' }}>{n}</p>
-            <p className="text-[11.5px] font-semibold mt-1" style={{ color: '#C4B8E8' }}>{t}</p>
+            <p className="text-[13px] font-semibold mt-1" style={{ color: '#C4B8E8' }}>{t}</p>
             <Cambio now={n as number} prev={p as number} mes={prevMes} />
           </div>
         ))}
@@ -75,19 +75,19 @@ export function ResumenMes({ businessId, datos }: { businessId: string; datos?: 
         ].map(([t, n]) => (
           <div key={t as string} className="rounded-xl py-3 px-3" style={{ background: 'rgba(255,255,255,0.07)' }}>
             <p className="text-[22px] font-extrabold leading-none">{n}</p>
-            <p className="text-[11.5px] font-semibold mt-1" style={{ color: '#C4B8E8' }}>{t}</p>
+            <p className="text-[13px] font-semibold mt-1" style={{ color: '#C4B8E8' }}>{t}</p>
           </div>
         ))}
       </div>
 
       {total > 0 && r.mejor_dia && (
-        <p className="text-[12.5px] mt-3.5" style={{ color: '#C4B8E8' }}>
+        <p className="text-[14px] mt-3.5" style={{ color: '#C4B8E8' }}>
           Tu mejor día fue el <strong className="text-white">{DIAS[r.mejor_dia]}</strong>
           {r.mejor_hora != null && <> y la hora con más movimiento, las <strong className="text-white">{String(r.mejor_hora).padStart(2, '0')}:00</strong></>}.
           {' '}Tienes {r.habituales} {r.habituales === 1 ? 'cliente Habitual' : 'clientes Habituales'} y {r.fans} {r.fans === 1 ? 'Fan' : 'Fans'}.
         </p>
       )}
-      <p className="text-[11.5px] mt-3" style={{ color: '#8E82AE' }}>
+      <p className="text-[13px] mt-3" style={{ color: '#8E82AE' }}>
         Las visitas de la Ruta son personas que Camina mandó a tu local y compraron, sin que tengas que dar un descuento.
       </p>
     </div>

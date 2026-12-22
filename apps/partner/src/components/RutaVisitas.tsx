@@ -52,46 +52,46 @@ export function RutaVisitas({ businessId }: { businessId: string }) {
   return (
     <>
       {pendientes.length > 0 && <div className="bg-card border border-line rounded-2xl p-5 mb-5">
-        <p className="font-bold text-[16px] mb-1">Visitas por confirmar</p>
-        <p className="text-muted text-[14px] mb-3">Aquí aparece quien escribió tu código de la Ruta. Pregunta si compró y toca el botón.</p>
+        <p className="font-bold text-[17px] mb-1">Visitas por confirmar</p>
+        <p className="text-muted text-[15.5px] mb-3">Aquí aparece quien escribió tu código de la Ruta. Pregunta si compró y toca el botón.</p>
         {pendientes.map((v) => (
           <div key={v.id} className="border-t border-line py-3.5">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="font-bold text-[16px]">{v.name}</span>
-              <span className="text-muted text-[13px]">{hace(v.created_at)}</span>
+              <span className="font-bold text-[17px]">{v.name}</span>
+              <span className="text-muted text-[14.5px]">{hace(v.created_at)}</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => decidir(v.id, true)} disabled={busy === v.id}
-                className="bg-mint text-mint-dark rounded-xl py-3 font-bold text-[15px] inline-flex items-center justify-center gap-1.5">
+                className="bg-mint text-mint-dark rounded-xl py-3 font-bold text-[16.5px] inline-flex items-center justify-center gap-1.5">
                 <Check size={16} /> Sí compró
               </button>
               <button onClick={() => decidir(v.id, false)} disabled={busy === v.id}
-                className="border border-line rounded-xl py-3 font-bold text-[15px] inline-flex items-center justify-center gap-1.5">
+                className="border border-line rounded-xl py-3 font-bold text-[16.5px] inline-flex items-center justify-center gap-1.5">
                 <X size={16} /> No compró
               </button>
             </div>
           </div>
         ))}
-        {error && <p className="text-warn text-[14px] mt-2.5">{error}</p>}
+        {error && <p className="text-warn text-[15.5px] mt-2.5">{error}</p>}
       </div>}
 
       <div className="bg-card border border-line rounded-2xl p-5 mb-5">
-        <p className="font-bold text-[16px] mb-3">Este mes</p>
+        <p className="font-bold text-[17px] mb-3">Este mes</p>
         <div className="grid grid-cols-2 gap-2">
           <div className="bg-bg rounded-xl py-3.5 text-center">
             <p className="text-[28px] font-extrabold leading-none">{datos.month_visits}</p>
-            <p className="text-muted text-[13px] font-semibold mt-1.5">Visitas confirmadas</p>
+            <p className="text-muted text-[14.5px] font-semibold mt-1.5">Visitas confirmadas</p>
           </div>
           <div className="bg-bg rounded-xl py-3.5 text-center">
             <p className="text-[28px] font-extrabold leading-none">{datos.new_clients}</p>
-            <p className="text-muted text-[13px] font-semibold mt-1.5">Clientes nuevos</p>
+            <p className="text-muted text-[14.5px] font-semibold mt-1.5">Clientes nuevos</p>
           </div>
         </div>
-        {recientes.length > 0 && <p className="text-[13px] font-semibold text-muted mt-4 mb-1">Últimas visitas</p>}
+        {recientes.length > 0 && <p className="text-[14.5px] font-semibold text-muted mt-4 mb-1">Últimas visitas</p>}
         {recientes.map((v) => (
           <div key={v.id} className="border-t border-line py-2.5 flex items-center justify-between">
-            <span className="text-[15px]">{v.name}</span>
-            <span className="text-[13px] font-semibold text-[#2E9E7C] inline-flex items-center gap-1"><Check size={14} /> Confirmada</span>
+            <span className="text-[16.5px]">{v.name}</span>
+            <span className="text-[14.5px] font-semibold text-[var(--c-ok-text)] inline-flex items-center gap-1"><Check size={14} /> Confirmada</span>
           </div>
         ))}
       </div>

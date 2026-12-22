@@ -91,8 +91,8 @@ export function PartnerShell({ children }: { children: (p: Partner) => React.Rea
       <div className="biz-brand">
         <Image src="/camina-logo.png" alt="" width={34} height={34} className="rounded-full" />
         <span className="biz-label">
-          <b>CAMINA</b>
-          <small>PARTNERS</small>
+          <b>Camina</b>
+          <small>Partners</small>
         </span>
       </div>
       <div className="biz-local" title={partner.full_name ?? undefined}>
@@ -108,7 +108,7 @@ export function PartnerShell({ children }: { children: (p: Partner) => React.Rea
           const active = pathname === item.href;
           return (
             <Link key={item.href} href={item.href} className={`biz-link${active ? ' is-on' : ''}`} aria-current={active ? 'page' : undefined} title={item.label}>
-              <Icon size={17} color={active ? '#62F0B6' : undefined} />
+              <Icon size={20} />
               <span className="biz-label">{item.label}</span>
             </Link>
           );
@@ -126,11 +126,11 @@ export function PartnerShell({ children }: { children: (p: Partner) => React.Rea
           style={{ color: 'var(--biz-mint)' }}
           title="Escribir a Camina"
         >
-          <MessageCircle size={17} />
+          <MessageCircle size={20} />
           <span className="biz-label">Escribir a Camina</span>
         </a>
         <button onClick={salir} className="biz-link w-full text-left" title="Cerrar sesión">
-          <LogOut size={17} />
+          <LogOut size={20} />
           <span className="biz-label">Cerrar sesión</span>
         </button>
       </div>
@@ -138,7 +138,7 @@ export function PartnerShell({ children }: { children: (p: Partner) => React.Rea
   );
 
   return (
-    <ResponsiveFrame sidebar={sidebar} variant="biz" etiqueta="PARTNERS">
+    <ResponsiveFrame sidebar={sidebar} variant="biz" etiqueta="Partners">
       {children(partner)}
     </ResponsiveFrame>
   );

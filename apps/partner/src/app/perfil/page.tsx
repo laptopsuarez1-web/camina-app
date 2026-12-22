@@ -8,6 +8,7 @@ import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar, reenviarARevision } from '@/components/DashboardShell';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { PasoCabecera } from '@/components/biz/piezas';
 import { FichaPreview } from '@/components/FichaPreview';
 import { faltantesParaPublicar } from '@/lib/readiness';
 import { mensajeError } from '@/lib/errors';
@@ -15,7 +16,7 @@ import { parseUbicacion, esLinkCorto } from '@/lib/maps';
 
 const MapPicker = dynamic(() => import('@/components/MapPicker').then((m) => m.MapPicker), {
   ssr: false,
-  loading: () => <div className="h-[260px] rounded-[10px] border border-line bg-white" />,
+  loading: () => <div className="h-[260px] rounded-xl border border-line bg-white" />,
 });
 import { ImageUpload } from '@/components/ImageUpload';
 import { HorarioEditor } from '@/components/HorarioEditor';
@@ -332,11 +333,13 @@ export default function PerfilPage() {
 
   return (
     <DashboardShell>
-      <TopBar title="Mi local" subtitle="Completa tu ficha en 5 pasos cortos. Es lo que ven los clientes en la app." />
+      <TopBar title="Mi local" subtitle="Tu ficha en 5 pasos cortos. Es lo que ven los clientes en la app." />
 
-      <div className="flex flex-wrap gap-5 max-w-[640px]">
-        <div className="flex-1 min-w-0 flex flex-col gap-3.5">
-<PasoCabecera paso={paso} total={5} titulos={TITULOS} ayuda={AYUDA} onIr={irAPaso} />
+      <div className="biz-dos es-vista">
+        <div className="flex flex-col gap-4">
+          <div>
+            <PasoCabecera paso={paso} titulos={TITULOS} ayuda={AYUDA} onIr={irAPaso} />
+          </div>
 
           {paso === 1 && (
             <div className="flex flex-col gap-3.5">
@@ -373,7 +376,7 @@ export default function PerfilPage() {
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </Field>
           <Field label="Descripción del local (opcional)">
@@ -387,23 +390,23 @@ export default function PerfilPage() {
               rows={4}
               maxLength={500}
               placeholder="Cuenta en una o dos frases qué es tu local"
-              className={`w-full bg-white border rounded-[10px] px-3 py-2.5 text-[13.5px] ${descripcionError ? 'border-warn' : 'border-line'}`}
+              className={`w-full bg-white border rounded-xl px-3 py-2.5 text-[15px] ${descripcionError ? 'border-warn' : 'border-line'}`}
             />
-            {descripcionError && <p className="text-warn text-[12px] mt-1.5">{descripcionError}</p>}
-            <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+            {descripcionError && <p className="text-warn text-[13px] mt-1.5">{descripcionError}</p>}
+            <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
               Opcional. Es lo primero que lee un cliente en tu ficha de la app: qué ofreces, qué te hace especial.
             </p>
           </Field>
           <div>
-            <span className="flex items-center gap-1.5 text-[12.5px] font-semibold mb-1.5">Categoría</span>
+            <span className="flex items-center gap-1.5 text-[14px] font-semibold mb-1.5">Categoría</span>
             <CategoryPicker value={categoria} onChange={setCategoria} actual={business?.category} className="bg-white" />
           </div>
           <details className="bg-white border border-line rounded-[12px] px-3.5 py-3">
-            <summary className="cursor-pointer text-[13px] font-semibold">
+            <summary className="cursor-pointer text-[14.5px] font-semibold">
               Lo que ofreces <span className="text-muted font-normal">(opcional{palabras.length ? ` · ${palabras.length} elegidas` : ''})</span>
             </summary>
             <div className="mt-2.5">
-            <p className="text-[11.5px] text-muted mb-2 leading-4">
+            <p className="text-[13px] text-muted mb-2 leading-[1.45]">
               Elige hasta {MAX_PALABRAS}. Con estas palabras la gente encuentra tu local en el buscador de la app. Escribe y elige.
             </p>
             {/* Las elegidas (se sacan tocándolas). */}
@@ -411,12 +414,12 @@ export default function PerfilPage() {
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {palabras.map((w) => (
                   <button key={w} type="button" onClick={() => setPalabras((cur) => cur.filter((x) => x !== w))} aria-label={`Quitar ${w}`}
-                    className="px-3 py-1.5 rounded-full text-[12.5px] border bg-purple text-white border-purple">✓ {w} ×</button>
+                    className="px-3 py-1.5 rounded-full text-[14px] border bg-purple text-white border-purple">✓ {w} ×</button>
                 ))}
               </div>
             )}
             <input value={buscaPalabra} onChange={(e) => setBuscaPalabra(e.target.value.slice(0, 30))} placeholder="Busca lo que ofreces" aria-label="Buscar lo que ofreces"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2 text-[13.5px]" />
+              className="w-full bg-white border border-line rounded-xl px-3 py-2 text-[15px]" />
             {buscaPalabra.trim() ? (() => {
               const q = sinTildes(buscaPalabra.trim());
               const hits = SUGERENCIAS.filter((w) => !palabras.includes(w) && sinTildes(w).includes(q)).slice(0, 12);
@@ -425,12 +428,12 @@ export default function PerfilPage() {
                   {hits.length ? hits.map((w) => (
                     <button key={w} type="button" disabled={palabras.length >= MAX_PALABRAS}
                       onClick={() => { setPalabras((cur) => (cur.length >= MAX_PALABRAS ? cur : [...cur, w])); setBuscaPalabra(''); }}
-                      className="px-3 py-1.5 rounded-full text-[12.5px] border bg-white text-text border-line disabled:opacity-40">+ {w}</button>
-                  )) : <p className="text-[12px] text-muted">No encontramos esa opción. Prueba con otra palabra.</p>}
+                      className="px-3 py-1.5 rounded-full text-[14px] border bg-white text-text border-line disabled:opacity-40">+ {w}</button>
+                  )) : <p className="text-[13px] text-muted">No encontramos esa opción. Prueba con otra palabra.</p>}
                 </div>
               );
             })() : null}
-            <p className="text-[11.5px] text-muted mt-1.5">{palabras.length} de {MAX_PALABRAS}</p>
+            <p className="text-[13px] text-muted mt-1.5">{palabras.length} de {MAX_PALABRAS}</p>
             </div>
           </details>
                       </div>
@@ -439,7 +442,7 @@ export default function PerfilPage() {
           {paso === 2 && (
             <div className="flex flex-col gap-3.5">
 
-          <label className="flex items-center gap-2 text-[13px] text-muted">
+          <label className="flex items-center gap-2 text-[14.5px] text-muted">
             <input type="checkbox" checked={esVirtual} onChange={(e) => setEsVirtual(e.target.checked)} className="w-4 h-4" />
             Es un emprendimiento virtual (no tengo local físico)
           </label>
@@ -448,7 +451,7 @@ export default function PerfilPage() {
             <select
               value={ciudad}
               onChange={(e) => setCiudad(e.target.value)}
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             >
               {ciudades.map((c) => (
                 <option key={c}>{c}</option>
@@ -457,17 +460,17 @@ export default function PerfilPage() {
           </Field>
 
           {!esVirtual && (
-            <Field label="Dirección y referencia" icon={<MapPin size={13} color="#7C6A9C" />}>
+            <Field label="Dirección y referencia" icon={<MapPin size={13} color="var(--c-muted)" />}>
               <input
                 value={direccion}
                 placeholder="Calle, número y una referencia"
                 onChange={(e) => setDireccion(e.target.value)}
-                className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
               />
             </Field>
           )}
           {!esVirtual && (
-            <Field label="Ubicación en el mapa" icon={<MapPin size={13} color="#7C6A9C" />}>
+            <Field label="Ubicación en el mapa" icon={<MapPin size={13} color="var(--c-muted)" />}>
               <MapPicker
                 value={parseUbicacion(ubicacion)}
                 onChange={(p) => {
@@ -475,14 +478,14 @@ export default function PerfilPage() {
                   setUbicacionMsg(null);
                 }}
               />
-              <div className="flex flex-wrap items-center gap-3 mt-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-3 mt-2 text-[13px]">
                 <button type="button" onClick={usarMiUbicacion} className="text-purple font-semibold">
                   Usar mi ubicación actual (estando en el local)
                 </button>
               </div>
-              <div className="mt-3 bg-white border border-line rounded-[12px] px-3.5 py-3 text-[12px]">
-                <p className="font-semibold text-[12.5px] mb-1">¿Tu local ya está en Google Maps? Pega su link</p>
-                <ol className="list-decimal pl-4 text-muted leading-5 mb-2">
+              <div className="mt-3 bg-white border border-line rounded-[12px] px-3.5 py-3 text-[13px]">
+                <p className="font-semibold text-[14px] mb-1">¿Tu local ya está en Google Maps? Pega su link</p>
+                <ol className="list-decimal pl-4 text-muted leading-[1.5] mb-2">
                   <li>Abre Google Maps y busca tu local.</li>
                   <li>Toca &ldquo;Compartir&rdquo; y luego &ldquo;Copiar link&rdquo;.</li>
                   <li>Pégalo aquí abajo: el pin se pone solo.</li>
@@ -495,16 +498,16 @@ export default function PerfilPage() {
                     if (esLinkCorto(e.target.value)) resolverLinkCorto(e.target.value);
                   }}
                   placeholder="Pega el link de Google Maps o las coordenadas"
-                  className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                  className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                 />
               </div>
-              <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+              <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
                 {ubicacion.trim()
                   ? 'Este punto es donde aparece tu local en el mapa de Camina y a donde lleva el botón de dirección. Puedes arrastrar el pin para ajustarlo.'
                   : 'Toca el mapa en el lugar de tu local. Sin ubicación tu local no aparece en el mapa de la app.'}
               </p>
-              {ubicacionMsg && <p className="text-[12px] text-[#a1382f] mt-1">{ubicacionMsg}</p>}
-              <p className="text-[12px] text-muted mt-2">
+              {ubicacionMsg && <p className="text-[13px] text-warn mt-1">{ubicacionMsg}</p>}
+              <p className="text-[13px] text-muted mt-2">
                 ¿Tienes más de un local? <Link href="/sucursales" className="text-purple font-semibold">Agrega tus sucursales</Link>: salen en la misma ficha.
               </p>
             </Field>
@@ -515,14 +518,14 @@ export default function PerfilPage() {
           {paso === 3 && (
             <div className="flex flex-col gap-3.5">
 
-          <Field label="Contacto (WhatsApp, opcional)" icon={<Phone size={13} color="#7C6A9C" />}>
+          <Field label="Contacto (WhatsApp, opcional)" icon={<Phone size={13} color="var(--c-muted)" />}>
             {(() => {
               // El +591 va solo, como al crear el local: se escribe el número y el prefijo se pone aparte (sin duplicarlo).
               const otro = telefono.trim().startsWith('+') && !telefono.trim().startsWith('+591');
               const numero = otro ? telefono : telefono.replace(/^\s*\+?591\s*/, '');
               return (
                 <div className="flex items-stretch gap-2">
-                  {!otro && <span className="flex items-center bg-white border border-line rounded-[10px] px-3 text-[13.5px] font-semibold text-muted">+591</span>}
+                  {!otro && <span className="flex items-center bg-white border border-line rounded-xl px-3 text-[15px] font-semibold text-muted">+591</span>}
                   <input
                     value={numero}
                     onChange={(e) => {
@@ -533,50 +536,50 @@ export default function PerfilPage() {
                     }}
                     inputMode="tel"
                     placeholder="7XXXXXXX"
-                    className="flex-1 min-w-0 bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+                    className="flex-1 min-w-0 bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
                   />
                 </div>
               );
             })()}
           </Field>
           <details className="bg-white border border-line rounded-[12px] px-3.5 py-3" open={!!(instagram || facebook || tiktok || website || resenaUrl)}>
-            <summary className="cursor-pointer text-[13px] font-semibold">
+            <summary className="cursor-pointer text-[14.5px] font-semibold">
               Redes y reseñas <span className="text-muted font-normal">(opcional)</span>
             </summary>
             <div className="flex flex-col gap-3.5 mt-3.5">
-          <Field label="Instagram" icon={<Instagram size={13} color="#7C6A9C" />}>
+          <Field label="Instagram" icon={<Instagram size={13} color="var(--c-muted)" />}>
             <input
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
               placeholder="@tu_comercio"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </Field>
-          <Field label="Facebook" icon={<Facebook size={13} color="#7C6A9C" />}>
+          <Field label="Facebook" icon={<Facebook size={13} color="var(--c-muted)" />}>
             <input
               value={facebook}
               onChange={(e) => setFacebook(e.target.value)}
               placeholder="facebook.com/tu_comercio o tu_comercio"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </Field>
-          <Field label="TikTok" icon={<Music2 size={13} color="#7C6A9C" />}>
+          <Field label="TikTok" icon={<Music2 size={13} color="var(--c-muted)" />}>
             <input
               value={tiktok}
               onChange={(e) => setTiktok(e.target.value)}
               placeholder="@tu_comercio"
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </Field>
-          <Field label="Sitio web" icon={<Globe size={13} color="#7C6A9C" />}>
+          <Field label="Sitio web" icon={<Globe size={13} color="var(--c-muted)" />}>
             <input
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://..."
-              className="w-full bg-white border border-line rounded-[10px] px-3 py-2.5 text-[13.5px]"
+              className="w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]"
             />
           </Field>
-          <Field label="Link de tu local en Google Maps (para reseñas)" icon={<Globe size={13} color="#7C6A9C" />}>
+          <Field label="Link de tu local en Google Maps (para reseñas)" icon={<Globe size={13} color="var(--c-muted)" />}>
             <input
               id="campo-resenas"
               value={resenaUrl}
@@ -585,10 +588,10 @@ export default function PerfilPage() {
                 setResenaError(null);
               }}
               placeholder="https://maps.app.goo.gl/…"
-              className={`w-full bg-white border rounded-[10px] px-3 py-2.5 text-[13.5px] ${resenaError ? 'border-warn' : 'border-line'}`}
+              className={`w-full bg-white border rounded-xl px-3 py-2.5 text-[15px] ${resenaError ? 'border-warn' : 'border-line'}`}
             />
-            {resenaError && <p className="text-warn text-[12px] mt-1.5">{resenaError}</p>}
-            <p className="text-[11.5px] text-muted mt-1.5 leading-4">
+            {resenaError && <p className="text-warn text-[13px] mt-1.5">{resenaError}</p>}
+            <p className="text-[13px] text-muted mt-1.5 leading-[1.45]">
               Opcional. Si lo pones, después de cada canje confirmado Camina le ofrece al cliente dejar su reseña en tu local. En
               Google Maps busca tu local, toca &ldquo;Compartir&rdquo;, copia el link y pégalo aquí. También sirve el
               link de &ldquo;Pedir reseñas&rdquo; de tu perfil de Google Business.
@@ -604,7 +607,7 @@ export default function PerfilPage() {
           {paso === 4 && (
             <div className="flex flex-col gap-3.5">
 
-          <Field grupo label="Horario de atención" icon={<Clock size={13} color="#7C6A9C" />}>
+          <Field grupo label="Horario de atención" icon={<Clock size={13} color="var(--c-muted)" />}>
             <HorarioEditor semana={semana} setSemana={setSemana} />
           </Field>
             </div>
@@ -612,10 +615,12 @@ export default function PerfilPage() {
 
           {paso === 5 && business && (
             <div className="flex flex-col gap-3.5">
-              <p className="text-[13px] text-muted leading-5">Así te van a ver en la app. Si algo no está bien, toca el paso en la barra de arriba y corrígelo.</p>
-              <FichaPreview business={borrador} benefits={premiosActivos} oscuro />
+              <div className="min-[1100px]:hidden">
+                <FichaPreview business={borrador} benefits={premiosActivos} oscuro />
+              </div>
+              <p className="biz-p">Si algo no está bien, toca su paso en la barra de arriba y corrígelo.</p>
               {faltan.length > 0 && (
-                <div className="rounded-xl px-4 py-3 text-[13px]" style={{ background: 'var(--c-warn-light)', color: 'var(--c-warn-text)' }}>
+                <div className="rounded-xl px-4 py-3 text-[14.5px]" style={{ background: 'var(--c-warn-light)', color: 'var(--c-warn-text)' }}>
                   <p className="font-bold mb-1">Todavía falta cargar:</p>
                   <ul className="list-disc pl-5">
                     {faltan.map((f) => (
@@ -625,41 +630,41 @@ export default function PerfilPage() {
                 </div>
               )}
               {saved && (
-                <div className="rounded-xl px-4 py-3 text-[13px] bg-aqua-light" style={{ color: 'var(--c-ok-text)' }}>
+                <div className="rounded-xl px-4 py-3 text-[14.5px] bg-aqua-light" style={{ color: 'var(--c-ok-text)' }}>
                   <p className="font-bold">Listo, guardamos tu local.</p>
-                  <Link href="/beneficio" className="underline font-semibold">Ahora crea tu primer premio ›</Link>
+                  <Link href="/beneficio" className="underline font-semibold">Ahora crea tu primer premio</Link>
                 </div>
               )}
-              {guardarError && <p className="text-warn text-[12.5px]">{guardarError}</p>}
+              {guardarError && <p className="text-warn text-[14px]">{guardarError}</p>}
             </div>
           )}
 
-          {pasoError && <p className="text-warn text-[12.5px]">{pasoError}</p>}
+          {pasoError && <p className="text-warn text-[14px]">{pasoError}</p>}
 
           <div className="flex gap-2.5 mt-2">
             {paso > 1 && (
-              <button type="button" onClick={() => irAPaso(paso - 1)} className="rounded-[10px] px-5 py-3.5 font-semibold text-sm bg-white border border-line">
+              <button type="button" onClick={() => irAPaso(paso - 1)} className="biz-btn is-quieto">
                 Atrás
               </button>
             )}
             {paso < 5 ? (
               <>
-                <button type="button" onClick={handleSave} disabled={saving} className="rounded-[10px] px-5 py-3.5 font-semibold text-sm bg-white border border-line disabled:opacity-50">
+                <button type="button" onClick={handleSave} disabled={saving} className="biz-btn is-quieto">
                   {saving ? 'Guardando…' : 'Guardar'}
                 </button>
-                <button type="button" onClick={continuar} className="flex-1 rounded-[10px] py-3.5 font-semibold text-sm" style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}>
+                <button type="button" onClick={continuar} className="biz-btn flex-1">
                   Continuar
                 </button>
               </>
             ) : (
-              <button onClick={handleSave} disabled={saving} className="flex-1 rounded-[10px] py-3.5 font-semibold text-sm disabled:opacity-50" style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}>
+              <button onClick={handleSave} disabled={saving} className="biz-btn flex-1">
                 {saving ? 'Guardando…' : 'Guardar mi local'}
               </button>
             )}
           </div>
-          {paso < 5 && guardarError && <p className="text-warn text-[12.5px]">{guardarError}</p>}
-          {paso < 5 && saved && !saving && <p className="text-[12.5px] font-semibold" style={{ color: "var(--c-ok-text)" }} role="status">✓ Cambios guardados.</p>}
-          {paso < 5 && !saved && <p className="text-[11.5px] text-muted -mt-1">Guarda en cualquier paso, o toca el nombre de un paso arriba para ir directo.</p>}
+          {paso < 5 && guardarError && <p className="text-warn text-[14px]">{guardarError}</p>}
+          {paso < 5 && saved && !saving && <p className="text-[14px] font-semibold" style={{ color: "var(--c-ok-text)" }} role="status">✓ Cambios guardados.</p>}
+          {paso < 5 && !saved && <p className="text-[13px] text-muted -mt-1">Guarda en cualquier paso, o toca el nombre de un paso arriba para ir directo.</p>}
           {business && !business.approved && business.rejected_at && paso === 5 && (
             <button
               type="button"
@@ -667,8 +672,7 @@ export default function PerfilPage() {
                 await reenviarARevision(business.id);
                 if (session) await refreshBusiness(session.user.id, session.user.email);
               }}
-              className="rounded-[10px] py-3 font-semibold text-[13px]"
-              style={{ background: '#62F0B6', color: '#12281F' }}
+              className="biz-btn is-menta"
             >
               Ya lo corregí, volver a enviar
             </button>
@@ -677,23 +681,23 @@ export default function PerfilPage() {
           {paso === 5 && (
           <div className="border-t border-line mt-4 pt-4">
             {confirmingDelete ? (
-              <div className="bg-warn-light rounded-xl p-4" style={{ background: '#FDEEE2' }}>
-                <p className="text-[12.5px] mb-3" style={{ color: 'var(--c-warn-text)' }}>
-                  Se borra tu negocio, tus premios y tu historial de canjes de Camina — esto no se puede
+              <div className="bg-warn-light rounded-xl p-4">
+                <p className="text-[14px] mb-3" style={{ color: 'var(--c-warn-text)' }}>
+                  Se borra tu negocio, tus premios y tu historial de canjes de Camina. Esto no se puede
                   deshacer.
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={handleDeleteAccount}
                     disabled={deleting}
-                    className="flex-1 rounded-[10px] py-2.5 font-semibold text-[13px] text-white disabled:opacity-50"
+                    className="flex-1 rounded-xl py-2.5 font-semibold text-[14.5px] text-white disabled:opacity-50"
                     style={{ background: '#D4537E' }}
                   >
                     {deleting ? 'Eliminando…' : 'Sí, eliminar todo'}
                   </button>
                   <button
                     onClick={() => setConfirmingDelete(false)}
-                    className="flex-1 bg-white text-muted border border-line rounded-[10px] py-2.5 font-semibold text-[13px]"
+                    className="flex-1 bg-white text-muted border border-line rounded-xl py-2.5 font-semibold text-[14.5px]"
                   >
                     Cancelar
                   </button>
@@ -702,7 +706,7 @@ export default function PerfilPage() {
             ) : (
               <button
                 onClick={() => setConfirmingDelete(true)}
-                className="flex items-center gap-2 text-warn text-[13px] font-semibold"
+                className="flex items-center gap-2 text-warn text-[14.5px] font-semibold"
               >
                 <Trash2 size={14} />
                 Eliminar cuenta y negocio de Camina
@@ -711,12 +715,18 @@ export default function PerfilPage() {
           </div>
           )}
         </div>
+        {business && (
+          <aside className="biz-vista biz-pega" aria-label="Vista previa de tu ficha">
+            <p className="biz-vista-t">Así te ven en la app</p>
+            <FichaPreview business={borrador} benefits={premiosActivos} oscuro />
+          </aside>
+        )}
       </div>
       {saliendoA && (
         <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Cambios sin guardar">
           <div className="bg-card rounded-2xl p-5 w-full max-w-[380px] shadow-xl">
-            <h3 className="text-[16px] font-bold">Tienes cambios sin guardar</h3>
-            <p className="text-[13px] text-muted mt-1 mb-4 leading-5">¿Quieres guardarlos antes de salir?</p>
+            <h3 className="text-[17px] font-bold">Tienes cambios sin guardar</h3>
+            <p className="text-[14.5px] text-muted mt-1 mb-4 leading-[1.5]">¿Quieres guardarlos antes de salir?</p>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
@@ -726,8 +736,7 @@ export default function PerfilPage() {
                   if (await handleSave()) router.push(destino);
                   else setSaliendoA(null);
                 }}
-                className="rounded-[10px] py-3 font-semibold text-sm disabled:opacity-50"
-                style={{ background: 'var(--c-btn-bg)', color: 'var(--c-btn-text)' }}
+                className="biz-btn"
               >
                 {saving ? 'Guardando…' : 'Guardar y salir'}
               </button>
@@ -739,11 +748,11 @@ export default function PerfilPage() {
                   setSaliendoA(null);
                   setTimeout(() => router.push(destino), 0);
                 }}
-                className="rounded-[10px] py-3 font-semibold text-sm bg-white border border-line"
+                className="rounded-xl py-3 font-semibold text-[15px] bg-white border border-line"
               >
                 Descartar cambios
               </button>
-              <button type="button" onClick={() => setSaliendoA(null)} className="py-2 text-[13px] text-muted font-semibold">
+              <button type="button" onClick={() => setSaliendoA(null)} className="py-2 text-[14.5px] text-muted font-semibold">
                 Seguir editando
               </button>
             </div>
@@ -759,7 +768,7 @@ function Field({ label, icon, children, grupo }: { label: string; icon?: React.R
   const Caja = grupo ? 'div' : 'label';
   return (
     <Caja className="block">
-      <span className="flex items-center gap-1.5 text-[12.5px] font-semibold mb-1.5">
+      <span className="flex items-center gap-1.5 text-[14px] font-semibold mb-1.5">
         {icon} {label}
       </span>
       {children}
@@ -768,24 +777,6 @@ function Field({ label, icon, children, grupo }: { label: string; icon?: React.R
 }
 
 const TITULOS = ['Tu negocio', 'Ubicación', 'Contacto', 'Horarios', 'Revisar'];
-
-function PasoCabecera({ paso, total, titulos, ayuda, onIr }: { paso: number; total: number; titulos: string[]; ayuda: string[]; onIr: (n: number) => void }) {
-  return (
-    <div className="mb-4">
-      <div className="flex gap-1.5 mb-2.5" role="list" aria-label="Pasos">
-        {titulos.map((t, i) => (
-          <button key={t} type="button" role="listitem" onClick={() => onIr(i + 1)} aria-label={`Paso ${i + 1}: ${t}`} aria-current={i + 1 === paso ? 'step' : undefined} className="flex-1 text-left rounded-lg px-1 pt-1 pb-1.5 -mx-1 hover:bg-card cursor-pointer biz-paso">
-            <span className="block h-1.5 rounded-full" style={{ background: i + 1 <= paso ? '#62F0B6' : 'var(--c-line)' }} />
-            <span className={`block text-[11px] mt-1 truncate ${i + 1 === paso ? 'font-bold text-text' : 'text-muted'}`}>{t}</span>
-          </button>
-        ))}
-      </div>
-      <p className="text-[12px] text-muted font-semibold">Paso {paso} de {total}</p>
-      <h2 className="text-[19px] font-bold m-0">{titulos[paso - 1]}</h2>
-      <p className="text-[13px] text-muted mt-0.5">{ayuda[paso - 1]}</p>
-    </div>
-  );
-}
 
 const AYUDA = [
   'Lo primero que ve un cliente: tu nombre, tu logo y qué ofreces.',

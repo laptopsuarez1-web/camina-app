@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, Ticket, X } from 'lucide-react';
 import { supabase, type Redemption } from '@/lib/supabase';
 import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
@@ -165,77 +165,79 @@ export default function CanjesPage() {
         subtitle={esCajero ? `Entraste como cajero de ${business?.name ?? 'tu comercio'}. Aquí ves los canjes y validas los códigos.` : 'Cada canje queda aquí, con su premio y cómo se confirmó.'}
       />
 
-      {hasOnline && <div className="bg-auth-bg rounded-2xl p-5 mb-5 max-w-[480px]">
-        <p className="text-white font-semibold text-sm mb-1">Confirmar código de 6 dígitos</p>
-        <p className="text-auth-muted text-xs mb-3.5">
-          Solo para premios online (WhatsApp y redes) o clientes con una versión anterior de la app. Los canjes en tu local se confirman solos con el código de 4 números.
-        </p>
-        <div className="flex gap-2">
-          <input
-            value={codeInput}
-            onChange={(e) => {
-              setCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6));
-              setResult(null);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && checkCode()}
-            inputMode="numeric"
-            aria-label="Código de 6 dígitos"
-            placeholder="000000"
-            className="flex-1 min-w-0 w-full bg-white text-text rounded-[10px] px-3.5 py-2.5 text-base tracking-[3px] text-center"
-          />
-          <button
-            onClick={checkCode}
-            disabled={checking}
-            className="shrink-0 bg-mint text-mint-dark rounded-[10px] px-4.5 font-semibold text-[13px]"
-          >
-            {checking ? 'Validando…' : 'Validar'}
-          </button>
-        </div>
-        {result && (
-          <div
-            className="mt-3 flex items-center gap-2 rounded-[10px] px-3 py-2.5"
-            style={{ background: result.ok ? 'rgba(98,240,182,0.16)' : 'rgba(242,152,92,0.16)' }}
-          >
-            {result.ok ? <Check size={15} color="#62F0B6" className="shrink-0" /> : <X size={15} color="#F2985C" className="shrink-0" />}
-            <span className="text-white text-[12.5px]">
-              {result.msg}
-              {result.premio && <strong className="block text-[16px] text-mint mt-0.5">{result.premio}</strong>}
-            </span>
+      <div className="biz-dos mb-[22px]">
+        <section className="biz-boleto">
+          <div>
+            <h2 className="biz-boleto-t">{branchCodes.length > 0 ? `Código de ${business?.branch_label?.trim() || 'tu local principal'}` : esCajero ? 'Código del local' : 'Código de tu local'}</h2>
+            <span className="biz-codigo" aria-label={localCode ? `Código del local ${localCode.split('').join(' ')}` : 'Sin código'}>{localCode ?? '····'}</span>
+            <p className="biz-boleto-d !max-w-[56ch]">
+              Dile este código al cliente en la caja. Lo escribe en la app, estando en {esCajero ? 'el' : 'tu'} local, y el canje queda confirmado al instante
+              {esCajero ? '.' : ': no hace falta que abras el panel. Si se filtró, cámbialo cuando quieras.'}
+            </p>
+            {!esCajero && (
+              <button type="button" onClick={changeLocalCode} disabled={changing || !localCode} className="biz-boleto-a">
+                {changing ? 'Cambiando…' : 'Cambiar código'}
+              </button>
+            )}
+            {codeError && <p className="mt-2.5 text-[15px] text-[#f8c08d]">{codeError}</p>}
           </div>
-        )}
-      </div>}
-
-      <div className="bg-card border border-line rounded-2xl p-5 mb-5 max-w-[480px]">
-        <p className="font-semibold text-sm mb-1">{branchCodes.length > 0 ? `Código de ${business?.branch_label?.trim() || 'tu local principal'}` : 'Código de tu local'}</p>
-        <p className="text-muted text-xs mb-3.5">
-          {esCajero ? 'Dile este código al cliente en la caja. Lo escribe en la app, estando en el local, y el canje queda confirmado al instante.' : 'Dile este código al cliente en la caja. Lo escribe en la app, estando en tu local, y el canje queda confirmado al instante: no hace falta que abras el panel. Si se filtró, cámbialo cuando quieras.'}
-        </p>
-        <div className="flex items-center gap-3">
-          <span aria-label={localCode ? `Código del local ${localCode.split('').join(' ')}` : 'Sin código'} className="flex-1 bg-bg rounded-[10px] px-3.5 py-2.5 text-[28px] font-extrabold tracking-[10px] text-center">
-            {localCode ?? '····'}
-          </span>
-          {!esCajero && <button
-            onClick={changeLocalCode}
-            disabled={changing || !localCode}
-            className="shrink-0 border border-line rounded-[10px] px-4 py-2.5 font-semibold text-[13px]"
-          >
-            {changing ? 'Cambiando…' : 'Cambiar código'}
-          </button>}
-        </div>
-        {codeError && <p className="text-warn text-[12.5px] mt-2.5">{codeError}</p>}
-        {branchCodes.length > 0 && (
-          <div className="mt-4 pt-3.5 border-t border-line">
-            <p className="font-semibold text-sm mb-1">Códigos de tus sucursales</p>
-            <p className="text-muted text-xs mb-2.5">Cada sucursal tiene el suyo: el cliente escribe el de la sucursal donde está.{!esCajero && ' Se cambian en Sucursales.'}</p>
-            <div className="flex flex-col gap-1.5">
+          {branchCodes.length > 0 && (
+            <div>
+              <h2 className="biz-boleto-t">Códigos de tus sucursales</h2>
+              <p className="biz-boleto-d !max-w-none mt-1">Cada sucursal tiene el suyo: el cliente escribe el de la sucursal donde está.{!esCajero && ' Se cambian en Sucursales.'}</p>
               {branchCodes.map((b) => (
-                <div key={b.id} className="flex items-center justify-between gap-3 bg-bg rounded-[10px] px-3.5 py-2">
-                  <span className="text-[13px] font-semibold truncate">{b.name}</span>
-                  <span aria-label={`Código ${b.code.split('').join(' ')}`} className="text-[20px] font-extrabold tracking-[6px] tabular-nums">{b.code}</span>
+                <div key={b.id} className="flex items-center justify-between gap-4 mt-3">
+                  <span className="text-[16px] font-semibold truncate">{b.name}</span>
+                  <span aria-label={`Código ${b.code.split('').join(' ')}`} className="text-[30px] font-extrabold tracking-[0.06em] leading-none text-[#cdbfff]">{b.code}</span>
                 </div>
               ))}
             </div>
-          </div>
+          )}
+        </section>
+
+        {hasOnline && (
+          <section className="biz-card">
+            <h2 className="biz-h">Confirmar código de 6 dígitos</h2>
+            <p className="biz-p mt-1.5 mb-4">
+              Solo para premios online (WhatsApp y redes) o clientes con una versión anterior de la app. En tu local se confirman solos con el código de 4 números.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <input
+                value={codeInput}
+                onChange={(e) => {
+                  setCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                  setResult(null);
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && checkCode()}
+                inputMode="numeric"
+                aria-label="Código de 6 dígitos"
+                placeholder="000000"
+                className="flex-1 min-w-[150px] bg-white border border-line px-4 !text-[22px] font-bold tracking-[0.2em] text-center"
+              />
+              <button type="button" onClick={checkCode} disabled={checking} className="biz-btn">
+                {checking ? 'Validando…' : 'Validar'}
+              </button>
+            </div>
+            {result && (
+              <div role="status" className={`mt-4 flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[15px] ${result.ok ? 'bg-aqua-light' : 'bg-warn-light'}`} style={{ color: result.ok ? 'var(--c-ok-text)' : 'var(--c-warn-text)' }}>
+                {result.ok ? <Check size={20} className="shrink-0 mt-px" /> : <X size={20} className="shrink-0 mt-px" />}
+                <span>
+                  {result.msg}
+                  {result.premio && <strong className="block text-[20px] leading-tight mt-1">{result.premio}</strong>}
+                </span>
+              </div>
+            )}
+          </section>
+        )}
+        {!hasOnline && (
+          <section className="biz-card">
+            <h2 className="biz-h mb-3">Cómo se canjea</h2>
+            <ol className="list-decimal pl-5 grid gap-2.5 text-[15.5px] leading-[1.5] marker:font-bold">
+              <li>La persona elige el premio en la app, en {esCajero ? 'el' : 'tu'} local.</li>
+              <li>Le dices el código de 4 números.</li>
+              <li>Ve «Canje confirmado» y le entregas el premio.</li>
+            </ol>
+          </section>
         )}
       </div>
 
@@ -247,62 +249,51 @@ export default function CanjesPage() {
             </button>
           ))}
         </div>
-        <select value={fPremio} onChange={(e) => setFPremio(e.target.value)} aria-label="Filtrar por premio" className="bg-card border border-line px-3 py-2 text-[13px]">
+        <select value={fPremio} onChange={(e) => setFPremio(e.target.value)} aria-label="Filtrar por premio" className="bg-card border border-line px-3 py-2 text-[14.5px]">
           <option value="todos">Todos los premios</option>
           {premios.map((p) => (
             <option key={p} value={p}>{p}</option>
           ))}
         </select>
-        <input value={fBuscar} onChange={(e) => setFBuscar(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Buscar código" aria-label="Buscar por código" className="bg-card border border-line px-3 py-2 text-[13px] w-[150px]" />
-        <button type="button" onClick={descargarCsv} disabled={filtrados.length === 0} className="biz-btn-ghost ml-auto disabled:opacity-40">
+        <input value={fBuscar} onChange={(e) => setFBuscar(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Buscar código" aria-label="Buscar por código" className="bg-card border border-line px-3 py-2 text-[14.5px] es-buscar" />
+        <button type="button" onClick={descargarCsv} disabled={filtrados.length === 0} className="biz-btn is-quieto is-chico sm:ml-auto">
           Descargar CSV
         </button>
       </div>
 
-      <div className="bg-card border border-line rounded-2xl overflow-hidden">
-        <div className="grid grid-cols-[1fr_1.4fr_.9fr_96px] px-3 sm:px-5 py-3 border-b border-line bg-bg">
-          <span className="text-[11.5px] font-semibold text-muted">Código</span>
-          <span className="text-[11.5px] font-semibold text-muted">Premio</span>
-          <span className="text-[11.5px] font-semibold text-muted">Fecha</span>
-          <span className="text-[11.5px] font-semibold text-muted">Estado</span>
-        </div>
-        {filtrados.slice(0, mostrar).map((r, i, arr) => (
-          <div
-            key={r.id}
-            className={`grid grid-cols-[1fr_1.4fr_.9fr_96px] px-3 sm:px-5 py-3.5 items-center biz-row ${i < arr.length - 1 ? 'border-b border-line' : ''}`}
-          >
-            <span className="text-[13.5px] font-semibold tracking-wide">{r.confirmed_via === 'local_code' ? '—' : r.code}</span>
-            <span className="text-[13px] truncate pr-2">
-              {r.benefit?.name ?? '—'}
-              {r.loyalty_free && <span className="ml-1.5 text-[10.5px] font-bold rounded-full px-2 py-0.5" style={{ background: '#FFF4D6', color: '#8F6307' }}>Premio de tarjeta</span>}
-            </span>
-            <span className="text-[12.5px] text-muted leading-tight">
-              {new Date(r.created_at).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' })}
-              <br />
-              {new Date(r.created_at).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false })}
-            </span>
-            {r.status === 'confirmed' ? (
-              <span className="text-[11.5px] font-semibold leading-tight">
-                <span className="biz-pill is-ok"><Check size={12} /> Confirmado</span>
-                {r.confirmed_via === 'local_code' && <span className="block text-[10.5px] font-medium text-muted">código del local</span>}
+      <section className="biz-card !py-3">
+        {filtrados.slice(0, mostrar).map((r) => {
+          const d = new Date(r.created_at);
+          return (
+            <div key={r.id} className="biz-fila">
+              <span className="biz-fila-i es-ancho"><Ticket size={20} aria-hidden /></span>
+              <div className="biz-fila-t sm:flex sm:items-center sm:gap-6">
+                <div className="flex-1 min-w-0">
+                  <b>
+                    {r.benefit?.name ?? 'Canje'}
+                    {r.loyalty_free && <em className="biz-pill is-off not-italic sm:ml-2 align-middle">Premio de tarjeta</em>}
+                  </b>
+                  <span>{r.confirmed_via === 'local_code' ? 'Con el código del local' : `Código ${r.code}`}</span>
+                </div>
+                <span className="sm:w-[150px]">
+                  {d.toLocaleDateString('es-BO', { day: 'numeric', month: 'short' })}, {d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                </span>
+              </div>
+              <span className={`biz-pill ${r.status === 'confirmed' ? 'is-ok' : r.status === 'pending' ? '' : 'is-off'}`}>
+                {r.status === 'confirmed' && <Check size={14} strokeWidth={3} aria-hidden />}
+                {ESTADO[r.status]}
               </span>
-            ) : r.status === 'pending' ? (
-              <span className="biz-pill">Pendiente</span>
-            ) : (
-              <span className="biz-pill is-off">
-                <X size={12} /> {r.status === 'expired' ? 'Vencido' : 'Cancelado'}
-              </span>
-            )}
-          </div>
-        ))}
-        {redemptions.length === 0 && <p className="text-muted text-[13px] p-5">Todavía no hay canjes. Cuando alguien canjee un premio en tu local, aparece aquí al instante.</p>}
-        {redemptions.length > 0 && filtrados.length === 0 && <p className="text-muted text-[13px] p-5">Ningún canje coincide con estos filtros.</p>}
+            </div>
+          );
+        })}
+        {redemptions.length === 0 && <p className="biz-p py-4">Todavía no hay canjes. Cuando alguien canjee un premio en tu local, aparece aquí al instante.</p>}
+        {redemptions.length > 0 && filtrados.length === 0 && <p className="biz-p py-4">Ningún canje coincide con estos filtros.</p>}
         {filtrados.length > mostrar && (
-          <button type="button" onClick={() => setMostrar((m) => m + 30)} className="w-full py-3 text-[13px] font-semibold text-purple border-t border-line">
+          <button type="button" onClick={() => setMostrar((m) => m + 30)} className="biz-btn is-quieto w-full my-3">
             Ver más canjes ({filtrados.length - mostrar})
           </button>
         )}
-      </div>
+      </section>
     </DashboardShell>
   );
 }

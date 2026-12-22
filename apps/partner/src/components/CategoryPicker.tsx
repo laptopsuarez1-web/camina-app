@@ -56,7 +56,7 @@ export default function CategoryPicker({
         aria-controls="categorias-lista"
         aria-label="Buscar categoría"
         value={open ? q : value}
-        placeholder={open ? `${value} · escribe para buscar` : 'Elige una categoría'}
+        placeholder={open ? 'Escribe para buscar' : 'Elige una categoría'}
         onFocus={abrir}
         onClick={() => !open && abrir()}
         onChange={(e) => {
@@ -79,7 +79,7 @@ export default function CategoryPicker({
             field.current?.blur();
           }
         }}
-        className={`w-full border rounded-[10px] pl-3 pr-9 py-2.5 text-[13.5px] ${open ? 'border-purple' : 'border-line'} ${className}`}
+        className={`w-full border rounded-xl pl-3 pr-9 py-2.5 text-[15px] ${open ? 'border-purple' : 'border-line'} ${className}`}
       />
       <svg
         aria-hidden
@@ -92,10 +92,10 @@ export default function CategoryPicker({
         <ul
           id="categorias-lista"
           role="listbox"
-          className="absolute z-30 left-0 right-0 mt-1 max-h-[260px] overflow-y-auto bg-card border border-line rounded-[10px] shadow-lg py-1"
+          className="absolute z-30 left-0 right-0 mt-1 max-h-[260px] overflow-y-auto bg-card border border-line rounded-xl shadow-lg py-1"
         >
           {lista.length === 0 ? (
-            <li className="px-3 py-2.5 text-[12.5px] text-muted">
+            <li className="px-3 py-2.5 text-[14px] text-muted">
               No encontramos &quot;{q}&quot;. Prueba con otra palabra (por ejemplo: bar, jugos, belleza).
             </li>
           ) : (
@@ -109,7 +109,7 @@ export default function CategoryPicker({
                   elegir(c);
                 }}
                 onMouseEnter={() => setHi(i)}
-                className={`px-3 py-2 text-[13.5px] cursor-pointer flex items-center justify-between ${i === hi ? 'bg-purple-light' : ''} ${c === value ? 'font-semibold text-purple' : 'text-text'}`}
+                className={`px-3 py-2 text-[15px] cursor-pointer flex items-center justify-between ${i === hi ? 'bg-purple-light' : ''} ${c === value ? 'font-semibold text-purple' : 'text-text'}`}
               >
                 {c}
                 {c === value && <span aria-hidden>✓</span>}

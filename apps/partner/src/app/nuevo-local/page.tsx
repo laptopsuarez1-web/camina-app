@@ -10,7 +10,7 @@ import { CATEGORIAS } from '@/lib/categories';
 import { MAX_LOCALES, guardarLocal, puedeAgregarLocal } from '@/lib/locales';
 import { avisarPorCorreo } from '@/lib/email';
 
-const input = 'w-full border border-line rounded-xl px-3 py-2.5 text-[14px] bg-card';
+const input = 'w-full border border-line rounded-xl px-3 py-2.5 text-[15.5px] bg-card';
 
 // Agregar otro local con la misma cuenta (planes Paso Firme y Paso Adelante, hasta 5). El local nuevo empieza en Primer Paso y pasa por
 // aprobación como cualquier local; se completa después desde «Mi local».
@@ -59,9 +59,9 @@ export default function NuevoLocalPage() {
   return (
     <DashboardShell>
       <TopBar title="Agregar otro local" subtitle={`Con tu misma cuenta puedes tener hasta ${MAX_LOCALES} locales.`} />
-      <div className="max-w-[520px] flex flex-col gap-4">
+      <div className="biz-card max-w-[620px] flex flex-col gap-4">
         {!permitido ? (
-          <p className="text-[13.5px] text-muted">
+          <p className="text-[15px] text-muted">
             {locales.length >= MAX_LOCALES
               ? `Ya tienes ${MAX_LOCALES} locales, que es el máximo.`
               : 'Agregar más locales está incluido en los planes Paso Firme y Paso Adelante.'}{' '}
@@ -72,33 +72,33 @@ export default function NuevoLocalPage() {
         ) : (
           <>
             <label className="block">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Nombre del local</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Nombre del local</span>
               <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Café Tarija, sucursal Centro" className={input} />
             </label>
             <div>
-              <span className="block text-[12.5px] font-semibold mb-1.5">Tipo de comercio</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Tipo de comercio</span>
               <CategoryPicker value={categoria} onChange={setCategoria} className="bg-card" />
             </div>
             <label className="block">
-              <span className="block text-[12.5px] font-semibold mb-1.5">Dirección</span>
+              <span className="block text-[14px] font-semibold mb-1.5">Dirección</span>
               <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Ej: Calle Bolívar 123" className={input} />
             </label>
             <label className="block">
-              <span className="block text-[12.5px] font-semibold mb-1.5">
+              <span className="block text-[14px] font-semibold mb-1.5">
                 Teléfono / WhatsApp <span className="text-muted font-normal">(opcional)</span>
               </span>
               <input value={telefono} onChange={(e) => setTelefono(e.target.value)} inputMode="tel" className={input} />
             </label>
-            <p className="text-[12px] text-muted">
+            <p className="text-[13px] text-muted">
               El local nuevo empieza en el plan Primer Paso y lo revisamos antes de publicarlo. Después completas las fotos, el horario y los premios en
               «Mi local».
             </p>
-            {error && <p className="text-warn text-[12.5px]">{error}</p>}
+            {error && <p className="text-warn text-[14px]">{error}</p>}
             <button
               type="button"
               onClick={crear}
               disabled={!listo || guardando}
-              className="rounded-xl bg-[#1F7A66] text-white py-3 text-[14.5px] font-bold disabled:opacity-50"
+              className="biz-btn"
             >
               {guardando ? 'Creando…' : 'Crear local'}
             </button>
