@@ -5,7 +5,7 @@ import { WHATSAPP_NUMBER } from '@/lib/plans';
 
 // Un local y sus premios, como los usa la web. Los datos salen de la base (lib/locales-publicos.ts).
 export type Premio = { nombre: string; detalle?: string; puntos: number; gratis?: boolean; img?: string };
-export type Local = { id: string; nombre: string; categoria: string; direccion: string; logo?: string; portada?: string; premios: Premio[] };
+export type Local = { id: string; nombre: string; categoria: string; direccion: string; logo?: string; portada?: string; lugar?: [lng: number, lat: number]; premios: Premio[] };
 // Nombre, rubro y dirección bien escritos: algunos locales los cargaron en mayúsculas o con abreviaturas.
 // Un local que no está aquí se muestra con lo que cargó en su panel.
 export const FICHAS: readonly (readonly [nombre: string, categoria: string, direccion: string])[] = [

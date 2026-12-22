@@ -5,14 +5,14 @@ import Shell from './Shell';
 import Footer from './Footer';
 import Portada from './Portada';
 import Tiendas from './Tiendas';
-import HeroPhone from './HeroPhone';
 import LogoScene from './LogoScene';
 import Comunidad from './Comunidad';
-import RouteMap from './RouteMap';
+import Escenas, { Pantallazo, type Escena } from './Escenas';
+import MapaLocales from './MapaLocales';
+import MapaRuta from './MapaRuta';
 import Video from './Video';
 import PremiosVivos from './PremiosVivos';
-import Comercios from './Comercios';
-import { Paso, Phone, Title } from './ui';
+import { Phone, Title } from './ui';
 import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, VID_RUTA } from './data';
 import { localesPublicos } from '@/lib/locales-publicos';
 
@@ -41,9 +41,14 @@ export default async function HomePage() {
               <p className="hm-lead">El empujón extra: descuentos y regalos de los comercios de Tarija, tal como están hoy en la app.</p>
             </header>
             <PremiosVivos locales={locales} />
-            <h3 className="w-sub">{locales.length} locales ya caminan con nosotros</h3>
-            <Comercios locales={locales} />
           </div>
+        </section>
+        <section className="hm-dark w-ciudad-sec" id="locales" data-theme="dark">
+          <div className="hm-wrap w-ciudad-cab">
+            <Title text="Tarija, local por local." />
+            <p className="hm-lead">Toca un logo y vuela hasta su puerta. Acerca, gira y recorre las calles.</p>
+          </div>
+          <MapaLocales locales={locales} />
         </section>
         <Origen />
         <Dudas />
@@ -76,25 +81,42 @@ function PrimeraSemana() {
   );
 }
 
+const PASOS: Escena[] = [
+  {
+    id: 'caminar',
+    color: 'violeta',
+    contenido: (
+      <Pantallazo t="Sal a caminar." d="Al trabajo, a clases o a la plaza. Camina lee los pasos de tu celular y cada 1.000 son 1 Punto.">
+        <Phone src="/web/v3/inicio.webp" alt="Pantalla Inicio de Camina con los pasos de hoy y los Puntos ganados" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'cerca',
+    color: 'lila',
+    contenido: (
+      <Pantallazo t="Mira qué tienes cerca." d="El mapa te muestra los locales de tu zona y lo que ofrece cada uno.">
+        <Phone src="/web/v3/mapa.webp" alt="Mapa de Camina con los comercios de Tarija" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'canjear',
+    color: 'menta',
+    contenido: (
+      <Pantallazo t="Canjea tus Puntos." d="Elige un premio, ve al local y escribe su código en la app. Listo al instante.">
+        <Phone src="/web/v3/premios.webp" alt="Pantalla Premios de Camina con los comercios y sus premios" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+];
+
 function AsiFunciona() {
   return (
-    <section className="hm-sec" id="como-funciona" data-theme="light">
-      <div className="hm-wrap">
-        <header className="w-cab">
-          <Title text="Sales, sumas y descubres tu ciudad." />
-          <p className="hm-lead">Sin gimnasio, sin reloj y sin pagar nada. Solo necesitas tu celular y ganas de salir.</p>
-        </header>
-        <ol className="w-pasos">
-          <Paso clase="is-plum" t="Sal a caminar" d="Al trabajo, a clases o a la plaza. Camina lee los pasos de tu celular y cada 1.000 son 1 Punto.">
-            <HeroPhone />
-          </Paso>
-          <Paso clase="is-lila" t="Mira qué tienes cerca" d="El mapa te muestra los locales de tu zona y lo que ofrece cada uno.">
-            <Phone src="/web/v3/mapa.webp" alt="Mapa de Camina con los comercios de Tarija" className="w-tel" />
-          </Paso>
-          <Paso clase="is-mint" t="Canjea tus Puntos" d="Elige un premio, ve al local y escribe su código en la app. Listo al instante.">
-            <Phone src="/web/v3/premios.webp" alt="Pantalla Premios de Camina con los comercios y sus premios" className="w-tel" />
-          </Paso>
-        </ol>
+    <>
+      <Escenas escenas={PASOS} id="como-funciona" etiqueta="Cómo funciona Camina" />
+      <section className="hm-sec w-reglas-sec" data-theme="light" aria-label="Reglas de los Puntos">
+        <div className="hm-wrap">
         <dl className="w-reglas">
           <div>
             <dt>Hasta 20 Puntos por día</dt>
@@ -113,8 +135,9 @@ function AsiFunciona() {
             <dd>Es la espera para canjear en el mismo local.</dd>
           </div>
         </dl>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -147,7 +170,7 @@ function Ruta() {
           <p className="hm-lead">La Ruta del mes te lleva a pie por 3 locales de tu ciudad que quizás todavía no conoces.</p>
         </header>
         <div className="w-ruta">
-          <RouteMap />
+          <MapaRuta />
           <Phone className="hm-phone-video w-tel">
             <Video src={VID_RUTA.src} poster={VID_RUTA.poster} label="Video de la app: la Ruta del mes con sus 3 locales y el camino a pie" />
           </Phone>

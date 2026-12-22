@@ -17,6 +17,8 @@ as $$
     'address', b.address,
     'logo_url', b.logo_url,
     'cover_url', b.cover_url,
+    'lat', b.lat,
+    'lng', b.lng,
     'benefits', (
       select coalesce(jsonb_agg(jsonb_build_object(
         'name', x.name,

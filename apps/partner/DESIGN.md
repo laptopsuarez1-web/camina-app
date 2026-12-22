@@ -409,4 +409,8 @@ La huella del logo (izquierda y derecha) es la única grafía decorativa; se usa
 - Colores: noche `#150b35`, noche 2 `#221350`, menta de marca, lila `#cdbfff`, blanco. Titulares de un solo color.
 - Portada: relieve real entre Tarija y La Paz (`public/web/v3/relieve*.webp`, alturas de AWS Terrain Tiles, luces de NASA Black Marble) con la ruta por carretera de 878 km (OSRM). Las huellas avanzan según los pasos elegidos (0,75 m por paso).
 - Locales y premios salen de la base con `locales_web()` (migración 0176) y se refrescan cada hora. Si no responde, se usa `src/lib/locales-respaldo.json`.
+- Mapa 3D (`Mapa.tsx`, MapLibre): calles de OpenStreetMap guardadas en `public/web/mapa` (sin claves ni servicios externos; la atribución debe quedar visible). Lo usan la portada, la Ruta y el héroe de `/comercios`.
+- `Escenas.tsx`: pantallas de color; el siguiente sale desde abajo en un círculo, como el resumen del mes de la app. Violeta `#5b31a3`, lila, menta, uva `#7a3fc4`.
+- `/comercios`: el nombre que escribe la persona (`nombre.ts`) aparece en su pin, en el panel y en el cierre. No se guarda ni se envía.
+- Con "reducir movimiento" o dentro de Instagram, las pantallas de color se ven una debajo de otra.
 - Solo capturas reales de la app, en oscuro.

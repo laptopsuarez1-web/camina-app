@@ -13,6 +13,8 @@ type Fila = {
   address: string | null;
   logo_url: string | null;
   cover_url: string | null;
+  lat: number | null;
+  lng: number | null;
   benefits: {
     name: string;
     type: string;
@@ -62,6 +64,7 @@ function armar(filas: Fila[]): Local[] {
       direccion: ficha?.[2] ?? limpio(f.address ?? '').replace(/,\s*Tarija$/i, ''),
       logo: f.logo_url ?? undefined,
       portada: f.cover_url ?? undefined,
+      lugar: f.lat != null && f.lng != null ? [f.lng, f.lat] : undefined,
       premios: f.benefits.map((p) => ({
         nombre: sinGritar(p.name),
         detalle: [p.combo_items ? limpio(p.combo_items).replace(/[.!]+$/, '') : '', detalle(p)].filter(Boolean).join('. '),

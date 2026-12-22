@@ -107,16 +107,3 @@ export function Icon({ name }: { name: 'check' | 'flag' | 'ticket' | 'badge' | '
     </svg>
   );
 }
-
-// Un paso de "Cómo funciona": campo de color con su pantalla real de la app.
-export function Paso({ clase, t, d, children }: { clase: string; t: string; d: string; children: ReactNode }) {
-  return (
-    <li className={`w-paso ${clase}`}>
-      <div>
-        <h3>{t}</h3>
-        <p>{d}</p>
-      </div>
-      {children}
-    </li>
-  );
-}

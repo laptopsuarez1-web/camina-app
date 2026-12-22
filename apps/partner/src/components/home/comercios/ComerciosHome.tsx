@@ -5,13 +5,15 @@ import './comercios.css';
 import Shell from '../Shell';
 import Nav from '../Nav';
 import Footer from '../Footer';
-import RouteMap from '../RouteMap';
+import Escenas, { Pantallazo, type Escena } from '../Escenas';
+import MapaRuta from '../MapaRuta';
 import Video from '../Video';
-import { Paso, Phone, Title } from '../ui';
+import { Phone, Title } from '../ui';
 import { CAP, CONTACTO, RUTAS, VID_RUTA, type Local } from '../data';
 import { localesPublicos } from '@/lib/locales-publicos';
 import PanelLive from './PanelLive';
-import MapaLocal from './MapaLocal';
+import HeroComercio from './HeroComercio';
+import ConNombre from './ConNombre';
 import Comercios from '../Comercios';
 import { PLANS, LANZAMIENTO, CUPO_FUNDADOR_ABIERTO, WHATSAPP_NUMBER } from '@/lib/plans';
 
@@ -27,13 +29,57 @@ const LINKS = [
   ['Preguntas', '#dudas'],
 ] as const;
 
-// Cómo llega una persona a tu local, con pantallas reales de la app.
-const ETAPAS_LOCAL = [
-  ['is-plum', 'Te encuentran', 'Tu local sale en el mapa de la app y en «Locales cerca tuyo», con tu logo.', '/web/v3/mapa.webp', 'Mapa de Camina con los comercios de Tarija'],
-  ['is-lila', 'Eligen tu premio', 'Ven tus fotos, tu horario, tus redes y los Puntos que cuesta cada premio.', CAP.premiosFripaps, "Ficha de Fripap's en Camina con sus premios"],
-  ['is-mint', 'Canjean contigo', 'Le dices tu código de 4 números, lo escribe en la app y lo ves en tu panel.', '/web/v3/premios.webp', 'Pantalla Premios de Camina con los comercios y sus premios'],
-  ['is-plum', 'Vuelven', 'Cada canje los sube de nivel en tu local: Visitante, Habitual y Fan.', '/web/v3/insignias.webp', 'Perfil de Camina con sus insignias por local'],
-] as const;
+// Cómo llega una persona a tu local, con pantallas reales de la app. Cada momento es una pantalla de color.
+// Las 504 personas son de la primera semana (base, 15 al 21 de diciembre de 2026, sin cuentas de prueba).
+const ESCENAS: Escena[] = [
+  {
+    id: 'gente',
+    color: 'menta',
+    contenido: (
+      <div className="hm-wrap w-cifra">
+        <b>504</b>
+        <h2>personas salieron a caminar en nuestra primera semana.</h2>
+        <p>Dieron 12.187.321 pasos del 15 al 21 de diciembre. Así llegan a tu puerta.</p>
+      </div>
+    ),
+  },
+  {
+    id: 'encuentran',
+    color: 'violeta',
+    contenido: (
+      <Pantallazo t="Te encuentran." d="Tu local sale en el mapa de la app y en «Locales cerca tuyo», con tu logo. Desde el plan gratis.">
+        <Phone src="/web/v3/mapa.webp" alt="Mapa de Camina con los comercios de Tarija" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'eligen',
+    color: 'lila',
+    contenido: (
+      <Pantallazo t="Eligen tu premio." d="Ven tus fotos, tu horario, tus redes y los Puntos que cuesta. Tú decides qué ofreces, qué días y a qué hora.">
+        <Phone src={CAP.premiosFripaps} alt="Ficha de Fripap's en Camina con sus premios" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'canjean',
+    color: 'menta',
+    contenido: (
+      <Pantallazo t="Canjean contigo." d="Le dices el código de 4 números de tu local, lo escribe en la app y lo ves al instante en tu panel.">
+        <Phone src="/web/v3/premios.webp" alt="Pantalla Premios de Camina con los comercios y sus premios" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+  {
+    id: 'vuelven',
+    color: 'uva',
+    contenido: (
+      <Pantallazo t="Y vuelven." d="Pueden canjear otra vez cada 14 días y suben de nivel en tu local: Visitante, Habitual y Fan.">
+        <Phone src="/web/v3/insignias.webp" alt="Perfil de Camina con sus insignias por local" className="w-tel" />
+      </Pantallazo>
+    ),
+  },
+];
 
 // Textos de esta página para tres puntos de los planes (los mismos de antes). Precios, planes y reglas no cambian.
 const TEXTO_PLAN: Record<string, [string, string]> = {
@@ -70,10 +116,9 @@ export default async function ComerciosHome() {
         }
       />
       <main id="contenido" className="hm-main">
-        <Hero />
-        <Semana />
+        <HeroComercio locales={locales} />
+        <Escenas escenas={ESCENAS} id="como-funciona" etiqueta="Cómo llega un cliente a tu local" />
         <Beneficios />
-        <ComoFunciona />
         <Ruta />
         <Panel />
         <Planes />
@@ -88,68 +133,12 @@ export default async function ComerciosHome() {
 
 // Lo que gana un comercio con Camina. Todo sale de cómo funciona la app y el panel hoy.
 const BENEFICIOS = [
-  ['walk', 'Clientes nuevos, caminando', 'Gente de tu zona que junta Puntos caminando y busca dónde canjearlos.'],
-  ['pin', 'Apareces en el mapa, gratis', 'Tu local con tu logo en el mapa de la app y en «Locales cerca tuyo».'],
-  ['sliders', 'Tú pones las reglas', 'Eliges el premio o el descuento, los días, los horarios y los cupos.'],
-  ['repeat', 'Vuelven a tu local', 'Pueden canjear otra vez cada 14 días y suben de nivel: Visitante, Habitual y Fan.'],
-  ['route', 'Visitas sin dar descuento', 'Con la Ruta del mes, Camina te manda gente que compra como cualquier cliente.'],
-  ['star', 'Más reseñas y menciones', 'Después del canje, la app invita a calificarte en Google y a subir una historia con tu local.'],
+  ['Clientes nuevos, caminando.', 'Gente de tu zona que junta Puntos y busca dónde usarlos.'],
+  ['Un lugar en el mapa, gratis.', 'Con tu logo, tus fotos, tu horario y cómo llegar.'],
+  ['Tus propias reglas.', 'Tú eliges el premio, los días, el horario y los cupos. Lo pausas cuando quieras.'],
+  ['Visitas sin dar descuento.', 'Con la Ruta del mes te llega gente que compra como cualquier cliente.'],
+  ['Más reseñas y menciones.', 'Después del canje, la app invita a calificarte en Google y a subir una historia.'],
 ] as const;
-
-function BIcon({ name }: { name: (typeof BENEFICIOS)[number][0] }) {
-  const d: Record<string, string> = {
-    walk: 'M13 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM10 8l-3 3v4M10 8l3 2 3 1M10 8l-1 6 3 3 1 4M9 14l-3 7',
-    pin: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z',
-    sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
-    repeat: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4',
-    route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
-    star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
-  };
-  return (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-      <path d={d[name]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-// 1. Héroe: el mapa de la app con huellas que llegan a "Tu local".
-function Hero() {
-  return (
-    <section className="hm-hero hm-dark cx-hero" data-theme="dark" aria-labelledby="cx-h1">
-      <div className="cx-hero-map">
-        <MapaLocal />
-      </div>
-      <div className="hm-wrap cx-hero-grid">
-        <div className="hm-hero-copy">
-          <Title as="h1" id="cx-h1" text="Tus próximos clientes|ya están caminando." className="cx-h1" />
-          <p className="hm-lead hm-hero-lead" data-reveal>
-            En Camina, la gente sale a caminar cada día y recibe premios en los comercios de su ciudad. Pon tu local en su camino: sumarte es gratis.
-          </p>
-          <div className="hm-cta" data-reveal>
-            <Link className="hm-btn" href={RUTAS.registro} data-medir="comercios_hero_sumar">
-              Sumar mi comercio
-            </Link>
-            <a className="hm-btn hm-btn-ghost" href="#beneficios" data-medir="comercios_hero_beneficios">
-              Qué gana mi local
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// Gente que ya camina: misma cifra que la portada (base, 15 al 21 de diciembre de 2026, sin cuentas de prueba).
-function Semana() {
-  return (
-    <section className="hm-sec w-semana w-semana-corta" data-theme="mint">
-      <div className="hm-wrap">
-        <Title text="504 personas salieron a caminar en nuestra primera semana." />
-        <p className="hm-lead">Dieron 12.187.321 pasos del 15 al 21 de diciembre. Tu local puede estar en su camino.</p>
-      </div>
-    </section>
-  );
-}
 
 // Comercios que ya están en Camina.
 function Confian({ locales }: { locales: Local[] }) {
@@ -166,23 +155,15 @@ function Confian({ locales }: { locales: Local[] }) {
   );
 }
 
-// 2. Lo que gana tu local.
+// 2. Lo que gana tu local: frases grandes que se encienden al pasar por el centro de la pantalla.
 function Beneficios() {
   return (
-    <section className="hm-sec cx-bens-sec" id="beneficios" data-theme="light">
-      <div className="hm-wrap cx-bens-wrap">
-        <header>
-          <Title text="Lo que gana|tu local." />
-          <p className="hm-lead" data-reveal>
-            Lo que Camina le suma a tu negocio.
-          </p>
-        </header>
-        <ul className="cx-bens" data-stagger aria-label="Lo que gana tu comercio con Camina">
-          {BENEFICIOS.map(([ic, t, d]) => (
+    <section className="hm-sec" id="beneficios" data-theme="light">
+      <div className="hm-wrap">
+        <h2 className="w-sub w-frases-t">Lo que gana tu local</h2>
+        <ul className="w-frases" data-enciende>
+          {BENEFICIOS.map(([t, d]) => (
             <li key={t}>
-              <span className="cx-ben-ico">
-                <BIcon name={ic} />
-              </span>
               <b>{t}</b>
               <p>{d}</p>
             </li>
@@ -204,33 +185,10 @@ function Panel() {
             Ves cada canje en el momento, tu código del local y cuánta gente te trajo Camina este mes. Sin instalar nada: entras desde el celular o la computadora.
           </p>
         </div>
-        <div className="cx-hero-panel" data-reveal>
+        <div className="cx-hero-panel" data-levanta>
           <PanelLive />
           <p className="hm-note">Tu panel de comercio, con datos de ejemplo.</p>
         </div>
-      </div>
-    </section>
-  );
-}
-
-// 2. Cómo llega un cliente a tu local.
-function ComoFunciona() {
-  return (
-    <section className="hm-sec" id="como-funciona" data-theme="light">
-      <div className="hm-wrap">
-        <header className="hm-head">
-          <Title text="Así llegan|a tu local." />
-          <p className="hm-lead" data-reveal>
-            Cuatro momentos, todos dentro de la app. Tú solo atiendes y das tu código.
-          </p>
-        </header>
-        <ol className="w-pasos w-pasos-4">
-          {ETAPAS_LOCAL.map(([clase, t, d, img, alt]) => (
-            <Paso key={t} clase={clase} t={t} d={d}>
-              <Phone src={img} alt={alt} className="w-tel" />
-            </Paso>
-          ))}
-        </ol>
       </div>
     </section>
   );
@@ -249,7 +207,7 @@ function Ruta() {
         </header>
         <div className="hm-ruta">
           <div className="hm-ruta-main" data-reveal>
-            <RouteMap />
+            <MapaRuta />
             <ol className="hm-ruta-pasos hm-seq" data-seq>
               {[
                 ['Te toca en su Ruta', 'La persona ve tu local en su mapa del mes, con el camino a pie.'],
@@ -366,12 +324,14 @@ function Dudas() {
 
 function Cierre() {
   return (
-    <section className="hm-sec hm-dark hm-final" id="sumar" data-theme="dark">
+    <section className="hm-sec w-semana hm-final" id="sumar" data-theme="mint">
       <div className="hm-wrap hm-final-in">
         <div className="hm-final-baifo" data-reveal>
           <Image src="/web/baifo/camina.webp" alt="Baifo, la cabrita de Camina, caminando" width={284} height={420} sizes="150px" />
         </div>
-        <Title text="Suma tu local a la|comunidad que camina." className="hm-final-title" />
+        <h2 className="hm-title hm-final-title">
+          <ConNombre si="{n}, en el mapa de Tarija." no="Tu local, en el mapa de Tarija." />
+        </h2>
         <p className="hm-lead" data-reveal>
           Empieza gratis y elige tu plan cuando quieras. Todo se hace desde el panel web, sin instalar nada.
         </p>
