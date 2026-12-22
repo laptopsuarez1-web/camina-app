@@ -402,3 +402,11 @@ La huella del logo (izquierda y derecha) es la única grafía decorativa; se usa
 - **Don't** usar otra grafía decorativa que las huellas del logo, ni iconos de librería: los iconos funcionales se dibujan con trazo 1.75 redondeado.
 - **Don't** representar los Puntos con un icono dibujado, un punto de color o un símbolo; siempre la moneda de la app.
 - **Don't** dibujar interfaces de la app ni mostrar mockups en modo claro, salvo el comparador claro/oscuro, que existe para mostrar ambos modos.
+
+## Web pública v3 (diciembre 2026)
+
+- Aplica a `/`, `/comercios`, `/descargar` y el 404. Estilos en `src/components/home/web.css` (prefijo `.w-`), que se carga después de `home.css` y manda sobre él.
+- Colores: noche `#150b35`, noche 2 `#221350`, menta de marca, lila `#cdbfff`, blanco. Titulares de un solo color.
+- Portada: relieve real entre Tarija y La Paz (`public/web/v3/relieve*.webp`, alturas de AWS Terrain Tiles, luces de NASA Black Marble) con la ruta por carretera de 878 km (OSRM). Las huellas avanzan según los pasos elegidos (0,75 m por paso).
+- Locales y premios salen de la base con `locales_web()` (migración 0176) y se refrescan cada hora. Si no responde, se usa `src/lib/locales-respaldo.json`.
+- Solo capturas reales de la app, en oscuro.

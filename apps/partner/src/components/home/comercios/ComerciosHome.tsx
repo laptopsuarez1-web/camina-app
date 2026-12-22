@@ -5,11 +5,11 @@ import './comercios.css';
 import Shell from '../Shell';
 import Nav from '../Nav';
 import Footer from '../Footer';
-import Steps from '../Steps';
 import RouteMap from '../RouteMap';
 import Video from '../Video';
-import { Phone, Title } from '../ui';
-import { CAP, CONTACTO, RUTAS, VID_RUTA } from '../data';
+import { Paso, Phone, Title } from '../ui';
+import { CAP, CONTACTO, RUTAS, VID_RUTA, type Local } from '../data';
+import { localesPublicos } from '@/lib/locales-publicos';
 import PanelLive from './PanelLive';
 import MapaLocal from './MapaLocal';
 import Comercios from '../Comercios';
@@ -29,38 +29,10 @@ const LINKS = [
 
 // Cómo llega una persona a tu local, con pantallas reales de la app.
 const ETAPAS_LOCAL = [
-  {
-    n: '01',
-    t: 'Te encuentran.',
-    d: 'Tu local aparece en el mapa de la app y en «Locales cerca tuyo», con tu logo.',
-    dato: 'Desde el plan gratis',
-    img: CAP.mapa,
-    alt: 'Mapa de Camina con los comercios de Tarija',
-  },
-  {
-    n: '02',
-    t: 'Eligen tu premio.',
-    d: 'Abren tu ficha: fotos, horario, dirección, redes y tus premios con los Puntos que cuestan.',
-    dato: 'Tú decides el premio, los días y los horarios',
-    img: CAP.premiosFripaps,
-    alt: "Ficha de Fripap's en Camina con su premio",
-  },
-  {
-    n: '03',
-    t: 'Canjean en tu local.',
-    d: 'Le dices el código de 4 números de tu local, lo escribe en la app y el canje queda confirmado.',
-    dato: 'Lo ves al instante en tu panel',
-    img: CAP.canjes,
-    alt: 'Pantalla Premios de Camina con los comercios y sus premios',
-  },
-  {
-    n: '04',
-    t: 'Vuelven.',
-    d: 'Cada canje los sube de nivel en tu local: Visitante, Habitual y Fan. Pueden volver a canjear cada 14 días.',
-    dato: 'En tu panel ves a tus clientes más fieles',
-    img: '/web/app/insignias-app.jpg',
-    alt: 'Pantalla Mis insignias de Camina con los niveles por local',
-  },
+  ['is-plum', 'Te encuentran', 'Tu local sale en el mapa de la app y en «Locales cerca tuyo», con tu logo.', '/web/v3/mapa.webp', 'Mapa de Camina con los comercios de Tarija'],
+  ['is-lila', 'Eligen tu premio', 'Ven tus fotos, tu horario, tus redes y los Puntos que cuesta cada premio.', CAP.premiosFripaps, "Ficha de Fripap's en Camina con sus premios"],
+  ['is-mint', 'Canjean contigo', 'Le dices tu código de 4 números, lo escribe en la app y lo ves en tu panel.', '/web/v3/premios.webp', 'Pantalla Premios de Camina con los comercios y sus premios'],
+  ['is-plum', 'Vuelven', 'Cada canje los sube de nivel en tu local: Visitante, Habitual y Fan.', '/web/v3/insignias.webp', 'Perfil de Camina con sus insignias por local'],
 ] as const;
 
 // Textos de esta página para tres puntos de los planes (los mismos de antes). Precios, planes y reglas no cambian.
@@ -79,7 +51,8 @@ const DUDAS_COM = [
   ['¿Qué necesito para participar?', 'Los datos de tu local, tu logo, algunas fotos y tu primer descuento o regalo. Todo se hace desde el panel web, sin instalar nada.'],
 ] as const;
 
-export default function ComerciosHome() {
+export default async function ComerciosHome() {
+  const locales = await localesPublicos();
   return (
     <Shell className="cx">
       <Nav
@@ -98,12 +71,13 @@ export default function ComerciosHome() {
       />
       <main id="contenido" className="hm-main">
         <Hero />
+        <Semana />
         <Beneficios />
         <ComoFunciona />
         <Ruta />
         <Panel />
         <Planes />
-        <Confian />
+        <Confian locales={locales} />
         <Dudas />
         <Cierre />
       </main>
@@ -147,9 +121,6 @@ function Hero() {
       </div>
       <div className="hm-wrap cx-hero-grid">
         <div className="hm-hero-copy">
-          <p className="cx-kick" data-reveal>
-            Para comercios
-          </p>
           <Title as="h1" id="cx-h1" text="Tus próximos clientes|ya están caminando." className="cx-h1" />
           <p className="hm-lead hm-hero-lead" data-reveal>
             En Camina, la gente sale a caminar cada día y recibe premios en los comercios de su ciudad. Pon tu local en su camino: sumarte es gratis.
@@ -168,8 +139,20 @@ function Hero() {
   );
 }
 
+// Gente que ya camina: misma cifra que la portada (base, 15 al 21 de diciembre de 2026, sin cuentas de prueba).
+function Semana() {
+  return (
+    <section className="hm-sec w-semana w-semana-corta" data-theme="mint">
+      <div className="hm-wrap">
+        <Title text="504 personas salieron a caminar en nuestra primera semana." />
+        <p className="hm-lead">Dieron 12.187.321 pasos del 15 al 21 de diciembre. Tu local puede estar en su camino.</p>
+      </div>
+    </section>
+  );
+}
+
 // Comercios que ya están en Camina.
-function Confian() {
+function Confian({ locales }: { locales: Local[] }) {
   return (
     <section className="hm-sec" id="comercios-camina" data-theme="light">
       <div className="hm-wrap">
@@ -177,7 +160,7 @@ function Confian() {
           <h3>Comercios que confían en nosotros</h3>
           <p>Toca uno para ver sus premios.</p>
         </div>
-        <Comercios />
+        <Comercios locales={locales} />
       </div>
     </section>
   );
@@ -241,7 +224,13 @@ function ComoFunciona() {
             Cuatro momentos, todos dentro de la app. Tú solo atiendes y das tu código.
           </p>
         </header>
-        <Steps etapas={ETAPAS_LOCAL} />
+        <ol className="w-pasos w-pasos-4">
+          {ETAPAS_LOCAL.map(([clase, t, d, img, alt]) => (
+            <Paso key={t} clase={clase} t={t} d={d}>
+              <Phone src={img} alt={alt} className="w-tel" />
+            </Paso>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -311,15 +300,6 @@ function Planes() {
             </Link>
           </div>
         )}
-        <div className="cx-roi" data-reveal>
-          <h3>Qué te llevas con Camina</h3>
-          <ul>
-            <li><b>Gente nueva que llega caminando.</b> Te ven en el mapa y en Premios personas que todavía no son tus clientes.</li>
-            <li><b>Empiezas gratis y sin contrato.</b> Tú eliges el premio que ofreces y puedes cambiar de plan o salir cuando quieras.</li>
-            <li><b>Tú mandas.</b> Eliges el premio, los días, la hora y los cupos, y lo pausas cuando quieras.</li>
-            <li><b>Ves lo que pasa.</b> Tus canjes y visitas quedan en el panel, para decidir con tus propios números.</li>
-          </ul>
-        </div>
         <div className="cx-plans" data-stagger>
           {PLANS.map((p) => (
             <article key={p.id} className={`cx-plan${p.featured ? ' is-feat' : ''}${p.id === 'paso_adelante' ? ' is-gold' : ''}`}>

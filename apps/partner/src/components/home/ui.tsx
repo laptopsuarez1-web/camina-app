@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 // Piezas visuales compartidas de la portada. Server components: el movimiento lo pone HomeMotion.
@@ -43,12 +44,12 @@ export function Title({ text, as: Tag = 'h2', className = '', id }: { text: stri
   );
 }
 
-// Llamado a la acción principal: lleva a los botones de las tiendas.
+// Llamado a la acción principal: /descargar abre la tienda del celular; en computadora muestra el QR.
 export function CtaAvisame({ medir, label = 'Descargar Camina', className = '' }: { medir: string; label?: string; className?: string }) {
   return (
-    <a className={`hm-btn ${className}`} href="#descargar" data-medir={medir}>
+    <Link className={`hm-btn ${className}`} href="/descargar" data-medir={medir}>
       {label}
-    </a>
+    </Link>
   );
 }
 
@@ -104,5 +105,18 @@ export function Icon({ name }: { name: 'check' | 'flag' | 'ticket' | 'badge' | '
     <svg className="hm-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {p}
     </svg>
+  );
+}
+
+// Un paso de "Cómo funciona": campo de color con su pantalla real de la app.
+export function Paso({ clase, t, d, children }: { clase: string; t: string; d: string; children: ReactNode }) {
+  return (
+    <li className={`w-paso ${clase}`}>
+      <div>
+        <h3>{t}</h3>
+        <p>{d}</p>
+      </div>
+      {children}
+    </li>
   );
 }
