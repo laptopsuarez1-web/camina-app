@@ -15,9 +15,9 @@ import { ChevronLeft } from '@/components/icons';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
 import { LocalBadge } from '@/components/badges/LocalBadge';
-import { PODIUM_LOOK, PodiumBadge } from '@/components/badges/PodiumBadge';
+import { PODIUM_EDGE, PODIUM_LOOK, PodiumBadge } from '@/components/badges/PodiumBadge';
 import { MonthPodiumBadge } from '@/components/badges/MonthPodiumBadge';
-import { PIONEER_LOOK, PioneerBadge } from '@/components/badges/PioneerBadge';
+import { PIONEER_EDGE, PIONEER_LOOK, PioneerBadge } from '@/components/badges/PioneerBadge';
 import { BadgeShowcase, type Showcase } from '@/components/badges/BadgeShowcase';
 import { TreeBadge } from '@/components/badges/TreeBadge';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -25,9 +25,6 @@ import { chosenKeys, levelLabel, nextLevel, podiumWeekLabel, useSetFeaturedBadge
 import { rutaDone, rutaMonthName, rutaMonthShort, useRuta } from '@/hooks/useRuta';
 import { friendlyServerError } from '@/lib/errors';
 import { useThemeColors } from '@/theme/useThemeColors';
-
-// Canto de las medallas del podio (claro y oscuro).
-const EDGE: Record<1 | 2 | 3, [string, string]> = { 1: ['#E2B33C', '#9C7214'], 2: ['#AEB6C4', '#737C8C'], 3: ['#C9824E', '#8A4F27'] };
 
 // Todas las insignias de una persona (las mías o, con ?u=, las de otra persona: son públicas).
 export default function InsigniasScreen() {
@@ -86,7 +83,7 @@ export default function InsigniasScreen() {
         return (
           <Item key={key} onPress={() => setShow({
             title: `${p.position}.º del mes`, sub: `${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`, detail: 'Del ranking global de todo el mes.',
-            shape: 'hex', ring: PODIUM_LOOK[p.position].ring, edge: EDGE[p.position], back: [`${p.position}.º DEL MES`, `${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`],
+            shape: 'hex', ring: PODIUM_LOOK[p.position].ring, edge: PODIUM_EDGE[p.position], back: [`${p.position}.º DEL MES`, `${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`],
             face: (n) => <MonthPodiumBadge position={p.position} month={p.month} size={n} label={false} />,
           })} onLongPress={() => feature(key)} hint={longHint} pos={posOf(key)} own={own}
             label={`${p.position}.º del mes`} sub={`${rutaMonthName(p.month)} ${p.month.slice(0, 4)}`} capSub>
@@ -99,7 +96,7 @@ export default function InsigniasScreen() {
         return (
           <Item key={key} onPress={() => setShow({
             title: `${p.position}.º de la semana`, sub: 'Ranking semanal', detail: `Semana del ${podiumWeekLabel(p.last_week)}.${p.times > 1 ? ` La ganaste ${p.times} veces.` : ''}`,
-            shape: 'circle', ring: PODIUM_LOOK[p.position].ring, edge: EDGE[p.position], back: [`${p.position}.º SEMANAL`, podiumWeekLabel(p.last_week)],
+            shape: 'circle', ring: PODIUM_LOOK[p.position].ring, edge: PODIUM_EDGE[p.position], back: [`${p.position}.º SEMANAL`, podiumWeekLabel(p.last_week)],
             face: (n) => <PodiumBadge position={p.position} size={n} label={false} />,
             action: own ? { label: 'Ver el ranking', onPress: () => { setShow(null); router.push({ pathname: '/(tabs)/grupos', params: { ver: 'ranking' } }); } } : undefined,
           })}
@@ -165,7 +162,7 @@ export default function InsigniasScreen() {
     <Press accessibilityRole="button" accessibilityLabel="Insignia Pionero, desde antes del lanzamiento oficial" accessibilityHint={longHint} onLongPress={() => feature('pionero')}
       onPress={() => setShow({
         title: 'Pionero de Camina', sub: 'Especial', detail: 'Desde antes del lanzamiento oficial. Ya no se puede ganar.',
-        shape: 'seal', ring: [PIONEER_LOOK.ring[0], PIONEER_LOOK.ring[1]], edge: ['#3FD69B', '#1F7A66'], back: ['PIONERO', 'Diciembre 2026'],
+        shape: 'seal', ring: [PIONEER_LOOK.ring[0], PIONEER_LOOK.ring[1]], edge: PIONEER_EDGE, back: ['PIONERO', 'Diciembre 2026'],
         face: (n) => <PioneerBadge size={n} label={false} glow={false} />,
       })}>
       <Glass className="rounded-3xl mb-3 flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderColor: 'rgba(98,240,182,0.4)', borderWidth: 1.5 }}>

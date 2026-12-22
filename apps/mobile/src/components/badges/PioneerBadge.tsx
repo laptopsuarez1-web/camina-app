@@ -15,6 +15,7 @@ export const PIONEER_LOOK = {
   ink: '#0E3326',
   glow: '#62F0B6',
 };
+export const PIONEER_EDGE: [string, string] = ['#3FD69B', '#1F7A66'];
 export const PIONEER_TAG = 'Pionero';
 
 // Puntas del sello: 24 picos suaves alrededor (con esquinas redondeadas parece un sello oficial).

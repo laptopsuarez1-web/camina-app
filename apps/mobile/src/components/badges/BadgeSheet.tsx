@@ -7,7 +7,7 @@ import { SwipeSheet } from '@/components/ui/SwipeSheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
-import { LEVEL_LOOK, LocalBadge } from '@/components/badges/LocalBadge';
+import { LEVEL_EDGE, LEVEL_LOOK, LocalBadge } from '@/components/badges/LocalBadge';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Spin3D } from '@/components/ui/Spin3D';
 import { pickPhoto } from '@/lib/pick-photo';
@@ -21,7 +21,6 @@ const fecha = (iso: string) => {
   return `${d.getDate()} ${MESES[d.getMonth()]}`;
 };
 // Lado oscuro del canto, por nivel.
-const EDGE_DARK = { visitante: '#5B31A3', habitual: '#1F7A66', fan: '#9C7214' } as const;
 const QUE: Record<LevelEvent['source'], string> = {
   canje: 'Canje confirmado',
   visita: 'Visita de la Ruta del mes',
@@ -63,7 +62,7 @@ export function BadgeSheet({ badge, own, onClose }: { badge: LocalBadgeT | null;
             <View className="items-center">
               {/* La insignia con volumen: gira al abrir y con el dedo; atrás dice el nivel. */}
               <GestureHandlerRootView style={{ width: 132, height: 132, alignItems: 'center', justifyContent: 'center' }}>
-                <Spin3D size={118} turns={1} rest={-20} edge={[LEVEL_LOOK[badge.level].ring[1], EDGE_DARK[badge.level]]}
+                <Spin3D size={118} turns={1} rest={-20} edge={[LEVEL_LOOK[badge.level].ring[1], LEVEL_EDGE[badge.level]]}
                   front={<LocalBadge logoUrl={badge.logo_url} name={badge.name} level={badge.level} size={118} label={false} />}
                   back={
                     <View style={{ width: 118, height: 118, borderRadius: 59, borderWidth: 8, borderColor: LEVEL_LOOK[badge.level].ring[1], backgroundColor: '#2A1258', alignItems: 'center', justifyContent: 'center' }}>

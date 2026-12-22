@@ -20,7 +20,16 @@ export type Showcase = {
   action?: { label: string; onPress: () => void };
 };
 
-function Back({ s }: { s: Showcase }) {
+// Dorso de una insignia, a cualquier tamaño (también lo usan los festejos).
+export function BadgeBack({ s, size }: { s: Pick<Showcase, 'shape' | 'ring' | 'back'>; size: number }) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ transform: [{ scale: size / SIZE }] }}><Back s={s} /></View>
+    </View>
+  );
+}
+
+function Back({ s }: { s: Pick<Showcase, 'shape' | 'ring' | 'back'> }) {
   const hex = s.shape === 'hex';
   return (
     <View style={{ width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' }}>

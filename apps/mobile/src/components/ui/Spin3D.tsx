@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDecay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDecay, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Polygon } from 'react-native-svg';
@@ -33,22 +33,24 @@ function Layer({ i, angle, tilt, thickness, children }: { i: number; angle: Shar
   return <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, style]}>{children}</Animated.View>;
 }
 
-export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.09, turns = 1, rest = 0, drag = true }: {
+export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = size * 0.09, turns = 1, rest = 0, drag = true, delay = 0 }: {
   size: number; front: ReactNode; back: ReactNode; shape?: SpinShape;
   // Color claro y oscuro del canto.
   edge: [string, string];
   thickness?: number;
   // Vueltas al aparecer y ángulo en que queda (un poco de costado se nota el volumen).
   turns?: number; rest?: number;
+  // Sin `drag` es solo para mirar (festejos): no toma el dedo. `delay`: espera antes de la vuelta de entrada.
   drag?: boolean;
+  delay?: number;
 }) {
   const reduced = useReducedMotion();
   const angle = useSharedValue(reduced ? 0 : rest - 360 * turns);
   const tilt = useSharedValue(0);
   const start = useSharedValue(0);
   useEffect(() => {
-    if (!reduced) angle.set(withTiming(rest, { duration: 700 + 500 * turns, easing: Easing.out(Easing.cubic) }));
-  }, [angle, reduced, rest, turns]);
+    if (!reduced) angle.set(withDelay(delay, withTiming(rest, { duration: 700 + 500 * turns, easing: Easing.out(Easing.cubic) })));
+  }, [angle, delay, reduced, rest, turns]);
 
   const settle = () => {
     'worklet';
@@ -91,8 +93,7 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
     </View>
   );
   const face = { position: 'absolute' as const, left: 0, top: 0, width: size, height: size };
-  return (
-    <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+  const piece = (
       <View style={{ width: size, height: size }}>
         {Array.from({ length: LAYERS }, (_, i) => (
           <Layer key={i} i={i} angle={angle} tilt={tilt} thickness={thickness}>
@@ -102,6 +103,6 @@ export function Spin3D({ size, front, back, shape = 'circle', edge, thickness = 
         <Animated.View style={[face, backStyle]}>{back}{light}</Animated.View>
         <Animated.View style={[face, frontStyle]}>{front}{light}</Animated.View>
       </View>
-    </GestureDetector>
   );
+  return drag ? <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>{piece}</GestureDetector> : piece;
 }
