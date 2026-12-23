@@ -16,6 +16,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 const BATCH_LIMIT = 50;
+const MAX_PUSH_PER_DAY = 3;
 
 interface OutboxRow {
   id: string;
@@ -89,11 +90,11 @@ Deno.serve(async (req) => {
   const novedadesOff = new Set((prefRows ?? []).filter((p) => p.push_novedades === false).map((p) => p.id as string));
   const SERVICE_TYPES = new Set(['redemption', 'redemption_expiring', 'points_expiring']);
 
-  // Para no cansar: fuera de los avisos de servicio, máximo 1 push por persona por día, solo de 9:00 a 21:00 y solo lunes, miércoles, viernes y domingo (hora de Bolivia), para que con los avisos del teléfono (hasta 3 al día) lo normal sean 2-3 y nunca pasen de 4.
+  // Para no cansar: fuera de los avisos de servicio, máximo 3 push por persona por día, solo de 9:00 a 21:00 y solo lunes, miércoles, viernes y domingo (hora de Bolivia).
   // El aviso que no sale como push igual queda en su bandeja. La racha ya la avisa el teléfono, por eso su push del servidor no sale.
   const nowBo = new Date(Date.now() - 4 * 3600_000);
   const hourBo = nowBo.getUTCHours();
-  // Lunes, miércoles, viernes y domingo son los días del servidor (locales y novedades); los demás días solo avisa el teléfono.
+  // Lunes, miércoles, viernes y domingo son los días del servidor (locales y novedades); martes, jueves y sábado el teléfono avisa de caminar.
   const inWindow = hourBo >= 9 && hourBo < 21 && [0, 1, 3, 5].includes(nowBo.getUTCDay());
   const dayStartIso = new Date(Date.UTC(nowBo.getUTCFullYear(), nowBo.getUTCMonth(), nowBo.getUTCDate(), 4)).toISOString();
   const { data: todayRows } = await supabase
@@ -101,10 +102,10 @@ Deno.serve(async (req) => {
     .select('user_id, data')
     .in('user_id', userIds)
     .gte('sent_at', dayStartIso);
-  const pushedToday = new Set<string>();
+  const pushedToday = new Map<string, number>();
   for (const r of todayRows ?? []) {
     const d = (r.data ?? {}) as Record<string, unknown>;
-    if (!SERVICE_TYPES.has(String(d.type)) && d.push_skipped !== true) pushedToday.add(r.user_id as string);
+    if (!SERVICE_TYPES.has(String(d.type)) && d.push_skipped !== true) pushedToday.set(r.user_id as string, (pushedToday.get(r.user_id as string) ?? 0) + 1);
   }
   const skippedIds: string[] = [];
 
@@ -117,13 +118,13 @@ Deno.serve(async (req) => {
       const skip =
         type === 'streak_reminder' ||
         !inWindow ||
-        pushedToday.has(row.user_id) ||
+        (pushedToday.get(row.user_id) ?? 0) >= MAX_PUSH_PER_DAY ||
         (type === 'new_local' && novedadesOff.has(row.user_id));
       if (skip) {
         skippedIds.push(row.id);
         continue;
       }
-      pushedToday.add(row.user_id);
+      pushedToday.set(row.user_id, (pushedToday.get(row.user_id) ?? 0) + 1);
     }
     const tokens = tokensByUser.get(row.user_id) ?? [];
     for (const token of tokens) {
