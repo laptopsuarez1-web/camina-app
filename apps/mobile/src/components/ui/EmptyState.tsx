@@ -1,4 +1,5 @@
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { colors } from '@/theme/tokens';
@@ -17,7 +18,7 @@ export function EmptyState({
       ) : illustration ? (
         <EmptyIllustration kind={illustration} />
       ) : (
-        <Image source={require('@/../assets/icon.png')} accessible={false} style={{ width: 54, height: 54, borderRadius: 27, marginBottom: 12 }} />
+        <LocalImage source={require('@/../assets/icon.png')} accessible={false} style={{ width: 54, height: 54, borderRadius: 27, marginBottom: 12 }} />
       )}
       <Text accessibilityRole="header" className="text-[15px] font-bold text-center text-text-light dark:text-text-dark">{title}</Text>
       <Text className="text-[12.5px] text-center text-muted-light dark:text-muted-dark mt-1.5" style={{ lineHeight: 18 }}>{text}</Text>

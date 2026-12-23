@@ -8,10 +8,12 @@ import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { Glass } from '@/components/ui/Glass';
 import { ChevronRight, X, Ticket, MapPin } from '@/components/icons';
+import { LocalImage } from '@/components/ui/LocalImage';
+import { useLogoReady } from '@/hooks/useLogoReady';
 import { colors } from '@/theme/tokens';
 import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
-import { MapMarker, PIN_PAD, pinSize, useLogoReady, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
+import { MapMarker, PIN_PAD, pinSize, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
@@ -168,7 +170,7 @@ export function EventPreviewCard({ event, distance, bottomInset, onOpen, onClose
         <Press accessibilityRole="button" accessibilityLabel={`${event.title}. Toca para ver el evento`} accessibilityHint="Desliza hacia abajo para cerrar" onPress={onOpen} className="px-4 pt-4 pb-4">
           <View className="flex-row items-center" style={{ gap: 14, paddingRight: 30 }}>
             <View style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: EVENT_LILAC, overflow: 'hidden', alignItems: 'center' }}>
-              <Image source={BAIFO} resizeMode="contain" style={{ width: 50, height: 74, marginTop: 4 }} />
+              <LocalImage source={BAIFO} contentFit="contain" style={{ width: 50, height: 74, marginTop: 4 }} />
             </View>
             <View className="flex-1">
               <Text className="text-text-dark" style={typo.section} numberOfLines={2}>{event.title}</Text>

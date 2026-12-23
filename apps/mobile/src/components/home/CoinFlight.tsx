@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { colors } from '@/theme/tokens';
 
 const COIN_SIZE = 30;
@@ -53,7 +54,7 @@ export function CoinFlight({ path, bump, onDone }: { path: CoinFlightPath; bump:
           ],
         }}
       >
-        <Image source={require('@/../assets/camina-coin.png')} style={{ width: COIN_SIZE, height: COIN_SIZE, borderRadius: COIN_SIZE / 2 }} />
+        <LocalImage source={require('@/../assets/camina-coin.png')} style={{ width: COIN_SIZE, height: COIN_SIZE, borderRadius: COIN_SIZE / 2 }} />
       </Animated.View>
       <Animated.View
         style={{

@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Circle, Defs, G, RadialGradient, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
@@ -65,7 +66,7 @@ export function RutaRing({ size = 120, done = 0, month = '', glow = true, themeM
         {mystery ? (
           <Text allowFontScaling={false} style={{ ...heavy(), fontSize: size * 0.4, lineHeight: size * 0.48, color: MINT }}>?</Text>
         ) : (
-          <Image source={HUELLAS} style={{ width: size * 0.27, height: size * 0.3 }} resizeMode="contain" />
+          <LocalImage source={HUELLAS} style={{ width: size * 0.27, height: size * 0.3 }} contentFit="contain" />
         )}
         {!!month && !mystery && (
           <Text style={{ ...heavy(), fontSize: size * 0.11, color: t.label, marginTop: size * 0.02 }}>{month}</Text>

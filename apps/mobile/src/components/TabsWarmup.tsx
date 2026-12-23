@@ -19,7 +19,7 @@ import { loadPositionIfAllowed } from '@/lib/last-position';
 import { useGroupDetail } from '@/hooks/useGroupDetail';
 import { useGroupChallenge } from '@/hooks/useChallenges';
 import { useGroupCheers } from '@/hooks/useCheers';
-import { prefetchMapLogos } from '@/components/canjes/parts';
+import { prefetchMapLogos } from '@/hooks/useLogoReady';
 import { useBoostPlaces } from '@/hooks/useBoosts';
 
 // Precarga en segundo plano los datos de las pestañas (Actividad, Comunidad, Eventos, Canjes y Perfil).

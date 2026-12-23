@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Defs, LinearGradient, Stop, Path, Rect, Circle } from 'react-native-svg';
 
 // Ilustraciones propias para las láminas del mes (trofeo y llama). Son dibujos planos con degradé, sin bordes, para que se
@@ -29,10 +30,10 @@ export function TrophyArt({ size = 64 }: { size?: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const k = size / 64;
   const foot = (x: number, y: number, src: number) => (
-    <Image
+    <LocalImage
       source={src === 0 ? require('@/../assets/pie-izq-mint.png') : require('@/../assets/pie-der-mint.png')}
       accessible={false}
-      resizeMode="contain"
+      contentFit="contain"
       style={{ position: 'absolute', left: x * k, top: y * k, width: 9.5 * k, height: 19 * k, tintColor: '#FFF6D2', opacity: 0.95 }}
     />
   );

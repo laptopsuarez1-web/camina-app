@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useColorScheme } from 'nativewind';
 import { colors } from '@/theme/tokens';
@@ -56,7 +57,7 @@ function Footprints({ steps, tono }: { steps: Step[]; tono: 'mint' | 'aqua' }) {
         const lado = st.side === 1 ? 'der' : 'izq';
         const w = PIE_ANCHO[lado];
         return (
-          <Image
+          <LocalImage
             key={i}
             source={PIES[tono][lado]}
             accessible={false}
@@ -130,7 +131,7 @@ export function EmptyIllustration({ kind }: { kind: Illustration }) {
       {kind === 'puntos' && <Footprints steps={trail([20, 102], [84, 56], 4)} tono={tono} />}
 
       {kind === 'puntos' && (
-        <Image source={require('@/../assets/camina-coin.png')} accessible={false} style={{ position: 'absolute', left: 104, top: 16, width: 60, height: 60, borderRadius: 30 }} />
+        <LocalImage source={require('@/../assets/camina-coin.png')} accessible={false} style={{ position: 'absolute', left: 104, top: 16, width: 60, height: 60, borderRadius: 30 }} />
       )}
     </View>
   );

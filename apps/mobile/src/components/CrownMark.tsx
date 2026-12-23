@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 // Corona propia de Camina, hermana del trofeo (mismo dorado con degradé, mismo brillo y las huellas del logo adentro).
@@ -8,10 +9,10 @@ export function CrownMark({ size = 40 }: { size?: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const k = size / 64;
   const foot = (x: number, y: number, left: boolean) => (
-    <Image
+    <LocalImage
       source={left ? require('@/../assets/pie-izq-mint.png') : require('@/../assets/pie-der-mint.png')}
       accessible={false}
-      resizeMode="contain"
+      contentFit="contain"
       style={{ position: 'absolute', left: x * k, top: y * k, width: 6.4 * k, height: 12.8 * k, tintColor: '#FFF6D2', opacity: 0.95 }}
     />
   );

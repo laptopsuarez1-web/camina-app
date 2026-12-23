@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Defs, G, LinearGradient, Path, Rect, Circle, Stop } from 'react-native-svg';
 
 // Íconos ilustrados con degradé, en la línea del trofeo (dibujo en una grilla de 48). Los usan la barra de abajo (TabGlyph, por partes
@@ -164,10 +165,10 @@ const FOOT_R = require('@/../assets/pie-der-mint.png');
 export function Foot({ part, size, tint }: { part: NonNullable<IllPart['foot']>; size: number; tint: string }) {
   const k = size / 48;
   return (
-    <Image
+    <LocalImage
       source={part.side === 0 ? FOOT_L : FOOT_R}
       accessible={false}
-      resizeMode="contain"
+      contentFit="contain"
       style={{ position: 'absolute', left: part.x * k, top: part.y * k, width: part.w * k, height: part.h * k, tintColor: tint, opacity: 0.95 }}
     />
   );

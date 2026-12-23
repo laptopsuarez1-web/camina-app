@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, findNodeHandle, Image, Keyboard, Platform, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, findNodeHandle, Keyboard, Platform, View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -86,7 +87,7 @@ function PointsPill({ points, big }: { points: number; big?: boolean }) {
         backgroundColor: big ? 'rgba(226,179,60,0.16)' : '#FFF3D1', borderWidth: big ? 1 : 0, borderColor: 'rgba(226,179,60,0.5)', transform: [{ scale: pop }],
       }}
     >
-      <Image source={coin} style={{ width: big ? 26 : 20, height: big ? 26 : 20, borderRadius: 13 }} />
+      <LocalImage source={coin} style={{ width: big ? 26 : 20, height: big ? 26 : 20, borderRadius: 13 }} />
       <Text style={{ fontWeight: '900', fontSize: big ? 26 : 20, color: big ? '#FFD97A' : colors.goldInk, fontVariant: ['tabular-nums'] }}>+{shown}</Text>
     </Animated.View>
   );

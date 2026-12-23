@@ -17,6 +17,9 @@ import { typo } from '@/theme/type';
 import { GOLD, isFeatured, GoldBadge } from '@/components/ui/Featured';
 import { Image as CachedImage } from 'expo-image';
 import { Coin } from '@/components/ui/Coin';
+import { useLogoReady, type LogoState } from '@/hooks/useLogoReady';
+
+const noop = () => {};
 
 export type BusinessT = BenefitWithBusiness['business'];
 
@@ -250,7 +253,7 @@ export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFaile
       {featured && !badge && (
         // Moneda dorada sola, sin círculo blanco atrás (se veía como un marco blanco alrededor).
         <View style={{ position: 'absolute', top: PIN_PAD - 5, right: PIN_PAD - 7, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', elevation: 7, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}>
-          <Coin size={24} gold />
+          <Coin size={24} gold onPainted={onLoaded ?? noop} />
         </View>
       )}
     </View>
@@ -261,50 +264,16 @@ export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFaile
 // ANTES de dibujarlos: se precarga y el marcador recién se monta cuando la precarga terminó (o pasó el tope).
 // La precarga solo calienta la caché: aunque diga que falló, el pin intenta igual mostrar el logo, y la inicial
 // queda solo para cuando la imagen misma no carga. Ya montado se deja actualizar hasta que el logo se pintó y después se congela.
-export const LOGO_WAIT_MS = 7000;
-// Logos que ya están en la caché de imágenes del teléfono: un pin que se vuelve a montar (otro mapa, volver a la pestaña)
-// sale al instante con su logo, sin esperar otra precarga.
-const readyLogos = new Set<string>();
-const pendingLogos = new Map<string, Promise<void>>();
-function prefetchLogo(url: string): Promise<void> {
-  if (readyLogos.has(url)) return Promise.resolve();
-  let p = pendingLogos.get(url);
-  if (!p) {
-    const finish = () => {
-      readyLogos.add(url);
-      pendingLogos.delete(url);
-    };
-    p = Image.prefetch(url).then(finish, finish);
-    pendingLogos.set(url, p);
-  }
-  return p;
-}
-// Se llama apenas llegan los comercios (precarga de pestañas), para que al abrir el mapa los logos ya estén.
-export function prefetchMapLogos(urls: (string | null | undefined)[]) {
-  for (const u of urls) if (u) prefetchLogo(u);
-}
-export function useLogoReady(logoUrl?: string | null) {
-  const [state, setState] = useState<'wait' | 'ok'>(() => (logoUrl && readyLogos.has(logoUrl) ? 'ok' : 'wait'));
-  useEffect(() => {
-    if (!logoUrl) return;
-    let alive = true;
-    const done = () => alive && setState('ok');
-    const cap = setTimeout(done, LOGO_WAIT_MS);
-    prefetchLogo(logoUrl).then(done);
-    return () => {
-      alive = false;
-      clearTimeout(cap);
-    };
-  }, [logoUrl]);
-  return logoUrl ? state : 'none';
-}
+// (La fila de precarga está en lib/map-logos y hooks/useLogoReady.)
 
 // El pin con logo queda invisible hasta que el logo de verdad se pintó: así nunca se ve primero el ícono de la categoría
 // y después el logo (se veían "íconos al azar" que cambiaban). Si el logo no se pinta (falló o tarda mucho), igual aparece
 // con el ícono de respaldo para no dejar el local fuera del mapa.
 export const LOGO_SHOW_ANYWAY_MS = 6000;
-export function usePinVisible(logo: 'wait' | 'ok' | 'none', painted: boolean, failed: boolean) {
+export function usePinVisible(logo: LogoState, painted: boolean, failed: boolean) {
   const [gaveUp, setGaveUp] = useState(false);
+  // Si tardó y ya salió con el ícono, no se vuelve a esconder mientras entra el logo.
+  if (logo === 'slow' && !gaveUp) setGaveUp(true);
   useEffect(() => {
     if (logo !== 'ok' || painted) return;
     const t = setTimeout(() => setGaveUp(true), LOGO_SHOW_ANYWAY_MS);
@@ -473,7 +442,7 @@ export function MapPreviewCard({
                     </View>
                   )}
                   <Text className="flex-1 text-[14px] font-bold text-text-light dark:text-text-dark" numberOfLines={1}>{b.name}</Text>
-                  <Image source={require('@/../assets/camina-coin.png')} accessible={false} style={{ width: 16, height: 16, borderRadius: 8 }} />
+                  <Coin size={16} />
                   <Text className="text-[14px] font-extrabold text-text-light dark:text-text-dark" style={{ fontVariant: ['tabular-nums'] }}>{b.cost_points}</Text>
                 </View>
               ))}
