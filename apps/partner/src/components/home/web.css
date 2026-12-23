@@ -302,7 +302,7 @@
   mask: url(/web/v3/huellas-tira.png) 0 50% / auto 100% repeat-x;
 }
 .w-vueltas i.is-parcial {
-  width: 41%;
+  width: 70%;
 }
 .hm-js .w-semana .w-vueltas {
   opacity: 1;

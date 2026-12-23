@@ -30,6 +30,12 @@ export const FICHAS: readonly (readonly [nombre: string, categoria: string, dire
   ['Bros FC', 'Fútbol', 'Deportivo Maracaná'],
   ['SportLine', 'Calzado', 'Calle Colón pasando la Madrid'],
   ['Rouss Cafe', 'Café', 'Av. German Busch'],
+  ['Mimo', 'Repostería', ''],
+  ['Capricho', 'Postres y pastelería', 'Plaza Lizardi, Iglesia Catedral'],
+  ['Protein Club Nutricel', 'Comida saludable', 'Calle Daniel Campos #448 entre 15 de Abril y Virginio Lema'],
+  ['Cheese Cono', 'Comida rápida', 'Calle Daniel Campos'],
+  ['Celyn Brunch', 'Café', 'Colón entre Madrid e Ingavi'],
+  ['Vulcano', 'Restaurante', 'Calle Ingavi, entre pasaje Pantoja y calle Sevilla'],
 ];
 
 export const CONTACTO = {

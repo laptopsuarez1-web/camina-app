@@ -30,16 +30,16 @@ const LINKS = [
 ] as const;
 
 // Cómo llega una persona a tu local, con pantallas reales de la app. Cada momento es una pantalla de color.
-// Los 701 son todas las cuentas de Camina; los pasos, de la primera semana (base, 15 al 21 de diciembre de 2026).
+// Los 740 (23 de diciembre) son todas las cuentas de Camina; los pasos, de la primera semana (base, 15 al 21 de diciembre de 2026).
 const ESCENAS: Escena[] = [
   {
     id: 'gente',
     color: 'menta',
     contenido: (
       <div className="hm-wrap w-cifra">
-        <b>701</b>
+        <b>740</b>
         <h2>personas ya son parte de Camina.</h2>
-        <p>En la primera semana sumaron 12.187.321 pasos. Así llegan a tu puerta.</p>
+        <p>En la primera semana sumaron 12.523.138 pasos. Así llegan a tu puerta.</p>
       </div>
     ),
   },

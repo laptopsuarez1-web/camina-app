@@ -3,7 +3,7 @@ import respaldo from './locales-respaldo.json';
 
 // Locales y premios de la web, leídos de la base (los mismos que ve la gente en la app). La función locales_web() (migración 0176)
 // entrega solo lo público: locales aprobados y sin pausa, con sus premios activos y con cupo. La página se rehace sola cada hora.
-// Mientras la función no exista, o si la base no responde, se usa locales-respaldo.json (copia del 22 de diciembre de 2026).
+// Mientras la función no exista, o si la base no responde, se usa locales-respaldo.json (copia del 23 de diciembre de 2026).
 const REFRESCO = 3600;
 
 type Fila = {
@@ -50,7 +50,7 @@ function detalle(p: Fila['benefits'][number]): string {
 }
 
 // Sucursales: nombre corto para la web.
-const ALIAS: Record<string, string> = { kavaecocoffeesucursalsenac: 'Káva Eco Coffee (Senac)' };
+const ALIAS: Record<string, string> = { kavaecocoffeesucursalsenac: 'Káva Eco Coffee (Senac)', bloomcoffeandfresh: 'Bloom Coffee and Fresh' };
 
 function armar(filas: Fila[]): Local[] {
   const fichas = new Map(FICHAS.map((f) => [clave(f[0]), f]));
