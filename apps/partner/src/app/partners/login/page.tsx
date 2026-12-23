@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import { partnersWa } from '@/lib/partners';
 import PasswordInput from '@/components/PasswordInput';
+import { entrarAlPanel, sesionDelPanel } from '@/lib/cuenta';
 
 const EMAIL_KEY = 'camina_partner_email';
 
@@ -28,8 +29,8 @@ export default function PartnersLoginPage() {
 
   // Si ya tiene la sesión abierta, entra directo al panel. Y se acuerda del último correo usado en este celular.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
+    sesionDelPanel().then((session) => {
+      if (session) {
         router.replace(destino());
         return;
       }
@@ -45,7 +46,7 @@ export default function PartnersLoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: err } = await entrarAlPanel(email, password);
     if (err) {
       setLoading(false);
       setError(mensajeError(err));

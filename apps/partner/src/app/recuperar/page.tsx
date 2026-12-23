@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Puerta } from '@/components/biz/piezas';
 import { supabase } from '@/lib/supabase';
-import { mensajeError } from '@/lib/errors';
 
 export default function RecuperarPage() {
   const [email, setEmail] = useState('');
@@ -16,14 +15,12 @@ export default function RecuperarPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/actualizar-clave`,
-    });
+    const { error } = await supabase.functions.invoke('panel-email', { body: { action: 'reset', email: email.trim() } });
     setLoading(false);
     // Por seguridad no decimos si el email existe o no — siempre mostramos el
     // mismo mensaje, así nadie puede usar esto para adivinar qué cuentas existen.
     if (error) {
-      setError(mensajeError(error));
+      setError('No pudimos mandar el correo. Intenta de nuevo en un momento.');
       return;
     }
     setSent(true);

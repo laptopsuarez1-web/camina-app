@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import PasswordInput from '@/components/PasswordInput';
+import { entrarAlPanel } from '@/lib/cuenta';
 import { Puerta } from '@/components/biz/piezas';
 
 // Página para cajeros: crean su cuenta con el correo con el que los invitó el comercio.
@@ -15,7 +16,6 @@ export default function UnirmePage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
 
   // El link del correo de invitación trae el correo ya escrito (arriba, en el estado inicial).
 
@@ -25,50 +25,28 @@ export default function UnirmePage() {
     setError(null);
     // Con el link de la invitación (trae un código) la cuenta se crea ya confirmada y entra directo.
     const token = new URLSearchParams(window.location.search).get('t');
-    if (token) {
-      const { data: alta, error: altaErr } = await supabase.functions.invoke('staff-signup', { body: { email: email.trim(), password, token } });
-      if (alta?.error) {
-        setLoading(false);
-        setError(alta.error);
-        return;
-      }
-      // Si el servicio no responde, se sigue con el alta normal (con confirmación de correo).
-      if (!altaErr) {
-      const { error: loginErr } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error: altaErr } = await supabase.functions.invoke('panel-email', {
+      body: { action: token ? 'staff_signup' : 'panel_signup', email: email.trim(), password, token },
+    });
+    const alta = data as { error?: string; exists?: boolean } | null;
+    if (altaErr || alta?.error) {
       setLoading(false);
-      if (loginErr) {
-        setError(alta?.exists ? 'Esta invitación ya se usó. Inicia sesión con tu contraseña.' : mensajeError(loginErr));
-        return;
-      }
-      window.location.href = '/canjes';
+      setError(alta?.error ?? 'No pudimos crear la cuenta. Intenta de nuevo.');
       return;
-      }
     }
-    const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/` } });
+    const { error: loginErr } = await entrarAlPanel(email, password);
     setLoading(false);
-    if (err) {
-      setError(mensajeError(err));
+    if (loginErr) {
+      setError(alta?.exists ? 'Ese correo ya tiene cuenta en el panel. Escribe esa contraseña, o usa "Olvidé mi contraseña" en el inicio de sesión.' : mensajeError(loginErr));
       return;
     }
-    if (data.session) {
-      window.location.href = '/canjes';
-      return;
-    }
-    setDone(true);
+    window.location.href = '/canjes';
   }
 
 
   return (
     <Puerta>
-      {done ? (
-        <>
-          <h1>Revisa tu correo</h1>
-          <p className="biz-puerta-s">
-            Te mandamos un link a <b className="text-text">{email}</b>. Tócalo y entras directo a los canjes de tu comercio, sin iniciar sesión. Si no lo ves, mira en Spam.
-          </p>
-        </>
-      ) : (
-        <>
+      <>
           <h1>Soy cajero</h1>
           <p className="biz-puerta-s">
             Crea tu cuenta con el <b className="text-text">mismo correo</b> con el que te invitó el comercio.
@@ -90,8 +68,7 @@ export default function UnirmePage() {
           <Link href="/login" className="biz-enlace inline-block mt-7">
             Ya tengo cuenta, iniciar sesión
           </Link>
-        </>
-      )}
+      </>
     </Puerta>
   );
 }

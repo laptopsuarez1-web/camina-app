@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import { partnersWa } from '@/lib/partners';
 import PasswordInput from '@/components/PasswordInput';
+import { entrarAlPanel } from '@/lib/cuenta';
 
 const CAMPO = 'bg-[#FBF9FE] !text-[#291C47] placeholder:!text-[#7C6A9C] rounded-xl p-3.5';
 
@@ -32,7 +33,7 @@ export default function PartnersRegistroPage() {
     setError(null);
     setYaExiste(false);
     const { data: alta, error: altaError } = await supabase.functions.invoke('panel-email', {
-      body: { action: 'signup', email: email.trim(), password },
+      body: { action: 'panel_signup', email: email.trim(), password },
     });
     if (altaError) {
       setLoading(false);
@@ -44,7 +45,7 @@ export default function PartnersRegistroPage() {
       setYaExiste(true);
       return;
     }
-    const { error: entradaError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: entradaError } = await entrarAlPanel(email, password);
     if (entradaError) {
       setLoading(false);
       setError(mensajeError(entradaError));

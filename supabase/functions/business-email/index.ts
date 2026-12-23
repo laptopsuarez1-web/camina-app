@@ -16,6 +16,10 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+// Correo real de una cuenta: las del panel usan uno interno y guardan el real en app_metadata.correo.
+const correoDe = (u: { email?: string; app_metadata?: Record<string, unknown> } | null | undefined) =>
+  (u?.app_metadata?.correo as string | undefined) || u?.email;
+
 type Tipo = 'new_business' | 'resubmitted' | 'approved' | 'rejected' | 'staff_invite';
 
 function json(body: unknown, status = 200) {
@@ -101,7 +105,8 @@ Deno.serve(async (req) => {
     const { data: admins } = await admin.from('app_admins').select('user_id');
     for (const a of admins ?? []) {
       const { data } = await admin.auth.admin.getUserById(a.user_id);
-      if (data.user?.email) to.push(data.user.email);
+      const correo = correoDe(data.user);
+      if (correo) to.push(correo);
     }
     const nuevo = type === 'new_business';
     subject = nuevo ? `Nuevo comercio para revisar: ${business.name}` : `${business.name} corrigió su ficha`;
@@ -118,7 +123,8 @@ Deno.serve(async (req) => {
     if (!esAdmin) return json({ error: 'No autorizado' }, 403);
     if (!business.owner_user_id) return json({ ok: true, sent: false });
     const { data } = await admin.auth.admin.getUserById(business.owner_user_id);
-    if (data.user?.email) to = [data.user.email];
+    const correo = correoDe(data.user);
+    if (correo) to = [correo];
     if (type === 'approved') {
       subject = 'Tu comercio ya está en Camina';
       html = plantilla(

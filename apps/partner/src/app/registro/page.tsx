@@ -9,6 +9,7 @@ import { fileToSmallDataUrl, uploadLogoFromDataUrl } from '@/lib/logo';
 import { Puerta } from '@/components/biz/piezas';
 import CategoryPicker from '@/components/CategoryPicker';
 import { avisarPorCorreo } from '@/lib/email';
+import { correoDe, entrarAlPanel, sesionDelPanel } from '@/lib/cuenta';
 import { mensajeError } from '@/lib/errors';
 import { UbicacionActual, type Punto } from '@/components/UbicacionActual';
 import PasswordInput from '@/components/PasswordInput';
@@ -66,10 +67,10 @@ export default function RegistroPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  // Si ya entró con Google (o tiene sesión), no se le pide correo ni contraseña: la cuenta es esa.
+  // Si ya tiene la sesión del panel abierta, no se le pide correo ni contraseña: la cuenta es esa.
   const [sesionEmail, setSesionEmail] = useState<string | null>(null);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSesionEmail(data.session?.user.email ?? null));
+    sesionDelPanel().then((s) => setSesionEmail(s ? correoDe(s.user) : null));
   }, []);
 
   useEffect(() => {
@@ -142,31 +143,21 @@ export default function RegistroPage() {
       session = (await supabase.auth.getSession()).data.session;
     } else {
       const { data: alta, error: altaError } = await supabase.functions.invoke('panel-email', {
-        body: { action: 'signup', email: email.trim(), password },
+        body: { action: 'panel_signup', email: email.trim(), password },
       });
       if (altaError) {
         setLoading(false);
         setError('No pudimos crear la cuenta. Revisa el correo y que la contraseña tenga al menos 8 caracteres.');
         return;
       }
-      if ((alta as { exists?: boolean } | null)?.exists) {
-        // Ese correo ya tiene cuenta (por ejemplo, la de la app): si la contraseña que escribió es la de esa cuenta, entra directo.
-        const { data: previa, error: previaError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (previaError || !previa.session) {
-          setLoading(false);
-          setError('Ese correo ya tiene cuenta en Camina. Escribe la misma contraseña que usas en la app para entrar directo al panel.');
-          return;
-        }
-        session = previa.session;
-      } else {
-      const { data: entrada, error: entradaError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const yaExiste = !!(alta as { exists?: boolean } | null)?.exists;
+      const { data: entrada, error: entradaError } = await entrarAlPanel(email, password);
       if (entradaError) {
         setLoading(false);
-        setError(mensajeError(entradaError));
+        setError(yaExiste ? 'Ese correo ya tiene cuenta en el panel. Escribe esa contraseña, o usa "Olvidé mi contraseña" en el inicio de sesión.' : mensajeError(entradaError));
         return;
       }
-        session = entrada.session;
-      }
+      session = entrada.session;
     }
     if (!session) {
       setLoading(false);
@@ -237,7 +228,7 @@ export default function RegistroPage() {
     rubro: ['¿Qué es tu local?', 'Elige lo que más se parece. Así te encuentran al filtrar.'],
     donde: [conDireccion ? '¿Dónde queda?' : '¿En qué ciudad estás?', conDireccion ? 'Escribe la dirección o usa tu ubicación actual.' : undefined],
     contacto: ['¿A qué WhatsApp te escriben?', 'Es opcional. Lo ven tus clientes en tu ficha.'],
-    cuenta: [sesionEmail ? 'Todo listo para crear tu local' : 'Crea tu cuenta', sesionEmail ? undefined : 'Con esto entras al panel. Si ya usas la app, pon el mismo correo y la misma contraseña.'],
+    cuenta: [sesionEmail ? 'Todo listo para crear tu local' : 'Crea tu cuenta', sesionEmail ? undefined : 'Con esto entras al panel. Es una cuenta aparte de la app: puedes usar el mismo correo con otra contraseña.'],
   };
   const [titulo, bajada] = TITULO[actual];
 
