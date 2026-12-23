@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { dayISO, readDaySteps } from '@/lib/health-steps';
 import { registerDevice } from '@/lib/device';
 import { queryClient } from '@/lib/query-client';
+import { refreshRankings } from '@/lib/ranking-refresh';
 
 // Manda al servidor los pasos de un día (idempotente: acredita solo los Puntos que falten).
 // Cuenta el día en curso y ayer, pero ayer solo si ese día ya abriste Camina (el servidor lo verifica).
@@ -40,6 +41,7 @@ export async function syncYesterdayOnOpen(): Promise<void> {
     // Antes el saldo no se refrescaba tras acreditar ayer, y los Puntos aparecían de golpe sin animación.
     queryClient.invalidateQueries({ queryKey: balanceKey });
     queryClient.invalidateQueries({ queryKey: ['points-today', userId] });
+    refreshRankings(queryClient);
     yesterdaySentFor = userId + today;
   } catch {
     // sin red o sin permiso: se intenta en la próxima apertura

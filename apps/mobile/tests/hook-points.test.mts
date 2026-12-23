@@ -68,10 +68,15 @@ test('sincronizar pasos: un rechazo del servidor (fecha inválida, no autorizado
   await assert.rejects(() => rq.lastMutation.mutationFn({ steps: 1000, day: '2026-10-02' }), /Fecha de sincronización inválida/);
 });
 
-test('sincronizar pasos: al terminar refresca el saldo', () => {
+test('sincronizar pasos: al terminar refresca el saldo y los rankings', () => {
   useSyncSteps();
   rq.lastMutation.onSuccess();
-  assert.deepEqual(rq.invalidated, [{ queryKey: ['points-balance', USER] }]);
+  assert.deepEqual(rq.invalidated, [
+    { queryKey: ['points-balance', USER] },
+    { queryKey: ['global-ranking'] },
+    { queryKey: ['my-weekly-rank'] },
+    { queryKey: ['friends-ranking'] },
+  ]);
 });
 
 test('puntos de hoy: suma TODOS los orígenes desde la medianoche LOCAL (instante exacto con zona)', async () => {

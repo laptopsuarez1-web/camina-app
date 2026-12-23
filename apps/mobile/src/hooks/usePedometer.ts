@@ -16,6 +16,7 @@ import {
 import { Sentry } from '@/lib/monitoring';
 import { syncYesterdayOnOpen } from '@/lib/steps-sync';
 import { boliviaDay } from '@/lib/bolivia';
+import { stepsOfDay, type DayReading } from '@/lib/day-reading';
 import { STEP_COUNT_IDENTIFIER, startOfDay, readHealthKitSteps, readHealthConnectSteps } from '@/lib/health-steps';
 import { readSensorDaySteps, requestSensorPermission, sensorStatus } from '@/lib/sensor-steps';
 import { healthConnectGranted, healthConnectSdk, probeAndroidSetup, runStepsAction } from '@/lib/android-steps-probe';
@@ -37,7 +38,7 @@ function startOfToday() {
 
 // ---------- HealthKit (iOS) ----------
 function useHealthKitSteps(enabled: boolean) {
-  const [steps, setSteps] = useState<number | null>(null);
+  const [reading, setReading] = useState<DayReading>(null);
   const [ready, setReady] = useState(false);
   const readRef = useRef<() => Promise<void>>(async () => {});
 
@@ -47,10 +48,11 @@ function useHealthKitSteps(enabled: boolean) {
 
     async function readToday() {
       try {
+        const day = boliviaDay();
         const value = await readHealthKitSteps(startOfToday(), new Date());
-        if (!cancelled) setSteps(value);
+        if (!cancelled) setReading({ day, value });
       } catch {
-        if (!cancelled) setSteps(null);
+        if (!cancelled) setReading(null);
       }
     }
 
@@ -79,7 +81,7 @@ function useHealthKitSteps(enabled: boolean) {
     };
   }, [enabled]);
 
-  return { steps, ready, refresh: () => readRef.current() };
+  return { steps: stepsOfDay(reading, boliviaDay()), ready, refresh: () => readRef.current() };
 }
 
 // ---------- Health Connect (Android) ----------
@@ -106,7 +108,7 @@ const READ_FAILS_BEFORE_ALERT = 3;
 const READ_RETRY_MS = 3_000;
 
 function useHealthConnectSteps(enabled: boolean) {
-  const [steps, setSteps] = useState<number | null>(null);
+  const [reading, setReading] = useState<DayReading>(null);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<HealthConnectStatus>('checking');
   // Qué falló, en una línea corta, para mostrarlo en el cartel de error y poder ayudar a quien lo ve.
@@ -134,10 +136,11 @@ function useHealthConnectSteps(enabled: boolean) {
 
     async function readToday() {
       try {
+        const day = boliviaDay();
         const value = await readHealthConnectSteps(startOfToday(), new Date());
         fails = 0;
         permissionAsked = false;
-        if (!cancelled) { setSteps(value); setErrorDetail(null); setErrorKind(null); setStatus('ok'); }
+        if (!cancelled) { setReading({ day, value }); setErrorDetail(null); setErrorKind(null); setStatus('ok'); }
       } catch (e) {
         // Antes un fallo de lectura se tragaba en silencio y la pantalla mostraba 0 pasos como si fuera verdad.
         // Queda registrado para saber la causa real; el aviso a la persona solo sale si el fallo se repite.
@@ -149,7 +152,7 @@ function useHealthConnectSteps(enabled: boolean) {
         if (kind === 'permission' && !permissionAsked) {
           permissionAsked = true;
           if (!(await healthConnectGranted().catch(() => true))) {
-            if (!cancelled) { setSteps(null); setReady(false); setStatus('denied'); }
+            if (!cancelled) { setReading(null); setReady(false); setStatus('denied'); }
             return;
           }
         }
@@ -159,7 +162,7 @@ function useHealthConnectSteps(enabled: boolean) {
           retryTimer = setTimeout(() => { void readToday(); }, READ_RETRY_MS);
           return;
         }
-        setSteps(null);
+        setReading(null);
         setErrorDetail(describeError('lectura', e));
         setErrorKind(kind);
         setStatus(kind === 'permission' ? 'denied' : 'error');
@@ -217,7 +220,9 @@ function useHealthConnectSteps(enabled: boolean) {
   // Se usa cuando Health Connect no tiene pasos de hoy, no está instalado o no dio permiso: así se cuenta igual,
   // sin que la persona tenga que instalar Google Fit. Si hace falta el permiso de actividad física, se pide solo,
   // una vez y solo si Health Connect no tiene pasos de ningún día reciente (después queda el botón del aviso de Inicio).
-  const [sensorSteps, setSensorSteps] = useState<number | null>(null);
+  const [sensorReading, setSensorReading] = useState<DayReading>(null);
+  const steps = stepsOfDay(reading, boliviaDay());
+  const sensorSteps = stepsOfDay(sensorReading, boliviaDay());
   const hcEmpty = status !== 'checking' && (status !== 'ok' || (steps ?? 0) === 0);
 
   useEffect(() => {
@@ -253,8 +258,9 @@ function useHealthConnectSteps(enabled: boolean) {
     if (!enabled || Platform.OS !== 'android' || sensor !== 'active') return;
     let cancelled = false;
     const tick = async () => {
-      const value = await readSensorDaySteps(new Date());
-      if (!cancelled && value != null) setSensorSteps(value);
+      const now = new Date();
+      const value = await readSensorDaySteps(now);
+      if (!cancelled && value != null) setSensorReading({ day: boliviaDay(now), value });
     };
     // Ayer también se cierra con el contador si Health Connect no está (si está, ya lo hace su arranque).
     syncYesterdayOnOpen();
@@ -292,7 +298,7 @@ function useHealthConnectSteps(enabled: boolean) {
 
 // ---------- Fallback iOS: sensor del teléfono (CoreMotion) ----------
 function useIosSensorSteps(enabled: boolean) {
-  const [steps, setSteps] = useState(0);
+  const [reading, setReading] = useState<DayReading>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -300,8 +306,9 @@ function useIosSensorSteps(enabled: boolean) {
 
     async function readToday() {
       try {
+        const day = boliviaDay();
         const result = await Pedometer.getStepCountAsync(startOfToday(), new Date());
-        if (!cancelled) setSteps(result.steps);
+        if (!cancelled) setReading({ day, value: result.steps });
       } catch {
         // se mantiene el último valor conocido
       }
@@ -315,7 +322,7 @@ function useIosSensorSteps(enabled: boolean) {
     };
   }, [enabled]);
 
-  return steps;
+  return stepsOfDay(reading, boliviaDay()) ?? 0;
 }
 
 export type StepSource = 'healthkit' | 'health-connect' | 'sensor' | null;
@@ -325,6 +332,15 @@ function todayKey() {
 }
 
 export function useTodaySteps() {
+  // Al volver a Camina sin haberla cerrado también se mandan los pasos de ayer (antes solo al arrancar de cero).
+  // Es una vez por día; lo de «una vez» lo controla syncYesterdayOnOpen.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void syncYesterdayOnOpen();
+    });
+    return () => sub.remove();
+  }, []);
   const [sensorAvailable, setSensorAvailable] = useState<boolean | null>(null);
   const [cached, setCached] = useState<number | null>(null);
 
