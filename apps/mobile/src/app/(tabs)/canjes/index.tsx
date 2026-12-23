@@ -39,6 +39,8 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
+import { inBolivia } from '@/lib/bolivia-map';
+import { useBoliviaOnly } from '@/hooks/useBoliviaOnly';
 import { LocalImage } from '@/components/ui/LocalImage';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { BusinessHours, HoursCoverChip, HoursSheet } from '@/components/BusinessHours';
@@ -251,6 +253,7 @@ export default function CanjesScreen() {
   const navPad = useNavBarPad();
   const [mapSearch, setMapSearch] = useState('');
   const fullMapRef = useRef<MapView>(null);
+  const { keepInside, ...zoomLimits } = useBoliviaOnly(fullMapRef);
   const [profileBusinessId, setProfileBusinessId] = useState<string | null>(null);
   // Desde Inicio: /canjes?negocio=<id> abre directo la ficha de ese local.
   const { negocio, desde } = useLocalSearchParams<{ negocio?: string; desde?: string }>();
@@ -572,12 +575,15 @@ export default function CanjesScreen() {
 
   // Sin GPS, el mapa se centra en donde están los comercios (sirve igual para
   // Tarija que para Santa Cruz o La Paz cuando se sumen).
-  const mapRegion = useMemo(() => {
-    if (hasGps || !businessesWithCoords.length) return baseRegion;
+  const businessCenter = useMemo(() => {
+    if (!businessesWithCoords.length) return null;
     const lat = businessesWithCoords.reduce((acc, b) => acc + b.lat!, 0) / businessesWithCoords.length;
     const lng = businessesWithCoords.reduce((acc, b) => acc + b.lng!, 0) / businessesWithCoords.length;
     return { latitude: lat, longitude: lng, latitudeDelta: 0.045, longitudeDelta: 0.045 };
-  }, [hasGps, businessesWithCoords, baseRegion]);
+  }, [businessesWithCoords]);
+  const mapRegion = hasGps ? baseRegion : businessCenter ?? baseRegion;
+  // `mapRegion` también es la posición de la persona (para las distancias); el mapa abre siempre dentro de Bolivia.
+  const mapStart = mapRegion && !inBolivia(mapRegion.latitude, mapRegion.longitude) ? businessCenter ?? cityRegion() : mapRegion;
 
   // Las fotos (logos, portadas y premios) se bajan de a una cuando se tocan y tardaban en salir:
   // apenas llega la lista se precargan todas en segundo plano, así al abrir un local ya están.
@@ -672,6 +678,10 @@ export default function CanjesScreen() {
       const last = await Location.getLastKnownPositionAsync();
       const pos = last ?? (await Location.getCurrentPositionAsync({}));
       setHasGps(true);
+      if (!inBolivia(pos.coords.latitude, pos.coords.longitude)) {
+        Alert.alert('Estás fuera de Bolivia', 'Por ahora el mapa de Camina muestra solo Bolivia.');
+        return;
+      }
       fullMapRef.current?.animateToRegion(
         { latitude: pos.coords.latitude, longitude: pos.coords.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 },
         500
@@ -1264,7 +1274,7 @@ export default function CanjesScreen() {
               {...reveal}
               provider={PROVIDER_GOOGLE}
               style={{ flex: 1 }}
-              initialRegion={mapRegion}
+              initialRegion={mapStart ?? undefined}
               customMapStyle={DARK_MAP_STYLE}
               scrollEnabled={false}
               zoomEnabled={false}
@@ -1656,7 +1666,8 @@ export default function CanjesScreen() {
               // Distinto del valor por defecto a propósito: obliga a iPhone a volver a activar los toques si esta vista
               // de mapa viene reciclada de un mapa que los tenía apagados (ver "Cómo llegar" en la ficha).
               pointerEvents={Platform.OS === 'ios' ? 'box-none' : undefined}
-              initialRegion={mapRegion}
+              initialRegion={mapStart ?? undefined}
+              {...zoomLimits}
               customMapStyle={DARK_MAP_STYLE}
               showsUserLocation={hasGps}
               // El logo de Google y lo que se ve quedan arriba de la hoja de "Locales cerca tuyo".
@@ -1669,6 +1680,7 @@ export default function CanjesScreen() {
                 setPreviewEventId(null);
               }}
               onRegionChangeComplete={(r) => {
+                keepInside(r);
                 fullCenter.current = r;
                 setFullDelta((d) => (Math.abs(d - r.latitudeDelta) / d > 0.15 ? r.latitudeDelta : d));
               }}

@@ -21,6 +21,7 @@ import { ChevronLeft, Share2 } from '@/components/icons';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { GOLD, RutaPin } from '@/components/ruta/RutaPin';
+import { useBoliviaOnly } from '@/hooks/useBoliviaOnly';
 import { RutaMarker } from '@/components/ruta/RutaMarker';
 import { Coin } from '@/components/ui/Coin';
 import { useDrawer } from '@/components/ruta/useDrawer';
@@ -133,6 +134,7 @@ export default function RutaScreen() {
   const [swapIn, setSwapIn] = useState<string | null>(null);
   const options = useRutaSwapOptions(swapOpen);
   const mapRef = useRef<MapView>(null);
+  const { keepInside, ...zoomLimits } = useBoliviaOnly(mapRef);
   // Animación de llegada: la cámara va a cada local, cae su pin y al final se ven los 3 unidos.
   // `intro` es local (no depende de que el parámetro de la URL llegue a tiempo): desde que se toca Participar,
   // no se muestra ningún local hasta que cae su pin en el mapa.
@@ -497,7 +499,8 @@ export default function RutaScreen() {
             customMapStyle={DARK_MAP_STYLE}
             initialRegion={{ latitude: first.lat!, longitude: first.lng!, latitudeDelta: 0.03, longitudeDelta: 0.03 }}
             onMapReady={() => { if (intro) runIntro(); else { fitAll(false); setTimeout(() => setLineOn(true), 350); } }}
-            onRegionChangeComplete={placePins}
+            onRegionChangeComplete={(r) => { placePins(r); keepInside(r); }}
+            {...zoomLimits}
             toolbarEnabled={false}
             pitchEnabled={false}
             rotateEnabled={false}
