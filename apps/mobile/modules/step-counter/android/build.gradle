@@ -17,4 +17,6 @@ android {
 dependencies {
   // Tarea periódica que anota el contador de pasos aunque Camina esté cerrada.
   implementation "androidx.work:work-runtime-ktx:2.9.1"
+  // Recording API: pasos anotados por Google Play services aunque Camina esté cerrada.
+  implementation "com.google.android.gms:play-services-fitness:21.3.0"
 }

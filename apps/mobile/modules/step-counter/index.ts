@@ -6,6 +6,8 @@ type StepCounterNative = {
   isAvailable(): boolean;
   scheduleBackground(): boolean;
   drainReadings(): { at: number; count: number; bootMs: number }[];
+  // Falta en las versiones instaladas antes de la Recording API.
+  recordedStepsAsync?(startMs: number, endMs: number): Promise<number | null>;
   readAsync(timeoutMs: number): Promise<{ count: number; bootMs: number } | null>;
 };
 
