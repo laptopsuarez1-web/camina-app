@@ -41,6 +41,9 @@ eas build --profile development --platform ios      # o android
 - Por eso el primer paso es siempre el contador del propio teléfono (`modules/step-counter`, permiso «Actividad
   física»): se muestra el mayor de los dos. La lógica de qué pedir está en `src/lib/android-steps-setup.ts`
   (pura, con pruebas) y los botones en `src/lib/android-steps-probe.ts`.
+- El contador del sensor (`TYPE_STEP_COUNTER`) solo cuenta mientras alguna app lo escucha, y Android 9+ no lo entrega
+  en segundo plano. Con la app cerrada cuenta la Recording API de Google (`StepRecording.kt`): se suscribe la primera
+  vez que hay permiso, guarda hasta 10 días y necesita Google Play services. Se muestra la mayor de las dos cuentas.
 - Al abrir la app no se abre ninguna ventana de permisos: solo se miran. Todas las peticiones pasan por
   `oneAtATime` con tope de tiempo, para que nada quede trabado.
 

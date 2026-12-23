@@ -100,3 +100,15 @@ test('ayer queda con lo suyo cuando el rato cruza la medianoche', async () => {
   assert.equal(hoy, 2000);
   assert.equal(ayer, 1000);
 });
+
+test('con la app cerrada: valen los pasos que anotó Google, sin sumarlos al contador', async () => {
+  sensorPerm.granted = true;
+  counter.count = 40_000;
+  counter.recorded = 0;
+  await atTime('2026-11-14T13:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date()));
+  counter.count = 40_033; // el sensor solo contó lo que vio con Camina abierta
+  counter.recorded = 6200;
+  assert.equal(await atTime('2026-11-14T16:00:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 6200);
+  counter.recorded = null; // teléfono sin Google Play services al día: queda el contador
+  assert.equal(await atTime('2026-11-14T16:05:00Z', LA_PAZ, () => readSensorDaySteps(new Date())), 33);
+});
