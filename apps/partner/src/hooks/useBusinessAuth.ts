@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, type Business } from '@/lib/supabase';
+import { correoDe, sesionDelPanel } from '@/lib/cuenta';
 import { consumePendingBusiness, pendingFromMetadata } from '@/lib/pending-business';
 import { uploadLogoFromDataUrl } from '@/lib/logo';
 import { avisarPorCorreo } from '@/lib/email';
@@ -134,16 +135,16 @@ export function useBusinessAuth() {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    sesionDelPanel().then(async (actual) => {
       if (!mounted) return;
-      setSession(data.session);
-      if (data.session) await refreshBusiness(data.session.user.id, data.session.user.email);
+      setSession(actual);
+      if (actual) await refreshBusiness(actual.user.id, correoDe(actual.user));
       setLoading(false);
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       setSession(newSession);
-      if (newSession) await refreshBusiness(newSession.user.id, newSession.user.email);
+      if (newSession) await refreshBusiness(newSession.user.id, correoDe(newSession.user));
       else {
         setBusiness(null);
         setIsAdmin(false);

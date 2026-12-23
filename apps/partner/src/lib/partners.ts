@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { sesionDelPanel } from '@/lib/cuenta';
 import { supabase } from '@/lib/supabase';
 
 // WhatsApp de Camina: el mismo que usa el panel de comercios.
@@ -132,7 +133,7 @@ export function usePartnerAuth() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => void cargar(data.session));
+    sesionDelPanel().then((s) => void cargar(s));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => void cargar(s));
     return () => sub.subscription.unsubscribe();
   }, [cargar]);

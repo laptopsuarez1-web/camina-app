@@ -7,6 +7,7 @@ import { Puerta } from '@/components/biz/piezas';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/lib/errors';
 import PasswordInput from '@/components/PasswordInput';
+import { entrarAlPanel, sesionDelPanel } from '@/lib/cuenta';
 
 const EMAIL_KEY = 'camina_comercio_email';
 
@@ -25,7 +26,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await entrarAlPanel(email, password);
     if (error) {
       setLoading(false);
       setError(mensajeError(error));
@@ -36,23 +37,8 @@ export default function LoginPage() {
     await irAlPanel(data.session?.user.id);
   }
 
-  // Google: Supabase manda a Google y vuelve a /login con la sesión; el efecto de abajo la ve y lleva al panel.
-  async function handleGoogle() {
-    if (loading) return;
-    setLoading(true);
-    setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/login` },
-    });
-    if (error) {
-      setLoading(false);
-      setError(mensajeError(error));
-    }
-  }
-
-  // No mandamos siempre a /inicio: un admin sin comercio propio va a /admin, y quien entró con Google
-  // sin tener comercio ni datos de alta guardados va a /registro a cargar el suyo.
+  // No mandamos siempre a /inicio: un admin sin comercio propio va a /admin, y quien
+  // no tiene comercio ni datos de alta guardados va a /registro a cargar el suyo.
   async function irAlPanel(userId: string | undefined) {
     const { data: adminCheck } = await supabase.rpc('is_admin');
     // limit(1): una cuenta puede tener varios locales y maybeSingle fallaría con más de uno.
@@ -90,9 +76,9 @@ export default function LoginPage() {
 
   // Si ya tiene la sesión abierta en este celular, entra directo a su panel. Si no, se acuerda del último correo.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        void irAlPanel(data.session.user.id);
+    sesionDelPanel().then((session) => {
+      if (session) {
+        void irAlPanel(session.user.id);
         return;
       }
       try {
@@ -110,6 +96,7 @@ export default function LoginPage() {
     <Puerta>
       <h1>Entra a tu panel</h1>
       <p className="biz-puerta-s">Tus premios, tus canjes y tu plan en Camina.</p>
+      <p className="biz-puerta-s">La cuenta del panel es aparte de la de la app.</p>
       <form onSubmit={handleLogin} className="mt-8 grid gap-4">
         <label>
           <span>Correo del comercio</span>
@@ -137,15 +124,6 @@ export default function LoginPage() {
         {error && <p className="biz-error" role="alert">{error}</p>}
         <button type="submit" disabled={loading} className="biz-btn !min-h-[56px]">
           {loading ? 'Ingresando…' : 'Iniciar sesión'}
-        </button>
-        <button type="button" onClick={handleGoogle} disabled={loading} className="biz-btn is-quieto !min-h-[56px]">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
-            <path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/>
-            <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
-          </svg>
-          Entrar con Google
         </button>
       </form>
       <div className="mt-9 pt-6 border-t border-line grid gap-3 justify-items-start text-[16px]">

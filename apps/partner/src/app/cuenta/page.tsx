@@ -6,12 +6,16 @@ import { useBusinessAuth } from '@/hooks/useBusinessAuth';
 import { DashboardShell, TopBar } from '@/components/DashboardShell';
 import PasswordInput from '@/components/PasswordInput';
 import { mensajeError } from '@/lib/errors';
+import { correoDe } from '@/lib/cuenta';
 
 const input = 'w-full bg-white border border-line rounded-xl px-3 py-2.5 text-[15px]';
 
 export default function CuentaPage() {
   const { session } = useBusinessAuth();
-  const emailActual = session?.user.email ?? '';
+  const emailActual = correoDe(session?.user);
+  // Correo nuevo que espera su código.
+  const [pendiente, setPendiente] = useState<string | null>(null);
+  const [codigoCambio, setCodigoCambio] = useState('');
   // null = todavía no se sabe. Quien entró directo al registrarse ve si ya verificó su correo.
   const [verificado, setVerificado] = useState<boolean | null>(null);
   const [reenvio, setReenvio] = useState<string | null>(null);
@@ -61,17 +65,30 @@ export default function CuentaPage() {
     }
     setEmailLoading(true);
     setEmailMsg(null);
-    const { error } = await supabase.auth.updateUser({ email: nuevo });
+    const { data, error } = await supabase.functions.invoke('panel-email', { body: { action: 'email_code', email: nuevo } });
     setEmailLoading(false);
-    if (error) {
-      setEmailMsg({ ok: false, texto: mensajeError(error) });
+    const r = data as { ok?: boolean; error?: string } | null;
+    if (error || !r?.ok) {
+      setEmailMsg({ ok: false, texto: r?.error ?? 'No pudimos mandar el código. Intenta de nuevo.' });
       return;
     }
+    setPendiente(nuevo);
+    setEmailMsg({ ok: true, texto: `Te mandamos un código a ${nuevo} (mira también en Spam). Hasta que lo escribas sigues entrando con ${emailActual}.` });
+  }
+
+  async function confirmarCambio() {
+    if (!pendiente) return;
+    const { data, error } = await supabase.functions.invoke('panel-email', { body: { action: 'email_change', email: pendiente, code: codigoCambio } });
+    const r = data as { ok?: boolean; error?: string } | null;
+    if (error || !r?.ok) {
+      setEmailMsg({ ok: false, texto: r?.error ?? 'No pudimos cambiar el correo. Intenta de nuevo.' });
+      return;
+    }
+    await supabase.auth.refreshSession();
+    setPendiente(null);
+    setCodigoCambio('');
     setEmail('');
-    setEmailMsg({
-      ok: true,
-      texto: `Te mandamos un link a ${nuevo}. Ábrelo para confirmar el cambio (mira también en Spam). Hasta entonces sigues entrando con ${emailActual}.`,
-    });
+    setEmailMsg({ ok: true, texto: 'Listo, tu correo del panel cambió.' });
   }
 
   async function cambiarClave(e: React.FormEvent) {
@@ -83,7 +100,7 @@ export default function CuentaPage() {
     setClaveLoading(true);
     setClaveMsg(null);
     // Se verifica la contraseña actual primero, así nadie con el celular prestado puede cambiarla.
-    const { error: verificar } = await supabase.auth.signInWithPassword({ email: emailActual, password: actual });
+    const { error: verificar } = await supabase.auth.signInWithPassword({ email: session?.user.email ?? '', password: actual });
     if (verificar) {
       setClaveLoading(false);
       setClaveMsg({ ok: false, texto: 'La contraseña actual no es correcta.' });
@@ -102,7 +119,7 @@ export default function CuentaPage() {
 
   return (
     <DashboardShell>
-      <TopBar title="Mi cuenta" subtitle="El correo y la contraseña con los que entras al panel." />
+      <TopBar title="Mi cuenta" subtitle="El correo y la contraseña del panel. Son aparte de los de la app." />
       <div className="biz-dos es-par">
         <form onSubmit={cambiarEmail} className="bg-card border border-line rounded-2xl p-5 flex flex-col gap-3">
           <h2 className="biz-h">Correo</h2>
@@ -163,6 +180,22 @@ export default function CuentaPage() {
             />
           </label>
           {emailMsg && <p className={`text-[14px] ${emailMsg.ok ? 'text-[var(--c-ok-text)]' : 'text-warn'}`}>{emailMsg.texto}</p>}
+          {pendiente && (
+            <div className="flex gap-2">
+              <input
+                value={codigoCambio}
+                onChange={(e) => setCodigoCambio(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                aria-label="Código del correo nuevo"
+                placeholder="000000"
+                className={`${input} tracking-[6px] text-center text-[17px] font-bold max-w-[160px]`}
+              />
+              <button type="button" onClick={confirmarCambio} disabled={codigoCambio.length !== 6} className="biz-btn">
+                Confirmar
+              </button>
+            </div>
+          )}
           <button
             type="submit"
             disabled={emailLoading || !email.trim()}

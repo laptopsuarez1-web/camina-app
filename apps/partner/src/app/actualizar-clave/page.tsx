@@ -22,9 +22,19 @@ export default function ActualizarClavePage() {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setReady(true);
     });
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true);
-    });
+    // Link del panel (?th=...): se canjea por una sesión de recuperación.
+    const th = new URLSearchParams(window.location.search).get('th');
+    if (th) {
+      supabase.auth.verifyOtp({ type: 'recovery', token_hash: th }).then(({ error }) => {
+        if (error) setError('Este link ya se usó o venció. Pide uno nuevo.');
+        else setReady(true);
+        window.history.replaceState(null, '', window.location.pathname);
+      });
+    } else {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) setReady(true);
+      });
+    }
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -62,7 +72,7 @@ export default function ActualizarClavePage() {
       {done ? (
         <p className="biz-puerta-s">Listo, te llevamos a tu panel…</p>
       ) : !ready ? (
-        <p className="biz-puerta-s">Abre esta página desde el link que te mandamos por correo. Funciona una sola vez y por poco tiempo.</p>
+        <p className="biz-puerta-s">{error ?? 'Abre esta página desde el link que te mandamos por correo. Funciona una sola vez y por poco tiempo.'}</p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-8 grid gap-4">
           <label>
