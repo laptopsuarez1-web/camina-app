@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Platform, View, type LayoutChangeEvent } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
 import { MysteryPin, RutaPin } from './RutaPin';
+import { RutaMarker } from './RutaMarker';
 import { useMapReveal } from '@/components/ui/MapReveal';
 
 type Place = { name: string; logo_url: string | null; lat: number | null; lng: number | null };
@@ -104,14 +105,9 @@ export function RutaMiniMap({ places, padBottom = 0, pinSize = 34, route = false
 // Mapa con los logos de los locales (por ejemplo, la ruta de un mes ya completada).
 function PlacesMap({ places, padBottom, pinSize, route }: { places: Place[]; padBottom: number; pinSize: number; route: boolean }) {
   const ref = useRef<MapView>(null);
-  const [tracks, setTracks] = useState(true);
   const real = places.filter((p) => p.lat != null && p.lng != null);
   const pts = real;
   const { cover, onMapReady, onMapLoaded } = useMapReveal('#17112a');
-  useEffect(() => {
-    const t = setTimeout(() => setTracks(false), 2500);
-    return () => clearTimeout(t);
-  }, []);
 
   if (Platform.OS === 'web' || pts.length === 0) {
     const list = places.slice(0, SPOTS.length);
@@ -152,9 +148,7 @@ function PlacesMap({ places, padBottom, pinSize, route }: { places: Place[]; pad
         liteMode={Platform.OS === 'android'}
       >
         {pts.map((p, i) => (
-          <Marker key={i} coordinate={{ latitude: p.lat!, longitude: p.lng! }} tracksViewChanges={tracks} anchor={{ x: 0.5, y: 1 }}>
-            <RutaPin name={p.name} logoUrl={p.logo_url} size={pinSize} route={route} />
-          </Marker>
+          <RutaMarker key={i} coordinate={{ latitude: p.lat!, longitude: p.lng! }} anchor={{ x: 0.5, y: 1 }} pin={{ name: p.name, logoUrl: p.logo_url, size: pinSize, route }} />
         ))}
       </MapView>
       {cover}

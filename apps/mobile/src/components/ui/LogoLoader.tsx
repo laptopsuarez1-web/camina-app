@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { useColorScheme } from 'nativewind';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
@@ -54,7 +55,7 @@ function SpinningLogo({ size, onDark }: { size: number; onDark: boolean }) {
   const anim = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 360}deg` }] }));
   return (
     <View style={{ width: size, height: size }}>
-      <Image source={PIES} style={{ position: 'absolute', width: size, height: size, tintColor: color }} />
+      <LocalImage source={PIES} style={{ position: 'absolute', width: size, height: size, tintColor: color }} />
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={c} cy={c} r={r} stroke={color} strokeOpacity={0.22} strokeWidth={stroke} fill="none" />
       </Svg>

@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, LinearGradient as SvgLinear, Polygon, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
@@ -60,7 +61,7 @@ export function PioneerBadge({ size = 62, label = true, glow = true }: { size?: 
           <Circle cx={50} cy={50} r={32.5} fill="none" stroke="#62F0B6" strokeOpacity={0.35} strokeWidth={1.2} strokeDasharray="0.1 3.4" strokeLinecap="round" />
         </Svg>
         <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={PIES} style={{ width: size * 0.5, height: size * 0.5, marginTop: -size * 0.05, tintColor: '#62F0B6' }} />
+          <LocalImage source={PIES} style={{ width: size * 0.5, height: size * 0.5, marginTop: -size * 0.05, tintColor: '#62F0B6' }} />
           <Text allowFontScaling={false} style={{ ...heavy(), fontSize: size * 0.11, lineHeight: size * 0.13, color: '#B6FFE2', letterSpacing: 1, marginTop: -size * 0.06 }}>2026</Text>
         </View>
       </View>

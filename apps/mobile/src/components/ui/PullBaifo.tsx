@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Image, Platform, useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Ellipse, G, Rect } from 'react-native-svg';
 import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue,
@@ -85,7 +86,7 @@ export function PullBaifo({ refreshing }: { refreshing: boolean }) {
         </Animated.View>
 
         <Animated.View style={[{ position: 'absolute', bottom: 4, left: 0, width, alignItems: 'center' }, baifo]}>
-          <Image source={FESTEJA} resizeMode="contain" style={{ height: BAIFO_H, width: BAIFO_H * RATIO }} />
+          <LocalImage source={FESTEJA} contentFit="contain" style={{ height: BAIFO_H, width: BAIFO_H * RATIO }} />
         </Animated.View>
       </Animated.View>
     </>

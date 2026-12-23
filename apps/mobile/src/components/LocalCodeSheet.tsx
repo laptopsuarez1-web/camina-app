@@ -123,12 +123,21 @@ export function LocalCodeSheet({
 
   // Al volver a 'typing' (inicio o tras un error) se vuelve a abrir el teclado. Antes se enfocaba en el mismo instante en que
   // se cambiaba la fase, con el campo todavía bloqueado: el enfoque se perdía y no se podía volver a escribir.
+  // En Android, enfocar mientras la hoja todavía está entrando deja el campo enfocado pero SIN teclado, y después
+  // `focus()` ya no hace nada. Por eso se espera a que entre y, si no hay teclado, se suelta y se vuelve a enfocar.
   useEffect(() => {
     if (visible && phase === 'typing') {
-      const t = setTimeout(() => input.current?.focus(), 50);
+      const t = setTimeout(openKeyboard, Platform.OS === 'android' ? 350 : 50);
       return () => clearTimeout(t);
     }
   }, [visible, phase]);
+
+  function openKeyboard() {
+    const field = input.current;
+    if (!field) return;
+    if (Platform.OS === 'android' && field.isFocused() && !Keyboard.isVisible()) field.blur();
+    setTimeout(() => input.current?.focus(), 50);
+  }
 
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
@@ -213,13 +222,15 @@ export function LocalCodeSheet({
               {copy?.body ?? 'Son 4 números. Escríbelos aquí y tu canje se confirma al instante.'}
             </Text>
 
-            <Press accessible={false} feedback="none" onPress={() => input.current?.focus()}>
+            <View>
               <Animated.View style={[{ flexDirection: 'row', gap: 10 }, shakeStyle]}>
                 {Array.from({ length: DIGITS }, (_, i) => (
                   <Cell key={i} index={i} char={code[i] ?? ''} active={phase === 'typing' && i === Math.min(code.length, DIGITS - 1)} phase={phase} />
                 ))}
               </Animated.View>
-              {/* El campo real es invisible: las casillas lo enfocan al tocarlas y así funciona el teclado numérico y pegar el código. */}
+              {/* El campo real es invisible y tapa las casillas: al tocarlas se toca el campo mismo, que es lo que abre el
+                  teclado siempre (un campo de 1 px enfocado desde afuera no lo abría en Android). Permite pegar el código.
+                  Opacidad 0.02 y no 0: iPhone no deja tocar lo que está en 0. */}
               <TextInput
                 ref={input}
                 value={code}
@@ -231,14 +242,14 @@ export function LocalCodeSheet({
                 }}
                 keyboardType="number-pad"
                 maxLength={DIGITS}
-                autoFocus
+                onPressIn={() => { if (Platform.OS === 'android' && !Keyboard.isVisible()) openKeyboard(); }}
                 caretHidden
                 textContentType="oneTimeCode"
                 accessibilityLabel="Código del local, 4 números"
                 onSubmitEditing={submit}
-                style={[{ position: 'absolute', top: 0, left: 0, width: 1, height: 1, opacity: 0, color: 'transparent' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+                style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, color: 'transparent' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
               />
-            </Press>
+            </View>
 
             <View style={{ minHeight: 40 }} className="justify-center mt-3 mb-3">
               {error ? (

@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { WORDMARK_FAMILY } from '@/theme/fonts';
@@ -126,7 +127,7 @@ const BAIFO = {
   sentado: { src: require('@/../assets/baifo/sentado.webp'), ratio: 300 / 360 },
 } as const;
 export function Baifo({ pose, height, flip }: { pose: keyof typeof BAIFO; height: number; flip?: boolean }) {
-  return <Image accessible={false} source={BAIFO[pose].src} resizeMode="contain" style={{ height, width: height * BAIFO[pose].ratio, transform: flip ? [{ scaleX: -1 }] : undefined }} />;
+  return <LocalImage accessible={false} source={BAIFO[pose].src} contentFit="contain" style={{ height, width: height * BAIFO[pose].ratio, transform: flip ? [{ scaleX: -1 }] : undefined }} />;
 }
 
 // Equivalencia de la distancia del mes con un trayecto que se conoce, saliendo de Tarija (distancias por carretera aproximadas).

@@ -1,7 +1,8 @@
 // Mientras hay Pasos dobles activos: suma lo caminado adentro cada vez que la app se abre y muestra una pastilla
 // arriba de la barra de pestañas ("x2 activo · Shopping Norte · +4"). Tocarla abre la ficha del lugar.
 import { useState } from 'react';
-import { Modal, View, Image } from 'react-native';
+import { Modal, View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useTabBarSpace } from '@/components/ui/GlassTabBar';
@@ -32,7 +33,7 @@ export function BoostActivePill() {
             <Text style={{ color: colors.mintDark, fontWeight: '900', fontSize: 12.5 }}>x2</Text>
           </View>
           <Text numberOfLines={1} style={{ color: colors.dark.text, fontWeight: '700', fontSize: 13, maxWidth: 170 }}>{place.name}</Text>
-          <Image source={COIN} style={{ width: 16, height: 16, borderRadius: 8 }} accessible={false} />
+          <LocalImage source={COIN} style={{ width: 16, height: 16, borderRadius: 8 }} accessible={false} />
           <Text style={{ color: colors.mint, fontWeight: '800', fontSize: 13 }}>+{open.points}</Text>
         </Press>
       </View>

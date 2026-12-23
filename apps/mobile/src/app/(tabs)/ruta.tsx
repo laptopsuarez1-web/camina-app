@@ -21,6 +21,7 @@ import { ChevronLeft, Share2 } from '@/components/icons';
 import { LocalCodeSheet } from '@/components/LocalCodeSheet';
 import { RutaRing } from '@/components/ruta/RutaRing';
 import { GOLD, RutaPin } from '@/components/ruta/RutaPin';
+import { RutaMarker } from '@/components/ruta/RutaMarker';
 import { Coin } from '@/components/ui/Coin';
 import { useDrawer } from '@/components/ruta/useDrawer';
 import { RutaMiniMap, WebCityMap } from '@/components/ruta/RutaMiniMap';
@@ -149,7 +150,6 @@ export default function RutaScreen() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [tracks, setTracks] = useState(true);
   const [drop, setDrop] = useState<{ stop: RutaStop; x: number; y: number; key: number; n: number; hidePin: boolean } | null>(null);
   // La animación de llegada espera a que el mapa termine de moverse antes de soltar cada pin (si no, el pin animado
   // caía en un lugar y el del mapa aparecía en otro: se veían dos).
@@ -195,11 +195,6 @@ export default function RutaScreen() {
   }
   const [infoFor, setInfoFor] = useState<RutaStop | null>(null);
 
-  useEffect(() => {
-    const t = setTimeout(() => setTracks(false), 2500);
-    return () => clearTimeout(t);
-  }, [shown, stops.length]);
-
   // Vista web (sin cámara que viaje): los pines caen uno por uno en el mapa fijo y después se dibuja la línea.
   useEffect(() => {
     if (Platform.OS !== 'web' || !intro || !stops.length) return;
@@ -244,7 +239,6 @@ export default function RutaScreen() {
       if (pt) setDrop({ stop: s, x: pt.x, y: pt.y, key: i, n: i + 1, hidePin: false });
       // El pin animado tarda 560 ms en caer: al tocar el piso aparece el del mapa debajo, y el animado se apaga.
       await wait(600);
-      setTracks(true);
       setShown(i + 1);
       await wait(280);
       setDrop((d) => (d && d.key === i ? { ...d, hidePin: true } : d));
@@ -518,10 +512,8 @@ export default function RutaScreen() {
                     <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: MINT, borderWidth: 2, borderColor: '#16111f' }} />
                   </Marker>
                 ) : null,
-                <Marker key={s.business_id} coordinate={P(s)} tracksViewChanges={tracks} anchor={{ x: 0.5 - dx / 62, y: 1 }} zIndex={5}
-                  onPress={() => setInfoFor(s)}>
-                  <RutaPin name={s.name} logoUrl={s.logo_url} category={s.category} size={46} star={prize?.sponsor?.id === s.business_id} />
-                </Marker>,
+                <RutaMarker key={s.business_id} coordinate={P(s)} anchor={{ x: 0.5 - dx / 62, y: 1 }} zIndex={5} onPress={() => setInfoFor(s)}
+                  pin={{ name: s.name, logoUrl: s.logo_url, category: s.category, size: 46, star: prize?.sponsor?.id === s.business_id }} />,
               ];
             })}
           </MapView>

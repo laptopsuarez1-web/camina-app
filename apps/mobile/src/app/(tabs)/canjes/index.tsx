@@ -11,7 +11,7 @@ import { BenefitDetailOverlay } from '@/components/BenefitDetailOverlay';
 import { useNavBarPad } from '@/hooks/useNavBarPad';
 import { CatalogSection } from '@/components/CatalogSection';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo, Image as RNImage } from 'react-native';
+import { View, ScrollView, Modal, PanResponder, Alert, Linking, Platform, RefreshControl, AccessibilityInfo } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
 import { useQueryClient } from '@tanstack/react-query';
@@ -39,6 +39,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useAuthStore } from '@/store/useAuthStore';
 import { supabase } from '@/lib/supabase';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { BusinessHours, HoursCoverChip, HoursSheet } from '@/components/BusinessHours';
 import { shareCoarseLocation } from '@/lib/coarse-location';
@@ -1784,7 +1785,7 @@ export default function CanjesScreen() {
                 // Eventos y Pasos dobles: muestran solo eso (y apagan los filtros de locales); un filtro de locales los apaga a ellos.
                 ...((mapEvents ?? []).length ? [{ label: 'Eventos', on: onlyEvents, toggle: () => { clearBizFilters(); setOnlyEvents((v) => !v); }, icon: (
                   <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: EVENT_LILAC, overflow: 'hidden', alignItems: 'center' }}>
-                    <RNImage source={require('@/../assets/baifo/festeja.webp')} resizeMode="contain" style={{ width: 14, height: 21, marginTop: 1 }} />
+                    <LocalImage source={require('@/../assets/baifo/festeja.webp')} contentFit="contain" style={{ width: 14, height: 21, marginTop: 1 }} />
                   </View>
                 ) as React.ReactNode }] : []),
                 ...((boostPlaces ?? []).length ? [{ label: 'Pasos dobles', on: onlyBoost, toggle: () => { clearBizFilters(); setOnlyBoost((v) => !v); }, icon: (

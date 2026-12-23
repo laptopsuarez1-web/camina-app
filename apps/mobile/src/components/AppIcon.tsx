@@ -1,4 +1,5 @@
-import { Image, type StyleProp, type ImageStyle } from 'react-native';
+import { type StyleProp, type ImageStyle } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 
 const ICON = require('@/../assets/icon.png');
 const ICON_NAVIDAD = require('@/../assets/navidad/icon.png');
@@ -13,7 +14,7 @@ export function isNavidad(now = new Date()) {
 // Ícono de Camina cuadrado con las puntas redondeadas (como en la tienda). `round` lo deja circular.
 export function AppIcon({ size, round, style, label }: { size: number; round?: boolean; style?: StyleProp<ImageStyle>; label?: string }) {
   return (
-    <Image
+    <LocalImage
       source={isNavidad() ? ICON_NAVIDAD : ICON}
       accessible={!!label}
       accessibilityLabel={label}

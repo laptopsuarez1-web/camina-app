@@ -1,4 +1,5 @@
-import { Image, Modal, View } from 'react-native';
+import { Modal, View } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, Polygon, RadialGradient, Stop } from 'react-native-svg';
@@ -47,7 +48,7 @@ function Back({ s }: { s: Pick<Showcase, 'shape' | 'ring' | 'back'> }) {
           </>
         )}
       </Svg>
-      <Image source={PIES} style={{ width: 58, height: 58, tintColor: s.ring[0] }} />
+      <LocalImage source={PIES} style={{ width: 58, height: 58, tintColor: s.ring[0] }} />
       <Text allowFontScaling={false} style={{ ...heavy(), color: s.ring[0], fontSize: 14, marginTop: 4, textAlign: 'center' }}>{s.back[0]}</Text>
       <Text allowFontScaling={false} style={{ color: '#fff', fontSize: 12.5, fontWeight: '700', marginTop: 2 }}>{s.back[1]}</Text>
     </View>

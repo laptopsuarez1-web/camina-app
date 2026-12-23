@@ -1,7 +1,8 @@
 // Ficha de Pasos dobles (x2): la zona en el mapa, cuándo es, cuánto se puede ganar y cómo funciona, con un solo botón.
 // Con la sesión abierta: pasos hechos en la zona, Puntos extra y las revisiones de ubicación. Se termina sola al salir.
 import { useState } from 'react';
-import { View, ScrollView, Alert, Image } from 'react-native';
+import { View, ScrollView, Alert } from 'react-native';
+import { LocalImage } from '@/components/ui/LocalImage';
 import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image as CachedImage } from 'expo-image';
@@ -114,7 +115,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <BoostRing size={72} progress={pct} active={!!mine} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.mintDark, borderWidth: 1, borderColor: colors.mintInk, marginBottom: 4 }}>
-              <Image source={COIN} style={{ width: 18, height: 18, borderRadius: 9 }} accessible={false} />
+              <LocalImage source={COIN} style={{ width: 18, height: 18, borderRadius: 9 }} accessible={false} />
               <Text style={{ color: MINT, fontWeight: '800', fontSize: 13 }}>Hasta {place.max_points} Puntos extra</Text>
             </View>
           </View>
@@ -144,7 +145,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
                 <View style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.mintDark }}>
                   <Text style={{ color: colors.dark.muted, fontSize: 12 }}>Puntos extra</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                    <Image source={COIN} style={{ width: 22, height: 22, borderRadius: 11 }} accessible={false} />
+                    <LocalImage source={COIN} style={{ width: 22, height: 22, borderRadius: 11 }} accessible={false} />
                     <Text style={{ color: MINT, fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'] }}>+{earned}</Text>
                     <Text style={{ color: colors.dark.muted, fontSize: 13 }}>de {place.max_points}</Text>
                   </View>
