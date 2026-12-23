@@ -3,7 +3,7 @@
   "id": "a3f1c9b0-0000-4000-8000-000000000001",
   "name": "Bloom",
   "category": "Belleza",
-  "address": "",
+  "address": "Ramón Rojas entre Madrid e Ingavi, Tarija",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/a3f1c9b0-0000-4000-8000-000000000001/logo.jpeg?t=1791752155554",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/a3f1c9b0-0000-4000-8000-000000000001/cover.jpeg?t=1791752001179",
   "benefits": [
@@ -45,25 +45,36 @@
   "id": "23e8f136-13ec-412f-9a9d-26488c28cd19",
   "name": "Fripap's",
   "category": "Gastronomía",
-  "address": "",
+  "address": "Calle Virginio Lema casi Suipacha",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/23e8f136-13ec-412f-9a9d-26488c28cd19/logo.jpeg?t=1792984131394",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/23e8f136-13ec-412f-9a9d-26488c28cd19/cover.jpeg?t=1792983924848",
-  "benefits": [],
+  "benefits": [
+   {
+    "name": "Mini gratis",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 10,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": "llevando una triple te llevas una mini de regalo"
+   }
+  ],
   "lat": -21.536165,
   "lng": -64.731528
  },
  {
   "id": "33bfd05f-2335-4ec2-bf3d-5a0fceb69f45",
-  "name": "Salteñería La Galera",
-  "category": "",
-  "address": "",
+  "name": "Salteñeria La Galera",
+  "category": "Salteñería & Empanadas",
+  "address": "Avenida La Paz entre avenida Belgrano",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/logo.png?t=1794357737540",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/cover.jpg?t=1794357744795",
   "benefits": [
    {
     "name": "20% de descuento por la compra de 6 salteñas",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "20% de descuento",
     "discount_percent": 20,
     "cost_points": 20,
     "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/33bfd05f-2335-4ec2-bf3d-5a0fceb69f45/new-photo.jpg?t=1796000857216",
@@ -87,8 +98,8 @@
  {
   "id": "4276a032-5298-4489-8a38-7ee45652827c",
   "name": "Cancheritos F.C",
-  "category": "",
-  "address": "",
+  "category": "Gimnasio & Deporte",
+  "address": "Cancha(F)(E) García Agreda",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/4276a032-5298-4489-8a38-7ee45652827c/logo.png?t=1792961670536",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/4276a032-5298-4489-8a38-7ee45652827c/cover.jpeg?t=1792962439786",
   "benefits": [],
@@ -98,8 +109,8 @@
  {
   "id": "27458285-e944-4d29-af2a-4d4d6cece62e",
   "name": "Viviana",
-  "category": "",
-  "address": "",
+  "category": "Estética & Belleza",
+  "address": "Federico Ávila 644",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/27458285-e944-4d29-af2a-4d4d6cece62e/logo.jpg?t=1793236396620",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/27458285-e944-4d29-af2a-4d4d6cece62e/cover.jpg?t=1793236460589",
   "benefits": [
@@ -119,16 +130,16 @@
  },
  {
   "id": "fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383",
-  "name": "Fisioterapia Luz de Vida",
-  "category": "",
-  "address": "",
+  "name": "FISIOTERAPIA LUZ DE VIDA",
+  "category": "Fisioterapia",
+  "address": "Calle San Roque esquina Santo Domingo",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383/logo.jpg?t=1795471980885",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fcfd97d3-e8d0-4ff8-baa6-7b4d548cc383/cover.jpg?t=1795472965018",
   "benefits": [
    {
     "name": "Ozonoterapia",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "25% de descuento",
     "discount_percent": 25,
     "cost_points": 80,
     "image_url": null,
@@ -138,7 +149,7 @@
    {
     "name": "Masaje de descarga",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "50% de descuento",
     "discount_percent": 50,
     "cost_points": 100,
     "image_url": null,
@@ -158,7 +169,7 @@
    {
     "name": "Plasma rico en plaquetas",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "25% de descuento",
     "discount_percent": 25,
     "cost_points": 200,
     "image_url": null,
@@ -171,9 +182,9 @@
  },
  {
   "id": "6c94b598-eae4-45bd-a493-ff73ecc682ff",
-  "name": "Sabor y Vida",
-  "category": "",
-  "address": "",
+  "name": "SABOR Y VIDA",
+  "category": "Restaurante",
+  "address": "Calle Suipacha entre corrado antes de llegar a la domingo paz",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6c94b598-eae4-45bd-a493-ff73ecc682ff/logo.jpg?t=1794533080343",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/6c94b598-eae4-45bd-a493-ff73ecc682ff/cover.jpg?t=1794533164976",
   "benefits": [],
@@ -183,8 +194,8 @@
  {
   "id": "4283aa8e-90ab-49d1-9284-ee54b119a462",
   "name": "Army Box Tarija",
-  "category": "",
-  "address": "",
+  "category": "Gimnasio & Deporte",
+  "address": "Av. Jaime Paz Zamora antes de la av. España",
   "logo_url": null,
   "cover_url": null,
   "benefits": [],
@@ -194,13 +205,13 @@
  {
   "id": "8d016f53-4267-4ec5-801b-b2500a9ed8a2",
   "name": "Mush",
-  "category": "",
-  "address": "",
+  "category": "Juice bar",
+  "address": "Calle suipacha y Virginio esquina",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/8d016f53-4267-4ec5-801b-b2500a9ed8a2/logo.jpg?t=1795747234765",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/8d016f53-4267-4ec5-801b-b2500a9ed8a2/cover.jpg?t=1795747480110",
   "benefits": [
    {
-    "name": "Müsh jugo",
+    "name": "MÜSH JUGO🤩",
     "type": "descuento",
     "discount_detail": "2 bs",
     "discount_percent": null,
@@ -210,7 +221,7 @@
     "with_purchase": null
    },
    {
-    "name": "Frappé Müsh",
+    "name": "FRAPPE MÜSH 🤤",
     "type": "descuento",
     "discount_detail": "1",
     "discount_percent": null,
@@ -226,8 +237,8 @@
  {
   "id": "2e3c7a74-cd42-4140-8cf1-36f6ca5a114f",
   "name": "Elite Team",
-  "category": "",
-  "address": "",
+  "category": "Artes marciales",
+  "address": "Ingavi esquina Carlos Lazcano",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/2e3c7a74-cd42-4140-8cf1-36f6ca5a114f/logo.jpg?t=1795530817816",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/2e3c7a74-cd42-4140-8cf1-36f6ca5a114f/cover.jpg?t=1795530886735",
   "benefits": [
@@ -247,9 +258,9 @@
  },
  {
   "id": "995f749f-fb7d-40cd-8710-4ca5edab9414",
-  "name": "Káva Eco Coffee",
-  "category": "",
-  "address": "",
+  "name": "KÁVA ECO COFFEE",
+  "category": "Cafetería & Brunch",
+  "address": "Avenida Victor Paz  frente al monumento",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/995f749f-fb7d-40cd-8710-4ca5edab9414/logo.jpg?t=1796302956447",
   "cover_url": null,
   "benefits": [
@@ -270,8 +281,8 @@
  {
   "id": "d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5",
   "name": "ChaCha",
-  "category": "",
-  "address": "",
+  "category": "Café",
+  "address": "Calle 15 de abril entre Daniel Campos y Colon",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5/logo.jpg?t=1795810545777",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/d64a33b9-f6ac-4f0e-a97d-ed6ea6b91aa5/cover.jpg?t=1797452262966",
   "benefits": [
@@ -292,8 +303,8 @@
  {
   "id": "180c061e-8281-430f-82da-f07415de2786",
   "name": "Ulu",
-  "category": "",
-  "address": "",
+  "category": "Café",
+  "address": "Gral Pantoja #665",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/180c061e-8281-430f-82da-f07415de2786/logo.jpg?t=1795887137060",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/180c061e-8281-430f-82da-f07415de2786/cover.jpg?t=1795887496457",
   "benefits": [
@@ -314,8 +325,8 @@
  {
   "id": "02b06dac-01a6-42ea-97d7-aa01a3e0793a",
   "name": "Hey Bubble!",
-  "category": "",
-  "address": "",
+  "category": "Bubble tea",
+  "address": "C/15 de Abril entre Colón y Daniel Campos",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/02b06dac-01a6-42ea-97d7-aa01a3e0793a/logo.png?t=1796263000590",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/02b06dac-01a6-42ea-97d7-aa01a3e0793a/cover.jpg?t=1796263749561",
   "benefits": [
@@ -336,15 +347,15 @@
  {
   "id": "0efbaf38-e72a-499d-862c-f878442ee108",
   "name": "Billarmania",
-  "category": "",
-  "address": "",
+  "category": "Billar",
+  "address": "Calle Ingavi, esquina Lazcano",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0efbaf38-e72a-499d-862c-f878442ee108/logo.jpg?t=1796180253959",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0efbaf38-e72a-499d-862c-f878442ee108/cover.jpg?t=1796180088399",
   "benefits": [
    {
     "name": "20% de descuento en cerveza",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "20% de descuento",
     "discount_percent": 20,
     "cost_points": 12,
     "image_url": null,
@@ -354,7 +365,7 @@
    {
     "name": "25% de descuento desde la 4.ª hora",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "25% de descuento",
     "discount_percent": 25,
     "cost_points": 20,
     "image_url": null,
@@ -398,8 +409,8 @@
  {
   "id": "f8a8bf89-ed23-4766-89f0-10c8afe5a5d5",
   "name": "KÁVA ECO COFFEE Sucursal Senac",
-  "category": "",
-  "address": "",
+  "category": "Cafetería & Brunch",
+  "address": "Av. Los ceibos y calle Mario Cossio",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/f8a8bf89-ed23-4766-89f0-10c8afe5a5d5/logo.jpg?t=1796308827601",
   "cover_url": null,
   "benefits": [
@@ -420,8 +431,8 @@
  {
   "id": "66c4f0c7-f31f-495c-8829-f69196fb170a",
   "name": "BEFIT GYM",
-  "category": "",
-  "address": "",
+  "category": "Gimnasio & Deporte",
+  "address": "Av. La Paz casi esq. Circunvalación Las Torretas",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66c4f0c7-f31f-495c-8829-f69196fb170a/logo.jpg?t=1797895522259",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66c4f0c7-f31f-495c-8829-f69196fb170a/cover.jpg?t=1797895746593",
   "benefits": [
@@ -438,7 +449,7 @@
    {
     "name": "Mensualidad del Gym",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "45% de descuento",
     "discount_percent": 45,
     "cost_points": 50,
     "image_url": null,
@@ -452,8 +463,8 @@
  {
   "id": "0431b0cc-6918-42c8-9015-cf83a46ccc37",
   "name": "Bros FC",
-  "category": "",
-  "address": "",
+  "category": "Fútbol",
+  "address": "Deportivo Maracaná",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/0431b0cc-6918-42c8-9015-cf83a46ccc37/logo.jpg?t=1796480821731",
   "cover_url": null,
   "benefits": [],
@@ -463,8 +474,8 @@
  {
   "id": "c9a437cd-60d2-44c5-9306-70379f868531",
   "name": "Pitza",
-  "category": "",
-  "address": "",
+  "category": "Pizza",
+  "address": "Calle 15 de abril entre Sucre y Daniel campos",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/c9a437cd-60d2-44c5-9306-70379f868531/logo.png?t=1797294092143",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/c9a437cd-60d2-44c5-9306-70379f868531/cover.jpg?t=1797294498168",
   "benefits": [],
@@ -474,8 +485,8 @@
  {
   "id": "66263891-465a-410c-adf7-884fb7242c72",
   "name": "Burgershop",
-  "category": "",
-  "address": "",
+  "category": "Burgers",
+  "address": "España entre Heriberto Trigo",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66263891-465a-410c-adf7-884fb7242c72/logo.jpg?t=1797294228094",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/66263891-465a-410c-adf7-884fb7242c72/cover.jpg?t=1797294426525",
   "benefits": [],
@@ -485,8 +496,8 @@
  {
   "id": "da4037be-1961-47d2-8086-3784ddafcd39",
   "name": "SPORTLINE",
-  "category": "",
-  "address": "",
+  "category": "Calzado",
+  "address": "Calle Colon pasando la Madrid",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/da4037be-1961-47d2-8086-3784ddafcd39/logo.jpg?t=1796954398451",
   "cover_url": null,
   "benefits": [],
@@ -496,18 +507,18 @@
  {
   "id": "fb1db84e-c498-4810-8d1d-b5c7fbc82389",
   "name": "Rouss Cafe",
-  "category": "",
-  "address": "",
+  "category": "Café",
+  "address": "Av.German Busch",
   "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fb1db84e-c498-4810-8d1d-b5c7fbc82389/logo.jpg?t=1797026959093",
   "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fb1db84e-c498-4810-8d1d-b5c7fbc82389/cover.jpg?t=1797027027900",
   "benefits": [
    {
     "name": "Frappuccino",
     "type": "descuento",
-    "discount_detail": null,
+    "discount_detail": "30% de descuento",
     "discount_percent": 30,
     "cost_points": 40,
-    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/fb1db84e-c498-4810-8d1d-b5c7fbc82389/new-photo.jpg?t=1797028301447",
+    "image_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/benefit-images/fb1db84e-c498-4810-8d1d-b5c7fbc82389/dd0a3624-fb5e-460a-b6d7-957c9e92b29a-photo.jpg?t=1797978412374",
     "combo_items": null,
     "with_purchase": null
    },
@@ -598,5 +609,82 @@
   ],
   "lat": -21.533221,
   "lng": -64.735133
+ },
+ {
+  "id": "3a1cfab2-5626-4306-b43d-2554b3dde1a8",
+  "name": "Protein Club Nutricel",
+  "category": "Comida saludable",
+  "address": "Calle Daniel Campos #448 entre 15 de Abril y Virginio Lema",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/3a1cfab2-5626-4306-b43d-2554b3dde1a8/logo.jpg?t=1797982157406",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/3a1cfab2-5626-4306-b43d-2554b3dde1a8/cover.jpg?t=1798050757186",
+  "benefits": [],
+  "lat": -21.5350625,
+  "lng": -64.7338125
+ },
+ {
+  "id": "5faa912a-f57b-441d-904b-901eb8300555",
+  "name": "Cheese cono",
+  "category": "Comida rápida",
+  "address": "Calle Daniel Campos",
+  "logo_url": null,
+  "cover_url": null,
+  "benefits": [
+   {
+    "name": "Cheese Cono",
+    "type": "gratis",
+    "discount_detail": null,
+    "discount_percent": null,
+    "cost_points": 30,
+    "image_url": null,
+    "combo_items": null,
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5351852,
+  "lng": -64.7334182
+ },
+ {
+  "id": "e9fc9994-453f-4e51-a2ca-4aab85e09ad0",
+  "name": "Celyn Brunch",
+  "category": "Café",
+  "address": "Colón entre Madrid e Ingavi",
+  "logo_url": null,
+  "cover_url": null,
+  "benefits": [],
+  "lat": -21.5339542594796,
+  "lng": -64.7320048792962
+ },
+ {
+  "id": "889a1bfa-90d1-44f0-8d34-7cf62ca2e960",
+  "name": "VULCANO",
+  "category": "Restaurante",
+  "address": "Calle Ingavi, entre pasaje Pantoja y calle Sevilla",
+  "logo_url": null,
+  "cover_url": null,
+  "benefits": [],
+  "lat": -21.5312368,
+  "lng": -64.73864
+ },
+ {
+  "id": "fe576496-3171-4f47-b32a-7dec20f64285",
+  "name": "BLOOM COFFE AND FRESH",
+  "category": "Café",
+  "address": "Calle Ramón Rojas 529",
+  "logo_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fe576496-3171-4f47-b32a-7dec20f64285/logo.jpg?t=1798054522311",
+  "cover_url": "https://lcqqzufpkbdfitgtdjjk.supabase.co/storage/v1/object/public/business-logos/fe576496-3171-4f47-b32a-7dec20f64285/cover.jpg?t=1798054680963",
+  "benefits": [
+   {
+    "name": "Combo Camina",
+    "type": "descuento",
+    "discount_detail": "Combo a Bs 18",
+    "discount_percent": null,
+    "cost_points": 5,
+    "image_url": null,
+    "combo_items": "Dos limonadas grandes",
+    "with_purchase": null
+   }
+  ],
+  "lat": -21.5320126815919,
+  "lng": -64.7377753257752
  }
 ]

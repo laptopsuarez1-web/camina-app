@@ -60,7 +60,7 @@ export default async function HomePage() {
 }
 
 // La primera semana de Camina, dibujada: 10 idas de Tarija a La Paz y la número 11 a medio camino.
-// Datos de la base del 15 al 21 de diciembre de 2026, sin cuentas de prueba: 12.187.321 pasos x 0,75 m = 9.140 km; 9.140 / 878 = 10,4.
+// Datos de la base del 15 al 21 de diciembre de 2026, sin cuentas de prueba: 12.523.138 pasos x 0,75 m = 9.392 km; 9.392 / 878 = 10,7.
 function PrimeraSemana() {
   return (
     <section className="hm-sec w-semana" data-theme="mint">
@@ -73,7 +73,7 @@ function PrimeraSemana() {
         </div>
         <div className="w-semana-pie">
           <span>Tarija</span>
-          <p>Ya somos 701 personas. Del 15 al 21 de diciembre dimos 12.187.321 pasos: 9.140 km. La próxima semana puedes sumar los tuyos.</p>
+          <p>Ya somos 740 personas. Del 15 al 21 de diciembre dimos 12.523.138 pasos: 9.392 km. La próxima semana puedes sumar los tuyos.</p>
           <span>La Paz</span>
         </div>
       </div>
