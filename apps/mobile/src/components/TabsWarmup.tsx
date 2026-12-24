@@ -14,7 +14,8 @@ import { useApprovedBusinesses, useBenefits, useBenefitsRemainingToday, useOnlin
 import { useRedeemCounts } from '@/hooks/useRedeemCounts';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useMyBadges } from '@/hooks/useBadges';
-import { Image } from 'expo-image';
+import { AppState } from 'react-native';
+import { prefetchImages } from '@/lib/prefetch-images';
 import { loadPositionIfAllowed } from '@/lib/last-position';
 import { useGroupDetail } from '@/hooks/useGroupDetail';
 import { useGroupChallenge } from '@/hooks/useChallenges';
@@ -33,8 +34,15 @@ export function TabsWarmup() {
   const [go, setGo] = useState(false);
   useEffect(() => {
     if (!userId) return;
-    const t = setTimeout(() => setGo(true), DELAY_MS);
-    return () => clearTimeout(t);
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const start = () => { if (!t) t = setTimeout(() => setGo(true), DELAY_MS); };
+    // Si el teléfono despierta la app en segundo plano no hay nadie mirando: no se gastan datos en precargar.
+    if (AppState.currentState !== 'background') start();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') start(); });
+    return () => {
+      sub.remove();
+      if (t) clearTimeout(t);
+    };
   }, [userId]);
   return go && userId ? <Warm userId={userId} /> : null;
 }
@@ -58,7 +66,7 @@ function Warm({ userId }: { userId: string }) {
       if (g.banner_url) urls.add(g.banner_url);
     }
     for (const w of Object.values(week ?? {})) for (const a of w.avatars) if (a.photoUrl) urls.add(a.photoUrl);
-    if (urls.size) Image.prefetch([...urls], 'memory-disk').catch(() => {});
+    prefetchImages(urls);
   }, [my, week]);
   const firstGroups = my.slice(0, 4);
   useGroupInvites();
@@ -79,7 +87,7 @@ function Warm({ userId }: { userId: string }) {
       if (b.business.cover_url) urls.add(b.business.cover_url);
       if (b.business.logo_url) urls.add(b.business.logo_url);
     }
-    if (urls.size) Image.prefetch([...urls], 'memory-disk').catch(() => {});
+    prefetchImages(urls);
   }, [benefits]);
   // Logos de los pines del mapa: los pines usan otra caché de imágenes (la del mapa), así que se calientan aparte.
   // Así, al abrir el mapa los locales salen de una con su logo (antes salían íconos sueltos que después cambiaban).

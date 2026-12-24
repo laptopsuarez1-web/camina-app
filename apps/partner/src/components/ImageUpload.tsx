@@ -32,7 +32,7 @@ export function ImageUpload({
     setUploading(true);
     setError(null);
     // Las fotos del celular pesan varios MB y en la app se ven chicas: se achican antes de subir para que carguen rápido.
-    const file = await shrink(original, shape === 'circle' ? 600 : shape === 'wide' || shape === 'cover' ? 1280 : 1000);
+    const file = await shrink(original, shape === 'circle' ? 480 : shape === 'wide' || shape === 'cover' ? 1280 : 1000);
     // Algunos celulares (Samsung) entregan la foto sin tipo o como HEIC: el servidor solo acepta JPG, PNG y WebP.
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
     const ok = ['image/jpeg', 'image/png', 'image/webp'];
@@ -99,7 +99,7 @@ export function ImageUpload({
           file={toCrop}
           aspect={shape === 'wide' ? 16 / 9 : shape === 'cover' ? COVER_ASPECT : 1}
           round={shape === 'circle'}
-          max={shape === 'circle' ? 600 : shape === 'wide' || shape === 'cover' ? 1280 : 1000}
+          max={shape === 'circle' ? 480 : shape === 'wide' || shape === 'cover' ? 1280 : 1000}
           title={`Acomoda: ${label}`}
           onCancel={() => setToCrop(null)}
           onDone={(f) => {
