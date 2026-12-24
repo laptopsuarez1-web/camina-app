@@ -75,6 +75,7 @@ import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC, boo
 import { BoostSheet } from '@/components/boost/BoostSheet';
 import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
 import { requestLocationPermission } from '@/lib/location-permission';
+import { prefetchImages } from '@/lib/prefetch-images';
 
 // Cuánto descuenta un premio de descuento, corto para la pastilla: "-20%", "-Bs 20" o el detalle que escribió el local.
 function discountTag(b: { type?: string | null; discount_percent?: number | string | null; discount_detail?: string | null; combo_price_bs?: number | string | null }): string | null {
@@ -592,7 +593,7 @@ export default function CanjesScreen() {
       if (b.logo_url) urls.add(b.logo_url);
       if (b.cover_url) urls.add(b.cover_url);
     }
-    if (urls.size) CachedImage.prefetch([...urls], 'memory-disk').catch(() => {});
+    prefetchImages(urls);
   }, [benefits, sinPremios]);
 
   // Reparto de pines encimados: la vista previa mide 250 de alto; el mapa completo sigue el zoom actual.

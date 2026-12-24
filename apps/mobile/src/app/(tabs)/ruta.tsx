@@ -41,6 +41,7 @@ import {
 } from '@/hooks/useRuta';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { requestLocationPermission } from '@/lib/location-permission';
+import { prefetchImages } from '@/lib/prefetch-images';
 
 const MINT = '#62F0B6';
 const BG = '#16111f';
@@ -225,7 +226,7 @@ export default function RutaScreen() {
     const steps = stops.filter((s) => s.lat != null);
     const wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
     // Los logos se bajan antes, para que el pin no aparezca primero con la inicial y después cambie.
-    steps.forEach((s) => { if (s.logo_url) Image.prefetch(s.logo_url, 'memory-disk').catch(() => {}); });
+    prefetchImages(steps.map((s) => s.logo_url));
     await wait(300);
     for (let i = 0; i < steps.length; i++) {
       if (!introAlive.current) return;

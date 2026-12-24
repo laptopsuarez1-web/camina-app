@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
+import { prefetchImages } from '@/lib/prefetch-images';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { FriendDay } from '@/lib/friend-week';
@@ -38,8 +38,7 @@ const num = (v: unknown) => Number(v ?? 0);
 
 // Baja las fotos de una lista al teléfono de una vez, así al entrar a un perfil ya están.
 export function prefetchPhotos(urls: (string | null | undefined)[]) {
-  const ok = urls.filter((u): u is string => !!u);
-  if (ok.length) Image.prefetch(ok, 'memory-disk').catch(() => {});
+  prefetchImages(urls);
 }
 
 export function useFriends() {
