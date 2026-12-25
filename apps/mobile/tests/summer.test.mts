@@ -127,7 +127,7 @@ test('tu noche: solo fiestas Summer terminadas, la más nueva, desde que llegó'
 
 test('comprar abre WhatsApp con la fiesta escrita y sin precio', () => {
   const text = decodeURIComponent(buyUrl(PARTIES[0]));
-  assert.equal(text, 'https://wa.me/59164590183?text=Hola, quiero entradas para Welcome, el sábado 26 de diciembre.');
+  assert.equal(text, 'https://wa.me/59174167480?text=Hola, quiero entradas para Welcome, el sábado 26 de diciembre.');
   assert.ok(PARTIES.every((p) => !/Bs|\d{3}/.test(decodeURIComponent(buyUrl(p)).split('text=')[1])));
 });
 

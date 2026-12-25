@@ -3,7 +3,7 @@ import { DEFAULT_CITY, cityRegion } from '@/constants/cities';
 import { Spinner } from '@/components/ui/Spinner';
 import { rankLocales, sinPremiosAlFondo } from '@/lib/rank-locales';
 import { CaminaHeart } from '@/components/ui/CaminaHeart';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -73,7 +73,7 @@ import { useMapEvents } from '@/hooks/useMapEvents';
 import { todaysBoosts, useBoostPlaces } from '@/hooks/useBoosts';
 import { EventMarker, BoostMarker, BoostZone, EventPreviewCard, EVENT_LILAC, boostCenter } from '@/components/canjes/MapExtras';
 import { BoostSheet } from '@/components/boost/BoostSheet';
-import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
+import { socialUrl, whatsappUrl, websiteUrl, ONLINE_CHANNEL_LABEL, onlineMessage, onlineContact, dayMonth, isBenefitAvailableNow, benefitConditions, openFullMap, openGoogleMaps, distanceMeters, MAX_SHOWN_DISTANCE_M, formatDistance, safeReviewUrl, useCountdown, businessIcon, spreadPins, X2_SPACE_PX, X2_MAX_DELTA, glassChip, cardBorder, MapPreviewCard, BusinessMarker, CoinPrice, SORT_LABEL, OptionRow, BusinessDescription, type BusinessT, type SortBy } from '@/components/canjes/parts';
 import { requestLocationPermission } from '@/lib/location-permission';
 import { prefetchImages } from '@/lib/prefetch-images';
 
@@ -615,13 +615,17 @@ export default function CanjesScreen() {
     [mapBusinesses, placesByBiz, rawBizById],
   );
   // Eventos y lugares x2 entran al mismo reparto que los locales (un evento en el local no tapa su pin).
-  const pinItems = useMemo(() => [
-    ...pinEntries.map((e) => ({ id: e.key, lat: e.business.lat!, lng: e.business.lng! })),
-    ...shownEvents.map((e) => ({ id: `ev:${e.id}`, lat: e.lat, lng: e.lng })),
-    ...shownBoosts.map((p) => ({ id: `x2:${p.id}`, ...boostCenter(p) })),
-  ], [pinEntries, shownEvents, shownBoosts]);
-  const previewPins = useMemo(() => spreadPins(pinItems, mapRegion?.latitudeDelta ?? 0.045, 250), [pinItems, mapRegion]);
-  const fullPins = useMemo(() => spreadPins(pinItems, fullDelta, fullMapHeight), [pinItems, fullDelta, fullMapHeight]);
+  // Antes, los x2 que caen casi juntos (las 3 discos de la Welcome) se separan entre ellos, para que se vea el logo de cada uno.
+  const pinsFor = useCallback((delta: number, height: number) => {
+    const boosts = spreadPins(shownBoosts.map((p) => ({ id: `x2:${p.id}`, ...boostCenter(p) })), delta, height, X2_SPACE_PX, X2_SPACE_PX, X2_MAX_DELTA);
+    return spreadPins([
+      ...pinEntries.map((e) => ({ id: e.key, lat: e.business.lat!, lng: e.business.lng! })),
+      ...shownEvents.map((e) => ({ id: `ev:${e.id}`, lat: e.lat, lng: e.lng })),
+      ...[...boosts].map(([id, c]) => ({ id, lat: c.latitude, lng: c.longitude })),
+    ], delta, height);
+  }, [pinEntries, shownEvents, shownBoosts]);
+  const previewPins = useMemo(() => pinsFor(mapRegion?.latitudeDelta ?? 0.045, 250), [pinsFor, mapRegion]);
+  const fullPins = useMemo(() => pinsFor(fullDelta, fullMapHeight), [pinsFor, fullDelta, fullMapHeight]);
 
   // "Locales cerca tuyo" abajo del mapa completo: los mismos filtros que los pines, por cercanía y con los destacados
   // entre los primeros según qué tan cerca estén.

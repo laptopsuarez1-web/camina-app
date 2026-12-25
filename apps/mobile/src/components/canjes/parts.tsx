@@ -171,7 +171,8 @@ export function pinSize(featured?: boolean) {
 }
 
 // ringColor: borde de otro color (los lugares de Pasos dobles van con borde menta); badge: etiqueta arriba a la derecha ("x2").
-export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFailed, ringColor, badge }: { name: string; logoUrl?: string | null; category?: string | null; featured?: boolean; onLoaded?: () => void; onFailed?: () => void; ringColor?: string; badge?: string }) {
+// image: logo que ya viene en la app (las fiestas Summer), en vez de uno que se baja.
+export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFailed, ringColor, badge, image }: { name: string; logoUrl?: string | null; image?: number; category?: string | null; featured?: boolean; onLoaded?: () => void; onFailed?: () => void; ringColor?: string; badge?: string }) {
   const { head, w, h } = pinSize(featured);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -229,6 +230,7 @@ export function MapMarker({ name, logoUrl, category, featured, onLoaded, onFaile
               style={{ position: 'absolute', top: 0, left: 0, width: head - border * 2, height: head - border * 2 }}
             />
           ) : null}
+          {image ? <Image source={image} resizeMode="cover" fadeDuration={0} onLoad={onLoaded} onError={onFailed} style={{ position: 'absolute', top: 0, left: 0, width: head - border * 2, height: head - border * 2 }} /> : null}
         </View>
       </View>
       {/* Punta: triángulo del mismo color del borde, pegado a la cabeza */}
@@ -287,17 +289,19 @@ export function usePinVisible(logo: LogoState, painted: boolean, failed: boolean
 // vuelven a su lugar real.
 export const PIN_GAP_PX = 34; // solo se separan los que están MUY juntos en pantalla
 export const PIN_SPACE_PX = 40; // separación al acomodarlos: se ve casi todo el logo de cada uno
+export const X2_SPACE_PX = 52; // entre lugares x2, que son más grandes y llevan etiqueta
+export const X2_MAX_DELTA = 0.14; // los x2 son pocos: se separan también con toda la ciudad a la vista
 export const MAX_SPREAD_DELTA = 0.06; // zoom máximo (latitudeDelta) hasta donde se separan pines encimados
 export const MAX_RING = 5; // grupos más grandes no se abren en ronda: quedan en su lugar real
 export type LatLng = { latitude: number; longitude: number };
-export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number) {
+export function spreadPins(items: { id: string; lat: number; lng: number }[], latitudeDelta: number, mapHeightPx: number, gapPx = PIN_GAP_PX, spacePx = PIN_SPACE_PX, maxDelta = MAX_SPREAD_DELTA) {
   const out = new Map<string, LatLng>();
   if (!items.length || !mapHeightPx) {
     for (const b of items) out.set(b.id, { latitude: b.lat, longitude: b.lng });
     return out;
   }
   // De lejos los pines quedan juntos como en cualquier mapa; separarlos en ronda los dejaba "abiertos" y fuera de su lugar al volver a acercar.
-  if (latitudeDelta > MAX_SPREAD_DELTA) {
+  if (latitudeDelta > maxDelta) {
     for (const b of items) out.set(b.id, { latitude: b.lat, longitude: b.lng });
     return out;
   }
@@ -315,7 +319,7 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
         if (seen.has(o.id)) continue;
         const dy = (o.lat - group[i].lat) / degPerPx;
         const dx = ((o.lng - group[i].lng) * cos) / degPerPx;
-        if (Math.hypot(dx, dy) < PIN_GAP_PX) {
+        if (Math.hypot(dx, dy) < gapPx) {
           group.push(o);
           seen.add(o.id);
         }
@@ -335,13 +339,13 @@ export function spreadPins(items: { id: string; lat: number; lng: number }[], la
     if (group.length <= 3) {
       const row = [...group].sort((a, b) => a.lng - b.lng || a.id.localeCompare(b.id));
       row.forEach((b, i) => {
-        const dxPx = (i - (row.length - 1) / 2) * PIN_SPACE_PX;
+        const dxPx = (i - (row.length - 1) / 2) * spacePx;
         out.set(b.id, { latitude: lat, longitude: lng + (dxPx * degPerPx) / cos });
       });
       continue;
     }
-    // 4 o 5: en ronda, a PIN_SPACE_PX entre vecinos.
-    const rPx = PIN_SPACE_PX / (2 * Math.sin(Math.PI / group.length));
+    // 4 o 5: en ronda, a esa separación entre vecinos.
+    const rPx = spacePx / (2 * Math.sin(Math.PI / group.length));
     const sorted = [...group].sort((a, b) => a.id.localeCompare(b.id));
     sorted.forEach((b, i) => {
       const ang = (2 * Math.PI * i) / sorted.length - Math.PI / 2;
