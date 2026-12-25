@@ -80,6 +80,15 @@ export function withBoosts<B extends BoostLike>(places: B[] | undefined): LivePa
   });
 }
 
+// Qué pose del marciano lleva cada lugar en el mapa de Premios: las 3 discos de la Welcome, una distinta cada una.
+export const SUMMER_POSES = 4;
+export function summerPose(b: BoostLike): number {
+  const i = Math.max(0, PARTIES.findIndex((p) => p.date === boliviaDay(new Date(b.starts_at))));
+  const spots = PARTIES[i].spots;
+  if (!spots) return (i + 2) % SUMMER_POSES;
+  return spots.reduce((best, s, n) => (metersApart(s, b) < metersApart(spots[best], b) ? n : best), 0) % SUMMER_POSES;
+}
+
 export const directionsUrl = (p: { lat?: number; lng?: number }) => (p.lat == null ? null : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`);
 
 // Cámara de Google Maps (centro y zoom) para que entren todos los puntos con el mapa girado `heading` grados.
