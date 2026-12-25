@@ -36,7 +36,7 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
 
   const slides: { key: string; node: ReactNode }[] = [];
   if (night) slides.push({ key: 'noche', node: <NightBanner night={night} /> });
-  if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard next={nextDouble(withBoosts(places), now)} onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} /> });
+  if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard next={nextDouble(withBoosts(places), now)} onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined, n: String(Date.now()) } })} /> });
   if (place) slides.push({ key: 'x2', node: <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} /> });
   for (const ad of ads) slides.push({ key: ad.id, node: <View className="mx-5 mb-4"><AdBanner p={ad} height={176} /></View> });
   if (ruta && ruta.eligible_count >= 3) {

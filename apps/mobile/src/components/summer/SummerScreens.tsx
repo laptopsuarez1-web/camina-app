@@ -19,7 +19,7 @@ import { SALE_POINT, SUMMER_LINKS, buyUrl, directionsUrl, isPartyOver, spotsOf, 
 import { routeTo, type RouteError, type SummerRoute } from '@/lib/summer-route';
 import type { Goer, SummerNight } from '@/hooks/useSummer';
 import { Faces, GoingRow } from './SummerGoing';
-import { SummerMap } from './SummerMap';
+import { SummerMap, SummerStill } from './SummerMap';
 import { NightBanner } from './SummerNight';
 import { BG, INK, MINT, MUTED, PINK } from './colors';
 
@@ -84,11 +84,11 @@ function DoubleButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-// Vista quieta del mapa con su botón: en la página van las 6 fiestas y en cada fiesta su lugar.
-function MapCard({ parties, width, height, sel, zones, onOpen }: { parties: P[]; width: number; height: number; sel: number | null; zones?: BoostPlace[]; onOpen: (day?: number) => void }) {
+// Vista quieta del mapa con su botón: en la página van las 6 fiestas (dibujadas, siempre a la vista) y en cada fiesta su lugar.
+function MapCard({ onOpen, children }: { onOpen: () => void; children: ReactNode }) {
   return (
     <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-      <SummerMap parties={parties} width={width} height={height} sel={sel} zones={zones} onSel={(d) => onOpen(d || undefined)} />
+      {children}
       <Press accessibilityRole="button" onPress={() => onOpen()} style={{ position: 'absolute', left: 12, bottom: 12, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: 'rgba(22,16,31,0.88)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
         <MapIcon size={15} color={MINT} />
         <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Abrir mapa</Text>
@@ -148,7 +148,9 @@ export function SummerHub({ parties, now, goers, counts, night, onBack, onMap, o
             <Text style={{ color: MINT, fontSize: 13, fontWeight: '800' }}>Cómo llegar</Text>
           </Press>
           <Text accessibilityRole="header" style={{ color: '#F0EBFA', fontSize: 19, fontWeight: '700', marginTop: 20, marginBottom: 10 }}>Dónde son</Text>
-          <MapCard parties={parties} width={width - 42} height={300} sel={null} onOpen={onMap} />
+          <MapCard onOpen={() => onMap()}>
+            <SummerStill parties={parties} width={width - 42} height={300} onSel={(d) => onMap(d || undefined)} />
+          </MapCard>
           <Text accessibilityRole="header" style={{ color: '#F0EBFA', fontSize: 19, fontWeight: '700', marginTop: 22, marginBottom: 10 }}>Las 6 fiestas</Text>
           <View style={{ gap: 10 }}>
             {parties.map((p) => {
@@ -461,7 +463,9 @@ export function SummerPartyScreen({ p, now, goers, people, onBack, onMap, onWay,
           </View>
           {spotsOf(p).length ? (
             <View style={{ marginTop: 18 }}>
-              <MapCard parties={[p]} width={width - 42} height={p.spots ? 290 : 220} sel={p.day} zones={p.boosts} onOpen={onMap} />
+              <MapCard onOpen={onMap}>
+                <SummerMap parties={[p]} width={width - 42} height={p.spots ? 290 : 220} sel={p.day} zones={p.boosts} onSel={onMap} />
+              </MapCard>
             </View>
           ) : null}
         </View>
