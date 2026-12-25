@@ -23,6 +23,22 @@ export function useSummerGoing() {
   });
 }
 
+// Cuánta gente va en total a cada fiesta, por fecha. El servidor solo manda las que ya juntaron 20 personas.
+export function useSummerCounts() {
+  const userId = useAuthStore((s) => s.session?.user.id);
+  return useQuery({
+    queryKey: ['summer-going-counts', userId],
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<Record<string, number>> => {
+      const { data, error } = await supabase.rpc('summer_going_counts');
+      if (error?.code === 'PGRST202') return {};
+      if (error) throw error;
+      return Object.fromEntries(((data ?? []) as { day: string; people: number }[]).map((r) => [r.day, r.people]));
+    },
+  });
+}
+
 export function useSummerGo() {
   const qc = useQueryClient();
   const userId = useAuthStore((s) => s.session?.user.id);
@@ -41,7 +57,10 @@ export function useSummerGo() {
       return { before };
     },
     onError: (_e, _v, ctx) => qc.setQueryData(key, ctx?.before),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: ['summer-going-counts', userId] });
+    },
   });
 }
 

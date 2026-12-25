@@ -1,7 +1,7 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
@@ -123,4 +123,10 @@ test('tu noche: solo fiestas Summer terminadas, la más nueva, desde que llegó'
   assert.deepEqual([n.party.name, n.sessionId, n.counted, n.from.toISOString()], ['Welcome', 'a', 2400, '2026-12-27T01:00:00.000Z']);
   assert.equal(lastNight([...list, s('d', 27, '2026-12-28T02:00:00Z', 300)], Date.parse('2026-12-28T12:00:00Z'))!.party.day, 27);
   assert.equal(lastNight(list, Date.parse('2026-12-29T12:00:00Z')), null);
+});
+
+test('comprar abre WhatsApp con la fiesta escrita y sin precio', () => {
+  const text = decodeURIComponent(buyUrl(PARTIES[0]));
+  assert.equal(text, 'https://wa.me/59164590183?text=Hola, quiero entradas para Welcome, el sábado 26 de diciembre.');
+  assert.ok(PARTIES.every((p) => !/Bs|\d{3}/.test(decodeURIComponent(buyUrl(p)).split('text=')[1])));
 });

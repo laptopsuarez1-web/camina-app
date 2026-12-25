@@ -1,6 +1,7 @@
 -- 0178: «Voy» en las fiestas Summer (26 al 31 de diciembre de 2026). Cada persona marca a qué fiestas va y ve cuáles de sus
--- amigos van. Solo se muestra entre amigos aceptados y sin bloqueos: nadie más ve la lista.
--- Cómo se revierte: drop function summer_go(date, boolean); drop function summer_going(); drop table summer_going_days;
+-- amigos van. Los nombres solo se muestran entre amigos aceptados y sin bloqueos. Para todos sale únicamente cuánta gente
+-- va en total, y recién desde 20 personas.
+-- Cómo se revierte: drop function summer_go(date, boolean); drop function summer_going(); drop function summer_going_counts(); drop table summer_going_days;
 
 create table if not exists summer_going_days (
   user_id uuid not null references profiles (id) on delete cascade,
@@ -41,6 +42,18 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public;
 
+-- Cuánta gente va a cada fiesta: solo el número, y solo desde 20 personas (con menos, la fiesta no aparece).
+create or replace function summer_going_counts() returns table (day date, people integer) as $$
+  select g.day, count(*)::integer
+  from summer_going_days g
+  where auth.uid() is not null
+  group by g.day
+  having count(*) >= 20
+  order by g.day;
+$$ language sql stable security definer set search_path = public;
+
+revoke execute on function summer_going_counts() from public, anon;
+grant execute on function summer_going_counts() to authenticated;
 revoke execute on function summer_going() from public, anon;
 revoke execute on function summer_go(date, boolean) from public, anon;
 grant execute on function summer_going() to authenticated;

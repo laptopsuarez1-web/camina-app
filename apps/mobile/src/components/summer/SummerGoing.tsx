@@ -32,7 +32,7 @@ export function Faces({ people, size = 28, ring = '#221933' }: { people: Goer[];
   );
 }
 
-export function GoingRow({ p, goers }: { p: Party; goers: Goer[] }) {
+export function GoingRow({ p, goers, people }: { p: Party; goers: Goer[]; people?: number }) {
   const go = useSummerGo();
   const here = goers.filter((g) => g.day === p.date);
   const going = here.some((g) => g.is_me);
@@ -41,7 +41,10 @@ export function GoingRow({ p, goers }: { p: Party; goers: Goer[] }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 14, borderRadius: 20, paddingVertical: 11, paddingLeft: 14, paddingRight: 11, backgroundColor: '#221933', borderWidth: 1, borderColor: going ? 'rgba(98,240,182,0.45)' : '#3A2C52' }}>
       <Faces people={friends} size={32} />
-      <Text numberOfLines={2} style={{ flex: 1, color: friends.length ? '#fff' : MUTED, fontSize: 13.5, lineHeight: 18, fontWeight: '700' }}>{friendsLine(friends, going)}</Text>
+      <View style={{ flex: 1 }}>
+        {people ? <Text numberOfLines={1} style={{ color: MINT, fontSize: 14, lineHeight: 19, fontWeight: '800' }}>{people.toLocaleString('es-BO')} personas van</Text> : null}
+        <Text numberOfLines={2} style={{ color: friends.length ? '#fff' : MUTED, fontSize: 13.5, lineHeight: 18, fontWeight: '700' }}>{friendsLine(friends, going)}</Text>
+      </View>
       <Press accessibilityRole="switch" accessibilityState={{ checked: going }} accessibilityLabel={`Voy a ${p.name}`} disabled={go.isPending} onPress={toggle} haptic="selection" feedback="scale"
         style={{ minWidth: 88, height: 42, borderRadius: 14, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, backgroundColor: going ? MINT : 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: going ? MINT : 'rgba(255,255,255,0.3)' }}>
         {going ? <Check size={17} color={INK} /> : null}
