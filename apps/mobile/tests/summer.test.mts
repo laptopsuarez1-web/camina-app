@@ -1,0 +1,81 @@
+// lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextPartyLabel, withBoosts } from '../src/lib/summer.ts';
+import { sensorSince } from '../src/lib/boost-sensor.ts';
+
+const bo = (s: string) => Date.parse(`${s}:00-04:00`);
+
+test('la fiesta de anoche sigue siendo la de hoy hasta las 8', () => {
+  assert.equal(currentParty(bo('2026-12-27T02:00')).name, 'Welcome');
+  assert.equal(isPartyOver(PARTIES[0], bo('2026-12-27T07:59')), false);
+  assert.equal(currentParty(bo('2026-12-27T08:01')).name, 'Pano Summer');
+  assert.equal(currentParty(bo('2027-01-01T10:00')).name, 'Año Nuevo');
+});
+
+test('texto de la próxima fiesta', () => {
+  assert.deepEqual(nextPartyLabel(bo('2026-12-24T18:00')), { top: 'EMPIEZA', text: 'Este sábado' });
+  assert.deepEqual(nextPartyLabel(bo('2026-12-25T01:00')), { top: 'MAÑANA', text: 'Welcome' });
+  assert.deepEqual(nextPartyLabel(bo('2026-12-26T01:00')), { top: 'HOY', text: 'Welcome' });
+  assert.deepEqual(nextPartyLabel(bo('2026-12-27T02:00')), { top: 'HOY', text: 'Welcome' });
+});
+
+test('Summer se apaga solo el 1 de enero a mediodía', () => {
+  assert.equal(isSummerOn(bo('2027-01-01T11:59')), true);
+  assert.equal(isSummerOn(bo('2027-01-01T12:00')), false);
+});
+
+test('el lugar cargado en la base manda, y solo el de Summer', () => {
+  const row = { name: 'Bodega X', address: 'Fiesta Summer: Pano Summer', lat: -21.5, lng: -64.7, starts_at: '2026-12-27T16:00:00Z' };
+  const p = withBoosts([{ ...row, address: 'Centro', name: 'Plaza' }, row])[1];
+  assert.equal(p.venue, 'Bodega X');
+  assert.equal(p.lat, -21.5);
+  assert.equal(withBoosts([])[1].venue, 'Bodegas Kohlberg');
+});
+
+test('Welcome: vale en las tres discotecas y no en el hotel descartado', () => {
+  const row = { address: 'Fiesta Summer: Welcome', starts_at: '2026-12-26T16:00:00Z' };
+  const w = withBoosts([
+    { ...row, name: 'Hotel Los Parrales', lat: -21.51938, lng: -64.76039 },
+    { ...row, name: 'Mango', lat: -21.539313, lng: -64.738062 },
+    { ...row, name: 'Mónaco', lat: -21.5408, lng: -64.73687 },
+    { ...row, name: 'Greenwood', lat: -21.536063, lng: -64.742188 },
+  ])[0];
+  assert.deepEqual(w.boosts.map((b) => b.name), ['Mango', 'Mónaco', 'Greenwood']);
+  assert.equal(w.venue, 'Mango, Mónaco y Greenwood');
+  assert.equal(nearest(w.spots!, { lat: -21.5361, lng: -64.7421 }).name, 'Greenwood');
+});
+
+test('la cámara deja todos los puntos dentro del margen, también girada', () => {
+  const pts = PARTIES.filter((p) => p.lat != null).map((p) => ({ lat: p.lat!, lng: p.lng! }));
+  const pad = { top: 262, right: 74, bottom: 252, left: 74 };
+  const world = (lat: number, lng: number, z: number) => {
+    const s = 256 * 2 ** z, sin = Math.sin((lat * Math.PI) / 180);
+    return { x: ((lng + 180) / 360) * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s };
+  };
+  for (const h of [0, -46]) {
+    const c = fitCamera(pts, 390, 844, pad, h);
+    const o = world(c.latitude, c.longitude, c.zoom), a = (h * Math.PI) / 180;
+    for (const p of pts) {
+      const q = world(p.lat, p.lng, c.zoom), dx = q.x - o.x, dy = q.y - o.y;
+      const x = 195 + dx * Math.cos(a) + dy * Math.sin(a), y = 422 - dx * Math.sin(a) + dy * Math.cos(a);
+      assert.ok(x >= 73.9 && x <= 390 - 73.9, `x ${x}`);
+      assert.ok(y >= 261.9 && y <= 844 - 251.9, `y ${y}`);
+    }
+  }
+});
+
+test('contador de Android: sigue sumando después de medianoche', () => {
+  let r = sensorSince({ day: '2026-12-26', steps: 5000 }, '2026-12-26', 7000);
+  assert.equal(r.steps, 2000);
+  r = sensorSince(r.base, '2026-12-27', 300);
+  assert.equal(r.steps, 2300);
+  r = sensorSince(r.base, '2026-12-27', 900);
+  assert.equal(r.steps, 2900);
+});
+
+test('un solo lugar: el mapa se acerca sin pasarse', () => {
+  const c = fitCamera([{ lat: -21.5, lng: -64.7 }], 390, 844, { top: 100, right: 0, bottom: 100, left: 0 });
+  assert.equal(c.zoom, 16);
+  assert.ok(Math.abs(c.latitude + 21.5) < 1e-6 && Math.abs(c.longitude + 64.7) < 1e-6);
+});

@@ -26,6 +26,9 @@ import { useLastRutaWinners, useRuta } from '@/hooks/useRuta';
 import { RutaPrizeCard } from '@/components/ruta/RutaPrizeCard';
 import { RutaEventCard } from '@/components/ruta/RutaEventCard';
 import { BoostEventSlot } from '@/components/boost/BoostSlots';
+import { useNow } from '@/components/boost/BoostCards';
+import { SummerEventCard } from '@/components/summer/SummerCards';
+import { isSummerOn } from '@/lib/summer';
 
 const TABS = [{ key: 'eventos', label: 'Eventos' }, { key: 'desafios', label: 'Desafíos' }] as const;
 
@@ -58,6 +61,8 @@ export default function EventosScreen() {
   // Ruta del mes: tarjeta grande arriba de los eventos. Solo aparece si hay al menos 3 locales que participan.
   const { data: ruta } = useRuta();
   const lastWinners = useLastRutaWinners(ruta?.month);
+  const now = useNow();
+  const showSummer = isSummerOn(now);
   const showRuta = !!ruta && (ruta.joined || ruta.eligible_count >= 3);
 
   async function handleJoin(p: PromotionItem) {
@@ -122,6 +127,9 @@ export default function EventosScreen() {
       </Text>
       {tab === 'eventos' && (
         <View className="gap-4 mb-7 items-center">
+          {showSummer && (
+            <SummerEventCard width={cardSize} now={now} onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} onMap={() => router.push({ pathname: '/(tabs)/summer', params: { ver: 'mapa' } })} />
+          )}
           <BoostEventSlot width={cardSize} when="live" />
           {showRuta && (
             <RutaEventCard state={ruta} width={cardSize} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} />
@@ -190,7 +198,7 @@ export default function EventosScreen() {
           />
         </View>
       )}
-      {!promosLoading && !promosError && (tab === 'eventos' ? events.length === 0 && !showRuta : challenges.length === 0) && (
+      {!promosLoading && !promosError && (tab === 'eventos' ? events.length === 0 && !showRuta && !showSummer : challenges.length === 0) && (
         <Glass className="rounded-3xl items-center mb-8" style={{ paddingVertical: 34, paddingHorizontal: 24 }}>
           <BaifoMascot pose="camina" />
           <Text className="font-extrabold text-[20px] text-text-light dark:text-text-dark text-center" style={{ marginTop: 12 }}>

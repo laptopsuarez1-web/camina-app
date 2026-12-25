@@ -16,6 +16,7 @@ import { readSensorDaySteps } from '@/lib/sensor-steps';
 import { boliviaDay } from '@/lib/bolivia';
 import { requestLocationPermission } from '@/lib/location-permission';
 import { boliviaTime } from '@/lib/promo';
+import { sensorSince, type SensorBase } from '@/lib/boost-sensor';
 
 export interface BoostPlace {
   id: string;
@@ -102,10 +103,11 @@ export function onePerPlace<T extends Pick<BoostPlace, 'name' | 'starts_at' | 'e
 }
 
 // Los Pasos dobles se muestran solo el día que toca y un día antes: hoy y mañana (máximo 2 tarjetas). Los de más adelante
-// no aparecen todavía, así Inicio, Eventos y el mapa no se llenan de tarjetas.
-export function todaysBoosts<T extends Pick<BoostPlace, 'starts_at'>>(places: T[], now = Date.now()) {
+// no aparecen todavía, así Inicio, Eventos y el mapa no se llenan de tarjetas. Uno que pasa la medianoche (una fiesta)
+// se sigue mostrando hasta que termina.
+export function todaysBoosts<T extends Pick<BoostPlace, 'starts_at' | 'ends_at'>>(places: T[], now = Date.now()) {
   const days = new Set([boliviaDay(new Date(now)), boliviaDay(new Date(now + 86400000))]);
-  return places.filter((p) => days.has(boliviaDay(new Date(p.starts_at))));
+  return places.filter((p) => isBoostLive(p, now) || days.has(boliviaDay(new Date(p.starts_at))));
 }
 
 export function useBoostPlaces() {
@@ -183,10 +185,12 @@ export async function readStepsBetween(sessionId: string, start: Date, end: Date
     // El contador solo sirve si la sesión sigue en el mismo día y "hasta" es ahora (no se puede mirar hacia atrás).
     if (Date.now() - end.getTime() < 60_000) {
       const raw = await AsyncStorage.getItem(baseKey(sessionId)).catch(() => null);
-      const base = raw ? (JSON.parse(raw) as { day: string; steps: number }) : null;
-      if (base && base.day === boliviaDay()) {
-        const now = await readSensorDaySteps(new Date()).catch(() => null);
-        if (now != null) sensor = Math.max(0, now - base.steps);
+      const base = raw ? (JSON.parse(raw) as SensorBase) : null;
+      const now = base ? await readSensorDaySteps(new Date()).catch(() => null) : null;
+      if (base && now != null) {
+        const r = sensorSince(base, boliviaDay(), now);
+        sensor = r.steps;
+        await AsyncStorage.setItem(baseKey(sessionId), JSON.stringify(r.base)).catch(() => {});
       }
     }
     return Math.max(health, sensor);

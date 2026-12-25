@@ -4,15 +4,17 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Platform, ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
-import { BoostHomeCard, pickHomeBoost } from '@/components/boost/BoostCards';
+import { BoostHomeCard, pickHomeBoost, useNow } from '@/components/boost/BoostCards';
 import { useBoostSheet } from '@/components/boost/BoostSlots';
 import { InstagramCard } from '@/components/home/InstagramCard';
 import { AdBanner } from '@/components/promos/PromoCards';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
 import { AguinaldoCard, useAguinaldo } from '@/components/season/AguinaldoCard';
-import { useBoostPlaces, useOpenBoost } from '@/hooks/useBoosts';
+import { SummerHomeCard } from '@/components/summer/SummerCards';
+import { isBoostLive, useBoostPlaces, useOpenBoost } from '@/hooks/useBoosts';
 import { usePromotions } from '@/hooks/usePromotions';
 import type { RutaState } from '@/hooks/useRuta';
+import { isSummerBoost, isSummerOn } from '@/lib/summer';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const EVERY_MS = 5000;
@@ -24,10 +26,13 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
   const { data: promos } = usePromotions();
   const aguinaldo = useAguinaldo();
   const { setOpen, modal } = useBoostSheet();
-  const place = pickHomeBoost(places, session);
+  const now = useNow();
+  // Las fiestas Summer que todavía no empiezan ya se anuncian en su propia tarjeta.
+  const place = pickHomeBoost(places?.filter((p) => !isSummerBoost(p) || isBoostLive(p, now) || p.id === session?.place_id), session, now);
   const ads = (promos ?? []).filter((p) => p.kind === 'publicidad' && p.cta_url).slice(0, 2);
 
   const slides: { key: string; node: ReactNode }[] = [];
+  if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} /> });
   if (place) slides.push({ key: 'x2', node: <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} /> });
   for (const ad of ads) slides.push({ key: ad.id, node: <View className="mx-5 mb-4"><AdBanner p={ad} height={176} /></View> });
   if (ruta && ruta.eligible_count >= 3) {

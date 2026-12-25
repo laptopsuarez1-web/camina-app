@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Modal } from 'react-native';
 import { useBoostPlaces, useOpenBoost, isBoostLive, todaysBoosts, type BoostPlace } from '@/hooks/useBoosts';
+import { isSummerBoost } from '@/lib/summer';
 import { colors } from '@/theme/tokens';
 import { BoostEventCard } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
@@ -20,12 +21,12 @@ export function useBoostSheet() {
   return { setOpen, modal };
 }
 
-// En Eventos: los de hoy primero (arriba de la Ruta), los próximos después.
+// En Eventos: los de hoy primero (arriba de la Ruta), los próximos después. Las próximas fiestas Summer ya están en su tarjeta.
 export function BoostEventSlot({ width, when }: { width: number; when: 'live' | 'soon' }) {
   const { data: places } = useBoostPlaces();
   const { data: session } = useOpenBoost();
   const { setOpen, modal } = useBoostSheet();
-  const list = todaysBoosts(places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p)));
+  const list = todaysBoosts(places ?? []).filter((p) => (when === 'live' ? isBoostLive(p) : !isBoostLive(p) && !isSummerBoost(p)));
   if (!list.length) return null;
   return (
     <>
