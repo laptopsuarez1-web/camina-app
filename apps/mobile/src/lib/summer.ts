@@ -98,3 +98,14 @@ export function fitCamera(points: { lat: number; lng: number }[], w: number, h: 
   const n = Math.PI - (2 * Math.PI * c.y) / 256;
   return { latitude: (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), longitude: (c.x / 256) * 360 - 180, zoom, longitudeDelta: (360 * w) / (256 * s) };
 }
+
+// Dónde cae un punto en la pantalla con esa cámara (sin inclinar). Sirve para el primer dibujo; después lo dice el mapa.
+export function toScreen(p: { lat: number; lng: number }, cam: { latitude: number; longitude: number; zoom: number }, w: number, h: number, heading = 0) {
+  const world = (lat: number, lng: number) => {
+    const sin = Math.sin((lat * Math.PI) / 180), s = 256 * 2 ** cam.zoom;
+    return { x: ((lng + 180) / 360) * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s };
+  };
+  const o = world(cam.latitude, cam.longitude), q = world(p.lat, p.lng), a = (heading * Math.PI) / 180;
+  const dx = q.x - o.x, dy = q.y - o.y;
+  return { x: w / 2 + dx * Math.cos(a) + dy * Math.sin(a), y: h / 2 - dx * Math.sin(a) + dy * Math.cos(a) };
+}
