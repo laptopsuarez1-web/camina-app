@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 import { useMapReveal } from '@/components/ui/MapReveal';
 import { DARK_MAP_STYLE } from '@/constants/map-style';
-import { fitCamera, type Party } from '@/lib/summer';
+import { SALE_POINT, fitCamera, type Party } from '@/lib/summer';
 import { INK, MINT, PINK } from './colors';
 
 type Side = 'up' | 'down' | 'left' | 'right';
@@ -85,9 +85,30 @@ function PartyMarker({ p, on, big, shifted, onPress }: { p: Party; on: boolean; 
   );
 }
 
+// Boletería: etiqueta chica a la izquierda de su punto, para no tapar las fiestas del centro.
+const SALE_W = 104;
+function SaleMarker({ onPress }: { onPress: () => void }) {
+  const [tracking, setTracking] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setTracking(false), 1000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Marker coordinate={{ latitude: SALE_POINT.lat, longitude: SALE_POINT.lng }} anchor={{ x: 1 - 7 / (SALE_W + 20), y: 0.5 }} tracksViewChanges={tracking} zIndex={1} stopPropagation onPress={onPress} accessibilityLabel="Punto de venta de entradas. Cómo llegar">
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ width: SALE_W, height: 26, borderRadius: 13, backgroundColor: PINK, alignItems: 'center', justifyContent: 'center' }}>
+          <Text allowFontScaling={false} style={{ color: '#fff', fontWeight: '800', fontSize: 11, lineHeight: 14 }}>Punto de venta</Text>
+        </View>
+        <View style={{ width: 6, height: 2.5, backgroundColor: '#fff' }} />
+        <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: PINK, borderWidth: 2, borderColor: '#fff' }} />
+      </View>
+    </Marker>
+  );
+}
+
 type Props = { parties: Party[]; width: number; height: number; onSel: (day: number) => void } & (
   | { big?: false }
-  | { big: true; sel: number; pad: { top: number; right: number; bottom: number; left: number } }
+  | { big: true; sel: number; onSale: () => void; pad: { top: number; right: number; bottom: number; left: number } }
 );
 
 export function SummerMap(props: Props) {
@@ -125,6 +146,7 @@ export function SummerMap(props: Props) {
         {shown.map((p) => (
           <PartyMarker key={p.day} p={p} big={big} on={props.big ? props.sel === p.day : false} shifted={shifted(p)} onPress={() => onSel(p.day)} />
         ))}
+        {props.big ? <SaleMarker onPress={props.onSale} /> : null}
       </MapView>
       {cover}
     </View>

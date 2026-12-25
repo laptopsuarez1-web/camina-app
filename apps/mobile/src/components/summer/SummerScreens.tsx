@@ -11,7 +11,7 @@ import { ChevronLeft, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShir
 import { isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
 import { openLink, openWhatsapp } from '@/lib/open-link';
 import { boliviaTime } from '@/lib/promo';
-import { SUMMER_LINKS, directionsUrl, isPartyOver, type LiveParty } from '@/lib/summer';
+import { SALE_POINT, SUMMER_LINKS, directionsUrl, isPartyOver, type LiveParty } from '@/lib/summer';
 import { SummerMap } from './SummerMap';
 import { BG, INK, MINT, MUTED, PINK } from './colors';
 
@@ -23,6 +23,7 @@ type P = LiveParty<BoostPlace>;
 const NO_VENUE = 'Lugar por anunciar';
 const pill = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 16, paddingVertical: 14 } as const;
 const buy = () => { void openLink(SUMMER_LINKS.entradas); };
+const goToSale = () => { void openLink(directionsUrl(SALE_POINT)!); };
 const NETS = [
   { name: 'Instagram', Icon: Instagram, open: () => { void openLink(SUMMER_LINKS.instagram); } },
   { name: 'TikTok', Icon: TiktokIcon, open: () => { void openLink(SUMMER_LINKS.tiktok); } },
@@ -115,6 +116,15 @@ export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P
               <Text style={{ color: '#BFE9D9', fontSize: 13, lineHeight: 18 }}>En cada fiesta tus pasos valen doble. Lleva tu celular contigo.</Text>
             </View>
           </View>
+          <Press accessibilityRole="link" accessibilityLabel={`Punto de venta: ${SALE_POINT.address}. Cómo llegar`} onPress={goToSale}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, borderRadius: 20, padding: 14, backgroundColor: '#221933', borderWidth: 1, borderColor: '#3A2C52' }}>
+            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(240,20,140,0.2)', alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={20} color="#FF7CC0" /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Punto de venta</Text>
+              <Text style={{ color: '#B9AED9', fontSize: 12.5, lineHeight: 17 }}>{SALE_POINT.address}{'\n'}{SALE_POINT.hours}</Text>
+            </View>
+            <Text style={{ color: MINT, fontSize: 13, fontWeight: '800' }}>Cómo llegar</Text>
+          </Press>
           <Text accessibilityRole="header" style={{ color: '#F0EBFA', fontSize: 19, fontWeight: '700', marginTop: 20, marginBottom: 10 }}>Dónde son</Text>
           <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
             <SummerMap parties={parties} width={width - 42} height={290} onSel={onMap} />
@@ -143,13 +153,6 @@ export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P
               );
             })}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, borderRadius: 22, padding: 14, backgroundColor: '#221933', borderWidth: 1, borderColor: '#3A2C52' }}>
-            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(240,20,140,0.2)', alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={20} color="#FF7CC0" /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: '#fff', fontSize: 14.5, fontWeight: '800' }}>Punto de venta</Text>
-              <Text style={{ color: '#B9AED9', fontSize: 12.5, lineHeight: 17 }}>Calle Méndez esq. Virginio Lema{'\n'}09:00 a 12:00 y 15:00 a 19:00</Text>
-            </View>
-          </View>
         </View>
       </ScrollView>
       <View style={{ position: 'absolute', left: 16, top: insets.top + 6 }}>
@@ -175,7 +178,7 @@ export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onD
   const url = directionsUrl(p);
   return (
     <View style={{ flex: 1, backgroundColor: '#1c1030' }}>
-      <SummerMap big parties={parties} width={width} height={height} sel={sel} onSel={onSel} pad={{ top: insets.top + 212, right: 74, bottom: insets.bottom + 222, left: 74 }} />
+      <SummerMap big parties={parties} width={width} height={height} sel={sel} onSel={onSel} onSale={goToSale} pad={{ top: insets.top + 212, right: 74, bottom: insets.bottom + 222, left: 74 }} />
       <LinearGradient pointerEvents="none" colors={['rgba(18,10,30,1)', 'rgba(18,10,30,0.95)', 'rgba(18,10,30,0)']} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 139 }} />
       <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 6, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Round label="Volver" onPress={onBack}><ChevronLeft size={20} color="#fff" /></Round>

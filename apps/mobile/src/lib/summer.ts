@@ -25,6 +25,9 @@ export const SUMMER_LINKS = {
   telefono: '59164590183',
 };
 
+// Boletería: la esquina exacta sale del mapa de OpenStreetMap; la dirección y el horario, del Instagram de Summer.
+export const SALE_POINT = { address: 'Calle Méndez esq. Virginio Lema', hours: '09:00 a 12:00 y 15:00 a 19:00', lat: -21.5362406, lng: -64.731029 };
+
 // Todo lo de Summer desaparece solo el 1 de enero a mediodía.
 const ENDS_AT = Date.parse('2027-01-01T16:00:00Z');
 export const isSummerOn = (now: number) => now < ENDS_AT;
@@ -55,7 +58,7 @@ export function withBoosts<B extends BoostLike>(places: B[] | undefined): LivePa
   });
 }
 
-export const directionsUrl = (p: Party) => (p.lat == null ? null : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`);
+export const directionsUrl = (p: { lat?: number; lng?: number }) => (p.lat == null ? null : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`);
 
 // Cámara de Google Maps (centro y zoom) para que entren todos los puntos con el mapa girado `heading` grados.
 // Se calcula a mano porque `fitToCoordinates` vuelve a poner el norte arriba.
