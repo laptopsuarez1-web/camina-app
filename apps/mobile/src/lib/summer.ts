@@ -109,3 +109,16 @@ export function toScreen(p: { lat: number; lng: number }, cam: { latitude: numbe
   const dx = q.x - o.x, dy = q.y - o.y;
   return { x: w / 2 + dx * Math.cos(a) + dy * Math.sin(a), y: h / 2 - dx * Math.sin(a) + dy * Math.cos(a) };
 }
+
+// Cuánto falta para que los pasos valgan doble en la próxima fiesta. live: ya están valiendo doble.
+export function nextDouble(parties: LiveParty<{ starts_at: string; ends_at: string }>[], now: number): { party: Party; live: boolean; days: number; hours: number; minutes: number } | null {
+  for (const p of parties) {
+    // Sin la fila cargada: de mediodía a las 6 de la mañana siguiente, hora de Bolivia.
+    const start = p.boosts[0] ? Date.parse(p.boosts[0].starts_at) : Date.parse(`${p.date}T12:00:00-04:00`);
+    const end = p.boosts[0] ? Date.parse(p.boosts[0].ends_at) : start + 18 * 3600_000;
+    if (now >= end) continue;
+    const min = Math.max(0, Math.ceil((start - now) / 60_000));
+    return { party: p, live: now >= start, days: Math.floor(min / 1440), hours: Math.floor((min % 1440) / 60), minutes: min % 60 };
+  }
+  return null;
+}

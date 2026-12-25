@@ -5,6 +5,7 @@ import { useNow } from '@/components/boost/BoostCards';
 import { useBoostSheet } from '@/components/boost/BoostSlots';
 import { SummerHub, SummerMapScreen, SummerPartyScreen } from '@/components/summer/SummerScreens';
 import { currentPosition, isBoostLive, useBoostPlaces, type BoostPlace } from '@/hooks/useBoosts';
+import { useSummerGoing, useSummerNight } from '@/hooks/useSummer';
 import { currentParty, nearest, withBoosts } from '@/lib/summer';
 
 // dia: 26 a 31, o «venta» para la boletería. ruta=1: el mapa dibuja solo cómo llegar. cerca=1: abre acercado a ese lugar.
@@ -15,6 +16,8 @@ export default function SummerScreen() {
   const { ver, dia, desde, ruta, cerca } = useLocalSearchParams<Params>();
   const now = useNow();
   const { data: places } = useBoostPlaces();
+  const { data: goers = null } = useSummerGoing();
+  const { data: night = null } = useSummerNight(now);
   const { setOpen, modal } = useBoostSheet();
   const parties = withBoosts(places);
   const sel = dia === 'venta' ? 0 : Number(dia) || currentParty(now).day;
@@ -42,9 +45,9 @@ export default function SummerScreen() {
       {ver === 'mapa' ? (
         <SummerMapScreen parties={parties} now={now} sel={sel} zoomed={cerca === '1' || desde === 'mapa'} wantsWay={ruta === '1'} onSel={(d) => router.setParams({ dia: d ? String(d) : 'venta' })} onBack={back} onParty={(d) => go({ ver: 'fiesta', dia: String(d), desde: 'mapa' })} onDouble={openDouble} />
       ) : ver === 'fiesta' ? (
-        <SummerPartyScreen p={parties.find((p) => p.day === sel) ?? parties[0]} now={now} onBack={back} onMap={() => go({ ver: 'mapa', dia: String(sel), cerca: '1', desde: 'fiesta' })} onWay={() => go({ ver: 'mapa', dia: String(sel), ruta: '1', desde: 'fiesta' })} onDouble={openDouble} />
+        <SummerPartyScreen p={parties.find((p) => p.day === sel) ?? parties[0]} now={now} goers={goers} onBack={back} onMap={() => go({ ver: 'mapa', dia: String(sel), cerca: '1', desde: 'fiesta' })} onWay={() => go({ ver: 'mapa', dia: String(sel), ruta: '1', desde: 'fiesta' })} onDouble={openDouble} />
       ) : (
-        <SummerHub parties={parties} now={now} onBack={back} onMap={(d) => go({ ver: 'mapa', dia: d ? String(d) : undefined, cerca: d ? '1' : undefined })} onSale={() => go({ ver: 'mapa', dia: 'venta', cerca: '1' })} onParty={(d) => go({ ver: 'fiesta', dia: String(d) })} />
+        <SummerHub parties={parties} now={now} goers={goers} night={night} onBack={back} onMap={(d) => go({ ver: 'mapa', dia: d ? String(d) : undefined, cerca: d ? '1' : undefined })} onSale={() => go({ ver: 'mapa', dia: 'venta', cerca: '1' })} onParty={(d) => go({ ver: 'fiesta', dia: String(d) })} />
       )}
       {modal}
     </>

@@ -14,7 +14,10 @@ import { openLink, openWhatsapp } from '@/lib/open-link';
 import { boliviaTime } from '@/lib/promo';
 import { SALE_POINT, SUMMER_LINKS, directionsUrl, isPartyOver, spotsOf, type LiveParty } from '@/lib/summer';
 import { routeTo, type RouteError, type SummerRoute } from '@/lib/summer-route';
+import type { Goer, SummerNight } from '@/hooks/useSummer';
+import { Faces, GoingRow } from './SummerGoing';
 import { SummerMap } from './SummerMap';
+import { NightBanner } from './SummerNight';
 import { BG, INK, MINT, MUTED, PINK } from './colors';
 
 const LOGO = require('@/../assets/summer/logo.webp');
@@ -92,7 +95,7 @@ function MapCard({ parties, width, height, sel, zones, onOpen }: { parties: P[];
   );
 }
 
-export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { parties: P[]; now: number; onBack: () => void; onMap: (day?: number) => void; onSale: () => void; onParty: (day: number) => void }) {
+export function SummerHub({ parties, now, goers, night, onBack, onMap, onSale, onParty }: { parties: P[]; now: number; goers: Goer[] | null; night: SummerNight | null; onBack: () => void; onMap: (day?: number) => void; onSale: () => void; onParty: (day: number) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const hero = 245 + insets.top;
@@ -123,6 +126,7 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
               </Press>
             ))}
           </View>
+          {night ? <View style={{ marginTop: 14 }}><NightBanner night={night} inset={0} /></View> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, borderRadius: 20, padding: 14, backgroundColor: '#1C3A34', borderWidth: 1, borderColor: 'rgba(98,240,182,0.35)' }}>
             <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: MINT, alignItems: 'center', justifyContent: 'center' }}>
               <Text allowFontScaling={false} style={{ ...heavy(), color: INK, fontSize: 17 }}>x2</Text>
@@ -147,6 +151,9 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
           <View style={{ gap: 10 }}>
             {parties.map((p) => {
               const over = isPartyOver(p, now);
+              const here = (goers ?? []).filter((g) => g.day === p.date);
+              const friends = here.filter((g) => !g.is_me);
+              const going = !over && here.length > friends.length;
               return (
                 <Press key={p.day} accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.weekday} ${p.day}, ${over ? 'ya pasó' : p.venue ?? NO_VENUE}, ${p.price} bolivianos`} onPress={() => onParty(p.day)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 10, opacity: over ? 0.5 : 1, backgroundColor: '#221933', borderWidth: 1, borderColor: isLive(p, now) ? MINT : '#3A2C52' }}>
@@ -154,6 +161,12 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: '#fff', fontSize: 15.5, fontWeight: '800' }}>{p.name}</Text>
                     <Text numberOfLines={1} style={{ color: '#B9AED9', fontSize: 12.5 }}>{over ? 'Ya pasó' : p.venue ?? NO_VENUE}</Text>
+                    {going || (!over && friends.length) ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 }}>
+                        <Faces people={friends} size={22} />
+                        <Text numberOfLines={1} style={{ color: MINT, fontSize: 12, fontWeight: '800', flexShrink: 1 }}>{[going ? 'Vas' : '', friends.length ? `${friends.length} ${friends.length === 1 ? 'amigo' : 'amigos'}` : ''].filter(Boolean).join(' con ')}{!going ? (friends.length === 1 ? ' va' : ' van') : ''}</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 6 }}>
                     {hasDouble(p) ? <X2 /> : null}
@@ -308,7 +321,7 @@ function Row({ icon, title, sub, right, onPress }: { icon: ReactNode; title: str
   );
 }
 
-export function SummerPartyScreen({ p, now, onBack, onMap, onWay, onDouble }: { p: P; now: number; onBack: () => void; onMap: () => void; onWay: () => void; onDouble: (b: BoostPlace[]) => void }) {
+export function SummerPartyScreen({ p, now, goers, onBack, onMap, onWay, onDouble }: { p: P; now: number; goers: Goer[] | null; onBack: () => void; onMap: () => void; onWay: () => void; onDouble: (b: BoostPlace[]) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const photo = p.guest === 'DJ Reek';
@@ -338,6 +351,7 @@ export function SummerPartyScreen({ p, now, onBack, onMap, onWay, onDouble }: { 
           </View>
           <Text accessibilityRole="header" style={{ ...heavy(), color: '#fff', fontSize: 28, lineHeight: 34, marginTop: 8 }}>{p.name}</Text>
           <Text style={{ color: MUTED, fontSize: 14, marginBottom: 14 }}>{p.guest ? `Con ${p.guest} · ` : ''}Summer Tarija</Text>
+          {goers && !over ? <View style={{ marginTop: -14, marginBottom: 16 }}><GoingRow p={p} goers={goers} /></View> : null}
           <View style={{ gap: 11 }}>
             <Row icon={<MapPin size={18} color={MINT} />} title={p.venue ?? (over ? 'Ya pasó' : NO_VENUE)} sub={p.address ?? 'Tarija'} right={url ? 'Cómo llegar' : undefined} onPress={url ? onWay : undefined} />
             <Row icon={<TShirt size={18} color={MINT} />} title={p.look} sub={p.lookNote ?? 'Cómo ir vestido'} />

@@ -6,32 +6,48 @@ import { Press } from '@/components/ui/Press';
 import { LocalImage } from '@/components/ui/LocalImage';
 import { heavy } from '@/components/ruta/heavy';
 import { ChevronRight, MapIcon } from '@/components/icons';
-import { PARTIES, currentParty, isPartyOver, nextPartyLabel } from '@/lib/summer';
+import { PARTIES, currentParty, isPartyOver, nextPartyLabel, type nextDouble } from '@/lib/summer';
 import { INK, MINT, MUTED, PINK } from './colors';
 
 const LOGO = require('@/../assets/summer/logo.webp');
 const ESCENA = require('@/../assets/summer/escena.webp');
 const MM = require('@/../assets/summer/mm.webp');
 
-export function SummerHomeCard({ onOpen }: { onOpen: () => void }) {
+function TimeBox({ n, unit }: { n: number; unit: string }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel="Summer Tarija. 6 fiestas, pasos x2. Del 26 al 31 de diciembre" onPress={onOpen} haptic="light"
+    <View style={{ width: 46, borderRadius: 12, paddingVertical: 5, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}>
+      <Text allowFontScaling={false} style={{ ...heavy(), color: '#fff', fontSize: 18, lineHeight: 22 }}>{n}</Text>
+      <Text allowFontScaling={false} style={{ color: MUTED, fontSize: 10, lineHeight: 13, fontWeight: '700' }}>{unit}</Text>
+    </View>
+  );
+}
+
+// Inicio: cuánto falta para la próxima fiesta con pasos dobles. Mientras dura, avisa que ya valen doble.
+export function SummerHomeCard({ next, onOpen }: { next: ReturnType<typeof nextDouble>; onOpen: () => void }) {
+  const title = !next ? '6 fiestas, pasos x2' : next.live ? `Hoy es ${next.party.name}` : `Pasos dobles en ${next.party.name}`;
+  const left = next && !next.live ? `Faltan ${next.days ? `${next.days} días, ` : ''}${next.hours} horas y ${next.minutes} minutos` : 'Tus pasos ya valen doble ahí';
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={`Summer Tarija. ${title}. ${left}`} onPress={onOpen} haptic="light"
       style={{ height: 176, marginHorizontal: 20, borderRadius: 26, overflow: 'hidden', backgroundColor: '#2B1168', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
       <View style={{ position: 'absolute', right: -50, top: -90, width: 260, height: 260, borderRadius: 130, backgroundColor: '#4A22A6' }} />
       <LinearGradient colors={['rgba(28,10,71,0)', 'rgba(28,10,71,0.85)']} locations={[0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-      <LocalImage source={LOGO} contentFit="contain" style={{ position: 'absolute', right: 6, top: 8, width: 186, height: 90 }} />
+      <LocalImage source={LOGO} contentFit="contain" style={{ position: 'absolute', right: 8, top: 7, width: 150, height: 73 }} />
+      <View style={{ position: 'absolute', left: 14, top: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <LocalImage source={MM} style={{ width: 30, height: 30, borderRadius: 10 }} />
+        <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Summer Tarija</Text>
+      </View>
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14 }}>
-        <View className="flex-row items-center" style={{ gap: 8, marginBottom: 6 }}>
-          <LocalImage source={MM} style={{ width: 30, height: 30, borderRadius: 10 }} />
-          <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Summer Tarija</Text>
-        </View>
-        <View className="flex-row items-end justify-between" style={{ gap: 10 }}>
-          <View className="flex-1">
-            <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ color: '#fff', fontSize: 19, lineHeight: 23, fontWeight: '800' }}>6 fiestas, pasos x2</Text>
-            <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ color: 'rgba(255,255,255,0.92)', fontSize: 13, marginTop: 2 }}>Del 26 al 31 de diciembre en Tarija</Text>
-          </View>
-          <View className="flex-row items-center" style={{ backgroundColor: '#F5B83A', borderRadius: 999, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, gap: 2 }}>
-            <Text maxFontSizeMultiplier={1.15} style={{ color: '#2A1A00', fontSize: 13.5, fontWeight: '800' }}>Ver más</Text>
+        <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ color: '#fff', fontSize: 16.5, lineHeight: 21, fontWeight: '800', marginBottom: 8 }}>{title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          {next && !next.live ? (
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {next.days ? <TimeBox n={next.days} unit={next.days === 1 ? 'día' : 'días'} /> : null}
+              <TimeBox n={next.hours} unit="h" />
+              <TimeBox n={next.minutes} unit="min" />
+            </View>
+          ) : <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ flex: 1, color: MINT, fontSize: 13.5, fontWeight: '700' }}>{next ? left : 'Del 26 al 31 de diciembre'}</Text>}
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5B83A', borderRadius: 999, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, gap: 2 }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ color: '#2A1A00', fontSize: 13.5, fontWeight: '800' }}>Ver más</Text>
             <ChevronRight size={16} color="#2A1A00" />
           </View>
         </View>

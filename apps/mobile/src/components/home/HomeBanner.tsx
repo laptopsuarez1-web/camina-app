@@ -11,10 +11,12 @@ import { AdBanner } from '@/components/promos/PromoCards';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
 import { AguinaldoCard, useAguinaldo } from '@/components/season/AguinaldoCard';
 import { SummerHomeCard } from '@/components/summer/SummerCards';
+import { NightBanner } from '@/components/summer/SummerNight';
 import { isBoostLive, useBoostPlaces, useOpenBoost } from '@/hooks/useBoosts';
 import { usePromotions } from '@/hooks/usePromotions';
 import type { RutaState } from '@/hooks/useRuta';
-import { isSummerBoost, isSummerOn } from '@/lib/summer';
+import { useSummerNight } from '@/hooks/useSummer';
+import { isSummerBoost, isSummerOn, nextDouble, withBoosts } from '@/lib/summer';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const EVERY_MS = 5000;
@@ -27,12 +29,14 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
   const aguinaldo = useAguinaldo();
   const { setOpen, modal } = useBoostSheet();
   const now = useNow();
+  const { data: night } = useSummerNight(now);
   // Las fiestas Summer que todavía no empiezan ya se anuncian en su propia tarjeta.
   const place = pickHomeBoost(places?.filter((p) => !isSummerBoost(p) || isBoostLive(p, now) || p.id === session?.place_id), session, now);
   const ads = (promos ?? []).filter((p) => p.kind === 'publicidad' && p.cta_url).slice(0, 2);
 
   const slides: { key: string; node: ReactNode }[] = [];
-  if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} /> });
+  if (night) slides.push({ key: 'noche', node: <NightBanner night={night} /> });
+  if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard next={nextDouble(withBoosts(places), now)} onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} /> });
   if (place) slides.push({ key: 'x2', node: <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} /> });
   for (const ad of ads) slides.push({ key: ad.id, node: <View className="mx-5 mb-4"><AdBanner p={ad} height={176} /></View> });
   if (ruta && ruta.eligible_count >= 3) {
