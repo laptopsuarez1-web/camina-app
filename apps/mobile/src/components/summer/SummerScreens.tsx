@@ -29,6 +29,8 @@ const NETS = [
   { name: 'TikTok', Icon: TiktokIcon, open: () => { void openLink(SUMMER_LINKS.tiktok); } },
   { name: 'WhatsApp', Icon: WhatsApp, open: () => { void openWhatsapp(SUMMER_LINKS.whatsapp, SUMMER_LINKS.telefono); } },
 ];
+// Sin lugar confirmado no hay zona donde sumar: esa fiesta no promete pasos dobles.
+const hasDouble = (p: P) => p.venue != null;
 const isLive = (p: P, now: number) => !!p.boost && isBoostLive(p.boost, now);
 
 function X2() {
@@ -146,7 +148,7 @@ export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P
                     <Text numberOfLines={1} style={{ color: '#B9AED9', fontSize: 12.5 }}>{over ? 'Ya pasó' : p.venue ?? NO_VENUE}</Text>
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                    <X2 />
+                    {hasDouble(p) ? <X2 /> : null}
                     <Text style={{ color: '#fff', fontSize: 13.5, fontWeight: '800' }}>Bs {p.price}</Text>
                   </View>
                 </Press>
@@ -206,7 +208,7 @@ export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onD
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <Text numberOfLines={1} style={{ color: '#fff', fontSize: 20, lineHeight: 25, fontWeight: '800', flexShrink: 1 }}>{p.name}</Text>
-              <X2 />
+              {hasDouble(p) ? <X2 /> : null}
             </View>
             <SheetLine icon={<MapPin size={13} color={MUTED} />} text={isPartyOver(p, now) && !p.venue ? 'Ya pasó' : p.venue ?? NO_VENUE} />
             <SheetLine icon={<TShirt size={13} color={MUTED} />} text={p.look} />
@@ -264,14 +266,14 @@ export function SummerPartyScreen({ p, now, onBack, onDouble }: { p: P; now: num
         <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ backgroundColor: PINK, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 5 }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 12.5 }}>{p.weekday} {p.day} dic</Text></View>
-            <View style={{ backgroundColor: MINT, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 5 }}><Text style={{ color: INK, fontWeight: '800', fontSize: 12.5 }}>Pasos x2</Text></View>
+            {hasDouble(p) ? <View style={{ backgroundColor: MINT, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 5 }}><Text style={{ color: INK, fontWeight: '800', fontSize: 12.5 }}>Pasos x2</Text></View> : null}
           </View>
           <Text accessibilityRole="header" style={{ ...heavy(), color: '#fff', fontSize: 28, lineHeight: 34, marginTop: 8 }}>{p.name}</Text>
           <Text style={{ color: MUTED, fontSize: 14, marginBottom: 14 }}>{p.guest ? `Con ${p.guest} · ` : ''}Summer Tarija</Text>
           <View style={{ gap: 11 }}>
             <Row icon={<MapPin size={18} color={MINT} />} title={p.venue ?? (over ? 'Ya pasó' : NO_VENUE)} sub={p.address ?? 'Tarija'} right={url ? 'Cómo llegar' : undefined} onPress={url ? () => { void openLink(url); } : undefined} />
             <Row icon={<TShirt size={18} color={MINT} />} title={p.look} sub={p.lookNote ?? 'Cómo ir vestido'} />
-            <Row icon={<Footprints size={18} color={MINT} />} title="Tus pasos valen doble" sub={`${hours}Cada ${perK} pasos ahí: 1 Punto extra, hasta ${p.boost?.max_points ?? 20}`} />
+            {hasDouble(p) ? <Row icon={<Footprints size={18} color={MINT} />} title="Tus pasos valen doble" sub={`${hours}Cada ${perK} pasos ahí: 1 Punto extra, hasta ${p.boost?.max_points ?? 20}`} /> : null}
           </View>
           {isLive(p, now) ? <View style={{ flexDirection: 'row', marginTop: 16 }}><DoubleButton onPress={() => onDouble(p.boost!)} /></View> : null}
           {over ? null : (
