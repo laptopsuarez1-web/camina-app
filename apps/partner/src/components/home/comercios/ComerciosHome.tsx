@@ -11,6 +11,7 @@ import Video from '../Video';
 import { Phone, Title } from '../ui';
 import { CAP, CONTACTO, RUTAS, VID_RUTA, type Local } from '../data';
 import { localesPublicos } from '@/lib/locales-publicos';
+import { cuentasPublicas, miles } from '@/lib/cuentas-publicas';
 import PanelLive from './PanelLive';
 import HeroComercio from './HeroComercio';
 import ConNombre from './ConNombre';
@@ -30,14 +31,14 @@ const LINKS = [
 ] as const;
 
 // Cómo llega una persona a tu local, con pantallas reales de la app. Cada momento es una pantalla de color.
-// Los 740 (23 de diciembre) son todas las cuentas de Camina; los pasos, de la primera semana (base, 15 al 21 de diciembre de 2026).
-const ESCENAS: Escena[] = [
+// Las personas son las cuentas de hoy, leídas de la base (lib/cuentas-publicas.ts); los pasos, de la primera semana (base, 15 al 21 de diciembre de 2026).
+const escenas = (cuentas: number): Escena[] => [
   {
     id: 'gente',
     color: 'menta',
     contenido: (
       <div className="hm-wrap w-cifra">
-        <b>740</b>
+        <b>{miles(cuentas)}</b>
         <h2>personas ya son parte de Camina.</h2>
         <p>En la primera semana sumaron 12.523.138 pasos. Así llegan a tu puerta.</p>
       </div>
@@ -98,7 +99,7 @@ const DUDAS_COM = [
 ] as const;
 
 export default async function ComerciosHome() {
-  const locales = await localesPublicos();
+  const [locales, cuentas] = await Promise.all([localesPublicos(), cuentasPublicas()]);
   return (
     <Shell className="cx">
       <Nav
@@ -117,7 +118,7 @@ export default async function ComerciosHome() {
       />
       <main id="contenido" className="hm-main">
         <HeroComercio locales={locales} />
-        <Escenas escenas={ESCENAS} id="como-funciona" etiqueta="Cómo llega un cliente a tu local" />
+        <Escenas escenas={escenas(cuentas)} id="como-funciona" etiqueta="Cómo llega un cliente a tu local" />
         <Beneficios />
         <Ruta />
         <Panel />

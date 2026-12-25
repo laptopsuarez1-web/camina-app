@@ -15,9 +15,10 @@ import PremiosVivos from './PremiosVivos';
 import { Phone, Title } from './ui';
 import { CONTACTO, DUDAS, RUTA_PREMIOS, RUTAS, VID_RUTA } from './data';
 import { localesPublicos } from '@/lib/locales-publicos';
+import { cuentasPublicas, miles } from '@/lib/cuentas-publicas';
 
 export default async function HomePage() {
-  const locales = await localesPublicos();
+  const [locales, cuentas] = await Promise.all([localesPublicos(), cuentasPublicas()]);
   return (
     <Shell>
       <Nav />
@@ -29,7 +30,7 @@ export default async function HomePage() {
           <p className="hm-lead">Camina cuenta tus pasos, te muestra cuánto avanzas y te anima a salir también mañana. De regalo, los comercios de tu ciudad te premian.</p>
           <Tiendas lugar="portada" qr />
         </Portada>
-        <PrimeraSemana />
+        <PrimeraSemana cuentas={cuentas} />
         <AsiFunciona />
         <LogoScene />
         <Habito />
@@ -61,7 +62,8 @@ export default async function HomePage() {
 
 // La primera semana de Camina, dibujada: 10 idas de Tarija a La Paz y la número 11 a medio camino.
 // Datos de la base del 15 al 21 de diciembre de 2026, sin cuentas de prueba: 12.523.138 pasos x 0,75 m = 9.392 km; 9.392 / 878 = 10,7.
-function PrimeraSemana() {
+// Las personas son las cuentas de hoy, leídas de la base (lib/cuentas-publicas.ts).
+function PrimeraSemana({ cuentas }: { cuentas: number }) {
   return (
     <section className="hm-sec w-semana" data-theme="mint">
       <div className="hm-wrap">
@@ -73,7 +75,7 @@ function PrimeraSemana() {
         </div>
         <div className="w-semana-pie">
           <span>Tarija</span>
-          <p>Ya somos 740 personas. Del 15 al 21 de diciembre dimos 12.523.138 pasos: 9.392 km. La próxima semana puedes sumar los tuyos.</p>
+          <p>Ya somos {miles(cuentas)} personas. Del 15 al 21 de diciembre dimos 12.523.138 pasos: 9.392 km. La próxima semana puedes sumar los tuyos.</p>
           <span>La Paz</span>
         </div>
       </div>
