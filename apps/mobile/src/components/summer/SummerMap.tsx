@@ -106,6 +106,8 @@ type Props = {
     line: LatLng[] | null;
     // Parte de la pantalla libre de botones, donde pueden ir los carteles.
     free: Box;
+    // Botones que flotan dentro de esa parte.
+    blocked: Box[];
     // Sube con cada toque: vuelve a encuadrar aunque sea el mismo lugar (por si se movió el mapa con los dedos).
     fly: number;
   };
@@ -129,6 +131,9 @@ function SummerMapView(props: Props) {
   const everyone = shown.flatMap(spotsOf);
   const cam = fitCamera(live?.focus ?? everyone, width, height, pad, heading);
   const [first] = useState(cam);
+  // Hasta dónde se puede alejar: un poco más que las 6 fiestas juntas, o lo que pida un camino que viene de más lejos.
+  // En iPhone los dos topes van siempre juntos: el mínimo solo cierra la app (tests/map-min-zoom.test.mts).
+  const minZoom = Math.max(3, Math.floor(Math.min(fitCamera(everyone, width, height, pad, heading).zoom - 0.6, cam.zoom)));
   const target = `${cam.latitude},${cam.longitude},${cam.zoom},${live?.fly ?? 0}`;
   const flown = useRef(target);
   useEffect(() => {
@@ -155,7 +160,7 @@ function SummerMapView(props: Props) {
   };
   const free = live?.free ?? { left: 8, top: 8, right: width - 8, bottom: height - 8 };
   const pins = visiblePlaces(shown, where, live ? sel : null);
-  const spot = placePins(pins.map((p) => ({ id: p.id, x: p.x, y: p.y, labelW: labelW(p), first: p.day === sel })), free);
+  const spot = placePins(pins.map((p) => ({ id: p.id, x: p.x, y: p.y, labelW: labelW(p), first: p.day === sel })), free, live?.blocked);
   return (
     <View style={{ width, height, backgroundColor: '#1c1030' }}>
       <MapView
@@ -168,6 +173,7 @@ function SummerMapView(props: Props) {
         {...(live ? { initialCamera: { center: { latitude: first.latitude, longitude: first.longitude }, zoom: first.zoom, heading, pitch: 0 } } : { initialRegion: { latitude: first.latitude, longitude: first.longitude, latitudeDelta: cam.longitudeDelta * 0.5, longitudeDelta: cam.longitudeDelta } })}
         onMapReady={() => { setReady(true); onMapReady(); }}
         onMapLoaded={onMapLoaded}
+        {...(live ? { minZoomLevel: minZoom, maxZoomLevel: 20 } : null)}
         scrollEnabled={!!live}
         zoomEnabled={!!live}
         rotateEnabled={!!live}

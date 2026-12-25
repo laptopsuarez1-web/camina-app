@@ -155,3 +155,11 @@ test('cada disco de la Welcome lleva una pose distinta del marciano, y las demá
   assert.equal(new Set(welcome.spots!.map((s) => at(welcome.date, s.lat, s.lng))).size, 3);
   for (const p of PARTIES) { const n = at(p.date, p.lat ?? 0, p.lng ?? 0); assert.ok(n >= 0 && n < SUMMER_POSES); }
 });
+
+test('ningún cartel queda debajo del botón de centrar, y si el elegido estaba ahí se corre', () => {
+  const button = { left: 317, top: 560, right: 393, bottom: 616 };
+  const out = placePins([{ id: 'a', x: 250, y: 588, labelW: 100, first: true }], { left: 8, top: 200, right: 385, bottom: 620 }, [button]);
+  const l = out.a.label!;
+  const r = { left: 250 + l.x - 50, right: 250 + l.x + 50, top: 588 + l.y - LABEL_H / 2, bottom: 588 + l.y + LABEL_H / 2 };
+  assert.ok(r.right <= button.left || r.left >= button.right || r.bottom <= button.top || r.top >= button.bottom);
+});

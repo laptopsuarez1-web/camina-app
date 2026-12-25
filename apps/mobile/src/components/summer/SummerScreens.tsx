@@ -9,7 +9,8 @@ import { Press } from '@/components/ui/Press';
 import { Spinner } from '@/components/ui/Spinner';
 import { LocalImage } from '@/components/ui/LocalImage';
 import { heavy } from '@/components/ruta/heavy';
-import { ChevronLeft, Clock, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShirt, TiktokIcon, WhatsApp, X } from '@/components/icons';
+import { ChevronLeft, Clock, Footprints, Instagram, Locate, MapIcon, MapPin, ShoppingBag, TShirt, TiktokIcon, WhatsApp, X } from '@/components/icons';
+import { colors } from '@/theme/tokens';
 import { isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
 import { buzz } from '@/lib/haptics';
 import { openLink, openWhatsapp } from '@/lib/open-link';
@@ -231,6 +232,8 @@ export function SummerMapScreen({ parties, now, sel, zoomed, wantsWay, onSel, on
     return () => clearTimeout(t);
   }, [wantsWay, showWay]);
 
+  // El botón de centrar va justo encima de la tarjeta de abajo.
+  const centerBottom = insets.bottom + 194;
   const focus = !near || !spots.length ? null : route ? route.line.map((q) => ({ lat: q.latitude, lng: q.longitude })) : spots;
   return (
     <View style={{ flex: 1, backgroundColor: '#1c1030' }}>
@@ -239,6 +242,7 @@ export function SummerMapScreen({ parties, now, sel, zoomed, wantsWay, onSel, on
           focus, fly, line: route?.line ?? null,
           pad: focus ? { top: insets.top + 190, right: 60, bottom: insets.bottom + 220, left: 60 } : { top: insets.top + 204, right: 60, bottom: insets.bottom + 236, left: 60 },
           free: { left: 8, top: insets.top + 176, right: width - 8, bottom: height - insets.bottom - 200 },
+          blocked: [{ left: width - 76, top: height - centerBottom - 52, right: width, bottom: height - centerBottom + 4 }],
         }} />
       <LinearGradient pointerEvents="none" colors={['rgba(18,10,30,1)', 'rgba(18,10,30,1)', 'rgba(18,10,30,0)']} locations={[0, 0.72, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 139 }} />
       <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 6, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -268,10 +272,17 @@ export function SummerMapScreen({ parties, now, sel, zoomed, wantsWay, onSel, on
           <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Punto de venta</Text>
         </Press>
       )}
-      <Press accessibilityRole="button" onPress={() => { setNear(false); setWay(null); setFly((n) => n + 1); }} hitSlop={6}
-        style={{ position: 'absolute', right: 16, top: insets.top + 130, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#16101F', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
-        <MapIcon size={15} color={MINT} />
-        <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Ver todas</Text>
+      {/* Con todas a la vista no hace falta: para volver a encuadrarlas está el botón de centrar. */}
+      {near ? (
+        <Press accessibilityRole="button" onPress={() => { setNear(false); setWay(null); setFly((n) => n + 1); }} hitSlop={6}
+          style={{ position: 'absolute', right: 16, top: insets.top + 130, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#16101F', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
+          <MapIcon size={15} color={MINT} />
+          <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Ver todas</Text>
+        </Press>
+      ) : null}
+      <Press accessibilityRole="button" accessibilityLabel={near ? 'Centrar el mapa en el lugar elegido' : 'Centrar el mapa en las fiestas'} onPress={() => setFly((n) => n + 1)} haptic="light" hitSlop={6}
+        style={{ position: 'absolute', right: 20, bottom: centerBottom, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 }}>
+        <Locate size={22} color={colors.aquaDeep} />
       </Press>
       <SheetPager days={[...parties.map((x) => x.day), SALE]} sel={sel} bottom={insets.bottom + 12} onSel={pick}>
         {(day) => <PlaceSheet p={parties.find((x) => x.day === day) ?? null} now={now} way={day === sel ? way : null} onParty={onParty} onDouble={onDouble} onWay={() => { void showWay(); }} />}
