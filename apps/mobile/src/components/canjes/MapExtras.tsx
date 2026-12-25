@@ -15,12 +15,18 @@ import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
 import { MapMarker, PIN_PAD, pinSize, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
-import { isSummerBoost } from '@/lib/summer';
+import { isSummerBoost, summerPose } from '@/lib/summer';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
 
 export const EVENT_LILAC = colors.purpleSoft;
-const SUMMER_PIN = require('@/../assets/summer/pin.webp');
+// En el orden de `summerPose`.
+const SUMMER_PINS = [
+  require('@/../assets/summer/pin-salta.webp'),
+  require('@/../assets/summer/pin-dj.webp'),
+  require('@/../assets/summer/pin-camina.webp'),
+  require('@/../assets/summer/pin-baila.webp'),
+];
 const BAIFO = require('@/../assets/baifo/festeja.webp');
 
 // ---------- Pin de evento ----------
@@ -102,7 +108,7 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
       accessibilityLabel={`${place.name}: pasos dobles`}
     >
       <View style={{ width: w, height: h }}>
-        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? logoUrl : null} image={summer ? SUMMER_PIN : undefined} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
+        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? logoUrl : null} image={summer ? SUMMER_PINS[summerPose(place)] : undefined} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
   );

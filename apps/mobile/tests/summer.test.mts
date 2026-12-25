@@ -1,7 +1,7 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
@@ -147,4 +147,11 @@ test('la fiesta elegida siempre muestra su nombre, y el cartel no tapa nada', ()
       for (const o of Object.keys(at)) assert.ok(Math.abs(at[o][0] + out[o].dx - cx) >= (w[id] + BUBBLE) / 2 || Math.abs(at[o][1] + out[o].dy - cy) >= (LABEL_H + BUBBLE) / 2, `${id} tapa a ${o}`);
     }
   }
+});
+
+test('cada disco de la Welcome lleva una pose distinta del marciano, y las demás fiestas siempre tienen una', () => {
+  const at = (date: string, lat: number, lng: number) => summerPose({ name: '', address: 'Fiesta Summer', lat, lng, starts_at: `${date}T16:00:00Z` });
+  const welcome = PARTIES.find((p) => p.spots)!;
+  assert.equal(new Set(welcome.spots!.map((s) => at(welcome.date, s.lat, s.lng))).size, 3);
+  for (const p of PARTIES) { const n = at(p.date, p.lat ?? 0, p.lng ?? 0); assert.ok(n >= 0 && n < SUMMER_POSES); }
 });
