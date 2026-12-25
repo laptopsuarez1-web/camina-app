@@ -1,7 +1,8 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
 
@@ -103,4 +104,29 @@ test('mapa: círculos y carteles nunca se enciman, a cualquier distancia y giro'
     }
   }
   assert.ok(withLabel > 100, `solo ${withLabel} carteles`);
+});
+
+test('cuenta regresiva: hasta el mediodía de la fiesta, y en vivo hasta las 6', () => {
+  const at = (iso: string) => { const n = nextDouble(withBoosts([]), Date.parse(iso)); return n && [n.party.day, n.live, n.days, n.hours, n.minutes]; };
+  assert.deepEqual(at('2026-12-25T11:45:00-04:00'), [26, false, 1, 0, 15]);
+  assert.deepEqual(at('2026-12-26T11:59:30-04:00'), [26, false, 0, 0, 1]);
+  assert.deepEqual(at('2026-12-27T03:00:00-04:00')?.slice(0, 2), [26, true]);
+  assert.deepEqual(at('2026-12-27T06:00:00-04:00'), [27, false, 0, 6, 0]);
+  assert.equal(at('2027-01-01T06:00:00-04:00'), null);
+});
+
+test('tu noche: solo fiestas Summer terminadas, la más nueva, desde que llegó', () => {
+  const s = (id: string, day: number, started: string, steps: number, address = 'Fiesta Summer: X') => ({ id, started_at: started, steps, boost_places: { address, starts_at: `2026-12-${day}T16:00:00Z`, ends_at: `2026-12-${day + 1}T10:00:00Z` } });
+  const list = [s('b', 26, '2026-12-27T04:00:00Z', 900), s('a', 26, '2026-12-27T01:00:00Z', 1500), s('c', 26, '2026-12-26T20:00:00Z', 7000, 'Plaza')];
+  assert.equal(lastNight(list, Date.parse('2026-12-27T05:00:00Z')), null);
+  const n = lastNight(list, Date.parse('2026-12-27T14:00:00Z'))!;
+  assert.deepEqual([n.party.name, n.sessionId, n.counted, n.from.toISOString()], ['Welcome', 'a', 2400, '2026-12-27T01:00:00.000Z']);
+  assert.equal(lastNight([...list, s('d', 27, '2026-12-28T02:00:00Z', 300)], Date.parse('2026-12-28T12:00:00Z'))!.party.day, 27);
+  assert.equal(lastNight(list, Date.parse('2026-12-29T12:00:00Z')), null);
+});
+
+test('comprar abre WhatsApp con la fiesta escrita y sin precio', () => {
+  const text = decodeURIComponent(buyUrl(PARTIES[0]));
+  assert.equal(text, 'https://wa.me/59164590183?text=Hola, quiero entradas para Welcome, el sábado 26 de diciembre.');
+  assert.ok(PARTIES.every((p) => !/Bs|\d{3}/.test(decodeURIComponent(buyUrl(p)).split('text=')[1])));
 });

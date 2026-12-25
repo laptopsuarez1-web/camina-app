@@ -1,4 +1,4 @@
-// Página de Summer adentro de Camina: inicio (entradas, redes, mapa y las 6 fiestas), mapa completo y ficha de cada fiesta.
+// Página de Summer adentro de Camina: inicio (compra por WhatsApp, redes, mapa y las 6 fiestas), mapa completo y ficha de cada fiesta.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,13 +8,16 @@ import { Press } from '@/components/ui/Press';
 import { Spinner } from '@/components/ui/Spinner';
 import { LocalImage } from '@/components/ui/LocalImage';
 import { heavy } from '@/components/ruta/heavy';
-import { ChevronLeft, Clock, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShirt, Ticket, TiktokIcon, WhatsApp, X } from '@/components/icons';
+import { ChevronLeft, Clock, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShirt, TiktokIcon, WhatsApp, X } from '@/components/icons';
 import { isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
 import { openLink, openWhatsapp } from '@/lib/open-link';
 import { boliviaTime } from '@/lib/promo';
-import { SALE_POINT, SUMMER_LINKS, directionsUrl, isPartyOver, spotsOf, type LiveParty } from '@/lib/summer';
+import { SALE_POINT, SUMMER_LINKS, buyUrl, directionsUrl, isPartyOver, spotsOf, type LiveParty } from '@/lib/summer';
 import { routeTo, type RouteError, type SummerRoute } from '@/lib/summer-route';
+import type { Goer, SummerNight } from '@/hooks/useSummer';
+import { Faces, GoingRow } from './SummerGoing';
 import { SummerMap } from './SummerMap';
+import { NightBanner } from './SummerNight';
 import { BG, INK, MINT, MUTED, PINK } from './colors';
 
 const LOGO = require('@/../assets/summer/logo.webp');
@@ -24,11 +27,10 @@ const REEK = require('@/../assets/summer/reek.webp');
 type P = LiveParty<BoostPlace>;
 const NO_VENUE = 'Lugar por anunciar';
 const pill = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 16, paddingVertical: 14 } as const;
-const buy = () => { void openLink(SUMMER_LINKS.entradas); };
+const buy = (p?: P | null) => { void openWhatsapp(buyUrl(p), SUMMER_LINKS.telefono); };
 const NETS = [
   { name: 'Instagram', Icon: Instagram, open: () => { void openLink(SUMMER_LINKS.instagram); } },
   { name: 'TikTok', Icon: TiktokIcon, open: () => { void openLink(SUMMER_LINKS.tiktok); } },
-  { name: 'WhatsApp', Icon: WhatsApp, open: () => { void openWhatsapp(SUMMER_LINKS.whatsapp, SUMMER_LINKS.telefono); } },
 ];
 // Sin lugar confirmado no hay zona donde sumar: esa fiesta no promete pasos dobles.
 const hasDouble = (p: P) => p.venue != null;
@@ -63,9 +65,9 @@ function DayBox({ p, size }: { p: P; size: 'list' | 'sheet' }) {
 
 function BuyButton({ p }: { p: P | null }) {
   return (
-    <Press accessibilityRole="link" accessibilityLabel={p ? `Comprar entrada para ${p.name}, ${p.price} bolivianos` : 'Comprar entradas'} onPress={buy} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
-      <Ticket size={18} color={INK} />
-      <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>{p ? `Comprar · Bs ${p.price}` : 'Comprar entradas'}</Text>
+    <Press accessibilityRole="link" accessibilityLabel={p ? `Comprar entrada para ${p.name} por WhatsApp` : 'Comprar entradas por WhatsApp'} onPress={() => buy(p)} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
+      <WhatsApp size={18} color={INK} />
+      <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>Comprar</Text>
     </Press>
   );
 }
@@ -92,7 +94,7 @@ function MapCard({ parties, width, height, sel, zones, onOpen }: { parties: P[];
   );
 }
 
-export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { parties: P[]; now: number; onBack: () => void; onMap: (day?: number) => void; onSale: () => void; onParty: (day: number) => void }) {
+export function SummerHub({ parties, now, goers, counts, night, onBack, onMap, onSale, onParty }: { parties: P[]; now: number; goers: Goer[] | null; counts: Record<string, number>; night: SummerNight | null; onBack: () => void; onMap: (day?: number) => void; onSale: () => void; onParty: (day: number) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const hero = 245 + insets.top;
@@ -113,9 +115,9 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
-            <Press accessibilityRole="link" onPress={buy} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
-              <Ticket size={18} color={INK} />
-              <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>Comprar entradas</Text>
+            <Press accessibilityRole="link" onPress={() => buy()} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
+              <WhatsApp size={18} color={INK} />
+              <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>Comprar por WhatsApp</Text>
             </Press>
             {NETS.map(({ name, Icon, open }) => (
               <Press key={name} accessibilityRole="link" accessibilityLabel={`${name} de Summer`} onPress={open} style={{ width: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2E2247' }}>
@@ -123,6 +125,7 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
               </Press>
             ))}
           </View>
+          {night ? <View style={{ marginTop: 14 }}><NightBanner night={night} inset={0} /></View> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, borderRadius: 20, padding: 14, backgroundColor: '#1C3A34', borderWidth: 1, borderColor: 'rgba(98,240,182,0.35)' }}>
             <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: MINT, alignItems: 'center', justifyContent: 'center' }}>
               <Text allowFontScaling={false} style={{ ...heavy(), color: INK, fontSize: 17 }}>x2</Text>
@@ -147,17 +150,26 @@ export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { pa
           <View style={{ gap: 10 }}>
             {parties.map((p) => {
               const over = isPartyOver(p, now);
+              const here = (goers ?? []).filter((g) => g.day === p.date);
+              const friends = here.filter((g) => !g.is_me);
+              const going = !over && here.length > friends.length;
               return (
-                <Press key={p.day} accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.weekday} ${p.day}, ${over ? 'ya pasó' : p.venue ?? NO_VENUE}, ${p.price} bolivianos`} onPress={() => onParty(p.day)}
+                <Press key={p.day} accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.weekday} ${p.day}, ${over ? 'ya pasó' : p.venue ?? NO_VENUE}`} onPress={() => onParty(p.day)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 10, opacity: over ? 0.5 : 1, backgroundColor: '#221933', borderWidth: 1, borderColor: isLive(p, now) ? MINT : '#3A2C52' }}>
                   <DayBox p={p} size="list" />
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: '#fff', fontSize: 15.5, fontWeight: '800' }}>{p.name}</Text>
                     <Text numberOfLines={1} style={{ color: '#B9AED9', fontSize: 12.5 }}>{over ? 'Ya pasó' : p.venue ?? NO_VENUE}</Text>
+                    {going || (!over && friends.length) ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 }}>
+                        <Faces people={friends} size={22} />
+                        <Text numberOfLines={1} style={{ color: MINT, fontSize: 12, fontWeight: '800', flexShrink: 1 }}>{[going ? 'Vas' : '', friends.length ? `${friends.length} ${friends.length === 1 ? 'amigo' : 'amigos'}` : ''].filter(Boolean).join(' con ')}{!going ? (friends.length === 1 ? ' va' : ' van') : ''}</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 6 }}>
                     {hasDouble(p) ? <X2 /> : null}
-                    <Text style={{ color: '#fff', fontSize: 13.5, fontWeight: '800' }}>Bs {p.price}</Text>
+                    {!over && counts[p.date] ? <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '800' }}>{counts[p.date].toLocaleString('es-BO')} van</Text> : null}
                   </View>
                 </Press>
               );
@@ -308,7 +320,7 @@ function Row({ icon, title, sub, right, onPress }: { icon: ReactNode; title: str
   );
 }
 
-export function SummerPartyScreen({ p, now, onBack, onMap, onWay, onDouble }: { p: P; now: number; onBack: () => void; onMap: () => void; onWay: () => void; onDouble: (b: BoostPlace[]) => void }) {
+export function SummerPartyScreen({ p, now, goers, people, onBack, onMap, onWay, onSale, onDouble }: { p: P; now: number; goers: Goer[] | null; people?: number; onBack: () => void; onMap: () => void; onWay: () => void; onSale: () => void; onDouble: (b: BoostPlace[]) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const photo = p.guest === 'DJ Reek';
@@ -338,16 +350,18 @@ export function SummerPartyScreen({ p, now, onBack, onMap, onWay, onDouble }: { 
           </View>
           <Text accessibilityRole="header" style={{ ...heavy(), color: '#fff', fontSize: 28, lineHeight: 34, marginTop: 8 }}>{p.name}</Text>
           <Text style={{ color: MUTED, fontSize: 14, marginBottom: 14 }}>{p.guest ? `Con ${p.guest} · ` : ''}Summer Tarija</Text>
+          {goers && !over ? <View style={{ marginTop: -14, marginBottom: 16 }}><GoingRow p={p} goers={goers} people={people} /></View> : null}
           <View style={{ gap: 11 }}>
             <Row icon={<MapPin size={18} color={MINT} />} title={p.venue ?? (over ? 'Ya pasó' : NO_VENUE)} sub={p.address ?? 'Tarija'} right={url ? 'Cómo llegar' : undefined} onPress={url ? onWay : undefined} />
             <Row icon={<TShirt size={18} color={MINT} />} title={p.look} sub={p.lookNote ?? 'Cómo ir vestido'} />
             {hasDouble(p) ? <Row icon={<Footprints size={18} color={MINT} />} title="Tus pasos valen doble" sub={`${hours}Cada ${perK} pasos ahí: 1 Punto extra, hasta ${p.boosts[0]?.max_points ?? 20}`} /> : null}
+            {over ? null : <Row icon={<ShoppingBag size={18} color={MINT} />} title="Punto de venta" sub={`${SALE_POINT.address}\n${SALE_POINT.hours}`} right="Cómo llegar" onPress={onSale} />}
           </View>
           {isLive(p, now) ? <View style={{ flexDirection: 'row', marginTop: 16 }}><DoubleButton onPress={() => onDouble(p.boosts)} /></View> : null}
           {over ? null : (
-            <Press accessibilityRole="link" onPress={buy} haptic="light" style={{ ...pill, marginTop: isLive(p, now) ? 9 : 16, backgroundColor: isLive(p, now) ? '#5B31A3' : MINT }}>
-              <Ticket size={18} color={isLive(p, now) ? '#fff' : INK} />
-              <Text maxFontSizeMultiplier={1.15} style={{ color: isLive(p, now) ? '#fff' : INK, fontWeight: '800', fontSize: 15.5 }}>Comprar entrada · Bs {p.price}</Text>
+            <Press accessibilityRole="link" onPress={() => buy(p)} haptic="light" style={{ ...pill, marginTop: isLive(p, now) ? 9 : 16, backgroundColor: isLive(p, now) ? '#5B31A3' : MINT }}>
+              <WhatsApp size={18} color={isLive(p, now) ? '#fff' : INK} />
+              <Text maxFontSizeMultiplier={1.15} style={{ color: isLive(p, now) ? '#fff' : INK, fontWeight: '800', fontSize: 15.5 }}>Comprar por WhatsApp</Text>
             </Press>
           )}
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 13 }}>

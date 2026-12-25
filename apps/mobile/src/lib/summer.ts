@@ -6,7 +6,7 @@ import { boliviaDay } from '@/lib/bolivia';
 export type Spot = { name: string; lat: number; lng: number };
 export type Party = {
   date: string; day: number; wd: string; weekday: string; name: string; venue: string | null; address?: string;
-  look: string; lookNote?: string; guest?: string; price: number; lat?: number; lng?: number;
+  look: string; lookNote?: string; guest?: string; lat?: number; lng?: number;
   // Fiesta en varios lugares a la vez (la Welcome): lat/lng es el del medio.
   spots?: Spot[];
 };
@@ -19,21 +19,23 @@ const WELCOME_SPOTS: Spot[] = [
 ];
 
 export const PARTIES: Party[] = [
-  { date: '2026-12-26', day: 26, wd: 'Sáb', weekday: 'Sábado', name: 'Welcome', venue: 'Mango, Mónaco y Greenwood', address: 'En las 3 discotecas', look: 'Casual de noche', price: 50, lat: -21.539313, lng: -64.738062, spots: WELCOME_SPOTS },
-  { date: '2026-12-27', day: 27, wd: 'Dom', weekday: 'Domingo', name: 'Pano Summer', venue: 'Bodegas Kohlberg', look: 'Boho chic', price: 250, lat: -21.59587, lng: -64.61061 },
-  { date: '2026-12-28', day: 28, wd: 'Lun', weekday: 'Lunes', name: 'Color Fest', venue: 'El Viejo Taco', address: 'Av. Héroes del Chaco #777', look: 'Ven de blanco', lookNote: 'Vuelve de todos los colores', guest: 'DJ Reek', price: 80, lat: -21.54286, lng: -64.70872 },
-  { date: '2026-12-29', day: 29, wd: 'Mar', weekday: 'Martes', name: 'Black & White', venue: 'Bodegas Kuhlmann', look: 'Blanco y negro', price: 180, lat: -21.56609, lng: -64.63051 },
-  { date: '2026-12-30', day: 30, wd: 'Mié', weekday: 'Miércoles', name: 'Pool Party', venue: 'Hotel Los Ceibos', look: 'Traje de baño', guest: 'Max Carra', price: 150, lat: -21.53125, lng: -64.74006 },
-  { date: '2026-12-31', day: 31, wd: 'Jue', weekday: 'Jueves', name: 'Año Nuevo', venue: 'Hotel Los Parrales', look: 'Formal', price: 750, lat: -21.51938, lng: -64.76039 },
+  { date: '2026-12-26', day: 26, wd: 'Sáb', weekday: 'Sábado', name: 'Welcome', venue: 'Mango, Mónaco y Greenwood', address: 'En las 3 discotecas', look: 'Casual de noche', lat: -21.539313, lng: -64.738062, spots: WELCOME_SPOTS },
+  { date: '2026-12-27', day: 27, wd: 'Dom', weekday: 'Domingo', name: 'Pano Summer', venue: 'Bodegas Kohlberg', look: 'Boho chic', lat: -21.59587, lng: -64.61061 },
+  { date: '2026-12-28', day: 28, wd: 'Lun', weekday: 'Lunes', name: 'Color Fest', venue: 'El Viejo Taco', address: 'Av. Héroes del Chaco #777', look: 'Ven de blanco', lookNote: 'Vuelve de todos los colores', guest: 'DJ Reek', lat: -21.54286, lng: -64.70872 },
+  { date: '2026-12-29', day: 29, wd: 'Mar', weekday: 'Martes', name: 'Black & White', venue: 'Bodegas Kuhlmann', look: 'Blanco y negro', lat: -21.56609, lng: -64.63051 },
+  { date: '2026-12-30', day: 30, wd: 'Mié', weekday: 'Miércoles', name: 'Pool Party', venue: 'Hotel Los Ceibos', look: 'Traje de baño', guest: 'Max Carra', lat: -21.53125, lng: -64.74006 },
+  { date: '2026-12-31', day: 31, wd: 'Jue', weekday: 'Jueves', name: 'Año Nuevo', venue: 'Hotel Los Parrales', look: 'Formal', lat: -21.51938, lng: -64.76039 },
 ];
 
 export const SUMMER_LINKS = {
-  entradas: 'https://www.easyticketbo.com/summer26',
   instagram: 'https://www.instagram.com/summer.groupbo/',
   tiktok: 'https://www.tiktok.com/@summer.tarija',
   whatsapp: 'https://wa.me/59164590183',
   telefono: '59164590183',
 };
+
+// Las entradas se compran por WhatsApp o en el punto de venta: la app no muestra precios. El mensaje ya va escrito.
+export const buyUrl = (p?: Party | null) => `${SUMMER_LINKS.whatsapp}?text=${encodeURIComponent(p ? `Hola, quiero entradas para ${p.name}, el ${p.weekday.toLowerCase()} ${p.day} de diciembre.` : 'Hola, quiero entradas para las fiestas Summer.')}`;
 
 // Boletería: la esquina exacta sale del mapa de OpenStreetMap; la dirección y el horario, del Instagram de Summer.
 export const SALE_POINT = { address: 'Calle Méndez esq. Virginio Lema', hours: '09:00 a 12:00 y 15:00 a 19:00', lat: -21.5362406, lng: -64.731029 };
@@ -108,4 +110,17 @@ export function toScreen(p: { lat: number; lng: number }, cam: { latitude: numbe
   const o = world(cam.latitude, cam.longitude), q = world(p.lat, p.lng), a = (heading * Math.PI) / 180;
   const dx = q.x - o.x, dy = q.y - o.y;
   return { x: w / 2 + dx * Math.cos(a) + dy * Math.sin(a), y: h / 2 - dx * Math.sin(a) + dy * Math.cos(a) };
+}
+
+// Cuánto falta para que los pasos valgan doble en la próxima fiesta. live: ya están valiendo doble.
+export function nextDouble(parties: LiveParty<{ starts_at: string; ends_at: string }>[], now: number): { party: Party; live: boolean; days: number; hours: number; minutes: number } | null {
+  for (const p of parties) {
+    // Sin la fila cargada: de mediodía a las 6 de la mañana siguiente, hora de Bolivia.
+    const start = p.boosts[0] ? Date.parse(p.boosts[0].starts_at) : Date.parse(`${p.date}T12:00:00-04:00`);
+    const end = p.boosts[0] ? Date.parse(p.boosts[0].ends_at) : start + 18 * 3600_000;
+    if (now >= end) continue;
+    const min = Math.max(0, Math.ceil((start - now) / 60_000));
+    return { party: p, live: now >= start, days: Math.floor(min / 1440), hours: Math.floor((min % 1440) / 60), minutes: min % 60 };
+  }
+  return null;
 }
