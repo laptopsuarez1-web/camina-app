@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 
 // Las mejoras llegan por OTA, pero sin esto se aplican recién la SEGUNDA vez que se abre la app.
@@ -22,4 +22,22 @@ export async function applyUpdateOnFirstLaunch(): Promise<void> {
   } catch {
     // Sin internet o servidor caído: la app sigue como está, sin avisos.
   }
+}
+
+// Muchas veces la app no se cierra: queda en memoria y "abrirla" es solo volver a ella, sin pasar por el arranque.
+// Al volver después de un rato fuera se busca igual, para que la mejora aparezca sin cerrar y abrir a mano.
+// Con menos tiempo fuera no se toca nada: puede estar en medio de algo (un canje, escribir un mensaje).
+const AWAY_MS = 10 * 60 * 1000;
+
+export function watchUpdatesOnResume(): () => void {
+  let leftAt: number | null = null;
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state === 'background') leftAt = Date.now();
+    else if (state === 'active' && leftAt != null) {
+      const away = Date.now() - leftAt;
+      leftAt = null;
+      if (away >= AWAY_MS) applyUpdateOnFirstLaunch();
+    }
+  });
+  return () => sub.remove();
 }

@@ -23,7 +23,7 @@ import { useNotificationPrefs } from '@/store/useNotificationPrefs';
 import { useGlassStore } from '@/store/useGlassStore';
 import { setBrandFontsReady, useBrandFonts } from '@/theme/fonts';
 import { useScreenTracking } from '@/hooks/useScreenTracking';
-import { applyUpdateOnFirstLaunch } from '@/lib/first-launch-update';
+import { applyUpdateOnFirstLaunch, watchUpdatesOnResume } from '@/lib/first-launch-update';
 import { colors } from '@/theme/tokens';
 
 // Si una pantalla falla al dibujarse, sale la pantalla de error de Camina (con el Baifo) en vez de cerrarse la app.
@@ -79,6 +79,7 @@ function RootLayout() {
   }, []);
 
   useEffect(() => watchConnection(queryClient), []);
+  useEffect(() => watchUpdatesOnResume(), []);
 
   useEffect(() => {
     setMonitoringUser(profile?.id ?? null);
