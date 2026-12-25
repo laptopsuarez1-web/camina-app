@@ -15,10 +15,12 @@ import { typo } from '@/theme/type';
 import { useLatest } from '@/hooks/useLatest';
 import { MapMarker, PIN_PAD, pinSize, usePinVisible, formatDistance, MAX_SHOWN_DISTANCE_M, type LatLng } from '@/components/canjes/parts';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
+import { isSummerBoost } from '@/lib/summer';
 import type { MapEvent } from '@/hooks/useMapEvents';
 import type { BoostPlace } from '@/hooks/useBoosts';
 
 export const EVENT_LILAC = colors.purpleSoft;
+const SUMMER_PIN = require('@/../assets/summer/pin.webp');
 const BAIFO = require('@/../assets/baifo/festeja.webp');
 
 // ---------- Pin de evento ----------
@@ -75,16 +77,19 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
   const [painted, setPainted] = useState(false);
   const { w, h } = pinSize(true);
   const [failed, setFailed] = useState(false);
-  const logo = useLogoReady(place.logo_url);
+  // Las fiestas Summer van siempre con el logo de Summer, que ya viene en la app.
+  const summer = isSummerBoost(place);
+  const logoUrl = summer ? null : place.logo_url;
+  const logo = useLogoReady(logoUrl);
   const visible = usePinVisible(logo, painted, failed);
   useEffect(() => {
     if (logo === 'wait') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mismo criterio que BusinessMarker: se vuelve a "fotografiar" el pin cuando cambia el logo
     setTracking(true);
-    const t = setTimeout(() => setTracking(false), logo === 'ok' ? (painted ? 500 : 20000) : 600);
+    const t = setTimeout(() => setTracking(false), logo === 'ok' || summer ? (painted ? 500 : 20000) : 600);
     return () => clearTimeout(t);
-  }, [logo, painted]);
-  if (place.logo_url && logo === 'wait') return null;
+  }, [logo, painted, summer]);
+  if (logoUrl && logo === 'wait') return null;
   return (
     <Marker
       coordinate={coordinate ?? { latitude: place.lat, longitude: place.lng }}
@@ -97,7 +102,7 @@ export function BoostMarker({ place, coordinate, onPress }: { place: BoostPlace;
       accessibilityLabel={`${place.name}: pasos dobles`}
     >
       <View style={{ width: w, height: h }}>
-        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? place.logo_url : null} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
+        <MapMarker name={place.name} category="Compras" logoUrl={logo === 'ok' ? logoUrl : null} image={summer ? SUMMER_PIN : undefined} featured ringColor={colors.mint} badge="x2" onLoaded={() => setPainted(true)} onFailed={() => setFailed(true)} />
       </View>
     </Marker>
   );

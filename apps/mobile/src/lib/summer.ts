@@ -30,8 +30,8 @@ export const PARTIES: Party[] = [
 export const SUMMER_LINKS = {
   instagram: 'https://www.instagram.com/summer.groupbo/',
   tiktok: 'https://www.tiktok.com/@summer.tarija',
-  whatsapp: 'https://wa.me/59164590183',
-  telefono: '59164590183',
+  whatsapp: 'https://wa.me/59174167480',
+  telefono: '59174167480',
 };
 
 // Las entradas se compran por WhatsApp o en el punto de venta: la app no muestra precios. El mensaje ya va escrito.
