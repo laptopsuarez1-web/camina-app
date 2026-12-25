@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { mountedViews, popView, pushView, type SummerView } from '../src/lib/summer-stack.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
@@ -162,4 +163,16 @@ test('ningún cartel queda debajo del botón de centrar, y si el elegido estaba 
   const l = out.a.label!;
   const r = { left: 250 + l.x - 50, right: 250 + l.x + 50, top: 588 + l.y - LABEL_H / 2, bottom: 588 + l.y + LABEL_H / 2 };
   assert.ok(r.right <= button.left || r.left >= button.right || r.bottom <= button.top || r.top >= button.bottom);
+});
+
+test('Summer: la X saca solo la vista de arriba y la de abajo sigue armada', () => {
+  const pagina: SummerView = { ver: 'pagina', sel: 26 }, fiesta: SummerView = { ver: 'fiesta', sel: 28 }, mapa: SummerView = { ver: 'mapa', sel: 28 };
+  const two = pushView([pagina], fiesta);
+  assert.deepEqual(mountedViews(two), [0, 1]);
+  assert.equal(pushView(two, fiesta), two); // doble toque
+  assert.deepEqual(popView(two), [pagina]);
+  assert.deepEqual(popView([mapa]), [mapa]); // la primera no se saca: se sale de la pantalla
+  const many = [pagina, mapa, fiesta, mapa];
+  assert.deepEqual(mountedViews(many), [0, 2, 3]);
+  assert.deepEqual(popView(many), [pagina, mapa, fiesta]);
 });

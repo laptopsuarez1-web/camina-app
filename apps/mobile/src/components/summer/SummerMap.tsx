@@ -1,9 +1,11 @@
 // Mapa de las fiestas Summer: cada lugar con su círculo y su cartel, que se reacomodan solos al mover, acercar o girar.
 // El completo (`live`) abre girado para que entren las bodegas del valle; en la página y en cada fiesta es una vista quieta.
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { ShoppingBag } from '@/components/icons';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import { LocalImage } from '@/components/ui/LocalImage';
+import { Press } from '@/components/ui/Press';
 import { Text } from '@/components/ui/Text';
 import { heavy } from '@/components/ruta/heavy';
 import { useMapReveal } from '@/components/ui/MapReveal';
@@ -14,6 +16,8 @@ import { DARK_MAP_STYLE } from '@/constants/map-style';
 import { SALE_POINT, fitCamera, spotsOf, toScreen, type Party } from '@/lib/summer';
 import { BUBBLE, LABEL_H, placePins, type Box, type XY } from '@/lib/summer-labels';
 import { INK, MINT, MUTED, PINK } from './colors';
+
+const MAPA = require('@/../assets/summer/mapa.webp');
 
 const HEADING = -46;
 const SMALL = 32;
@@ -52,15 +56,21 @@ function PlaceBubble({ place, on, dx, dy, onPress }: PinProps & { dx: number; dy
   );
 }
 
+function Label({ place, on, w }: { place: Place; on: boolean; w: number }) {
+  return (
+    <View style={{ width: w, height: LABEL_H, borderRadius: 13, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: on ? MINT : '#2A1C42', borderWidth: 1, borderColor: on ? MINT : 'rgba(255,255,255,0.24)' }}>
+      <Text allowFontScaling={false} numberOfLines={1} style={{ color: on ? INK : '#fff', fontWeight: '800', fontSize: 13, lineHeight: 17 }}>{place.name}</Text>
+      <Text allowFontScaling={false} numberOfLines={1} style={{ color: on ? '#1c4a4a' : MUTED, fontWeight: '600', fontSize: 10.5, lineHeight: 14 }}>{place.sub}</Text>
+    </View>
+  );
+}
+
 function PlaceLabel({ place, on, x, y, onPress }: PinProps & { x: number; y: number }) {
   const tracking = useTracking(String(on));
   const w = labelW(place);
   return (
     <Marker coordinate={at(place)} anchor={{ x: 0.5 - x / w, y: 0.5 - y / LABEL_H }} tracksViewChanges={tracking} zIndex={on ? 8 : 4} stopPropagation onPress={onPress} accessibilityLabel={`${place.name}, ${place.sub}`}>
-      <View style={{ width: w, height: LABEL_H, borderRadius: 13, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: on ? MINT : '#2A1C42', borderWidth: 1, borderColor: on ? MINT : 'rgba(255,255,255,0.24)' }}>
-        <Text allowFontScaling={false} numberOfLines={1} style={{ color: on ? INK : '#fff', fontWeight: '800', fontSize: 13, lineHeight: 17 }}>{place.name}</Text>
-        <Text allowFontScaling={false} numberOfLines={1} style={{ color: on ? '#1c4a4a' : MUTED, fontWeight: '600', fontSize: 10.5, lineHeight: 14 }}>{place.sub}</Text>
-      </View>
+      <Label place={place} on={on} w={w} />
     </Marker>
   );
 }
@@ -115,6 +125,52 @@ type Props = {
 };
 
 const STILL_PAD: Pad = { top: 40, right: 44, bottom: 62, left: 44 };
+
+// Los mismos círculos y carteles, pero dibujados por la app y no por Google.
+function DrawnPins({ pins, spot, sel, onSel }: { pins: (Place & XY)[]; spot: ReturnType<typeof placePins>; sel: number | null; onSel: (day: number) => void }) {
+  return (
+    <>
+      {pins.map((p) => {
+        const { dx, dy, label } = spot[p.id];
+        const w = labelW(p);
+        const name = `${p.name}, ${p.sub}`;
+        return (
+          <Fragment key={p.id}>
+            {label ? (
+              <Press accessibilityRole="button" accessibilityLabel={name} onPress={() => onSel(p.day)} style={{ position: 'absolute', left: p.x + label.x - w / 2, top: p.y + label.y - LABEL_H / 2, zIndex: 1 }}>
+                <Label place={p} on={sel === p.day} w={w} />
+              </Press>
+            ) : null}
+            <Press accessibilityRole="button" accessibilityLabel={name} onPress={() => onSel(p.day)} hitSlop={6} style={{ position: 'absolute', left: p.x + dx - SMALL / 2, top: p.y + dy - SMALL / 2, zIndex: 2 }}>
+              <Bubble day={p.day} on={sel === p.day} />
+            </Press>
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+// Tarija y el valle ya dibujados (datos de OpenStreetMap): centro, acercamiento y tamaño con que se sacó la imagen.
+const MAPA_CAM = { lat: -21.563456, lng: -64.6855, zoom: 11.26986, w: 760, h: 560 };
+
+// Las 6 fiestas en la página de Summer. No usa el mapa de Google: aparece al instante, también sin internet.
+export function SummerStill({ parties, width, height, onSel }: { parties: Party[]; width: number; height: number; onSel: (day: number) => void }) {
+  const shown = parties.filter((p) => p.lat != null && p.lng != null);
+  const cam = fitCamera(shown.flatMap(spotsOf), width, height, STILL_PAD, 0);
+  const pins = visiblePlaces(shown, Object.fromEntries(allPlaces(shown).map((p) => [p.id, toScreen(p, cam, width, height)])), null);
+  const spot = placePins(pins.map((p) => ({ id: p.id, x: p.x, y: p.y, labelW: labelW(p), first: false })), { left: 8, top: 8, right: width - 8, bottom: height - 8 }, [{ left: 0, top: height - 56, right: 140, bottom: height }]);
+  const mid = toScreen(MAPA_CAM, cam, width, height);
+  const k = 2 ** (cam.zoom - MAPA_CAM.zoom);
+  return (
+    <View style={{ width, height, overflow: 'hidden', backgroundColor: '#1c1030' }}>
+      <LocalImage source={MAPA} contentFit="fill" style={{ position: 'absolute', left: mid.x - (MAPA_CAM.w * k) / 2, top: mid.y - (MAPA_CAM.h * k) / 2, width: MAPA_CAM.w * k, height: MAPA_CAM.h * k }} />
+      <Press accessibilityRole="button" accessibilityLabel="Abrir el mapa de las fiestas" onPress={() => onSel(0)} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+      <DrawnPins pins={pins} spot={spot} sel={null} onSel={onSel} />
+      <Text allowFontScaling={false} style={{ position: 'absolute', right: 10, bottom: 6, color: 'rgba(255,255,255,0.45)', fontSize: 9 }}>© OpenStreetMap</Text>
+    </View>
+  );
+}
 
 // Si se corrige el lugar de una fiesta, el mapa se arma de nuevo y se vuelve a encuadrar.
 export function SummerMap(props: Props) {
@@ -200,6 +256,8 @@ function SummerMapView(props: Props) {
         ) : null}
       </MapView>
       {cover}
+      {/* Mientras el mapa de Google no está listo, la vista quieta ya muestra dónde es: nunca queda un recuadro vacío. */}
+      {!live && (cover || !ready) ? <DrawnPins pins={pins} spot={spot} sel={sel} onSel={onSel} /> : null}
     </View>
   );
 }
