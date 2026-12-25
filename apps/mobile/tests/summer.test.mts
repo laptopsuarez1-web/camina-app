@@ -1,7 +1,8 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextPartyLabel, withBoosts } from '../src/lib/summer.ts';
+import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
 
 const bo = (s: string) => Date.parse(`${s}:00-04:00`);
@@ -78,4 +79,28 @@ test('un solo lugar: el mapa se acerca sin pasarse', () => {
   const c = fitCamera([{ lat: -21.5, lng: -64.7 }], 390, 844, { top: 100, right: 0, bottom: 100, left: 0 });
   assert.equal(c.zoom, 16);
   assert.ok(Math.abs(c.latitude + 21.5) < 1e-6 && Math.abs(c.longitude + 64.7) < 1e-6);
+});
+
+test('mapa: círculos y carteles nunca se enciman, a cualquier distancia y giro', () => {
+  const screen = { left: 8, top: 223, right: 382, bottom: 610 };
+  const pts = [...PARTIES.flatMap(spotsOf), SALE_POINT];
+  const pad = { top: 251, right: 60, bottom: 270, left: 60 };
+  const far = fitCamera(pts, 390, 844, pad, -46);
+  let withLabel = 0;
+  for (const zoom of [far.zoom - 0.5, far.zoom, 12, 13.5, 15]) {
+    for (let h = -180; h < 180; h += 30) {
+      const pins = pts.map((p, i) => ({ id: String(i), labelW: 150, first: i === 0, ...toScreen(p, { ...far, zoom }, 390, 844, h) }));
+      const out = placePins(pins, screen);
+      const boxes: { x: number; y: number; w: number; h: number }[] = [];
+      for (const p of pins) {
+        const o = out[p.id];
+        boxes.push({ x: p.x + o.dx, y: p.y + o.dy, w: BUBBLE * 0.7, h: BUBBLE * 0.7 });
+        if (o.label) { withLabel++; boxes.push({ x: p.x + o.label.x, y: p.y + o.label.y, w: 150, h: LABEL_H }); }
+      }
+      boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+        assert.ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 - 0.5 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2 - 0.5, `encimados con zoom ${zoom} y giro ${h}`);
+      }));
+    }
+  }
+  assert.ok(withLabel > 100, `solo ${withLabel} carteles`);
 });

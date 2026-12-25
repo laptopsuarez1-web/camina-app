@@ -42,7 +42,7 @@ export default function SummerScreen() {
       {ver === 'mapa' ? (
         <SummerMapScreen parties={parties} now={now} sel={sel} zoomed={cerca === '1' || desde === 'mapa'} wantsWay={ruta === '1'} onSel={(d) => router.setParams({ dia: d ? String(d) : 'venta' })} onBack={back} onParty={(d) => go({ ver: 'fiesta', dia: String(d), desde: 'mapa' })} onDouble={openDouble} />
       ) : ver === 'fiesta' ? (
-        <SummerPartyScreen p={parties.find((p) => p.day === sel) ?? parties[0]} now={now} onBack={back} onWay={() => go({ ver: 'mapa', dia: String(sel), ruta: '1', desde: 'fiesta' })} onDouble={openDouble} />
+        <SummerPartyScreen p={parties.find((p) => p.day === sel) ?? parties[0]} now={now} onBack={back} onMap={() => go({ ver: 'mapa', dia: String(sel), cerca: '1', desde: 'fiesta' })} onWay={() => go({ ver: 'mapa', dia: String(sel), ruta: '1', desde: 'fiesta' })} onDouble={openDouble} />
       ) : (
         <SummerHub parties={parties} now={now} onBack={back} onMap={(d) => go({ ver: 'mapa', dia: d ? String(d) : undefined, cerca: d ? '1' : undefined })} onSale={() => go({ ver: 'mapa', dia: 'venta', cerca: '1' })} onParty={(d) => go({ ver: 'fiesta', dia: String(d) })} />
       )}
