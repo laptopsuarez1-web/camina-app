@@ -130,3 +130,21 @@ test('comprar abre WhatsApp con la fiesta escrita y sin precio', () => {
   assert.equal(text, 'https://wa.me/59164590183?text=Hola, quiero entradas para Welcome, el sábado 26 de diciembre.');
   assert.ok(PARTIES.every((p) => !/Bs|\d{3}/.test(decodeURIComponent(buyUrl(p)).split('text=')[1])));
 });
+
+test('la fiesta elegida siempre muestra su nombre, y el cartel no tapa nada', () => {
+  // Posiciones de la captura de un iPhone de 393 pt con «Ver todas».
+  const at = { 31: [144, 263], 30: [160, 301], 26: [138, 328], 28: [178, 369], 29: [249, 511], 27: [231, 581] } as Record<string, number[]>;
+  const w = { 31: 132, 30: 126, 26: 186, 28: 108, 29: 132, 27: 132 } as Record<string, number>;
+  const screen = { left: 8, top: 235, right: 385, bottom: 618 };
+  for (const chosen of Object.keys(at)) {
+    const out = placePins(Object.keys(at).map((id) => ({ id, x: at[id][0], y: at[id][1], labelW: w[id], first: id === chosen })), screen);
+    assert.ok(out[chosen].label, `sin cartel: ${chosen}`);
+    const shown = Object.keys(at).filter((id) => out[id].label);
+    assert.ok(shown.length >= 4, `con ${chosen} elegida solo ${shown.length} carteles`);
+    for (const id of shown) {
+      const cx = at[id][0] + out[id].label!.x, cy = at[id][1] + out[id].label!.y;
+      assert.ok(cx - w[id] / 2 >= 8 && cx + w[id] / 2 <= 385 && cy - LABEL_H / 2 >= 235 && cy + LABEL_H / 2 <= 618);
+      for (const o of Object.keys(at)) assert.ok(Math.abs(at[o][0] + out[o].dx - cx) >= (w[id] + BUBBLE) / 2 || Math.abs(at[o][1] + out[o].dy - cy) >= (LABEL_H + BUBBLE) / 2, `${id} tapa a ${o}`);
+    }
+  }
+});

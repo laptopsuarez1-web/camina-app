@@ -7,6 +7,9 @@ export type Placed = { dx: number; dy: number; label: XY | null };
 export const BUBBLE = 32;
 export const LABEL_H = 40;
 const GAP = 4;
+const FAR = Array.from({ length: 41 }, (_, i) => (i - 20) * 8)
+  .flatMap((x) => Array.from({ length: 31 }, (_, j) => [x, (j - 15) * 8]))
+  .sort((a, b) => Math.hypot(a[0], a[1] * 1.6) - Math.hypot(b[0], b[1] * 1.6));
 
 const hit = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const around = (x: number, y: number, w: number, h: number): Box => ({ left: x - w / 2, top: y - h / 2, right: x + w / 2, bottom: y + h / 2 });
@@ -38,7 +41,11 @@ export function placePins(pins: Pin[], screen: Box): Record<string, Placed> {
     const p = pins[i], c = at[i];
     const sx = (BUBBLE + p.labelW) / 2 + GAP, sy = (BUBBLE + LABEL_H) / 2 + GAP;
     // Primero al costado, después apenas corrido hacia arriba o abajo, y al final encima o debajo.
-    for (const [ox, oy] of [[sx, 0], [-sx, 0], [sx, 15], [sx, -15], [-sx, 15], [-sx, -15], [0, -sy], [0, sy]]) {
+    const spots = [[sx, 0], [-sx, 0], [sx, 15], [sx, -15], [-sx, 15], [-sx, -15], [0, -sy], [0, sy]];
+    for (const k of [0.33, 0.66, 0.9]) spots.push([sx * k, -sy], [-sx * k, -sy], [sx * k, sy], [-sx * k, sy]);
+    // El elegido siempre lleva su cartel: si no entra pegado, se busca el hueco más cercano (es del mismo color que su círculo).
+    if (p.first) spots.push(...FAR.filter(([x, y]) => Math.abs(x) >= sx || Math.abs(y) >= sy));
+    for (const [ox, oy] of spots) {
       const r = around(c.x + ox, c.y + oy, p.labelW, LABEL_H);
       if (r.left < screen.left || r.right > screen.right || r.top < screen.top || r.bottom > screen.bottom) continue;
       if (taken.some((t) => hit(r, t))) continue;
