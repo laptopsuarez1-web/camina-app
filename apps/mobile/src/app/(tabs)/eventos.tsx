@@ -127,10 +127,10 @@ export default function EventosScreen() {
       </Text>
       {tab === 'eventos' && (
         <View className="gap-4 mb-7 items-center">
-          <BoostEventSlot width={cardSize} when="live" />
           {showSummer && (
             <SummerEventCard width={cardSize} now={now} onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} onMap={() => router.push({ pathname: '/(tabs)/summer', params: { ver: 'mapa' } })} />
           )}
+          <BoostEventSlot width={cardSize} when="live" />
           {showRuta && (
             <RutaEventCard state={ruta} width={cardSize} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} />
           )}

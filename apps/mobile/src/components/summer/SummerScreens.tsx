@@ -1,17 +1,19 @@
 // Página de Summer adentro de Camina: inicio (entradas, redes, mapa y las 6 fiestas), mapa completo y ficha de cada fiesta.
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
 import { Press } from '@/components/ui/Press';
+import { Spinner } from '@/components/ui/Spinner';
 import { LocalImage } from '@/components/ui/LocalImage';
 import { heavy } from '@/components/ruta/heavy';
-import { ChevronLeft, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShirt, Ticket, TiktokIcon, WhatsApp, X } from '@/components/icons';
+import { ChevronLeft, Clock, Footprints, Instagram, MapIcon, MapPin, ShoppingBag, TShirt, Ticket, TiktokIcon, WhatsApp, X } from '@/components/icons';
 import { isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
 import { openLink, openWhatsapp } from '@/lib/open-link';
 import { boliviaTime } from '@/lib/promo';
-import { SALE_POINT, SUMMER_LINKS, directionsUrl, isPartyOver, type LiveParty } from '@/lib/summer';
+import { SALE_POINT, SUMMER_LINKS, directionsUrl, isPartyOver, spotsOf, type LiveParty } from '@/lib/summer';
+import { routeTo, type RouteError, type SummerRoute } from '@/lib/summer-route';
 import { SummerMap } from './SummerMap';
 import { BG, INK, MINT, MUTED, PINK } from './colors';
 
@@ -23,7 +25,6 @@ type P = LiveParty<BoostPlace>;
 const NO_VENUE = 'Lugar por anunciar';
 const pill = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 16, paddingVertical: 14 } as const;
 const buy = () => { void openLink(SUMMER_LINKS.entradas); };
-const goToSale = () => { void openLink(directionsUrl(SALE_POINT)!); };
 const NETS = [
   { name: 'Instagram', Icon: Instagram, open: () => { void openLink(SUMMER_LINKS.instagram); } },
   { name: 'TikTok', Icon: TiktokIcon, open: () => { void openLink(SUMMER_LINKS.tiktok); } },
@@ -31,7 +32,7 @@ const NETS = [
 ];
 // Sin lugar confirmado no hay zona donde sumar: esa fiesta no promete pasos dobles.
 const hasDouble = (p: P) => p.venue != null;
-const isLive = (p: P, now: number) => !!p.boost && isBoostLive(p.boost, now);
+const isLive = (p: P, now: number) => p.boosts.some((b) => isBoostLive(b, now));
 
 function X2() {
   return (
@@ -60,11 +61,11 @@ function DayBox({ p, size }: { p: P; size: 'list' | 'sheet' }) {
   );
 }
 
-function BuyButton({ p }: { p: P }) {
+function BuyButton({ p }: { p: P | null }) {
   return (
-    <Press accessibilityRole="link" accessibilityLabel={`Comprar entrada para ${p.name}, ${p.price} bolivianos`} onPress={buy} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
+    <Press accessibilityRole="link" accessibilityLabel={p ? `Comprar entrada para ${p.name}, ${p.price} bolivianos` : 'Comprar entradas'} onPress={buy} haptic="light" feedback="scale" style={{ ...pill, flex: 1, backgroundColor: MINT }}>
       <Ticket size={18} color={INK} />
-      <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>Comprar · Bs {p.price}</Text>
+      <Text maxFontSizeMultiplier={1.15} style={{ color: INK, fontWeight: '800', fontSize: 15 }}>{p ? `Comprar · Bs ${p.price}` : 'Comprar entradas'}</Text>
     </Press>
   );
 }
@@ -78,7 +79,7 @@ function DoubleButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P[]; now: number; onBack: () => void; onMap: () => void; onParty: (day: number) => void }) {
+export function SummerHub({ parties, now, onBack, onMap, onSale, onParty }: { parties: P[]; now: number; onBack: () => void; onMap: (day?: number) => void; onSale: () => void; onParty: (day: number) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const hero = 245 + insets.top;
@@ -118,7 +119,7 @@ export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P
               <Text style={{ color: '#BFE9D9', fontSize: 13, lineHeight: 18 }}>En cada fiesta tus pasos valen doble. Lleva tu celular contigo.</Text>
             </View>
           </View>
-          <Press accessibilityRole="link" accessibilityLabel={`Punto de venta: ${SALE_POINT.address}. Cómo llegar`} onPress={goToSale}
+          <Press accessibilityRole="button" accessibilityLabel={`Punto de venta: ${SALE_POINT.address}. Cómo llegar`} onPress={onSale}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, borderRadius: 20, padding: 14, backgroundColor: '#221933', borderWidth: 1, borderColor: '#3A2C52' }}>
             <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(240,20,140,0.2)', alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={20} color="#FF7CC0" /></View>
             <View style={{ flex: 1 }}>
@@ -129,8 +130,8 @@ export function SummerHub({ parties, now, onBack, onMap, onParty }: { parties: P
           </Press>
           <Text accessibilityRole="header" style={{ color: '#F0EBFA', fontSize: 19, fontWeight: '700', marginTop: 20, marginBottom: 10 }}>Dónde son</Text>
           <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-            <SummerMap parties={parties} width={width - 42} height={290} onSel={onMap} />
-            <Press accessibilityRole="button" onPress={onMap} style={{ position: 'absolute', left: 12, bottom: 12, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: 'rgba(22,16,31,0.88)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
+            <SummerMap parties={parties} width={width - 42} height={290} onSel={(d) => onMap(d || undefined)} />
+            <Press accessibilityRole="button" onPress={() => onMap()} style={{ position: 'absolute', left: 12, bottom: 12, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: 'rgba(22,16,31,0.88)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
               <MapIcon size={15} color={MINT} />
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Abrir mapa</Text>
             </Press>
@@ -173,14 +174,50 @@ function SheetLine({ icon, text }: { icon: ReactNode; text: string }) {
   );
 }
 
-export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onDouble }: { parties: P[]; now: number; sel: number; onSel: (day: number) => void; onBack: () => void; onParty: (day: number) => void; onDouble: (b: BoostPlace) => void }) {
+const SALE = 0; // «día» del punto de venta en el mapa
+type Way = { sel: number; status: 'loading' } | { sel: number; status: 'ok'; route: SummerRoute } | { sel: number; status: RouteError };
+
+// Mapa completo: tocar una fiesta (o su día) acerca el mapa a ese lugar, y «Cómo llegar» dibuja el camino ahí mismo.
+export function SummerMapScreen({ parties, now, sel, zoomed, wantsWay, onSel, onBack, onParty, onDouble }: { parties: P[]; now: number; sel: number; zoomed: boolean; wantsWay: boolean; onSel: (day: number) => void; onBack: () => void; onParty: (day: number) => void; onDouble: (b: BoostPlace[]) => void }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const [near, setNear] = useState(zoomed || wantsWay);
+  const [wayState, setWay] = useState<Way | null>(null);
+  const sale = sel === SALE;
   const p = parties.find((x) => x.day === sel) ?? parties[0];
-  const url = directionsUrl(p);
+  const way = wayState?.sel === sel ? wayState : null;
+  const route = way?.status === 'ok' ? way.route : null;
+  const over = !sale && isPartyOver(p, now);
+  const spots = sale ? [{ name: 'Punto de venta', lat: SALE_POINT.lat, lng: SALE_POINT.lng }] : spotsOf(p);
+  const spotsKey = spots.map((s) => `${s.lat},${s.lng}`).join('|');
+  const url = directionsUrl(route?.to ?? spots[0] ?? {});
+
+  const pick = (day: number) => { setNear(true); setWay(null); onSel(day); };
+  const showWay = useCallback(async () => {
+    if (!spots.length) return;
+    setNear(true);
+    setWay({ sel, status: 'loading' });
+    const r = await routeTo(spots);
+    // Si mientras tanto eligió otro lugar, este camino ya no va.
+    setWay((cur) => (cur?.sel !== sel ? cur : typeof r === 'string' ? { sel, status: r } : { sel, status: 'ok', route: r }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `spots` se arma en cada dibujo; alcanza con sus números
+  }, [sel, spotsKey]);
+  // Viene de «Cómo llegar» en la ficha: el camino se busca solo, una vez.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!wantsWay || asked.current) return;
+    asked.current = true;
+    const t = setTimeout(() => { void showWay(); }, 0);
+    return () => clearTimeout(t);
+  }, [wantsWay, showWay]);
+
+  const focus = !near || !spots.length ? null : route ? route.line.map((q) => ({ lat: q.latitude, lng: q.longitude })) : spots;
+  const info = way?.status === 'sin_ubicacion' ? 'No vemos tu ubicación' : way?.status === 'sin_camino' ? 'No pudimos trazar el camino' : way?.status === 'loading' ? 'Buscando el camino…' : route ? route.label : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#1c1030' }}>
-      <SummerMap big parties={parties} width={width} height={height} sel={sel} onSel={onSel} onSale={goToSale} pad={{ top: insets.top + 212, right: 74, bottom: insets.bottom + 222, left: 74 }} />
+      <SummerMap big parties={parties} width={width} height={height} sel={sel} onSel={pick} onSale={() => pick(SALE)} focus={focus} line={route?.line ?? null}
+        zones={parties.flatMap((x) => x.boosts)}
+        pad={focus ? { top: insets.top + 190, right: 60, bottom: insets.bottom + 220, left: 60 } : { top: insets.top + 232, right: 32, bottom: insets.bottom + 208, left: 116 }} />
       <LinearGradient pointerEvents="none" colors={['rgba(18,10,30,1)', 'rgba(18,10,30,0.95)', 'rgba(18,10,30,0)']} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 139 }} />
       <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 6, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Round label="Volver" onPress={onBack}><ChevronLeft size={20} color="#fff" /></Round>
@@ -194,7 +231,7 @@ export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onD
         {parties.map((x) => {
           const on = x.day === sel;
           return (
-            <Press key={x.day} accessibilityRole="button" accessibilityLabel={`${x.weekday} ${x.day}, ${x.name}`} accessibilityState={{ selected: on }} onPress={() => onSel(x.day)} haptic="selection" feedback="scale"
+            <Press key={x.day} accessibilityRole="button" accessibilityLabel={`${x.weekday} ${x.day}, ${x.name}`} accessibilityState={{ selected: on }} onPress={() => pick(x.day)} haptic="selection" feedback="scale"
               style={{ flex: 1, borderRadius: 15, paddingVertical: 7, alignItems: 'center', backgroundColor: on ? PINK : 'rgba(34,25,51,0.92)', borderWidth: 1, borderColor: on ? '#FF8CCB' : 'rgba(255,255,255,0.14)' }}>
               <Text allowFontScaling={false} style={{ color: on ? '#fff' : MUTED, fontSize: 11, fontWeight: '700' }}>{x.wd}</Text>
               <Text allowFontScaling={false} style={{ ...heavy(), color: '#fff', fontSize: 18, lineHeight: 22 }}>{x.day}</Text>
@@ -202,23 +239,45 @@ export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onD
           );
         })}
       </View>
+      {sale ? null : (
+        <Press accessibilityRole="button" onPress={() => pick(SALE)} hitSlop={6}
+          style={{ position: 'absolute', left: 16, top: insets.top + 130, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: 'rgba(22,16,31,0.92)', borderWidth: 1, borderColor: 'rgba(240,20,140,0.6)' }}>
+          <ShoppingBag size={15} color="#FF7CC0" />
+          <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Punto de venta</Text>
+        </Press>
+      )}
+      {near ? (
+        <Press accessibilityRole="button" onPress={() => { setNear(false); setWay(null); }} hitSlop={6}
+          style={{ position: 'absolute', right: 16, top: insets.top + 130, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: 'rgba(22,16,31,0.92)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
+          <MapIcon size={15} color={MINT} />
+          <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Ver todas</Text>
+        </Press>
+      ) : null}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 12, borderRadius: 28, padding: 14, backgroundColor: 'rgba(26,18,40,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
-        <Press accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.venue ?? NO_VENUE}. Ver la fiesta`} onPress={() => onParty(p.day)} style={{ flexDirection: 'row', gap: 13, alignItems: 'center' }}>
-          <DayBox p={p} size="sheet" />
+        <Press accessibilityRole={sale ? undefined : 'button'} disabled={sale} accessibilityLabel={sale ? `Punto de venta, ${SALE_POINT.address}, ${SALE_POINT.hours}` : `${p.name}, ${p.venue ?? NO_VENUE}. Ver la fiesta`} onPress={() => onParty(p.day)} style={{ flexDirection: 'row', gap: 13, alignItems: 'center' }}>
+          {sale ? (
+            <View style={{ width: 78, height: 78, borderRadius: 22, backgroundColor: 'rgba(240,20,140,0.16)', alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={32} color="#FF7CC0" /></View>
+          ) : <DayBox p={p} size="sheet" />}
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <Text numberOfLines={1} style={{ color: '#fff', fontSize: 20, lineHeight: 25, fontWeight: '800', flexShrink: 1 }}>{p.name}</Text>
-              {hasDouble(p) ? <X2 /> : null}
+              <Text numberOfLines={1} style={{ color: '#fff', fontSize: 20, lineHeight: 25, fontWeight: '800', flexShrink: 1 }}>{sale ? 'Punto de venta' : p.name}</Text>
+              {!sale && hasDouble(p) ? <X2 /> : null}
             </View>
-            <SheetLine icon={<MapPin size={13} color={MUTED} />} text={isPartyOver(p, now) && !p.venue ? 'Ya pasó' : p.venue ?? NO_VENUE} />
-            <SheetLine icon={<TShirt size={13} color={MUTED} />} text={p.look} />
+            <SheetLine icon={<MapPin size={13} color={MUTED} />} text={sale ? SALE_POINT.address : over && !p.venue ? 'Ya pasó' : p.venue ?? NO_VENUE} />
+            {info ? (
+              <Text accessibilityLiveRegion="polite" numberOfLines={1} style={{ color: MINT, fontSize: 13.5, fontWeight: '800', marginTop: 2 }}>{info}</Text>
+            ) : (
+              <SheetLine icon={sale ? <Clock size={13} color={MUTED} /> : <TShirt size={13} color={MUTED} />} text={sale ? SALE_POINT.hours : p.look} />
+            )}
           </View>
         </Press>
         <View style={{ flexDirection: 'row', gap: 9, marginTop: 13 }}>
-          {isLive(p, now) ? <DoubleButton onPress={() => onDouble(p.boost!)} /> : isPartyOver(p, now) ? null : <BuyButton p={p} />}
+          {!sale && isLive(p, now) ? <DoubleButton onPress={() => onDouble(p.boosts)} /> : over ? null : <BuyButton p={sale ? null : p} />}
           {url ? (
-            <Press accessibilityRole="link" accessibilityLabel={`Cómo llegar a ${p.venue}`} onPress={() => { void openLink(url); }} style={{ ...pill, width: 136, flexGrow: isPartyOver(p, now) ? 1 : 0, backgroundColor: 'rgba(255,255,255,0.12)' }}>
-              <Text maxFontSizeMultiplier={1.15} style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Cómo llegar</Text>
+            <Press accessibilityRole="button" accessibilityLabel={way && way.status !== 'loading' ? 'Abrir en Google Maps' : `Cómo llegar a ${sale ? SALE_POINT.address : p.venue}`} disabled={way?.status === 'loading'} haptic="light"
+              onPress={() => { if (way && way.status !== 'loading') void openLink(url); else void showWay(); }}
+              style={{ ...pill, width: 136, flexGrow: over ? 1 : 0, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+              {way?.status === 'loading' ? <Spinner color="#fff" /> : <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{way ? 'Google Maps' : 'Cómo llegar'}</Text>}
             </Press>
           ) : null}
         </View>
@@ -229,7 +288,7 @@ export function SummerMapScreen({ parties, now, sel, onSel, onBack, onParty, onD
 
 function Row({ icon, title, sub, right, onPress }: { icon: ReactNode; title: string; sub: string; right?: string; onPress?: () => void }) {
   return (
-    <Press accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={right ? `${right} a ${title}` : undefined} disabled={!onPress} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+    <Press accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={right ? `${right} a ${title}` : undefined} disabled={!onPress} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
       <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(98,240,182,0.13)' }}>{icon}</View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: '#F0EBFA', fontSize: 14.5, fontWeight: '800' }}>{title}</Text>
@@ -240,15 +299,15 @@ function Row({ icon, title, sub, right, onPress }: { icon: ReactNode; title: str
   );
 }
 
-export function SummerPartyScreen({ p, now, onBack, onDouble }: { p: P; now: number; onBack: () => void; onDouble: (b: BoostPlace) => void }) {
+export function SummerPartyScreen({ p, now, onBack, onWay, onDouble }: { p: P; now: number; onBack: () => void; onWay: () => void; onDouble: (b: BoostPlace[]) => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const photo = p.guest === 'DJ Reek';
   const hero = photo ? Math.round(width * 1.037) : 270 + insets.top;
   const url = directionsUrl(p);
   const over = isPartyOver(p, now);
-  const perK = (p.boost?.steps_per_point ?? 1000).toLocaleString('es-BO');
-  const hours = p.boost ? `De ${boliviaTime(p.boost.starts_at)} a ${boliviaTime(p.boost.ends_at)}. ` : '';
+  const perK = (p.boosts[0]?.steps_per_point ?? 1000).toLocaleString('es-BO');
+  const hours = p.boosts[0] ? `De ${boliviaTime(p.boosts[0].starts_at)} a ${boliviaTime(p.boosts[0].ends_at)}. ` : '';
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 18 }}>
@@ -271,11 +330,11 @@ export function SummerPartyScreen({ p, now, onBack, onDouble }: { p: P; now: num
           <Text accessibilityRole="header" style={{ ...heavy(), color: '#fff', fontSize: 28, lineHeight: 34, marginTop: 8 }}>{p.name}</Text>
           <Text style={{ color: MUTED, fontSize: 14, marginBottom: 14 }}>{p.guest ? `Con ${p.guest} · ` : ''}Summer Tarija</Text>
           <View style={{ gap: 11 }}>
-            <Row icon={<MapPin size={18} color={MINT} />} title={p.venue ?? (over ? 'Ya pasó' : NO_VENUE)} sub={p.address ?? 'Tarija'} right={url ? 'Cómo llegar' : undefined} onPress={url ? () => { void openLink(url); } : undefined} />
+            <Row icon={<MapPin size={18} color={MINT} />} title={p.venue ?? (over ? 'Ya pasó' : NO_VENUE)} sub={p.address ?? 'Tarija'} right={url ? 'Cómo llegar' : undefined} onPress={url ? onWay : undefined} />
             <Row icon={<TShirt size={18} color={MINT} />} title={p.look} sub={p.lookNote ?? 'Cómo ir vestido'} />
-            {hasDouble(p) ? <Row icon={<Footprints size={18} color={MINT} />} title="Tus pasos valen doble" sub={`${hours}Cada ${perK} pasos ahí: 1 Punto extra, hasta ${p.boost?.max_points ?? 20}`} /> : null}
+            {hasDouble(p) ? <Row icon={<Footprints size={18} color={MINT} />} title="Tus pasos valen doble" sub={`${hours}Cada ${perK} pasos ahí: 1 Punto extra, hasta ${p.boosts[0]?.max_points ?? 20}`} /> : null}
           </View>
-          {isLive(p, now) ? <View style={{ flexDirection: 'row', marginTop: 16 }}><DoubleButton onPress={() => onDouble(p.boost!)} /></View> : null}
+          {isLive(p, now) ? <View style={{ flexDirection: 'row', marginTop: 16 }}><DoubleButton onPress={() => onDouble(p.boosts)} /></View> : null}
           {over ? null : (
             <Press accessibilityRole="link" onPress={buy} haptic="light" style={{ ...pill, marginTop: isLive(p, now) ? 9 : 16, backgroundColor: isLive(p, now) ? '#5B31A3' : MINT }}>
               <Ticket size={18} color={isLive(p, now) ? '#fff' : INK} />

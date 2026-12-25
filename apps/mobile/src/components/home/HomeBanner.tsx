@@ -32,8 +32,8 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
   const ads = (promos ?? []).filter((p) => p.kind === 'publicidad' && p.cta_url).slice(0, 2);
 
   const slides: { key: string; node: ReactNode }[] = [];
-  if (place) slides.push({ key: 'x2', node: <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} /> });
   if (isSummerOn(now)) slides.push({ key: 'summer', node: <SummerHomeCard onOpen={() => router.push({ pathname: '/(tabs)/summer', params: { ver: undefined, dia: undefined } })} /> });
+  if (place) slides.push({ key: 'x2', node: <BoostHomeCard place={place} session={session ?? null} onOpen={() => setOpen(place)} onStart={() => setOpen(place)} /> });
   for (const ad of ads) slides.push({ key: ad.id, node: <View className="mx-5 mb-4"><AdBanner p={ad} height={176} /></View> });
   if (ruta && ruta.eligible_count >= 3) {
     slides.push({ key: 'ruta', node: <RutaHomeCard state={ruta} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} /> });

@@ -1,7 +1,7 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nextPartyLabel, withBoosts } from '../src/lib/summer.ts';
+import { PARTIES, currentParty, fitCamera, isPartyOver, isSummerOn, nearest, nextPartyLabel, withBoosts } from '../src/lib/summer.ts';
 import { sensorSince } from '../src/lib/boost-sensor.ts';
 
 const bo = (s: string) => Date.parse(`${s}:00-04:00`);
@@ -26,11 +26,24 @@ test('Summer se apaga solo el 1 de enero a mediodía', () => {
 });
 
 test('el lugar cargado en la base manda, y solo el de Summer', () => {
-  const row = { name: 'Hotel X', address: 'Fiesta Summer: Welcome', lat: -21.5, lng: -64.7, starts_at: '2026-12-27T00:00:00Z' };
-  const w = withBoosts([{ ...row, address: 'Centro', name: 'Plaza' }, row])[0];
-  assert.equal(w.venue, 'Hotel X');
-  assert.equal(w.lat, -21.5);
-  assert.equal(withBoosts([])[0].venue, null);
+  const row = { name: 'Bodega X', address: 'Fiesta Summer: Pano Summer', lat: -21.5, lng: -64.7, starts_at: '2026-12-27T16:00:00Z' };
+  const p = withBoosts([{ ...row, address: 'Centro', name: 'Plaza' }, row])[1];
+  assert.equal(p.venue, 'Bodega X');
+  assert.equal(p.lat, -21.5);
+  assert.equal(withBoosts([])[1].venue, 'Bodegas Kohlberg');
+});
+
+test('Welcome: vale en las tres discotecas y no en el hotel descartado', () => {
+  const row = { address: 'Fiesta Summer: Welcome', starts_at: '2026-12-26T16:00:00Z' };
+  const w = withBoosts([
+    { ...row, name: 'Hotel Los Parrales', lat: -21.51938, lng: -64.76039 },
+    { ...row, name: 'Mango', lat: -21.539313, lng: -64.738062 },
+    { ...row, name: 'Mónaco', lat: -21.5408, lng: -64.73687 },
+    { ...row, name: 'Greenwood', lat: -21.536063, lng: -64.742188 },
+  ])[0];
+  assert.deepEqual(w.boosts.map((b) => b.name), ['Mango', 'Mónaco', 'Greenwood']);
+  assert.equal(w.venue, 'Mango, Mónaco y Greenwood');
+  assert.equal(nearest(w.spots!, { lat: -21.5361, lng: -64.7421 }).name, 'Greenwood');
 });
 
 test('la cámara deja todos los puntos dentro del margen, también girada', () => {
@@ -59,4 +72,10 @@ test('contador de Android: sigue sumando después de medianoche', () => {
   assert.equal(r.steps, 2300);
   r = sensorSince(r.base, '2026-12-27', 900);
   assert.equal(r.steps, 2900);
+});
+
+test('un solo lugar: el mapa se acerca sin pasarse', () => {
+  const c = fitCamera([{ lat: -21.5, lng: -64.7 }], 390, 844, { top: 100, right: 0, bottom: 100, left: 0 });
+  assert.equal(c.zoom, 16);
+  assert.ok(Math.abs(c.latitude + 21.5) < 1e-6 && Math.abs(c.longitude + 64.7) < 1e-6);
 });
