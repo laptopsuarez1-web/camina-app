@@ -317,7 +317,8 @@ export default function HomeScreen() {
   const chipScale = chipPop.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 1.22, 1] });
 
   const stepsText = steps.toLocaleString('es-BO');
-  const stepsFontSize = stepsText.length <= 5 ? 46 : 36;
+  // Tamaño fijo según el largo ("254", "1.234", "12.345"): en iPhone `adjustsFontSizeToFit` lo dejaba diminuto.
+  const stepsFontSize = stepsText.length <= 3 ? 60 : stepsText.length <= 5 ? 48 : stepsText.length === 6 ? 36 : 32;
   // Los grupos de la persona: se puede estar en más de uno.
   const myGroups = (groups ?? []).filter((g) => g.group_members.some((m: { user_id: string }) => m.user_id === userId));
   const groupsValue = myGroups.length === 0 ? 'Ninguno' : myGroups.length === 1 ? '1 activo' : `${myGroups.length} activos`;
@@ -447,16 +448,14 @@ export default function HomeScreen() {
               {/* El número se achica según los dígitos para que nunca toque el aro fino de Puntos. */}
               <Text
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.6}
+                maxFontSizeMultiplier={1}
                 style={{
                   color: '#fff',
                   fontSize: stepsFontSize,
                   fontWeight: '900',
                   letterSpacing: -1.4,
-                  lineHeight: stepsFontSize + 2,
+                  lineHeight: stepsFontSize + 4,
                   fontVariant: ['tabular-nums'],
-                  width: 128,
                   textAlign: 'center',
                 }}
               >
