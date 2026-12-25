@@ -15,7 +15,8 @@ const hit = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < 
 const around = (x: number, y: number, w: number, h: number): Box => ({ left: x - w / 2, top: y - h / 2, right: x + w / 2, bottom: y + h / 2 });
 
 // dx/dy: cuánto se corre el círculo para no encimarse. label: centro del cartel respecto del lugar real (null si no entra).
-export function placePins(pins: Pin[], screen: Box): Record<string, Placed> {
+// blocked: botones que flotan sobre el mapa, donde un cartel quedaría tapado.
+export function placePins(pins: Pin[], screen: Box, blocked: Box[] = []): Record<string, Placed> {
   const at = pins.map((p) => ({ x: p.x, y: p.y }));
   for (let turn = 0; turn < 12; turn++) {
     let moved = false;
@@ -33,7 +34,7 @@ export function placePins(pins: Pin[], screen: Box): Record<string, Placed> {
     }
     if (!moved) break;
   }
-  const taken = at.map((c) => around(c.x, c.y, BUBBLE, BUBBLE));
+  const taken = [...blocked, ...at.map((c) => around(c.x, c.y, BUBBLE, BUBBLE))];
   const out: Record<string, Placed> = {};
   pins.forEach((p, i) => { out[p.id] = { dx: at[i].x - p.x, dy: at[i].y - p.y, label: null }; });
   const order = pins.map((_, i) => i).sort((a, b) => Number(!!pins[b].first) - Number(!!pins[a].first) || a - b);

@@ -15,20 +15,22 @@ import { fmtInt } from '@/lib/share-stats';
 import { INK, MINT, MUTED, PINK } from './colors';
 
 const LOGO = require('@/../assets/summer/logo.webp');
+// Con borde oscuro: sobre rosado o sobre una foto el logo solo no se lee.
+const LOGO_BORDE = require('@/../assets/summer/logo-borde.webp');
 const ESCENA = require('@/../assets/summer/escena.webp');
 const ICON = require('@/../assets/icon.png');
 
 const km = (steps: number) => ((steps * STEP_LENGTH_METERS) / 1000).toFixed(1).replace('.', ',');
 const SHADOW = { textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 } as const;
 
-function Brand({ ink }: { ink: string }) {
+function Brand({ ink, borde }: { ink: string; borde?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <LocalImage source={ICON} style={{ width: 24, height: 24, borderRadius: 12 }} />
         <Text allowFontScaling={false} style={{ color: ink, fontWeight: '800', fontSize: 14 }}>caminaapp.com</Text>
       </View>
-      <LocalImage source={LOGO} contentFit="contain" style={{ width: 104, height: 50 }} />
+      <LocalImage source={borde ? LOGO_BORDE : LOGO} contentFit="contain" style={{ width: 104, height: 50 }} />
     </View>
   );
 }
@@ -55,7 +57,7 @@ export function NightCard({ night, theme, format }: { night: SummerNight; theme:
     return (
       <View style={{ width: CARD_W, height: h, justifyContent: 'flex-end', paddingHorizontal: 26, paddingBottom: 56, gap: 18 }}>
         {words}
-        <Brand ink="#fff" />
+        <Brand ink="#fff" borde />
       </View>
     );
   }
@@ -66,7 +68,7 @@ export function NightCard({ night, theme, format }: { night: SummerNight; theme:
       {square ? null : <LocalImage source={ESCENA} contentFit="contain" style={{ position: 'absolute', left: (CARD_W - 372) / 2, top: 84, width: 372, height: 190 }} />}
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 26, paddingTop: 20, paddingBottom: square ? 18 : 62, gap: square ? 14 : 34 }}>
         {words}
-        <Brand ink="#fff" />
+        <Brand ink="#fff" borde={pink} />
       </View>
     </View>
   );
