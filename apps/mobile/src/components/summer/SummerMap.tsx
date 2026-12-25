@@ -129,7 +129,6 @@ function SummerMapView(props: Props) {
   const everyone = shown.flatMap(spotsOf);
   const cam = fitCamera(live?.focus ?? everyone, width, height, pad, heading);
   const [first] = useState(cam);
-  const [minZoom] = useState(() => fitCamera(everyone, width, height, pad, heading).zoom - 0.5);
   const target = `${cam.latitude},${cam.longitude},${cam.zoom},${live?.fly ?? 0}`;
   const flown = useRef(target);
   useEffect(() => {
@@ -139,6 +138,9 @@ function SummerMapView(props: Props) {
     ref.current?.animateCamera({ center: { latitude, longitude }, zoom, heading, pitch: 0 }, { duration: 700 });
   }, [target, heading]);
 
+  // Lo que va adentro del mapa se pone recién cuando está listo. En iPhone, si la cantidad de pines cambia antes, los que
+  // estaban en espera quedan con la posición corrida y la app se cierra.
+  const [ready, setReady] = useState(false);
   const places = allPlaces(shown);
   const [where, setWhere] = useState<Record<string, XY>>(() => Object.fromEntries(places.map((p) => [p.id, toScreen(p, first, width, height, heading)])));
   // Cada vez que el mapa se queda quieto se le pregunta dónde quedó cada lugar (también girado o inclinado) y se acomodan los carteles.
@@ -147,6 +149,7 @@ function SummerMapView(props: Props) {
     if (!map) return;
     try {
       const pts = await Promise.all(places.map((p) => map.pointForCoordinate(at(p))));
+      if (!pts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.y))) return;
       setWhere(Object.fromEntries(places.map((p, i) => [p.id, pts[i]])));
     } catch { /* el mapa se cerró mientras contestaba */ }
   };
@@ -162,8 +165,8 @@ function SummerMapView(props: Props) {
         style={{ flex: 1 }}
         // En iPhone obliga a activar los toques si la vista viene reciclada de un mapa que los tenía apagados (igual que en Premios).
         pointerEvents={live && Platform.OS === 'ios' ? 'box-none' : undefined}
-        {...(live ? { initialCamera: { center: { latitude: first.latitude, longitude: first.longitude }, zoom: first.zoom, heading, pitch: 0 }, minZoomLevel: minZoom } : { initialRegion: { latitude: first.latitude, longitude: first.longitude, latitudeDelta: cam.longitudeDelta * 0.5, longitudeDelta: cam.longitudeDelta } })}
-        onMapReady={onMapReady}
+        {...(live ? { initialCamera: { center: { latitude: first.latitude, longitude: first.longitude }, zoom: first.zoom, heading, pitch: 0 } } : { initialRegion: { latitude: first.latitude, longitude: first.longitude, latitudeDelta: cam.longitudeDelta * 0.5, longitudeDelta: cam.longitudeDelta } })}
+        onMapReady={() => { setReady(true); onMapReady(); }}
         onMapLoaded={onMapLoaded}
         scrollEnabled={!!live}
         zoomEnabled={!!live}
@@ -177,14 +180,18 @@ function SummerMapView(props: Props) {
         liteMode={!live && Platform.OS === 'android'}
         onPress={live ? undefined : () => onSel(0)}
       >
-        {zones.map((z) => <BoostZone key={`z${z.id}`} place={z} />)}
-        {live?.line ? <Polyline coordinates={live.line} strokeColor={MINT} strokeWidth={5} lineCap="round" lineJoin="round" zIndex={1} /> : null}
-        {pins.map((p) => <PlaceBubble key={p.id} place={p} on={sel === p.day} dx={spot[p.id].dx} dy={spot[p.id].dy} onPress={() => onSel(p.day)} />)}
-        {pins.map((p) => {
-          const l = spot[p.id].label;
-          // Al cambiar de lado el cartel se arma de nuevo, así no se ve cruzando por encima de su círculo.
-          return l ? <PlaceLabel key={`${p.id}:${Math.sign(Math.round(l.x / 40))}:${Math.sign(Math.round(l.y / 24))}`} place={p} on={sel === p.day} x={l.x} y={l.y} onPress={() => onSel(p.day)} /> : null;
-        })}
+        {ready ? (
+          <>
+            {zones.map((z) => <BoostZone key={`z${z.id}`} place={z} />)}
+            {live?.line ? <Polyline coordinates={live.line} strokeColor={MINT} strokeWidth={5} lineCap="round" lineJoin="round" zIndex={1} /> : null}
+            {pins.map((p) => <PlaceBubble key={p.id} place={p} on={sel === p.day} dx={spot[p.id].dx} dy={spot[p.id].dy} onPress={() => onSel(p.day)} />)}
+            {pins.map((p) => {
+              const l = spot[p.id].label;
+              // Al cambiar de lado el cartel se arma de nuevo, así no se ve cruzando por encima de su círculo.
+              return l ? <PlaceLabel key={`${p.id}:${Math.sign(Math.round(l.x / 40))}:${Math.sign(Math.round(l.y / 24))}`} place={p} on={sel === p.day} x={l.x} y={l.y} onPress={() => onSel(p.day)} /> : null;
+            })}
+          </>
+        ) : null}
       </MapView>
       {cover}
     </View>
