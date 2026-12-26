@@ -1,11 +1,11 @@
--- 0181: Pasos dobles de la Welcome (26 dic). Necesita 0180.
+-- 0181: Pasos dobles en las fiestas Summer (26 al 31 dic). Necesita 0180.
 --   1) Distancia de verdad para todos: distance_m devuelve 0 si la cuenta es del equipo (admin), y por eso una cuenta
 --      admin podía activar desde cualquier lado. A los demás usuarios siempre se les revisó. Pasos dobles ya no la usa.
 --   2) Un toque en Mango, Mónaco o Greenwood vale para las 3: una sola cuenta y un solo tope (20) para toda la fiesta.
---   3) La Welcome vale de medianoche a 6:00. Empieza 23:59 del 26 y no 0:00 del 27 porque la app reconoce la fiesta
---      por el día en que empieza.
+--   3) Las 6 fiestas valen de medianoche a 6:00. Empiezan 23:59 de su día y no 0:00 del siguiente porque la app reconoce
+--      la fiesta por el día en que empieza.
 -- Cómo se revierte: volver a pegar boost_zone_distance y boost_in_zone de 0173, boost_points_at de 0133, boost_start de 0180
--- y poner starts_at = '2026-12-26 12:00-04' en la Welcome.
+-- y poner starts_at = ends_at - interval '18 hours' en las fiestas Summer.
 
 create or replace function boost_distance_m(lat1 double precision, lng1 double precision, lat2 double precision, lng2 double precision)
 returns integer as $f$
@@ -132,7 +132,7 @@ $$ language plpgsql security definer set search_path = public;
 revoke execute on function boost_start(uuid, double precision, double precision, boolean) from public, anon;
 grant execute on function boost_start(uuid, double precision, double precision, boolean) to authenticated;
 
-update boost_places set starts_at = '2026-12-26 23:59:00-04'
-where address = 'Fiesta Summer: Welcome' and ends_at = '2026-12-27 06:00:00-04';
+update boost_places set starts_at = ends_at - interval '6 hours 1 minute'
+where address ilike 'Fiesta Summer:%' and ends_at between '2026-12-27 00:00-04' and '2027-01-01 12:00-04';
 
 notify pgrst, 'reload schema';
