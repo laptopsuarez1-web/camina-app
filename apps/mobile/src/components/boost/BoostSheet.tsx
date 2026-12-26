@@ -14,10 +14,10 @@ import { Footprints, Calendar, MapPin, X, ShieldCheck, Bell, Check } from '@/com
 import { colors } from '@/theme/tokens';
 import { boliviaTime } from '@/lib/promo';
 import { friendlyServerError } from '@/lib/errors';
-import { isSummerBoost } from '@/lib/summer';
+import { isSummerBoost, sameNight, sessionAt } from '@/lib/summer';
 import { celebrate } from '@/store/useCelebrationStore';
 import { heavy } from '@/components/ruta/heavy';
-import { isBoostLive, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
+import { isBoostLive, useBoostPlaces, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
 import { BoostZoneMap } from './BoostZoneMap';
 import { BoostRing, agoLabel, boostWhen, useNow } from './BoostCards';
 import { BoostLocationSheet } from './BoostLocationSheet';
@@ -28,7 +28,10 @@ const MINT = colors.mint;
 export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace; onClose: () => void; onShowOnMap?: () => void; now?: number }) {
   const now = useNow(nowProp);
   const insets = useSafeAreaInsets();
-  const { data: open } = useOpenBoost();
+  const { data: session } = useOpenBoost();
+  const { data: places } = useBoostPlaces();
+  const open = sessionAt(place, session, places);
+  const venues = (places ?? []).filter((p) => sameNight(p, place)).length;
   const start = useStartBoost();
   const sync = useSyncBoost();
   const [note, setNote] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
     ? null
     : night
     ? [
-        { icon: MapPin, title: 'Al llegar, toca «Sumar doble»', text: 'Revisamos tu ubicación una sola vez, en ese momento.' },
+        { icon: MapPin, title: 'Al llegar, toca «Sumar doble»', text: venues > 1 ? `Hazlo en cualquiera de las ${venues} discos y vale para todas.` : 'Revisamos tu ubicación una sola vez, en ese momento.' },
         { icon: Footprints, title: 'Guarda el celular y baila', text: `Cuenta toda la noche, hasta las ${boliviaTime(place.ends_at)}. Cada ${perK} pasos te dan 1 Punto extra, hasta ${place.max_points}.` },
         { icon: Check, title: 'Al día siguiente, abre Camina', text: 'Ahí se suma todo lo de la noche. Tienes 24 horas.' },
       ]
@@ -138,7 +141,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <MapPin size={16} color={MINT} />
-              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}{place.area?.length ? 'cuenta solo dentro de la zona marcada en el mapa' : night ? 'actívalo al llegar' : `zona de ${place.radius_m} m a la redonda`}</Text>
+              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}{place.area?.length ? 'cuenta solo dentro de la zona marcada en el mapa' : night ? (venues > 1 ? `vale en las ${venues} discos` : 'actívalo al llegar') : `zona de ${place.radius_m} m a la redonda`}</Text>
             </View>
           </View>
 

@@ -1,7 +1,7 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, sessionAt, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
 import { mountedViews, popView, pushView, type SummerView } from '../src/lib/summer-stack.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
@@ -183,4 +183,22 @@ test('en una fiesta cuenta toda la noche sin mirar dónde está; en una plaza, h
   assert.equal(+boostUntil(true, false, ends, last, bo('2026-12-27T09:00')), bo('2026-12-27T06:00'));
   assert.equal(+boostUntil(false, false, ends, last, bo('2026-12-27T01:30')), bo('2026-12-26T22:00'));
   assert.equal(+boostUntil(false, true, ends, last, bo('2026-12-27T01:30')), bo('2026-12-27T01:30'));
+});
+
+test('Welcome: activar en una disco vale para las 3, y no para otra fiesta', () => {
+  const row = (id: string, address: string, ends_at = '2026-12-27T10:00:00Z') => ({ id, address, ends_at });
+  const places = [row('m', 'Fiesta Summer: Welcome'), row('g', 'Fiesta Summer: Welcome'), row('k', 'Fiesta Summer: Pano Summer', '2026-12-28T10:00:00Z'), row('p', 'Centro'), row('q', 'Centro')];
+  const s = { place_id: 'm' };
+  assert.equal(sessionAt(places[1], s, places)?.place_id, 'g');
+  assert.equal(sessionAt(places[2], s, places)?.place_id, 'm');
+  assert.equal(sessionAt(places[4], { place_id: 'p' }, places)?.place_id, 'p');
+  assert.equal(sessionAt(places[1], null, places), null);
+});
+
+test('Welcome desde las 23:59 sigue siendo la fiesta del 26', () => {
+  const w = withBoosts([{ name: 'Mango', address: 'Fiesta Summer: Welcome', lat: -21.539313, lng: -64.738062, starts_at: '2026-12-27T03:59:00Z', ends_at: '2026-12-27T10:00:00Z' }]);
+  assert.equal(w[0].boosts.length, 1);
+  assert.equal(w[1].boosts.length, 0);
+  assert.equal(nextDouble(w, bo('2026-12-26T18:59'))?.hours, 5);
+  assert.equal(nextDouble(w, bo('2026-12-27T00:01'))?.live, true);
 });

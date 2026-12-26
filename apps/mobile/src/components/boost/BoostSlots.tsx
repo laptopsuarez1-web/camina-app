@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Modal } from 'react-native';
 import { useBoostPlaces, useOpenBoost, isBoostLive, todaysBoosts, type BoostPlace } from '@/hooks/useBoosts';
-import { isSummerBoost } from '@/lib/summer';
+import { isSummerBoost, sessionAt } from '@/lib/summer';
 import { colors } from '@/theme/tokens';
 import { BoostEventCard } from './BoostCards';
 import { BoostSheet } from './BoostSheet';
@@ -31,7 +31,7 @@ export function BoostEventSlot({ width, when }: { width: number; when: 'live' | 
   return (
     <>
       {list.map((p) => (
-        <BoostEventCard key={p.id} place={p} session={session ?? null} width={width} onOpen={() => setOpen(p)} onStart={() => setOpen(p)} />
+        <BoostEventCard key={p.id} place={p} session={sessionAt(p, session, places)} width={width} onOpen={() => setOpen(p)} onStart={() => setOpen(p)} />
       ))}
       {modal}
     </>

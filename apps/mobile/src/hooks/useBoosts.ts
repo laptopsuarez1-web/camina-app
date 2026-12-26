@@ -169,6 +169,8 @@ const baseKey = (sessionId: string) => `camina_boost_base_${sessionId}`;
 
 async function sensorBaseline(sessionId: string) {
   if (Platform.OS !== 'android') return;
+  // Tocar en otra disco de la misma fiesta sigue la misma sesión: no se pierde desde dónde se contaba.
+  if (await AsyncStorage.getItem(baseKey(sessionId)).catch(() => null)) return;
   const now = await readSensorDaySteps(new Date()).catch(() => null);
   if (now != null) await AsyncStorage.setItem(baseKey(sessionId), JSON.stringify({ day: boliviaDay(), steps: now })).catch(() => {});
 }
