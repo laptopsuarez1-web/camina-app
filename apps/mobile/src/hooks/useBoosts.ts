@@ -2,6 +2,7 @@
 // 1 Punto extra (con un tope por persona). Lo crea el equipo de Camina desde el admin (migración 0133).
 // Sin ubicación "siempre": se mira la ubicación al tocar Empezar, cada vez que la app vuelve a abrirse y al tocar Terminar.
 // Los pasos se leen de la fuente real del teléfono (Salud / Health Connect / contador) entre Empezar y la última vez adentro.
+// En las fiestas Summer (migración 0180) basta un toque al llegar: cuenta hasta que termina, sin volver a verificar.
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,7 +17,8 @@ import { readSensorDaySteps } from '@/lib/sensor-steps';
 import { boliviaDay } from '@/lib/bolivia';
 import { requestLocationPermission } from '@/lib/location-permission';
 import { boliviaTime } from '@/lib/promo';
-import { sensorSince, type SensorBase } from '@/lib/boost-sensor';
+import { boostUntil, sensorSince, SENSOR_AFTER_NIGHT_MS, type SensorBase } from '@/lib/boost-sensor';
+import { isSummerBoost } from '@/lib/summer';
 
 export interface BoostPlace {
   id: string;
@@ -172,7 +174,7 @@ async function sensorBaseline(sessionId: string) {
 }
 
 // Pasos reales entre dos momentos (sin los cargados a mano).
-export async function readStepsBetween(sessionId: string, start: Date, end: Date): Promise<number> {
+export async function readStepsBetween(sessionId: string, start: Date, end: Date, sensorGraceMs = 60_000): Promise<number> {
   if (end.getTime() <= start.getTime()) return 0;
   if (Platform.OS === 'ios') {
     const health = await readHealthKitSteps(start, end).catch(() => 0);
@@ -183,11 +185,16 @@ export async function readStepsBetween(sessionId: string, start: Date, end: Date
     const health = await readHealthConnectSteps(start, end).catch(() => 0);
     let sensor = 0;
     // El contador solo sirve si la sesión sigue en el mismo día y "hasta" es ahora (no se puede mirar hacia atrás).
-    if (Date.now() - end.getTime() < 60_000) {
+    if (Date.now() - end.getTime() < sensorGraceMs) {
       const raw = await AsyncStorage.getItem(baseKey(sessionId)).catch(() => null);
       const base = raw ? (JSON.parse(raw) as SensorBase) : null;
       const now = base ? await readSensorDaySteps(new Date()).catch(() => null) : null;
       if (base && now != null) {
+        // Pasó la medianoche con Camina cerrada: lo que el contador anotó ese día hasta las 12 también vale.
+        if (base.day !== boliviaDay()) {
+          const thatDay = await readSensorDaySteps(new Date(`${base.day}T12:00:00-04:00`)).catch(() => null);
+          base.last = Math.max(base.last ?? base.steps, thatDay ?? 0);
+        }
         const r = sensorSince(base, boliviaDay(), now);
         sensor = r.steps;
         await AsyncStorage.setItem(baseKey(sessionId), JSON.stringify(r.base)).catch(() => {});
@@ -200,6 +207,7 @@ export async function readStepsBetween(sessionId: string, start: Date, end: Date
 
 // Avisos del propio teléfono mientras hay una sesión abierta: a los 30 min «¿Sigues en X?» (abrir Camina ya confirma) y,
 // si no confirma, a los 65 min el aviso de que se cerró. Cada revisión los reemplaza; al terminar se cancelan.
+// En una fiesta no se pide confirmar nada: un solo aviso a la mañana siguiente (11:00) para sumar lo de la noche.
 const NOTICE_PREFIX = 'camina-boost-';
 export async function cancelBoostNotices() {
   if (Platform.OS === 'web') return;
@@ -209,18 +217,20 @@ export async function cancelBoostNotices() {
     }
   } catch {}
 }
-export async function scheduleBoostNotices(place: Pick<BoostPlace, 'name' | 'ends_at'>, lastCheck: Date) {
+export async function scheduleBoostNotices(place: Pick<BoostPlace, 'name' | 'address' | 'ends_at'>, lastCheck: Date) {
   if (Platform.OS === 'web') return;
   try {
     await cancelBoostNotices();
     if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
     const ends = new Date(place.ends_at).getTime();
-    const items = [
+    const items = isSummerBoost(place) ? [
+      { id: 'night', at: ends + 5 * 3600_000, title: 'Suma tus pasos de anoche', body: `Abre Camina y agregamos tus pasos dobles de ${place.name}.` },
+    ] : [
       { id: 'ping', at: lastCheck.getTime() + 30 * 60_000, title: `¿Sigues en ${place.name}?`, body: 'Abre Camina para confirmar y seguir sumando doble.' },
       { id: 'close', at: lastCheck.getTime() + 65 * 60_000, title: 'Cerramos tus pasos dobles', body: `Como no confirmaste, contamos hasta tu última revisión en la zona (${boliviaTime(lastCheck.toISOString())}).` },
     ];
     for (const it of items) {
-      if (it.at <= Date.now() + 5000 || it.at > ends + 65 * 60_000) continue;
+      if (it.at <= Date.now() + 5000 || (it.id !== 'night' && it.at > ends + 65 * 60_000)) continue;
       await Notifications.scheduleNotificationAsync({
         identifier: NOTICE_PREFIX + it.id,
         content: { title: it.title, body: it.body, data: { type: 'boost' } },
@@ -258,8 +268,9 @@ export function useStartBoost() {
 export async function syncBoost(session: BoostSession, place: BoostPlace, end: boolean) {
   const pos = await currentPosition(false);
   const inside = insideZone(place, pos) && Date.now() < new Date(place.ends_at).getTime();
-  const until = inside ? new Date() : new Date(session.last_inside_at);
-  const steps = await readStepsBetween(session.id, new Date(session.started_at), until);
+  const night = isSummerBoost(place);
+  const until = boostUntil(night, inside, place.ends_at, session.last_inside_at, Date.now());
+  const steps = await readStepsBetween(session.id, new Date(session.started_at), until, night ? SENSOR_AFTER_NIGHT_MS : undefined);
   const { data, error } = await supabase.rpc('boost_update', {
     p_session: session.id,
     p_lat: pos?.latitude ?? null,

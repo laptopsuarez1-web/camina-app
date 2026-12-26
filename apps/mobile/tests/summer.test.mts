@@ -5,7 +5,7 @@ import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summ
 import { mountedViews, popView, pushView, type SummerView } from '../src/lib/summer-stack.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
-import { sensorSince } from '../src/lib/boost-sensor.ts';
+import { boostUntil, sensorSince } from '../src/lib/boost-sensor.ts';
 
 const bo = (s: string) => Date.parse(`${s}:00-04:00`);
 
@@ -175,4 +175,12 @@ test('Summer: la X saca solo la vista de arriba y la de abajo sigue armada', () 
   const many = [pagina, mapa, fiesta, mapa];
   assert.deepEqual(mountedViews(many), [0, 2, 3]);
   assert.deepEqual(popView(many), [pagina, mapa, fiesta]);
+});
+
+test('en una fiesta cuenta toda la noche sin mirar dónde está; en una plaza, hasta la última revisión', () => {
+  const ends = '2026-12-27T10:00:00Z', last = '2026-12-27T02:00:00Z';
+  assert.equal(+boostUntil(true, false, ends, last, bo('2026-12-27T01:30')), bo('2026-12-27T01:30'));
+  assert.equal(+boostUntil(true, false, ends, last, bo('2026-12-27T09:00')), bo('2026-12-27T06:00'));
+  assert.equal(+boostUntil(false, false, ends, last, bo('2026-12-27T01:30')), bo('2026-12-26T22:00'));
+  assert.equal(+boostUntil(false, true, ends, last, bo('2026-12-27T01:30')), bo('2026-12-27T01:30'));
 });
