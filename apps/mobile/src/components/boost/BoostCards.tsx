@@ -14,6 +14,7 @@ import { Coin } from '@/components/ui/Coin';
 import { BoostZoneMap } from './BoostZoneMap';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import { isBoostLive, type BoostPlace, type BoostSession } from '@/hooks/useBoosts';
+import { isSummerBoost } from '@/lib/summer';
 
 const MINT = '#62F0B6';
 const INK = '#14093a';
@@ -122,21 +123,21 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
         {mine ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{mine.steps.toLocaleString('es-BO')} pasos adentro</Text>
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{mine.steps.toLocaleString('es-BO')} {isSummerBoost(place) ? 'pasos' : 'pasos adentro'}</Text>
               <Text style={{ color: '#C4B8E8', fontSize: 14 }}>·</Text>
               <Coin size={16} />
               <Text style={{ color: MINT, fontSize: 14, fontWeight: '800' }}>+{earned} de {place.max_points}</Text>
             </View>
             <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(98,240,182,0.12)' }}>
               <LiveDot />
-              <Text style={{ color: MINT, fontSize: 12, fontWeight: '800' }}>Estás en la zona · revisado {agoLabel(mine.last_inside_at, now)}</Text>
+              <Text style={{ color: MINT, fontSize: 12, fontWeight: '800' }}>{isSummerBoost(place) ? `Cuenta hasta las ${boliviaTime(place.ends_at)}` : `Estás en la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
             </View>
           </>
         ) : (
           <>
             <Text style={{ color: '#C4B8E8', fontSize: 13, marginTop: 6, textAlign: 'center' }}>{boostWhen(place, now)}</Text>
             <Text style={{ color: MINT, fontSize: 12, fontWeight: '700', marginTop: 4, textAlign: 'center' }}>
-              {full ? `Ya ganaste tus ${place.max_points} Puntos extra aquí` : `Cada ${perK} pasos en la zona: 1 Punto extra, hasta ${place.max_points}`}
+              {full ? `Ya ganaste tus ${place.max_points} Puntos extra aquí` : isSummerBoost(place) ? `Actívalo al llegar y cuenta toda la noche, hasta ${place.max_points} Puntos extra` : `Cada ${perK} pasos en la zona: 1 Punto extra, hasta ${place.max_points}`}
             </Text>
           </>
         )}
@@ -179,7 +180,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }:
           {mine ? (
             <>
               <Text style={{ color: '#fff', fontSize: 12.5, lineHeight: 16, marginTop: 2, fontWeight: '700' }}>{mine.steps.toLocaleString('es-BO')} pasos · <Text style={{ color: MINT, fontWeight: '800' }}>+{earned} de {place.max_points}</Text></Text>
-              <Text style={{ color: '#C4B8E8', fontSize: 11.5, lineHeight: 15, marginTop: 1 }} numberOfLines={1}>En la zona · revisado {agoLabel(mine.last_inside_at, now)}</Text>
+              <Text style={{ color: '#C4B8E8', fontSize: 11.5, lineHeight: 15, marginTop: 1 }} numberOfLines={1}>{isSummerBoost(place) ? `Cuenta hasta las ${boliviaTime(place.ends_at)}` : `En la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
             </>
           ) : (
             <Text style={{ color: '#C4B8E8', fontSize: 12.5, lineHeight: 16, marginTop: 2 }} numberOfLines={2}>

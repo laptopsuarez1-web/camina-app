@@ -135,7 +135,7 @@ export function SummerHub({ parties, now, goers, counts, night, onBack, onMap, o
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Bailar también suma</Text>
-              <Text style={{ color: '#BFE9D9', fontSize: 13, lineHeight: 18 }}>En cada fiesta tus pasos valen doble. Lleva tu celular contigo.</Text>
+              <Text style={{ color: '#BFE9D9', fontSize: 13, lineHeight: 18 }}>Al llegar toca «Sumar doble» una vez y cuenta toda la noche.</Text>
             </View>
           </View>
           <Press accessibilityRole="button" accessibilityLabel={`Punto de venta: ${SALE_POINT.address}. Cómo llegar`} onPress={onSale}

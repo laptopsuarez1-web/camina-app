@@ -14,9 +14,10 @@ import { Footprints, Calendar, MapPin, X, ShieldCheck, Bell, Check } from '@/com
 import { colors } from '@/theme/tokens';
 import { boliviaTime } from '@/lib/promo';
 import { friendlyServerError } from '@/lib/errors';
+import { isSummerBoost, sameNight, sessionAt } from '@/lib/summer';
 import { celebrate } from '@/store/useCelebrationStore';
 import { heavy } from '@/components/ruta/heavy';
-import { isBoostLive, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
+import { isBoostLive, useBoostPlaces, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
 import { BoostZoneMap } from './BoostZoneMap';
 import { BoostRing, agoLabel, boostWhen, useNow } from './BoostCards';
 import { BoostLocationSheet } from './BoostLocationSheet';
@@ -27,12 +28,16 @@ const MINT = colors.mint;
 export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace; onClose: () => void; onShowOnMap?: () => void; now?: number }) {
   const now = useNow(nowProp);
   const insets = useSafeAreaInsets();
-  const { data: open } = useOpenBoost();
+  const { data: session } = useOpenBoost();
+  const { data: places } = useBoostPlaces();
+  const open = sessionAt(place, session, places);
+  const venues = (places ?? []).filter((p) => sameNight(p, place)).length;
   const start = useStartBoost();
   const sync = useSyncBoost();
   const [note, setNote] = useState<string | null>(null);
   const [askLocation, setAskLocation] = useState(false);
   const live = isBoostLive(place, now);
+  const night = isSummerBoost(place);
   const mine = open && open.place_id === place.id && !open.ended_at ? open : null;
   const earned = mine ? Math.max(place.my_points, mine.place_points ?? 0, mine.points) : place.my_points;
   const full = earned >= place.max_points;
@@ -54,7 +59,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
     try {
       const res = await start.mutateAsync(place);
       if (res.ok) {
-        celebrate({ kind: 'toast', icon: 'check', title: '¡Pasos dobles activados!', body: 'Camina con el celular en el bolsillo. Se termina solo al salir de la zona.' });
+        celebrate({ kind: 'toast', icon: 'check', title: '¡Pasos dobles activados!', body: night ? `Guarda el celular y disfruta: cuenta hasta las ${boliviaTime(place.ends_at)}.` : 'Camina con el celular en el bolsillo. Se termina solo al salir de la zona.' });
         return;
       }
       const msg: Record<string, string> = {
@@ -92,6 +97,12 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
   const pct = Math.min(1, earned / place.max_points);
   const steps = mine
     ? null
+    : night
+    ? [
+        { icon: MapPin, title: 'Al llegar, toca «Sumar doble»', text: venues > 1 ? `Hazlo en cualquiera de las ${venues} discos y vale para todas.` : 'Revisamos tu ubicación una sola vez, en ese momento.' },
+        { icon: Footprints, title: 'Guarda el celular y baila', text: `Cuenta toda la noche, hasta las ${boliviaTime(place.ends_at)}. Cada ${perK} pasos te dan 1 Punto extra, hasta ${place.max_points}.` },
+        { icon: Check, title: 'Al día siguiente, abre Camina', text: 'Ahí se suma todo lo de la noche. Tienes 24 horas.' },
+      ]
     : [
         { icon: MapPin, title: 'Llega a la zona y toca «Sumar doble»', text: 'Revisamos tu ubicación una vez para ver que estás adentro.' },
         { icon: Footprints, title: 'Camina con el celular en el bolsillo', text: `Cada ${perK} pasos en la zona te dan 1 Punto extra, hasta ${place.max_points}.` },
@@ -130,7 +141,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <MapPin size={16} color={MINT} />
-              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}{place.area?.length ? 'cuenta solo dentro de la zona marcada en el mapa' : `zona de ${place.radius_m} m a la redonda`}</Text>
+              <Text style={{ color: colors.dark.muted, fontSize: 13.5, flex: 1 }}>{place.address ? `${place.address} · ` : ''}{place.area?.length ? 'cuenta solo dentro de la zona marcada en el mapa' : night ? (venues > 1 ? `vale en las ${venues} discos` : 'actívalo al llegar') : `zona de ${place.radius_m} m a la redonda`}</Text>
             </View>
           </View>
 
@@ -139,7 +150,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             <View style={{ marginTop: 18, padding: 14, borderRadius: 22, backgroundColor: colors.dark.card, borderWidth: 2, borderColor: MINT }}>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.dark.purpleLight }}>
-                  <Text style={{ color: colors.dark.muted, fontSize: 12 }}>Pasos en la zona</Text>
+                  <Text style={{ color: colors.dark.muted, fontSize: 12 }}>{night ? 'Pasos de la noche' : 'Pasos en la zona'}</Text>
                   <Text style={{ color: colors.dark.text, fontSize: 24, fontWeight: '800', marginTop: 2, fontVariant: ['tabular-nums'] }}>{mine.steps.toLocaleString('es-BO')}</Text>
                 </View>
                 <View style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.mintDark }}>
@@ -158,7 +169,15 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             </View>
           ) : null}
 
-          {mine ? (
+          {mine && night ? (
+            <View style={{ marginTop: 18, flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.dark.purpleLight }}>
+              <Check size={18} color={MINT} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.dark.text, fontSize: 14.5, fontWeight: '800' }}>Listo, cuenta hasta las {boliviaTime(place.ends_at)}</Text>
+                <Text style={{ color: colors.dark.muted, fontSize: 13, lineHeight: 19, marginTop: 2 }}>No tienes que volver a abrir Camina esta noche. Ábrela mañana y sumamos todo.</Text>
+              </View>
+            </View>
+          ) : mine ? (
             <>
               <Text accessibilityRole="header" style={{ color: colors.dark.text, fontSize: 18, fontWeight: '800', marginTop: 22 }}>Revisiones de ubicación</Text>
               <Text style={{ color: colors.dark.muted, fontSize: 12.5, marginTop: 4, lineHeight: 18 }}>Tus pasos cuentan hasta la última vez que te vimos en la zona.</Text>
@@ -197,7 +216,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
               ))}
               <View style={{ marginTop: 18, flexDirection: 'row', gap: 10, padding: 12, borderRadius: 16, backgroundColor: colors.dark.card, borderWidth: 1, borderColor: colors.dark.line }}>
                 <ShieldCheck size={16} color={MINT} />
-                <Text style={{ color: colors.dark.muted, fontSize: 12.5, flex: 1, lineHeight: 18 }}>Cuentan solo los pasos que da tu celular y solo hasta la última vez que te vimos en la zona. Las apps que cambian el GPS no sirven aquí.</Text>
+                <Text style={{ color: colors.dark.muted, fontSize: 12.5, flex: 1, lineHeight: 18 }}>{night ? 'Cuentan los pasos que da tu celular desde que lo activas.' : 'Cuentan solo los pasos que da tu celular y solo hasta la última vez que te vimos en la zona.'} Las apps que cambian el GPS no sirven aquí.</Text>
               </View>
             </>
           )}

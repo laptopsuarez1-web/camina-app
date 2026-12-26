@@ -60,6 +60,15 @@ export function nextPartyLabel(now: number): { top: string; text: string } {
 }
 
 type BoostLike = { name: string; address: string | null; lat: number; lng: number; starts_at: string };
+// Una fiesta en varios lugares (la Welcome, en 3 discos) se activa una sola vez y vale para todos (migración 0181).
+type Night = { id: string; address: string | null; ends_at: string };
+export const sameNight = (a: Night, b: Night) => a.id === b.id || (isSummerBoost(a) && a.address === b.address && a.ends_at === b.ends_at);
+// La sesión abierta vista desde un lugar: si es de la misma fiesta, cuenta como activa ahí también.
+export function sessionAt<S extends { place_id: string }>(place: Night, session: S | null | undefined, places: Night[] | undefined): S | null {
+  const at = session && places?.find((p) => p.id === session.place_id);
+  return session && at && sameNight(place, at) ? { ...session, place_id: place.id } : session ?? null;
+}
+
 export const isSummerBoost = (b: { address: string | null }) => /^fiesta summer/i.test(b.address ?? '');
 
 export const spotsOf = (p: Party): Spot[] => p.spots ?? (p.lat != null && p.lng != null ? [{ name: p.venue ?? p.name, lat: p.lat, lng: p.lng }] : []);
