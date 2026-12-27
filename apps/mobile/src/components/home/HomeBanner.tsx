@@ -1,4 +1,4 @@
-// Banner de Inicio: lo que hoy vale la pena ver (Pasos dobles, anuncios, la Ruta, el Aguinaldo, Instagram) en un solo
+// Banner de Inicio: lo que hoy vale la pena ver (Pasos dobles, anuncios, la Ruta, Instagram) en un solo
 // lugar que se desliza, en vez de una tarjeta debajo de otra. Pasa solo cada 5 s y se queda quieto apenas lo tocan.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -9,7 +9,6 @@ import { useBoostSheet } from '@/components/boost/BoostSlots';
 import { InstagramCard } from '@/components/home/InstagramCard';
 import { AdBanner } from '@/components/promos/PromoCards';
 import { RutaHomeCard } from '@/components/ruta/RutaEventCard';
-import { AguinaldoCard, useAguinaldo } from '@/components/season/AguinaldoCard';
 import { SummerHomeCard } from '@/components/summer/SummerCards';
 import { NightBanner } from '@/components/summer/SummerNight';
 import { isBoostLive, useBoostPlaces, useOpenBoost } from '@/hooks/useBoosts';
@@ -26,7 +25,6 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
   const { data: places } = useBoostPlaces();
   const { data: session } = useOpenBoost();
   const { data: promos } = usePromotions();
-  const aguinaldo = useAguinaldo();
   const { setOpen, modal } = useBoostSheet();
   const now = useNow();
   const { data: night } = useSummerNight(now);
@@ -42,7 +40,6 @@ export function HomeBanner({ ruta }: { ruta: RutaState | null | undefined }) {
   if (ruta && ruta.eligible_count >= 3) {
     slides.push({ key: 'ruta', node: <RutaHomeCard state={ruta} onOpen={() => router.push('/(tabs)/ruta')} onParticipate={() => router.push({ pathname: '/(tabs)/ruta', params: { unirme: '1' } })} /> });
   }
-  if (aguinaldo) slides.push({ key: 'aguinaldo', node: <AguinaldoCard /> });
   slides.push({ key: 'instagram', node: <InstagramCard /> });
 
   return (

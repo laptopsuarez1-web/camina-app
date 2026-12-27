@@ -51,8 +51,7 @@ import { ChevronRight, Users, UserPlus, Trophy, Target, Gift, Check, IconBubble,
 import { HomePromoSections } from '@/components/home/HomePromos';
 import { useRutaDoneCelebration } from '@/components/ruta/useRutaDoneCelebration';
 import { HomeBanner } from '@/components/home/HomeBanner';
-import { letItSnow } from '@/components/season/Snowfall';
-import { pointsForSteps, useChristmas, useDoubleToday } from '@/hooks/useSeason';
+import { pointsForSteps, useDoubleToday } from '@/hooks/useSeason';
 import { DeviceBlockedBanner } from '@/components/home/DeviceBlockedBanner';
 import { useRuta } from '@/hooks/useRuta';
 import { NearbyRow, PrizesRow, MyRedemptionsSection, SectionHeader, useHomePosition, type RedemptionRow } from '@/components/home/HomeSections';
@@ -211,10 +210,9 @@ export default function HomeScreen() {
     syncStreakReminders({ streak, stepsToday: steps, goal, racha: prefRacha, aliento: prefAliento });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- los pasos reprograman de a 250 para que el "te faltan" no quede viejo.
   }, [streak, goal, goalMet, Math.floor(steps / 250), prefRacha, prefAliento]);
-  // En un Día doble (el Aguinaldo del 25 de diciembre o el que se ganó en la Ruta) cada 500 pasos dan 1 Punto y el tope es 40, igual que en el servidor.
+  // En un Día doble (el que se ganó en la Ruta) cada 500 pasos dan 1 Punto y el tope es 40, igual que en el servidor.
   const doubleToday = useDoubleToday();
   const { points: pointsToday, per: pointsPer, cap: pointsCap } = pointsForSteps(steps, doubleToday);
-  const christmas = useChristmas();
   const { data: ruta } = useRuta();
   useRutaDoneCelebration(ruta);
   // Celebraciones suaves (una sola vez por Punto nuevo y por meta del día):
@@ -293,7 +291,6 @@ export default function HomeScreen() {
       Animated.timing(chipPop, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     }
     if (newGoal) {
-      if (christmas) letItSnow(6500);
       [wave1, wave2].forEach((w) => w.setValue(0));
       celebrating.current = true;
       buzz.success();
@@ -569,7 +566,7 @@ export default function HomeScreen() {
         ) : null}
         <DeviceBlockedBanner />
         <PushPromptCard earnedSomething={pointsToday > 0 || goalMet || (streak ?? 0) > 0} />
-        {/* Pasos dobles, anuncios, la Ruta, el Aguinaldo e Instagram: un solo banner que se desliza. */}
+        {/* Pasos dobles, anuncios, la Ruta e Instagram: un solo banner que se desliza. */}
         <HomeBanner ruta={ruta} />
         {expiring && expiring.amount > 0 && expiring.days <= 14 ? (
           <Press
