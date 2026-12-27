@@ -1,7 +1,7 @@
 // lib/summer.ts (fiestas Summer) y lib/boost-sensor.ts (pasos dobles que pasan la medianoche).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, sessionAt, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
+import { PARTIES, buyUrl, currentParty, fitCamera, isPartyOver, isSummerOn, summerPose, SUMMER_POSES, nearest, nextDouble, partyHour, sessionAt, nextPartyLabel, withBoosts, SALE_POINT, spotsOf, toScreen } from '../src/lib/summer.ts';
 import { mountedViews, popView, pushView, type SummerView } from '../src/lib/summer-stack.ts';
 import { lastNight } from '../src/lib/summer-night.ts';
 import { BUBBLE, LABEL_H, placePins } from '../src/lib/summer-labels.ts';
@@ -107,12 +107,12 @@ test('mapa: círculos y carteles nunca se enciman, a cualquier distancia y giro'
   assert.ok(withLabel > 100, `solo ${withLabel} carteles`);
 });
 
-test('cuenta regresiva: hasta el mediodía de la fiesta, y en vivo hasta las 6', () => {
+test('cuenta regresiva: hasta la medianoche de la fiesta, y en vivo hasta las 6', () => {
   const at = (iso: string) => { const n = nextDouble(withBoosts([]), Date.parse(iso)); return n && [n.party.day, n.live, n.days, n.hours, n.minutes]; };
-  assert.deepEqual(at('2026-12-25T11:45:00-04:00'), [26, false, 1, 0, 15]);
-  assert.deepEqual(at('2026-12-26T11:59:30-04:00'), [26, false, 0, 0, 1]);
+  assert.deepEqual(at('2026-12-25T23:44:00-04:00'), [26, false, 1, 0, 15]);
+  assert.deepEqual(at('2026-12-26T23:58:30-04:00'), [26, false, 0, 0, 1]);
   assert.deepEqual(at('2026-12-27T03:00:00-04:00')?.slice(0, 2), [26, true]);
-  assert.deepEqual(at('2026-12-27T06:00:00-04:00'), [27, false, 0, 6, 0]);
+  assert.deepEqual(at('2026-12-27T06:00:00-04:00'), [27, false, 0, 17, 59]);
   assert.equal(at('2027-01-01T06:00:00-04:00'), null);
 });
 
@@ -201,4 +201,11 @@ test('Welcome desde las 23:59 sigue siendo la fiesta del 26', () => {
   assert.equal(w[1].boosts.length, 0);
   assert.equal(nextDouble(w, bo('2026-12-26T18:59'))?.hours, 5);
   assert.equal(nextDouble(w, bo('2026-12-27T00:01'))?.live, true);
+});
+
+test('las fiestas dicen 12 AM a 6 AM, nunca 23:59', () => {
+  assert.equal(partyHour('2026-12-28T03:59:00Z'), '12 AM');
+  assert.equal(partyHour('2026-12-28T04:00:00Z'), '12 AM');
+  assert.equal(partyHour('2026-12-28T10:00:00Z'), '6 AM');
+  assert.equal(partyHour('2026-12-28T01:30:00Z'), '9:30 PM');
 });

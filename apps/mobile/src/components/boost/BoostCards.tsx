@@ -14,7 +14,7 @@ import { Coin } from '@/components/ui/Coin';
 import { BoostZoneMap } from './BoostZoneMap';
 import { boliviaDate, boliviaTime, MONTHS } from '@/lib/promo';
 import { isBoostLive, type BoostPlace, type BoostSession } from '@/hooks/useBoosts';
-import { isSummerBoost } from '@/lib/summer';
+import { isSummerBoost, partyHour } from '@/lib/summer';
 
 const MINT = '#62F0B6';
 const INK = '#14093a';
@@ -29,10 +29,18 @@ function sameBoliviaDay(a: number, b: number) {
   return d(a) === d(b);
 }
 
+// Hora de un lugar x2. En las fiestas Summer, «12 AM» y «6 AM».
+type Timed = Pick<BoostPlace, 'address' | 'starts_at' | 'ends_at'>;
+export const boostStart = (p: Timed) => (isSummerBoost(p) ? partyHour(p.starts_at) : boliviaTime(p.starts_at));
+export const boostEnd = (p: Timed) => (isSummerBoost(p) ? partyHour(p.ends_at) : boliviaTime(p.ends_at));
+
+// Las fiestas: "Esta noche, de 12 AM a 6 AM".
 // "Hoy, de 8:00 a 12:00" · "Mañana, de 8:00 a 12:00" · "Sábado 20 dic, de 8:00 a 12:00"
-export function boostWhen(p: Pick<BoostPlace, 'starts_at' | 'ends_at'>, now = Date.now()) {
+export function boostWhen(p: Timed, now = Date.now()) {
   const s = new Date(p.starts_at).getTime();
-  const hours = `de ${boliviaTime(p.starts_at)} a ${boliviaTime(p.ends_at)}`;
+  const hours = `de ${boostStart(p)} a ${boostEnd(p)}`;
+  if (isSummerBoost(p) && isBoostLive(p, now)) return `Ahora, ${hours}`;
+  if (isSummerBoost(p) && sameBoliviaDay(s, now)) return `Esta noche, ${hours}`;
   if (sameBoliviaDay(s, now)) return `Hoy, ${hours}`;
   if (sameBoliviaDay(s, now + 86400000)) return `Mañana, ${hours}`;
   const d = boliviaDate(p.starts_at);
@@ -111,7 +119,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
         <View style={{ position: 'absolute', right: 16, top: 16, maxWidth: width * 0.46, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: 'rgba(26,20,38,0.88)', borderWidth: 1, borderColor: 'rgba(98,240,182,0.5)' }}>
           <Text style={{ color: MINT, fontWeight: '800', fontSize: 9.5, letterSpacing: 1 }}>{live ? 'HASTA LAS' : cap(weekday(place.starts_at)).toUpperCase()}</Text>
           <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12.5 }} numberOfLines={1}>
-            {live ? boliviaTime(place.ends_at) : `${boliviaTime(place.starts_at)} a ${boliviaTime(place.ends_at)}`}
+            {live ? boostEnd(place) : `${boostStart(place)} a ${boostEnd(place)}`}
           </Text>
         </View>
       ) : null}
@@ -130,7 +138,7 @@ export function BoostEventCard({ place, session, width, onOpen, onStart, now: no
             </View>
             <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(98,240,182,0.12)' }}>
               <LiveDot />
-              <Text style={{ color: MINT, fontSize: 12, fontWeight: '800' }}>{isSummerBoost(place) ? `Cuenta hasta las ${boliviaTime(place.ends_at)}` : `Estás en la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
+              <Text style={{ color: MINT, fontSize: 12, fontWeight: '800' }}>{isSummerBoost(place) ? `Cuenta hasta las ${boostEnd(place)}` : `Estás en la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
             </View>
           </>
         ) : (
@@ -180,7 +188,7 @@ export function BoostHomeCard({ place, session, onOpen, onStart, now: nowProp }:
           {mine ? (
             <>
               <Text style={{ color: '#fff', fontSize: 12.5, lineHeight: 16, marginTop: 2, fontWeight: '700' }}>{mine.steps.toLocaleString('es-BO')} pasos · <Text style={{ color: MINT, fontWeight: '800' }}>+{earned} de {place.max_points}</Text></Text>
-              <Text style={{ color: '#C4B8E8', fontSize: 11.5, lineHeight: 15, marginTop: 1 }} numberOfLines={1}>{isSummerBoost(place) ? `Cuenta hasta las ${boliviaTime(place.ends_at)}` : `En la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
+              <Text style={{ color: '#C4B8E8', fontSize: 11.5, lineHeight: 15, marginTop: 1 }} numberOfLines={1}>{isSummerBoost(place) ? `Cuenta hasta las ${boostEnd(place)}` : `En la zona · revisado ${agoLabel(mine.last_inside_at, now)}`}</Text>
             </>
           ) : (
             <Text style={{ color: '#C4B8E8', fontSize: 12.5, lineHeight: 16, marginTop: 2 }} numberOfLines={2}>
