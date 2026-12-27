@@ -14,8 +14,7 @@ import { colors } from '@/theme/tokens';
 import { isBoostLive, type BoostPlace } from '@/hooks/useBoosts';
 import { buzz } from '@/lib/haptics';
 import { openLink, openWhatsapp } from '@/lib/open-link';
-import { boliviaTime } from '@/lib/promo';
-import { SALE_POINT, SUMMER_LINKS, buyUrl, directionsUrl, isPartyOver, spotsOf, type LiveParty } from '@/lib/summer';
+import { SALE_POINT, SUMMER_LINKS, buyUrl, directionsUrl, isPartyOver, partyHour, spotsOf, type LiveParty } from '@/lib/summer';
 import { routeTo, type RouteError, type SummerRoute } from '@/lib/summer-route';
 import type { Goer, SummerNight } from '@/hooks/useSummer';
 import { Faces, GoingRow } from './SummerGoing';
@@ -417,7 +416,7 @@ export function SummerPartyScreen({ p, now, goers, people, onBack, onMap, onWay,
   const url = directionsUrl(p);
   const over = isPartyOver(p, now);
   const perK = (p.boosts[0]?.steps_per_point ?? 1000).toLocaleString('es-BO');
-  const hours = p.boosts[0] ? `De ${boliviaTime(p.boosts[0].starts_at)} a ${boliviaTime(p.boosts[0].ends_at)}. ` : '';
+  const hours = p.boosts[0] ? `De ${partyHour(p.boosts[0].starts_at)} a ${partyHour(p.boosts[0].ends_at)}. ` : '';
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 18 }}>

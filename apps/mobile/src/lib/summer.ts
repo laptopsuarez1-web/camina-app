@@ -69,6 +69,15 @@ export function sessionAt<S extends { place_id: string }>(place: Night, session:
   return session && at && sameNight(place, at) ? { ...session, place_id: place.id } : session ?? null;
 }
 
+// Hora de una fiesta: «12 AM», «6 AM». En la base empiezan 23:59 (la fiesta se reconoce por el día en que empieza),
+// pero son de medianoche a 6: el minuto que falta se redondea y nunca se muestra 23:59.
+export function partyHour(iso: string): string {
+  const d = new Date(Date.parse(iso) - 4 * 3600_000 + 60_000);
+  const m = d.getUTCMinutes() <= 1 ? 0 : d.getUTCMinutes() - 1;
+  const h = d.getUTCHours();
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 export const isSummerBoost = (b: { address: string | null }) => /^fiesta summer/i.test(b.address ?? '');
 
 export const spotsOf = (p: Party): Spot[] => p.spots ?? (p.lat != null && p.lng != null ? [{ name: p.venue ?? p.name, lat: p.lat, lng: p.lng }] : []);
@@ -133,9 +142,9 @@ export function toScreen(p: { lat: number; lng: number }, cam: { latitude: numbe
 // Cuánto falta para que los pasos valgan doble en la próxima fiesta. live: ya están valiendo doble.
 export function nextDouble(parties: LiveParty<{ starts_at: string; ends_at: string }>[], now: number): { party: Party; live: boolean; days: number; hours: number; minutes: number } | null {
   for (const p of parties) {
-    // Sin la fila cargada: de mediodía a las 6 de la mañana siguiente, hora de Bolivia.
-    const start = p.boosts[0] ? Date.parse(p.boosts[0].starts_at) : Date.parse(`${p.date}T12:00:00-04:00`);
-    const end = p.boosts[0] ? Date.parse(p.boosts[0].ends_at) : start + 18 * 3600_000;
+    // Sin la fila cargada: de medianoche a 6 de la mañana, hora de Bolivia.
+    const start = p.boosts[0] ? Date.parse(p.boosts[0].starts_at) : Date.parse(`${p.date}T23:59:00-04:00`);
+    const end = p.boosts[0] ? Date.parse(p.boosts[0].ends_at) : start + 6 * 3600_000 + 60_000;
     if (now >= end) continue;
     const min = Math.max(0, Math.ceil((start - now) / 60_000));
     return { party: p, live: now >= start, days: Math.floor(min / 1440), hours: Math.floor((min % 1440) / 60), minutes: min % 60 };

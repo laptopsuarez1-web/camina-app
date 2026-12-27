@@ -19,7 +19,7 @@ import { celebrate } from '@/store/useCelebrationStore';
 import { heavy } from '@/components/ruta/heavy';
 import { isBoostLive, useBoostPlaces, useOpenBoost, useStartBoost, useSyncBoost, type BoostPlace } from '@/hooks/useBoosts';
 import { BoostZoneMap } from './BoostZoneMap';
-import { BoostRing, agoLabel, boostWhen, useNow } from './BoostCards';
+import { BoostRing, agoLabel, boostEnd, boostStart, boostWhen, useNow } from './BoostCards';
 import { BoostLocationSheet } from './BoostLocationSheet';
 
 const COIN = require('@/../assets/camina-coin.png');
@@ -59,7 +59,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
     try {
       const res = await start.mutateAsync(place);
       if (res.ok) {
-        celebrate({ kind: 'toast', icon: 'check', title: '¡Pasos dobles activados!', body: night ? `Guarda el celular y disfruta: cuenta hasta las ${boliviaTime(place.ends_at)}.` : 'Camina con el celular en el bolsillo. Se termina solo al salir de la zona.' });
+        celebrate({ kind: 'toast', icon: 'check', title: '¡Pasos dobles activados!', body: night ? `Guarda el celular y disfruta: cuenta hasta las ${boostEnd(place)}.` : 'Camina con el celular en el bolsillo. Se termina solo al salir de la zona.' });
         return;
       }
       const msg: Record<string, string> = {
@@ -67,7 +67,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
         sin_ubicacion: 'Necesitamos tu ubicación para ver si estás en la zona. Actívala para Camina en Ajustes.',
         gps_falso: 'Tu ubicación no parece real. Apaga las apps que cambian el GPS e intenta de nuevo.',
         tope: `Ya ganaste los ${place.max_points} Puntos extra de este lugar.`,
-        no_empezo: `Empieza ${boostWhen(place, now).toLowerCase()}.`,
+        no_empezo: `Empieza ${boostWhen(place, now).replace(/^./, (c) => c.toLowerCase())}.`,
         termino: 'Pasos dobles ya terminó aquí.',
         celular: 'En este celular suma pasos otra cuenta de Camina.',
       };
@@ -100,7 +100,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
     : night
     ? [
         { icon: MapPin, title: 'Al llegar, toca «Sumar doble»', text: venues > 1 ? `Hazlo en cualquiera de las ${venues} discos y vale para todas.` : 'Revisamos tu ubicación una sola vez, en ese momento.' },
-        { icon: Footprints, title: 'Guarda el celular y baila', text: `Cuenta toda la noche, hasta las ${boliviaTime(place.ends_at)}. Cada ${perK} pasos te dan 1 Punto extra, hasta ${place.max_points}.` },
+        { icon: Footprints, title: 'Guarda el celular y baila', text: `Cuenta toda la noche, hasta las ${boostEnd(place)}. Cada ${perK} pasos te dan 1 Punto extra, hasta ${place.max_points}.` },
         { icon: Check, title: 'Al día siguiente, abre Camina', text: 'Ahí se suma todo lo de la noche. Tienes 24 horas.' },
       ]
     : [
@@ -173,7 +173,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
             <View style={{ marginTop: 18, flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.dark.purpleLight }}>
               <Check size={18} color={MINT} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.dark.text, fontSize: 14.5, fontWeight: '800' }}>Listo, cuenta hasta las {boliviaTime(place.ends_at)}</Text>
+                <Text style={{ color: colors.dark.text, fontSize: 14.5, fontWeight: '800' }}>Listo, cuenta hasta las {boostEnd(place)}</Text>
                 <Text style={{ color: colors.dark.muted, fontSize: 13, lineHeight: 19, marginTop: 2 }}>No tienes que volver a abrir Camina esta noche. Ábrela mañana y sumamos todo.</Text>
               </View>
             </View>
@@ -247,7 +247,7 @@ export function BoostSheet({ place, onClose, now: nowProp }: { place: BoostPlace
               <Spinner size="small" color={colors.mintDark} />
             ) : (
               <Text style={{ color: !live || full ? colors.dark.muted : '#14093a', fontWeight: '800', fontSize: 15.5 }}>
-                {full ? `Ya ganaste tus ${place.max_points} Puntos extra aquí` : !live ? `Empieza ${boostWhen(place, now).split(',')[0].toLowerCase()} a las ${boliviaTime(place.starts_at)}` : 'Sumar doble'}
+                {full ? `Ya ganaste tus ${place.max_points} Puntos extra aquí` : !live ? `Empieza ${boostWhen(place, now).split(',')[0].toLowerCase()} a las ${boostStart(place)}` : 'Sumar doble'}
               </Text>
             )}
           </Press>
