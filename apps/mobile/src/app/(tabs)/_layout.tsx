@@ -15,7 +15,6 @@ import { LevelUpWatcher } from '@/components/badges/LevelUpWatcher';
 import { healOldPhotos } from '@/lib/avatar';
 import { useDeviceStatus } from '@/store/useDeviceStatus';
 import { BoostActivePill } from '@/components/boost/BoostActivePill';
-import { SnowHost } from '@/components/season/Snowfall';
 
 // Un error dentro de las pestañas muestra la pantalla de error sin perder la barra de sesión.
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
@@ -123,7 +122,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="amigos/[userId]" options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
     {session ? <BoostActivePill /> : null}
-    <SnowHost />
     <CelebrationHost />
     <TabsWarmup />
     <LevelUpWatcher />

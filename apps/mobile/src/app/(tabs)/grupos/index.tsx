@@ -25,8 +25,6 @@ import { colors } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useThemeColors';
 import { HeaderLight } from '@/components/ui/HeaderLight';
 import { Glass } from '@/components/ui/Glass';
-import { TreeChip } from '@/components/season/GroupTree';
-import { useChristmas, useMyGroupTrees } from '@/hooks/useSeason';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { typo } from '@/theme/type';
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
@@ -95,8 +93,6 @@ export default function GruposScreen() {
 
   const my = (groups ?? []).filter((g) => g.group_members.some((m: { user_id: string }) => m.user_id === userId));
   const { data: week, isLoading: weekLoading } = useMyGroupsWeek(my, userId);
-  const christmas = useChristmas();
-  const { data: trees } = useMyGroupTrees(christmas);
 
   return (
     <KeyboardSafe className="flex-1">
@@ -310,7 +306,6 @@ export default function GruposScreen() {
                         {target > 0 && progress >= 1 && (
                           <Text className="text-xs font-bold" style={{ color: colors.mint }}>¡Meta cumplida!</Text>
                         )}
-                        {christmas && trees?.[g.id] ? <TreeChip tree={trees[g.id]} /> : null}
                       </View>
                     </View>
                   )}
