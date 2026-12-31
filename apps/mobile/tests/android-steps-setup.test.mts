@@ -112,7 +112,21 @@ test('todo aviso con botón tiene una acción conocida (ningún botón muerto)',
 });
 
 test('con pasos de hoy no se muestra nada', () => {
-  for (const hc of HCS) for (const counter of COUNTERS) assert.equal(androidStepsNotice({ ...base, hc, counter, steps: 120 }), null);
+  for (const hc of HCS)
+    for (const counter of COUNTERS) {
+      if (counter === 'active' && hc === 'denied') continue;
+      assert.equal(androidStepsNotice({ ...base, api: 35, hc, counter, steps: 120 }), null);
+    }
+});
+
+test('Android 14+ con contador y sin permiso de Health Connect: se ofrece aunque haya pasos', () => {
+  for (const steps of [0, 120]) {
+    const n = androidStepsNotice({ ...base, api: 35, counter: 'active', hc: 'denied', steps })!;
+    assert.equal(n.kind, 'hc-background');
+    assert.equal(n.primary?.action, 'hc-permission');
+  }
+  // En Android 13 o menos Health Connect no cuenta solo: no se ofrece.
+  assert.equal(androidStepsNotice({ ...base, api: 33, counter: 'active', hc: 'denied', steps: 120 }), null);
 });
 
 test('mientras se revisa no se adivina: sin aviso', () => {
@@ -140,7 +154,7 @@ test('contador bloqueado: el botón abre Ajustes', () => {
 });
 
 test('contador recién activado y 0 pasos: «Listo», sin botones', () => {
-  const n = androidStepsNotice({ ...base, counter: 'active', hc: 'denied' })!;
+  const n = androidStepsNotice({ ...base, api: 33, counter: 'active', hc: 'denied' })!;
   assert.equal(n.kind, 'counter-ready');
   assert.equal(n.primary, undefined);
 });
