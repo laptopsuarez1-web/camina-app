@@ -92,7 +92,7 @@ export function shouldAlsoAskHealthConnect(setup: AndroidStepsSetup): boolean {
 export type HcState = 'checking' | 'not-installed' | 'needs-update' | 'denied' | 'error' | 'ok';
 export type NoticeAction = ActivationStep | 'retry' | 'battery-settings';
 export type StepsNotice = {
-  kind: 'counter' | 'counter-blocked' | 'counter-ready' | 'hc-error' | 'hc-install' | 'hc-update' | 'hc-permission' | 'hc-empty';
+  kind: 'counter' | 'counter-blocked' | 'counter-ready' | 'hc-background' | 'hc-error' | 'hc-install' | 'hc-update' | 'hc-permission' | 'hc-empty';
   title: string;
   body: string;
   primary?: { label: string; action: NoticeAction };
@@ -112,6 +112,16 @@ export type NoticeInput = {
 
 // A lo sumo un aviso, con un solo botón principal que siempre hace algo. null = no hace falta nada.
 export function androidStepsNotice(i: NoticeInput): StepsNotice | null {
+  // Con solo el contador del teléfono, lo caminado con Camina cerrada se pierde en muchos celulares. En Android 14+
+  // Health Connect sigue contando si Camina tiene el permiso de Pasos, así que se ofrece aunque ya se vean pasos.
+  if (i.counter === 'active' && i.hc === 'denied' && i.api >= HC_BUILT_IN_API) {
+    return {
+      kind: 'hc-background',
+      title: 'Cuenta también con Camina cerrada',
+      body: 'Permite que Camina lea tus Pasos en Health Connect (ya viene en tu celular). Así tu teléfono sigue contando aunque no abras la app.',
+      primary: { label: 'Activar', action: 'hc-permission' },
+    };
+  }
   if (i.steps > 0) return null;
   // Recién pasada la medianoche 0 pasos es verdad: si Health Connect responde bien, no se molesta antes de las 9.
   if (i.hc === 'ok' && i.hour < 9 && i.counter !== 'needs-permission' && i.counter !== 'blocked') return null;

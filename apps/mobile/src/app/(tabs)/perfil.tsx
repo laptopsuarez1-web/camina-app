@@ -10,7 +10,8 @@ import { Press } from '@/components/ui/Press';
 import { router, useFocusEffect } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { isHealthDataAvailable, getRequestStatusForAuthorization, requestAuthorization as requestHealthKitAuthorization, queryStatisticsForQuantity } from '@kingstinct/react-native-healthkit';
-import { activateAndroidSteps, androidStepsState, runStepsAction, type AndroidStepsState } from '@/lib/android-steps-probe';
+import { activateAndroidSteps, androidStepsState, runStepsAction, androidApiLevel, type AndroidStepsState } from '@/lib/android-steps-probe';
+import { HC_BUILT_IN_API } from '@/lib/android-steps-setup';
 import { LogOut, UserPlus, Pencil, Bell, Heartbeat, MapPin, ChevronRight, Target } from '@/components/icons';
 import { DEFAULT_DAILY_GOAL, MIN_DAILY_GOAL } from '@/constants/business-rules';
 import { GoalSheet } from '@/components/GoalSheet';
@@ -179,6 +180,12 @@ export default function PerfilScreen() {
 
   async function stepsAction() {
     if (Platform.OS === 'android') {
+      // Android 14+ sin el permiso de Health Connect: aunque el contador ya funcione, falta contar con Camina cerrada.
+      if (stepsStatus === 'granted' && androidSteps?.setup === 'needs-permission' && androidApiLevel() >= HC_BUILT_IN_API) {
+        await runStepsAction('hc-permission');
+        await loadPermissions();
+        return;
+      }
       if (stepsStatus === 'granted') {
         // Ya cuenta: se abre donde se puede revisar o quitar (Health Connect si lo usa; si no, los permisos de Camina).
         await runStepsAction(androidSteps?.setup === 'active' ? 'hc-settings' : 'app-settings');
@@ -370,7 +377,9 @@ export default function PerfilScreen() {
                 : androidSteps?.counter === 'active' && androidSteps.setup === 'active'
                   ? 'Camina cuenta tus pasos con tu teléfono y Health Connect.'
                   : androidSteps?.counter === 'active'
-                    ? 'Camina cuenta tus pasos con el contador de tu teléfono.'
+                    ? androidSteps.setup === 'needs-permission' && androidApiLevel() >= HC_BUILT_IN_API
+                      ? 'Toca aquí para que también cuente con Camina cerrada.'
+                      : 'Camina cuenta tus pasos con el contador de tu teléfono.'
                     : 'Camina cuenta tus pasos desde Health Connect.'
               : Platform.OS === 'ios' && stepsStatus === 'unknown'
                 ? 'Si no ves tus pasos, revisa en la app Salud que Camina pueda leer "Pasos".'
