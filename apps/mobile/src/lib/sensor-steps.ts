@@ -106,6 +106,16 @@ function drainBackgroundReadings(): { at: number; count: number; bootMs: number 
   }
 }
 
+// Pasos del día que Google Play services anotó aunque Camina estuviera cerrada (la primera llamada deja la
+// suscripción hecha). null si el teléfono o esta versión de la app no pueden: se sigue solo con el contador.
+async function readRecordedSteps(day: Date): Promise<number | null> {
+  if (typeof StepCounter?.recordedStepsAsync !== 'function') return null;
+  const start = boliviaStartOfDay(day).getTime();
+  const end = Math.min(start + 86_400_000, Date.now());
+  const n = await withTimeout(StepCounter.recordedStepsAsync(start, end), READ_TIMEOUT_MS, null).catch(() => null);
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+}
+
 // Las lecturas van de a una: si dos se cruzaran, las dos partirían del mismo dato guardado y se perderían pasos.
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -114,6 +124,7 @@ export function readSensorDaySteps(day: Date): Promise<number | null> {
   const run = async (): Promise<number | null> => {
     if ((await sensorStatus()) !== 'active') return null;
     scheduleBackgroundReadings();
+    const recorded = await readRecordedSteps(day);
     const reading = await StepCounter!.readAsync(READ_TIMEOUT_MS).catch(() => null);
     let state: SensorState = EMPTY_SENSOR_STATE;
     try {
@@ -136,7 +147,8 @@ export function readSensorDaySteps(day: Date): Promise<number | null> {
     }
     // Las lecturas ya se borraron del teléfono: se guardan siempre, aunque la lectura de ahora haya fallado.
     if (changed) await AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
-    return state.days[boliviaDay(day)] ?? 0;
+    // Las dos cuentas salen del mismo teléfono: se usa la mayor, nunca se suman.
+    return Math.max(state.days[boliviaDay(day)] ?? 0, recorded ?? 0);
   };
   const p = queue.then(run, run);
   queue = p.catch(() => null);

@@ -18,8 +18,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 // Contador de pasos del propio teléfono (Sensor.TYPE_STEP_COUNTER): pasos desde que se prendió el celular.
-// Funciona aunque Camina esté cerrada y no lo puede editar nadie a mano. Camina anota el número cada vez que se abre
-// y la diferencia entre dos anotaciones son los pasos de ese rato (ver src/lib/sensor-steps.ts).
+// Nadie lo puede editar a mano. Camina anota el número cada vez que se abre y la diferencia entre dos anotaciones son
+// los pasos de ese rato (ver src/lib/sensor-steps.ts). OJO: en muchos teléfonos solo cuenta mientras alguna app lo
+// escucha; para los pasos con Camina cerrada está StepRecording (recordedStepsAsync).
 class StepCounterModule : Module() {
   private fun manager(): SensorManager? =
     appContext.reactContext?.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
@@ -43,6 +44,16 @@ class StepCounterModule : Module() {
     Function("drainReadings") {
       val ctx = appContext.reactContext ?: return@Function emptyList<Map<String, Double>>()
       StepReadingStore.drain(ctx)
+    }
+
+    // Pasos que Google Play services anotó entre startMs y endMs, con Camina abierta o cerrada. null si no puede.
+    AsyncFunction("recordedStepsAsync") { startMs: Double, endMs: Double, promise: Promise ->
+      val ctx = appContext.reactContext
+      if (ctx == null) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      StepRecording.read(ctx, startMs.toLong(), endMs.toLong()) { steps -> promise.resolve(steps?.toDouble()) }
     }
 
     // Devuelve { count, bootMs } o null si el teléfono no responde a tiempo (por ejemplo, sin permiso de actividad física).
